@@ -18,6 +18,7 @@ type RawBenefitType = {
   id: string;
   name: string;
   imageAssetURL: string;
+  distributionType?: string;
 };
 
 type RawBenefitEdgeType = { benefit: RawBenefitType };
@@ -115,10 +116,18 @@ const statusOf = (startsAt: string, endsAt: string, now: number): CampaignStatus
   return now > Date.parse(endsAt) ? CampaignStatus.EXPIRED : CampaignStatus.ACTIVE;
 };
 
+// ! Same rule as the real app (`BenefitKind::from_twitch`, miner-core): Twitch's own
+// `distributionType` says whether a reward is a badge, an emote or an in-game item.
+const BENEFIT_KINDS: Record<string, BenefitKind> = {
+  BADGE: BenefitKind.BADGE,
+  EMOTE: BenefitKind.EMOTE,
+  DIRECT_ENTITLEMENT: BenefitKind.IN_GAME_ITEM,
+};
+
 const mapBenefit = (benefit: RawBenefitType): BenefitType => ({
   id: benefit.id,
   name: benefit.name,
-  kind: BenefitKind.IN_GAME_ITEM,
+  kind: BENEFIT_KINDS[benefit.distributionType ?? ""] ?? BenefitKind.OTHER,
   image_url: benefit.imageAssetURL,
   badges: [],
 });
