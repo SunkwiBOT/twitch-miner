@@ -338,6 +338,8 @@ const newAccount = (
   };
 };
 
+let globalSettings = defaultGlobalSettings(now());
+
 // ! A window that already started an hour ago and runs four more (`demo-fixtures.ts`): it is
 // active right now, and the two accounts built around it reflect that.
 const quietWindowEndsAt = (): string => {
@@ -450,8 +452,6 @@ const CORE_LIMITS: CoreLimitsType = {
     ProxyScheme.SOCKS5H,
   ],
 };
-
-let globalSettings = defaultGlobalSettings(now());
 
 const progressFor = (account: DemoAccountType, dropId: string): DropProgressState => {
   let state = account.progress.get(dropId);
