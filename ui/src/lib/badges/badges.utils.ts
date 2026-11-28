@@ -116,13 +116,14 @@ const badgeRow = (badge: GlobalBadgeType, rule: BadgeRequirementType): TimelineH
 
   const name = rule.game_name || rule.campaign_name || badge.title;
   const game = rule.categories.find((category) => category.name === name);
+  const art = boxArt(gameArt(name, game?.box_art_url), BoxArtSize.ROW);
 
-  return {
-    key: `game/${name.toLowerCase()}`,
-    name,
-    art: boxArt(gameArt(name, game?.box_art_url), BoxArtSize.ROW),
-    contain: false,
-  };
+  // ! No game box art known for this row (a sitewide event whose game isn't running a Drops
+  // campaign, the only source of box art the public catalogue carries): the badge's own icon,
+  // always present, beats an empty box.
+  return art
+    ? { key: `game/${name.toLowerCase()}`, name, art, contain: false }
+    : { key: `game/${name.toLowerCase()}`, name, art: badge.image_url ?? null, contain: true };
 };
 
 export const badgeTimelineRows = (
