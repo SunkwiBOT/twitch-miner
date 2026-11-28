@@ -5,5 +5,8 @@
 // (`client.ts`, `main.ts`), so Rollup prunes the whole branch, and the chunk with it, when false.
 export const DEMO_MODE = import.meta.env.MODE === "demo";
 
+/** How much faster than a real account progress, points and live events move. */
+export const DEMO_SPEED_MULTIPLIER = 5;
+
 export const DEMO_TICK_MS = 2_000;
 export const DEMO_LIVE_REFRESH_MS = 90_000;

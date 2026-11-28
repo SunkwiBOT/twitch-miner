@@ -1,6 +1,7 @@
-// Reads dropsalerts.com's own public API, same origin, no key: `/api/twitch/drops` and
-// `/api/twitch/badges`. Used only in demo mode, to show the campaigns and badges actually running
-// right now. On any failure (network, shape, timeout) the caller falls back to fictional data.
+// Maps the catalogue a host page handed the demo (`demo-catalogue.ts`, its own cached copy, no
+// browser call of this module's own) into the campaigns and badges actually running right now.
+// Used only in demo mode. On any failure (missing data, unexpected shape) the caller falls back
+// to fictional data.
 import { BadgeSource } from "../bindings/BadgeSource";
 import type { BenefitType } from "../bindings/BenefitType";
 import { BenefitKind } from "../bindings/BenefitKind";
@@ -11,28 +12,7 @@ import type { ChannelRefType } from "../bindings/ChannelRefType";
 import type { ChannelType } from "../bindings/ChannelType";
 import type { GlobalBadgeType } from "../bindings/GlobalBadgeType";
 import type { TimedDropType } from "../bindings/TimedDropType";
-
-const LIVE_FETCH_TIMEOUT_MS = 8_000;
-
-const getJson = async (path: string): Promise<unknown> => {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), LIVE_FETCH_TIMEOUT_MS);
-
-  try {
-    const response = await fetch(path, {
-      signal: controller.signal,
-      headers: { Accept: "application/json" },
-    });
-
-    if (!response.ok) {
-      throw new Error(`${path} answered ${response.status}`);
-    }
-
-    return await response.json();
-  } finally {
-    clearTimeout(timer);
-  }
-};
+import { readDemoCatalogue } from "./demo-catalogue";
 
 type RawBenefitType = {
   id: string;
@@ -222,7 +202,12 @@ export type LiveCampaignsType = {
 };
 
 export const fetchLiveCampaigns = async (now: number): Promise<LiveCampaignsType> => {
-  const data = (await getJson("/api/twitch/drops")) as RawTwitchDropsResponseType;
+  const data = (await readDemoCatalogue())?.drops as RawTwitchDropsResponseType | undefined;
+
+  if (!data) {
+    throw new Error("no live catalogue");
+  }
+
   const mapped = data.games.flatMap((game) =>
     game.rewards.map((reward) =>
       mapReward(
@@ -297,9 +282,9 @@ const mapBadge = (badge: RawTwitchBadgeType): GlobalBadgeType => ({
 });
 
 export const fetchLiveBadges = async (): Promise<GlobalBadgeType[]> => {
-  const data = (await getJson("/api/twitch/badges")) as RawTwitchBadgesResponseType;
+  const data = (await readDemoCatalogue())?.badges as RawTwitchBadgesResponseType | undefined;
 
-  if (data.badges.length === 0) {
+  if (!data || data.badges.length === 0) {
     throw new Error("no live badge");
   }
 
