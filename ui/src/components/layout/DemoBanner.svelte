@@ -16,7 +16,7 @@
     simulateTwitchOutage,
   } from "../../lib/demo/demo-backend";
   import { DEMO_SPEED_MULTIPLIER } from "../../lib/demo/demo.constants";
-  import { wideLayout } from "../../lib/state/viewport.svelte";
+  import { reducedMotion, wideLayout } from "../../lib/state/viewport.svelte";
   import { overlay } from "../../lib/state/overlay.svelte";
   import { Button } from "$lib/components/ui/button";
   import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover";
@@ -35,6 +35,10 @@
   import { MENU_EDGE_GAP } from "../ui/menu.constants";
   import DemoTour from "./DemoTour.svelte";
 
+  const MARQUEE_PX_PER_SECOND = 40;
+  const MARQUEE_MIN_SECONDS = 8;
+  const MARQUEE_GAP_PX = 48;
+
   let tourOpen = $state(false);
   let simulateOpen = $state(false);
   let qrOpen = $state(false);
@@ -46,6 +50,45 @@
 
   const qrSvg = $derived(qrOpen ? renderSVG(location.href, { border: 1, ecc: "M" }) : "");
   const dropsAlertsMark = PARTNERS.find((partner) => partner.id === "drops")?.mark;
+
+  const sentence = $derived(t.demo_banner_text({ speed: DEMO_SPEED_MULTIPLIER }));
+
+  let measureEl = $state<HTMLSpanElement | null>(null);
+  let overflowing = $state(false);
+  let marqueeDuration = $state(MARQUEE_MIN_SECONDS);
+  let marqueePaused = $state(false);
+
+  // ! The sentence only scrolls once it no longer fits its column: a width this component alone
+  // knows, so it measures an invisible copy of itself rather than guessing from the viewport.
+  $effect(() => {
+    void sentence;
+
+    const element = measureEl;
+    const container = element?.parentElement;
+
+    if (!element || !container) {
+      return;
+    }
+
+    const measure = (): void => {
+      const textWidth = element.scrollWidth;
+
+      overflowing = textWidth > container.clientWidth + 1;
+      marqueeDuration = Math.max(
+        MARQUEE_MIN_SECONDS,
+        (textWidth + MARQUEE_GAP_PX) / MARQUEE_PX_PER_SECOND,
+      );
+    };
+
+    const observer = new ResizeObserver(measure);
+
+    observer.observe(container);
+    measure();
+
+    return () => observer.disconnect();
+  });
+
+  const showMarquee = $derived(overflowing && !reducedMotion.current);
 </script>
 
 <!-- A separate component tree (`main.ts` mounts it beside `App`, not inside it): its own
@@ -54,10 +97,10 @@
   <!-- Fixed height; `App.svelte` is not touched, `main.ts` reserves the space (`.demo-mode #app`).
   Three columns (`auto 1fr auto`): the site's own button on the left, the sentence centered in the
   middle, the demo's actions on the right. The sentence is the only item allowed to shrink
-  (`min-w-0 truncate`): on a narrow viewport or a long translation it loses characters to an
-  ellipsis first, so the buttons on either side (`shrink-0`) never move or overlap. Below `sm`
-  every button drops its label (kept for screen readers through `aria-label`) and shows only its
-  icon. -->
+  (`min-w-0`): once it no longer fits, it scrolls in a gentle loop instead of only truncating
+  (paused on hover/touch, and skipped for `prefers-reduced-motion: reduce`, which keeps the
+  ellipsis), so the buttons on either side (`shrink-0`) never move or overlap. Below `sm` every
+  button drops its label (kept for screen readers through `aria-label`) and shows only its icon. -->
   <div
     class="fixed inset-x-0 top-0 z-50 grid h-9 grid-cols-[auto_1fr_auto] items-center gap-2 bg-primary px-3 text-xs font-medium text-primary-foreground sm:gap-3"
   >
@@ -72,9 +115,36 @@
       <span class="max-sm:hidden">{DROPS_WEB_HOST}</span>
     </a>
 
-    <span class="min-w-0 truncate text-center">
-      {t.demo_banner_text({ speed: DEMO_SPEED_MULTIPLIER })}
-    </span>
+    <!-- svelte-ignore a11y_no_static_element_interactions: a hover/touch pause is a pointer-only
+    affordance; the sentence itself has no interactive semantics to carry a role. -->
+    <div
+      class="relative min-w-0 overflow-hidden"
+      onpointerenter={() => (marqueePaused = true)}
+      onpointerleave={() => (marqueePaused = false)}
+      onpointerdown={() => (marqueePaused = true)}
+      onpointerup={() => (marqueePaused = false)}
+      onpointercancel={() => (marqueePaused = false)}
+    >
+      <span
+        bind:this={measureEl}
+        class="marquee-ghost invisible absolute top-0 left-0 pointer-events-none whitespace-nowrap"
+        data-text={sentence}
+        aria-hidden="true"
+      ></span>
+
+      {#if showMarquee}
+        <div
+          class="marquee-track"
+          class:paused={marqueePaused}
+          style="--marquee-duration: {marqueeDuration}s"
+        >
+          <span class="marquee-item">{sentence}</span>
+          <span class="marquee-item marquee-ghost" data-text={sentence} aria-hidden="true"></span>
+        </div>
+      {:else}
+        <span class="block truncate text-center">{sentence}</span>
+      {/if}
+    </div>
 
     <div class="flex shrink-0 items-center gap-1 sm:gap-2">
       <Button
@@ -214,3 +284,36 @@
 </TooltipProvider>
 
 <DemoTour open={tourOpen} onclose={() => (tourOpen = false)} />
+
+<style>
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--marquee-duration, 12s) linear infinite;
+  }
+
+  .marquee-track.paused {
+    animation-play-state: paused;
+  }
+
+  .marquee-item {
+    flex-shrink: 0;
+    padding-right: 3rem;
+  }
+
+  /* ! Generated content, not a text node: a second, duplicate (or measuring) copy of the sentence
+  would otherwise match the same `getByText` locator as the real one. */
+  .marquee-ghost::before {
+    content: attr(data-text);
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

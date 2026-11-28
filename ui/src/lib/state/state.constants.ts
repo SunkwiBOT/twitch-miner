@@ -186,3 +186,7 @@ export const LOCK_WARNING_LEAD_MS = 60_000;
 
 // ! Tailwind's `md`: the sidebar and the phone drawer switch where the `max-md:` rules do.
 export const WIDE_LAYOUT_QUERY = "min-width: 48rem";
+
+// ! The banner's marquee stops moving under this; a `MediaQuery` keeps it live if the OS setting
+// changes mid-session, unlike reading `matchMedia(...).matches` once.
+export const REDUCED_MOTION_QUERY = "prefers-reduced-motion: reduce";
