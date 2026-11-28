@@ -29,6 +29,7 @@
   import { app, type SheetType } from "../../lib/state/app.svelte";
   import { run } from "../../lib/state/session";
   import { ticker } from "../../lib/state/ticker.svelte";
+  import { relativeTime } from "../../lib/time/time.utils";
   import { CampaignAction, URGENT_MS, URGENT_TONE } from "./catalogue.constants";
   import ActionButton from "../ui/ActionButton.svelte";
   import Badge from "../ui/Badge.svelte";
@@ -252,6 +253,41 @@
               {/snippet}
             </OverflowNames>
           {/if}
+          <div class="flex flex-col gap-1">
+            <span class="text-hint font-semibold text-muted-foreground">
+              {t.live_channels_title()}
+            </span>
+            {#if (view.live_channels ?? []).length > 0}
+              <OverflowNames
+                items={view.live_channels}
+                shown={NAMES_SHOWN}
+                title={t.live_channels_title()}
+                key={(channel) => channel.login}
+                words={(channel) => [channel.login, channel.display_name]}
+                class="gap-x-4 gap-y-2 text-hint"
+                itemClass="min-w-0"
+              >
+                {#snippet item(channel)}
+                  <ChannelLink
+                    login={channel.login}
+                    name={channel.display_name}
+                    avatar={channel.avatar_url}
+                  />
+                {/snippet}
+              </OverflowNames>
+              {#if view.live_channels_read_at}
+                <span class="text-hint text-muted-foreground">
+                  <RichText
+                    text={t.live_channels_updated({
+                      time: strong(relativeTime(view.live_channels_read_at, ticker.now)),
+                    })}
+                  />
+                </span>
+              {/if}
+            {:else}
+              <span class="text-hint text-muted-foreground">{t.live_channels_empty()}</span>
+            {/if}
+          </div>
           <div class="flex flex-wrap gap-2">
             {#if onDropsPage(view)}
               <ExternalButton

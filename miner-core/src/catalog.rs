@@ -109,6 +109,8 @@ pub fn parse_catalog(payload: &Value) -> Result<Catalog> {
                 }
 
                 if let Some(channels) = parse_campaign_channels(record) {
+                    campaign.live_channels = channels.channels.clone();
+                    campaign.live_channels_read_at = Some(channels.read_at);
                     live_channels.entry(campaign.id.clone()).or_insert(channels);
                 }
 

@@ -353,6 +353,11 @@ pub struct Campaign {
     #[serde(default)]
     pub allowed_channels: Vec<ChannelRef>,
     #[serde(default)]
+    pub live_channels: Vec<Channel>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub live_channels_read_at: Option<DateTime<Utc>>,
+    #[serde(default)]
     pub drops: Vec<TimedDrop>,
     #[serde(default)]
     pub in_inventory: bool,

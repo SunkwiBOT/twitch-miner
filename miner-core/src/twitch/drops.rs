@@ -286,6 +286,8 @@ pub fn parse_campaign(record: &Value, from_inventory: bool) -> Option<Campaign> 
         starts_at: parse_time(&record["startAt"])?,
         ends_at: parse_time(&record["endAt"])?,
         allowed_channels,
+        live_channels: Vec::new(),
+        live_channels_read_at: None,
         drops,
         in_inventory: from_inventory,
     };

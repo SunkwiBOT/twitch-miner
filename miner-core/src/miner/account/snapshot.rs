@@ -160,6 +160,9 @@ pub(super) fn progress_over(catalog: &Campaign, account: &Campaign) -> Option<Ca
         starts_at,
         ends_at,
         allowed_channels,
+        // ! Catalogue-only enrichment too: the catalogue's own copy is what gets shown.
+        live_channels: _,
+        live_channels_read_at: _,
         drops,
         in_inventory,
     } = account;

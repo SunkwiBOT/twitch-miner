@@ -221,6 +221,7 @@ export const fallbackCampaigns = (now: number): CampaignType[] => {
         demoChannel("demo-channel-1", "aurorastudio"),
         demoChannel("demo-channel-2", "driftqueen"),
       ],
+      live_channels: [],
       drops: [
         demoDrop("demo-drop-1", "Starter Glider Skin", 20, starts, ends),
         demoDrop("demo-drop-2", "Nebula Badge", 60, starts, ends),
@@ -240,6 +241,7 @@ export const fallbackCampaigns = (now: number): CampaignType[] => {
       starts_at: starts,
       ends_at: ends,
       allowed_channels: [demoChannel("demo-channel-3", "ironforgelive")],
+      live_channels: [],
       drops: [
         demoDrop("demo-drop-4", "Forge Hammer Charm", 30, starts, ends),
         demoDrop("demo-drop-5", "Siege Banner", 90, starts, ends),
@@ -268,6 +270,7 @@ export const fallbackBadges = (now: number): GlobalBadgeType[] => {
         game_name: "Aurora Drift",
         channels: [],
         channel_count: 0,
+        live_channels: [],
         campaign_id: "demo-campaign-aurora",
         campaign_name: "Aurora Drift Launch Drops",
         categories: [],
@@ -288,6 +291,7 @@ export const fallbackBadges = (now: number): GlobalBadgeType[] => {
         game_name: "Ember & Iron",
         channels: [],
         channel_count: 0,
+        live_channels: [],
         campaign_id: "demo-campaign-ember",
         campaign_name: "Ember & Iron Siege Pass",
         categories: [],

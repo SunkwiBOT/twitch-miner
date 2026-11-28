@@ -2,6 +2,7 @@
 import type { CampaignKind } from "./CampaignKind";
 import type { CampaignStatus } from "./CampaignStatus";
 import type { ChannelRefType } from "./ChannelRefType";
+import type { ChannelType } from "./ChannelType";
 import type { GameType } from "./GameType";
 import type { TimedDropType } from "./TimedDropType";
 
@@ -20,6 +21,8 @@ export type CampaignType = {
   starts_at: string;
   ends_at: string;
   allowed_channels: Array<ChannelRefType>;
+  live_channels: Array<ChannelType>;
+  live_channels_read_at?: string;
   drops: Array<TimedDropType>;
   in_inventory: boolean;
 };

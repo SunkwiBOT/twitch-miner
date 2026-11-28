@@ -8,6 +8,7 @@ import type { CampaignType } from "../bindings/CampaignType";
 import { CampaignKind } from "../bindings/CampaignKind";
 import { CampaignStatus } from "../bindings/CampaignStatus";
 import type { ChannelRefType } from "../bindings/ChannelRefType";
+import type { ChannelType } from "../bindings/ChannelType";
 import type { GlobalBadgeType } from "../bindings/GlobalBadgeType";
 import type { TimedDropType } from "../bindings/TimedDropType";
 
@@ -55,9 +56,15 @@ type RawTimeBasedDropType = {
 type RawChannelRefType = { id: string; name: string; displayName?: string | null };
 
 // The game's channels currently live and drops-enabled right now (distinct from `allow.channels`,
-// the drop's own eligibility whitelist, usually empty for a sitewide campaign): used only to show
-// a plausible real streamer on the demo's own mining account, never written into `CampaignType`.
-type RawLiveChannelType = { id: string; login: string; displayName: string };
+// the drop's own eligibility whitelist, usually empty for a sitewide campaign): mapped both into
+// `CampaignType.live_channels` for display and, separately, to pick a plausible real streamer for
+// the demo's own mining account.
+type RawLiveChannelType = {
+  id: string;
+  login: string;
+  displayName: string;
+  profileImageUrl?: string | null;
+};
 
 type RawDropRewardType = {
   id: string;
@@ -70,6 +77,7 @@ type RawDropRewardType = {
   allow: { isEnabled: boolean; channels?: RawChannelRefType[] };
   timeBasedDrops: RawTimeBasedDropType[];
   liveChannels?: RawLiveChannelType[];
+  liveChannelsReadAt?: string | null;
 };
 
 type RawGameCampaignType = {
@@ -100,6 +108,8 @@ type RawTwitchBadgeRequirementType = {
   categories?: RawTwitchBadgeCategoryType[];
   collection?: { chestSize: number | null; completeAll: boolean } | null;
   evolvesFrom?: { setId: string; versionId: string } | null;
+  liveChannels?: RawLiveChannelType[];
+  liveChannelsReadAt?: string | null;
 };
 
 type RawTwitchBadgeType = {
@@ -166,6 +176,15 @@ const mapLiveChannel = (channel: RawLiveChannelType): ChannelRefType => ({
   display_name: channel.displayName,
 });
 
+const mapLiveChannelFull = (channel: RawLiveChannelType): ChannelType => ({
+  id: channel.id,
+  login: channel.login,
+  display_name: channel.displayName,
+  avatar_url: channel.profileImageUrl ?? undefined,
+  live: true,
+  drops_enabled: true,
+});
+
 const mapReward = (
   reward: RawDropRewardType,
   game: { id: string; name: string; boxArtUrl: string },
@@ -188,6 +207,8 @@ const mapReward = (
       starts_at: reward.startAt,
       ends_at: reward.endAt,
       allowed_channels: channels.map(mapChannel),
+      live_channels: (reward.liveChannels ?? []).map(mapLiveChannelFull),
+      live_channels_read_at: reward.liveChannelsReadAt ?? undefined,
       drops: reward.timeBasedDrops.map(mapDrop),
       in_inventory: false,
     },
@@ -246,6 +267,8 @@ const mapBadge = (badge: RawTwitchBadgeType): GlobalBadgeType => ({
         game_name: badge.requirement.gameName,
         channels: badge.requirement.channels,
         channel_count: badge.requirement.channelCount,
+        live_channels: (badge.requirement.liveChannels ?? []).map(mapLiveChannelFull),
+        live_channels_read_at: badge.requirement.liveChannelsReadAt ?? undefined,
         starts_at: badge.requirement.startAt ?? undefined,
         ends_at: badge.requirement.endAt ?? undefined,
         campaign_id: badge.requirement.campaignId ?? undefined,

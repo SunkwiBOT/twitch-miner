@@ -33,7 +33,7 @@
   import { app, type SheetType } from "../../lib/state/app.svelte";
   import { ticker } from "../../lib/state/ticker.svelte";
   import { strong } from "../../lib/text.utils";
-  import { formatDate } from "../../lib/time/time.utils";
+  import { formatDate, relativeTime } from "../../lib/time/time.utils";
   import AccountProgressList from "../catalogue/AccountProgressList.svelte";
   import CampaignActions from "../catalogue/CampaignActions.svelte";
   import { CampaignAction } from "../catalogue/catalogue.constants";
@@ -401,6 +401,45 @@
               />
             {/snippet}
           </OverflowNames>
+        </section>
+      {/if}
+
+      {#if requirement}
+        <section class="flex flex-col gap-2">
+          {@render section(
+            t.live_channels_title(),
+            (requirement.live_channels ?? []).length || null,
+          )}
+          {#if (requirement.live_channels ?? []).length > 0}
+            <OverflowNames
+              items={requirement.live_channels}
+              shown={NAMES_SHOWN}
+              title={t.live_channels_title()}
+              key={(channel) => channel.login}
+              words={(channel) => [channel.login, channel.display_name]}
+              class="gap-x-4 gap-y-2 text-hint"
+              itemClass="min-w-0"
+            >
+              {#snippet item(channel)}
+                <ChannelLink
+                  login={channel.login}
+                  name={channel.display_name}
+                  avatar={channel.avatar_url}
+                />
+              {/snippet}
+            </OverflowNames>
+            {#if requirement.live_channels_read_at}
+              <span class="text-hint text-muted-foreground">
+                <RichText
+                  text={t.live_channels_updated({
+                    time: strong(relativeTime(requirement.live_channels_read_at, ticker.now)),
+                  })}
+                />
+              </span>
+            {/if}
+          {:else}
+            <span class="text-hint text-muted-foreground">{t.live_channels_empty()}</span>
+          {/if}
         </section>
       {/if}
 

@@ -8,7 +8,7 @@ use ts_rs::TS;
 
 use crate::api::InstallKind;
 use crate::domain::{
-    BadgeRef, Benefit, BenefitKind, Campaign, CampaignKind, Evolution, Game, Repeat,
+    BadgeRef, Benefit, BenefitKind, Campaign, CampaignKind, Channel, Evolution, Game, Repeat,
 };
 use crate::drops_api::{parse_campaign_channels, CampaignChannels};
 use crate::error::{Error, ErrorCode, Result};
@@ -45,6 +45,11 @@ pub struct BadgeRequirement {
     pub channels: Vec<String>,
     #[serde(default)]
     pub channel_count: u32,
+    #[serde(default)]
+    pub live_channels: Vec<Channel>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub live_channels_read_at: Option<DateTime<Utc>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub starts_at: Option<DateTime<Utc>>,
@@ -227,6 +232,7 @@ fn parse_requirement(record: &Value) -> Option<BadgeRequirement> {
         _ => return None,
     };
     let collection = &record["collection"];
+    let live = parse_campaign_channels(record);
 
     Some(BadgeRequirement {
         source,
@@ -239,6 +245,8 @@ fn parse_requirement(record: &Value) -> Option<BadgeRequirement> {
             .filter_map(|c| c.as_str().map(str::to_owned))
             .collect(),
         channel_count: count(&record["channelCount"]),
+        live_channels: live.as_ref().map_or_else(Vec::new, |l| l.channels.clone()),
+        live_channels_read_at: live.map(|l| l.read_at),
         starts_at: parse_time(&record["startAt"]),
         ends_at: parse_time(&record["endAt"]),
         campaign_id: text(&record["campaignId"]),

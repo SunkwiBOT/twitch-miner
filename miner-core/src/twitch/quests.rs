@@ -332,6 +332,8 @@ impl Quest {
             starts_at: self.starts_at,
             ends_at: self.ends_at,
             allowed_channels: Vec::new(),
+            live_channels: Vec::new(),
+            live_channels_read_at: None,
             drops,
             in_inventory: self
                 .groups
