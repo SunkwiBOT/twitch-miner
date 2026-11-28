@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Dùng thử bản demo</a></h3>
+
 <p align="center">
   <strong>Đào Twitch Drops, huy hiệu và điểm kênh Twitch trên bao nhiêu tài khoản tùy bạn, không cần trình duyệt và không cần mở tab Twitch nào.</strong>
 </p>

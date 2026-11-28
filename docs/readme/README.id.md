@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Coba demo</a></h3>
+
 <p align="center">
   <strong>Menambang Twitch Drops, lencana, dan poin channel di sebanyak apa pun akun yang Anda mau, tanpa browser dan tanpa tab Twitch yang terbuka.</strong>
 </p>

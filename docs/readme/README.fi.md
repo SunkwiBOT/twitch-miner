@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Kokeile demoa</a></h3>
+
 <p align="center">
   <strong>Louhii Twitch Dropseja, merkkejä ja kanavapisteitä niin monella tilillä kuin haluat, ilman selainta ja ilman avointa Twitch-välilehteä.</strong>
 </p>

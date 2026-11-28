@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Demoyu dene</a></h3>
+
 <p align="center">
   <strong>Twitch Drops, rozet ve kanal puanlarını istediğiniz kadar hesapta, tarayıcı ve açık bir Twitch sekmesi olmadan kazar.</strong>
 </p>

@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Experimenta a demo</a></h3>
+
 <p align="center">
   <strong>Minera Drops, emblemas e pontos de canal da Twitch em quantas contas quiser, sem navegador nem separador da Twitch aberto.</strong>
 </p>

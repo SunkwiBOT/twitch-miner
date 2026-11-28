@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">デモを試す</a></h3>
+
 <p align="center">
   <strong>Twitch の Drops、バッジ、チャンネルポイントを、好きなだけのアカウントで、ブラウザも Twitch のタブも開かずにマイニングします。</strong>
 </p>

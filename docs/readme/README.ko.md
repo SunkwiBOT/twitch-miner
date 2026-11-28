@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">데모 체험하기</a></h3>
+
 <p align="center">
   <strong>Twitch Drops, 배지, 채널 포인트를 원하는 만큼의 계정으로 브라우저도, 열어 둔 Twitch 탭도 없이 마이닝해요.</strong>
 </p>

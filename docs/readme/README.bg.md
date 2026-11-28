@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Изпробвайте демото</a></h3>
+
 <p align="center">
   <strong>Копае Twitch Drops, значки и точки на канала с колкото акаунта искате, без браузър и без отворен раздел с Twitch.</strong>
 </p>

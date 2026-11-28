@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">ลองใช้เดโม</a></h3>
+
 <p align="center">
   <strong>ขุด Twitch Drops ตรา และพอยต์ช่องได้กี่บัญชีก็ได้ตามต้องการ โดยไม่ต้องใช้เบราว์เซอร์และไม่ต้องเปิดแท็บ Twitch</strong>
 </p>

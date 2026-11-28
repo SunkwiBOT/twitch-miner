@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">试用演示</a></h3>
+
 <p align="center">
   <strong>挖取 Twitch Drops、徽章和频道点数，想用多少账号都行，无需浏览器，也无需打开 Twitch 标签页。</strong>
 </p>

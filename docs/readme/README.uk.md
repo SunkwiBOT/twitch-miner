@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Спробувати демо</a></h3>
+
 <p align="center">
   <strong>Майнить Twitch Drops, значки й бали каналу на стількох облікових записах, скільки захочете — без браузера й без відкритої вкладки Twitch.</strong>
 </p>

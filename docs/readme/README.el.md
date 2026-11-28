@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Δοκιμάστε το demo</a></h3>
+
 <p align="center">
   <strong>Εξορύσσει Twitch Drops, σήματα και πόντους καναλιού σε όσους λογαριασμούς θέλετε, χωρίς browser και χωρίς ανοιχτή καρτέλα του Twitch.</strong>
 </p>

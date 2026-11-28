@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Prøv demoen</a></h3>
+
 <p align="center">
   <strong>Miner Twitch Drops, merker og kanalpoeng på så mange kontoer du vil, uten nettleser og uten noen åpen Twitch-fane.</strong>
 </p>

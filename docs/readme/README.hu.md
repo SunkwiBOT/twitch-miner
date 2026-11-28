@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Próbáld ki a demót</a></h3>
+
 <p align="center">
   <strong>Twitch Drops-ot, jelvényeket és csatornapontokat bányászik annyi fiókon, amennyit csak akarsz, böngésző és nyitott Twitch-lap nélkül.</strong>
 </p>
