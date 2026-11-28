@@ -55,7 +55,9 @@ import { Mode } from "../bindings/Mode";
 import { PointsReason } from "../bindings/PointsReason";
 import { Strategy } from "../bindings/Strategy";
 import { ProxyScheme } from "../bindings/ProxyScheme";
+import { QueueBlock } from "../bindings/QueueBlock";
 import type { QueueItemType } from "../bindings/QueueItemType";
+import { QueueReason } from "../bindings/QueueReason";
 import type { RequestEntryType } from "../bindings/RequestEntryType";
 import { RequestKind } from "../bindings/RequestKind";
 import { RequestOutcome } from "../bindings/RequestOutcome";
@@ -157,6 +159,10 @@ let eventSeq = 1;
 let catalogCampaigns: CampaignType[] = fallbackCampaigns(now());
 let liveChannelsByCampaignId = new Map<string, ChannelRefType[]>();
 let badgesList: BadgesResponseType["badges"] = fallbackBadges(now());
+// ! Each account's priority categories and mining order are seeded once, the first time the live
+// catalogue reads (`loadLiveData`): past that, a visitor's own edits in the Catalogue dialog stay
+// put, never overwritten by the next periodic refresh.
+let liveAccountsSeeded = false;
 let catalogMeta: CatalogViewType = {
   read_at: iso(now()),
   updated_at: iso(now()),
@@ -267,17 +273,42 @@ type DemoAccountOptionsType = {
   journalRich?: boolean;
 };
 
+// ! One game can carry several campaigns (two Drops reward tiers, a points drop and a sitewide
+// one…): a game already picked never shows twice in "Priority categories" (a `SortableList`
+// keyed by game id, which a duplicate crashes).
+const topPriorityGames = (
+  campaigns: readonly CampaignType[],
+): { id: string; name: string; box_art_url: string | undefined }[] => {
+  const seen = new Set<string>();
+  const games: { id: string; name: string; box_art_url: string | undefined }[] = [];
+
+  for (const campaign of campaigns) {
+    if (seen.has(campaign.game.id)) {
+      continue;
+    }
+
+    seen.add(campaign.game.id);
+    games.push({
+      id: campaign.game.id,
+      name: campaign.game.name,
+      box_art_url: campaign.game.box_art_url,
+    });
+
+    if (games.length === 2) {
+      break;
+    }
+  }
+
+  return games;
+};
+
 const newAccount = (
   status: AccountStatus,
   options: DemoAccountOptionsType = {},
 ): DemoAccountType => {
   const login_ = nextLogin();
   const pointsLogins = options.pointsLogins ?? [];
-  const priorityGames = catalogCampaigns.slice(0, 2).map((campaign) => ({
-    id: campaign.game.id,
-    name: campaign.game.name,
-    box_art_url: campaign.game.box_art_url,
-  }));
+  const priorityGames = topPriorityGames(catalogCampaigns);
 
   return {
     id: `demo-${login_}`,
@@ -549,6 +580,51 @@ const firstUnclaimedDrop = (
   return null;
 };
 
+const campaignRemainingMinutes = (account: DemoAccountType, campaign: CampaignType): number =>
+  campaign.drops.reduce((sum, drop) => {
+    const state = progressFor(account, drop.id);
+
+    return state.claimed ? sum : sum + Math.max(0, drop.required_minutes - state.minutes);
+  }, 0);
+
+// ! The account's own queue (`account.queue` on the snapshot, never left `[]`): every live
+// campaign, the one this account is actually mining first (same pick as `dropSlot`, so the
+// "Mining order" panel and the home page always agree), the rest queued behind it. A sitewide
+// campaign with no live channel right now blocks on `NO_LIVE_CHANNEL`; any other queued one
+// blocks on `ONE_CAMPAIGN_AT_A_TIME`, Twitch's own real limit (the account overview already
+// states it): no fictional game ever stays on an account's queue once the live catalogue read.
+const queueFor = (account: DemoAccountType): QueueItemType[] => {
+  if (!account.mining || catalogCampaigns.length === 0) {
+    return [];
+  }
+
+  const mining = firstUnclaimedDrop(account)?.campaign ?? null;
+  const priorityIds = new Set(account.settings.drops.priority_games.map((game) => game.id));
+
+  const ordered = mining
+    ? [mining, ...catalogCampaigns.filter((campaign) => campaign.id !== mining.id)]
+    : catalogCampaigns;
+
+  return ordered.map((campaign): QueueItemType => {
+    const noLiveChannel = campaign.sitewide && campaign.live_channels.length === 0;
+
+    return {
+      campaign_id: campaign.id,
+      reason: priorityIds.has(campaign.game.id) ? QueueReason.PRIORITY : QueueReason.ORDERED,
+      live_channels: campaign.live_channels.length,
+      remaining_minutes: campaignRemainingMinutes(account, campaign),
+      ends_at: campaign.ends_at,
+      linked: null,
+      blocked:
+        campaign.id === mining?.id
+          ? undefined
+          : noLiveChannel
+            ? QueueBlock.NO_LIVE_CHANNEL
+            : QueueBlock.ONE_CAMPAIGN_AT_A_TIME,
+    };
+  });
+};
+
 const dropSlot = (account: DemoAccountType): SlotViewType | null => {
   if (!account.mining || !account.wantsDrop) {
     return null;
@@ -680,7 +756,7 @@ const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => 
   status: account.status,
   problem: account.problem,
   slots: slotsFor(account),
-  queue: [] satisfies QueueItemType[],
+  queue: queueFor(account),
   streamers: streamersFor(account),
   progress: buildAccountProgress(account),
   stats: account.stats,
@@ -903,6 +979,19 @@ const loadLiveData = async (): Promise<void> => {
     catalogCampaigns = live.campaigns;
     liveChannelsByCampaignId = live.liveChannelsByCampaignId;
     badgesList = badges;
+
+    if (!liveAccountsSeeded) {
+      liveAccountsSeeded = true;
+
+      const priorityGames = topPriorityGames(catalogCampaigns);
+
+      for (const account of accounts) {
+        account.settings.drops.priority_games = priorityGames;
+        // ! Drops the fictional order the account was built with: `queueFor` (the account's own
+        // live queue) now supplies the natural order, `miningOrder()` falls back to it untouched.
+        account.settings.drops.campaign_order = [];
+      }
+    }
   } catch {
     // Network unavailable, unexpected shape, or no live campaign/badge right now: keep the
     // fictional fallback already loaded, never an error banner in the demo.
