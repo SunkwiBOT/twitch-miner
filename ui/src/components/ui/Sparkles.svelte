@@ -2,6 +2,7 @@
   // ! The host, this layer's parent, must be `relative`.
   import { cn } from "$lib/utils";
   import { MouseButton } from "../../lib/state/state.constants";
+  import { activity, onActivityChange } from "../../lib/state/activity.svelte";
   import {
     MAX_SPARKLES,
     SPARKLE_BURST_COUNT,
@@ -53,7 +54,7 @@
       }, SPARKLE_LIFETIME_MS + SPARKLE_REMOVAL_MARGIN_MS);
     };
 
-    const canPlay = (): boolean => visible && !document.hidden;
+    const canPlay = (): boolean => visible && activity.isActive;
     const disabled = (): boolean => host.matches(':disabled, [aria-disabled="true"]');
 
     const stop = (): void => {
@@ -124,13 +125,6 @@
         burst();
       }
     };
-    const onVisibilityChange = (): void => {
-      if (document.hidden) {
-        stop();
-      } else {
-        schedule();
-      }
-    };
 
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? false;
@@ -147,7 +141,13 @@
     host.addEventListener("pointerleave", onPointerLeave);
     host.addEventListener("pointerdown", onPointerDown);
     host.addEventListener("click", onClick);
-    document.addEventListener("visibilitychange", onVisibilityChange);
+    const unsubscribeActivity = onActivityChange((isActive) => {
+      if (isActive) {
+        schedule();
+      } else {
+        stop();
+      }
+    });
 
     return () => {
       observer.disconnect();
@@ -155,7 +155,7 @@
       host.removeEventListener("pointerleave", onPointerLeave);
       host.removeEventListener("pointerdown", onPointerDown);
       host.removeEventListener("click", onClick);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
+      unsubscribeActivity();
 
       for (const timer of timers) {
         window.clearTimeout(timer);

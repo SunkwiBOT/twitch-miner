@@ -399,7 +399,6 @@
   "error_unknown_account": "Neznámý účet",
   "error_invalid_proxy": "Tato adresa proxy není platná.",
   "error_unknown": "Něco se pokazilo: {errorCode}",
-  "time_now": "právě teď",
   "time_minutes_ago": "před {minutesCount} min",
   "time_hours_ago": "před {hoursCount} h",
   "time_days_ago": "před {daysCount} d",

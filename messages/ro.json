@@ -400,7 +400,6 @@
   "error_unknown_account": "Cont necunoscut",
   "error_invalid_proxy": "Această adresă de proxy nu este validă.",
   "error_unknown": "Ceva n-a mers bine: {errorCode}",
-  "time_now": "chiar acum",
   "time_minutes_ago": "acum {minutesCount} min",
   "time_hours_ago": "acum {hoursCount} h",
   "time_days_ago": "acum {daysCount} z",

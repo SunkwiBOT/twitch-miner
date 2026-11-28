@@ -337,7 +337,6 @@
   "error_unknown_account": "未知帳號",
   "error_invalid_proxy": "此 proxy 位址無效。",
   "error_unknown": "發生錯誤：{errorCode}",
-  "time_now": "剛剛",
   "time_minutes_ago": "{minutesCount} 分鐘前",
   "time_hours_ago": "{hoursCount} 小時前",
   "time_days_ago": "{daysCount} 天前",

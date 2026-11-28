@@ -377,7 +377,6 @@
   "error_unknown_account": "Tuntematon tili",
   "error_invalid_proxy": "Tämä proxy-osoite ei ole kelvollinen.",
   "error_unknown": "Jokin meni pieleen: {errorCode}",
-  "time_now": "juuri nyt",
   "time_minutes_ago": "{minutesCount} min sitten",
   "time_hours_ago": "{hoursCount} t sitten",
   "time_days_ago": "{daysCount} pv sitten",

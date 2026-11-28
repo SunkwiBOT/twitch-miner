@@ -390,7 +390,6 @@
   "error_unknown_account": "Onbekend account",
   "error_invalid_proxy": "Dit proxyadres is niet geldig.",
   "error_unknown": "Er is iets misgegaan: {errorCode}",
-  "time_now": "zojuist",
   "time_minutes_ago": "{minutesCount} min geleden",
   "time_hours_ago": "{hoursCount} u geleden",
   "time_days_ago": "{daysCount} d geleden",

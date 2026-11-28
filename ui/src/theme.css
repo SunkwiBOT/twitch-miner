@@ -295,6 +295,13 @@
   animation-play-state: paused;
 }
 
+/* ! The window lost focus or went to the background (`activity.svelte.ts`): every CSS animation
+   and transition freezes in place instead of spending cycles nobody is watching. */
+:root[data-activity-idle] * {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
 /* ! A value in a sentence (`VALUE_CLASSES`) stands two weight steps above the nearest weight set
    around it: semibold in plain text, bold in a medium label, extra-bold in a semibold title. */
 :root,

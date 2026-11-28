@@ -335,7 +335,6 @@
   "error_unknown_account": "Tài khoản không xác định",
   "error_invalid_proxy": "Địa chỉ proxy này không hợp lệ.",
   "error_unknown": "Đã xảy ra lỗi: {errorCode}",
-  "time_now": "vừa xong",
   "time_minutes_ago": "{minutesCount} phút trước",
   "time_hours_ago": "{hoursCount} giờ trước",
   "time_days_ago": "{daysCount} ngày trước",

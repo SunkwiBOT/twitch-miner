@@ -335,7 +335,6 @@
   "error_unknown_account": "不明なアカウント",
   "error_invalid_proxy": "この proxy アドレスは無効です。",
   "error_unknown": "問題が発生しました：{errorCode}",
-  "time_now": "たった今",
   "time_minutes_ago": "{minutesCount} 分前",
   "time_hours_ago": "{hoursCount} 時間前",
   "time_days_ago": "{daysCount} 日前",

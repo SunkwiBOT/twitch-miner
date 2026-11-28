@@ -390,7 +390,6 @@
   "error_unknown_account": "Άγνωστος λογαριασμός",
   "error_invalid_proxy": "Αυτή η διεύθυνση proxy δεν είναι έγκυρη.",
   "error_unknown": "Κάτι πήγε στραβά: {errorCode}",
-  "time_now": "μόλις τώρα",
   "time_minutes_ago": "πριν {minutesCount} λεπ.",
   "time_hours_ago": "πριν {hoursCount} ώ.",
   "time_days_ago": "πριν {daysCount} ημ.",

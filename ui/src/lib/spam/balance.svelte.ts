@@ -1,16 +1,16 @@
 import type { SpamBalanceType } from "../bindings/SpamBalanceType";
+import { activity } from "../state/activity.svelte";
 import { sessionEndedBy } from "../state/session";
 import { BalanceTracking, SPAM_POLL_FAILURES_SHOWN, SPAM_POLL_MS } from "./spam.constants";
-
-const watched = (): boolean => document.hasFocus() && document.visibilityState === "visible";
 
 export class BalanceTracker {
   current = $state<SpamBalanceType | null>(null);
 
   #failures = $state(0);
-  #focused = $state(watched());
+  #focused = $state(activity.isActive);
   #reading = false;
   #loads = 0;
+  #polled = false;
   #fetch: () => Promise<SpamBalanceType>;
 
   readonly tracking = $derived.by((): BalanceTracking => {
@@ -27,19 +27,25 @@ export class BalanceTracker {
     this.#fetch = fetch;
 
     $effect(() => {
-      const sync = (): void => {
-        this.#focused = watched();
-      };
+      this.#focused = activity.isActive;
+    });
 
-      window.addEventListener("focus", sync);
-      window.addEventListener("blur", sync);
-      document.addEventListener("visibilitychange", sync);
+    $effect(() => {
+      if (!this.#focused || !polling()) {
+        return;
+      }
 
-      return () => {
-        window.removeEventListener("focus", sync);
-        window.removeEventListener("blur", sync);
-        document.removeEventListener("visibilitychange", sync);
-      };
+      // ! Not on the very first run: a later return to the foreground reads a fresh balance
+      // immediately instead of waiting out the rest of the poll interval.
+      if (this.#polled) {
+        void this.read();
+      }
+
+      this.#polled = true;
+
+      const timer = setInterval(() => void this.read(), SPAM_POLL_MS);
+
+      return () => clearInterval(timer);
     });
 
     $effect(() => {

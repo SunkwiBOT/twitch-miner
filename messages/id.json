@@ -335,7 +335,6 @@
   "error_unknown_account": "Akun tidak dikenal",
   "error_invalid_proxy": "Alamat proxy ini tidak valid.",
   "error_unknown": "Terjadi kesalahan: {errorCode}",
-  "time_now": "baru saja",
   "time_minutes_ago": "{minutesCount} mnt lalu",
   "time_hours_ago": "{hoursCount} jam lalu",
   "time_days_ago": "{daysCount} hari lalu",

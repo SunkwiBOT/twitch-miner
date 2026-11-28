@@ -2,6 +2,7 @@ import { untrack } from "svelte";
 
 import { describeError } from "../errors/errors.utils";
 import { t } from "../i18n/i18n.svelte";
+import { activity, scaledInterval } from "../state/activity.svelte";
 import { ToastKind } from "../state/state.constants";
 import { toast } from "../state/toasts";
 import type { FeedSourceType } from "./feed.types";
@@ -24,6 +25,7 @@ export class PagedFeed<QueryType, ItemType, CursorType> {
   #restarts = 0;
   #refreshing: number | null = null;
   #again = false;
+  #polled = false;
 
   constructor(source: FeedSourceType<QueryType, ItemType, CursorType>) {
     this.#source = source;
@@ -35,7 +37,18 @@ export class PagedFeed<QueryType, ItemType, CursorType> {
     $effect(() => {
       void serialized;
       void this.show(untrack(query));
-      const timer = setInterval(() => void this.refresh(), everyMs);
+    });
+
+    $effect(() => {
+      // ! Not on the very first run (the `show()` above already covers the initial load): only a
+      // later return to the foreground refreshes immediately.
+      if (activity.isActive && this.#polled) {
+        void untrack(() => this.refresh());
+      }
+
+      this.#polled = true;
+
+      const timer = setInterval(() => void this.refresh(), scaledInterval(everyMs));
 
       return () => clearInterval(timer);
     });

@@ -390,7 +390,6 @@
   "error_unknown_account": "Непознат акаунт",
   "error_invalid_proxy": "Този адрес на прокси не е валиден.",
   "error_unknown": "Нещо се обърка: {errorCode}",
-  "time_now": "току-що",
   "time_minutes_ago": "преди {minutesCount} мин",
   "time_hours_ago": "преди {hoursCount} ч",
   "time_days_ago": "преди {daysCount} д",

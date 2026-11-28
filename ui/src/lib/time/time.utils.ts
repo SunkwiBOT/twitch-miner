@@ -1,7 +1,7 @@
 import { ClockFormat } from "../bindings/ClockFormat";
 import { DateFormat } from "../bindings/DateFormat";
 import { locale, t } from "../i18n/i18n.svelte";
-import { DAY_MS, HOUR_MS, MINUTE_MS } from "./time.constants";
+import { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS } from "./time.constants";
 import { timePreferences } from "./time.svelte";
 
 type PartsType = { year: string; month: string; day: string };
@@ -167,6 +167,24 @@ export const formatZoneOffset = (zone: string, now: number): string => {
 
 export const listTimeZones = (): string[] => Intl.supportedValuesOf("timeZone");
 
+// ! Narrow: the compact "1s ago", "12s ago" shape the owner wants, in every locale with no
+// hand-written strings; minutes, hours and days keep their own existing translated strings below.
+const secondsFormatters = new Map<string, Intl.RelativeTimeFormat>();
+
+const secondsFormatter = (loc: string): Intl.RelativeTimeFormat => {
+  const cached = secondsFormatters.get(loc);
+
+  if (cached) {
+    return cached;
+  }
+
+  const formatter = new Intl.RelativeTimeFormat(loc, { numeric: "always", style: "narrow" });
+
+  secondsFormatters.set(loc, formatter);
+
+  return formatter;
+};
+
 export const relativeTime = (iso: string | undefined, now: number): string => {
   if (!iso) {
     return "";
@@ -174,13 +192,14 @@ export const relativeTime = (iso: string | undefined, now: number): string => {
 
   const diff = new Date(iso).getTime() - now;
   const abs = Math.abs(diff);
+
+  if (abs < MINUTE_MS) {
+    return secondsFormatter(locale.current).format(Math.round(diff / SECOND_MS), "second");
+  }
+
   const minutes = Math.round(abs / MINUTE_MS);
   const hours = Math.round(abs / HOUR_MS);
   const days = Math.round(abs / DAY_MS);
-
-  if (minutes < 1) {
-    return t.time_now();
-  }
 
   if (diff < 0) {
     if (minutes < 60) {

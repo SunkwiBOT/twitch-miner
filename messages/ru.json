@@ -418,7 +418,6 @@
   "error_unknown_account": "Неизвестный аккаунт",
   "error_invalid_proxy": "Этот адрес прокси недействителен.",
   "error_unknown": "Что-то пошло не так: {errorCode}",
-  "time_now": "только что",
   "time_minutes_ago": "{minutesCount} мин назад",
   "time_hours_ago": "{hoursCount} ч назад",
   "time_days_ago": "{daysCount} дн назад",

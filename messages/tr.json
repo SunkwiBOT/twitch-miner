@@ -337,7 +337,6 @@
   "error_unknown_account": "Bilinmeyen hesap",
   "error_invalid_proxy": "Bu proxy adresi geçerli değil.",
   "error_unknown": "Bir şeyler ters gitti: {errorCode}",
-  "time_now": "az önce",
   "time_minutes_ago": "{minutesCount} dk önce",
   "time_hours_ago": "{hoursCount} sa önce",
   "time_days_ago": "{daysCount} gün önce",

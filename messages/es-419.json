@@ -390,7 +390,6 @@
   "error_unknown_account": "Cuenta desconocida",
   "error_invalid_proxy": "Esta dirección de proxy no es válida.",
   "error_unknown": "Algo salió mal: {errorCode}",
-  "time_now": "justo ahora",
   "time_minutes_ago": "hace {minutesCount} min",
   "time_hours_ago": "hace {hoursCount} h",
   "time_days_ago": "hace {daysCount} d",

@@ -395,7 +395,6 @@
   "error_unknown_account": "Unknown account",
   "error_invalid_proxy": "This proxy address is not valid.",
   "error_unknown": "Something went wrong: {errorCode}",
-  "time_now": "just now",
   "time_minutes_ago": "{minutesCount} min ago",
   "time_hours_ago": "{hoursCount} h ago",
   "time_days_ago": "{daysCount} d ago",

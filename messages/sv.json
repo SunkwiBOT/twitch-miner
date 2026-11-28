@@ -390,7 +390,6 @@
   "error_unknown_account": "Okänt konto",
   "error_invalid_proxy": "Den här proxyadressen är inte giltig.",
   "error_unknown": "Något gick fel: {errorCode}",
-  "time_now": "nyss",
   "time_minutes_ago": "{minutesCount} min sedan",
   "time_hours_ago": "{hoursCount} h sedan",
   "time_days_ago": "{daysCount} d sedan",

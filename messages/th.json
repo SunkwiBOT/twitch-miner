@@ -335,7 +335,6 @@
   "error_unknown_account": "ไม่รู้จักบัญชี",
   "error_invalid_proxy": "ที่อยู่ proxy นี้ไม่ถูกต้อง",
   "error_unknown": "เกิดข้อผิดพลาด: {errorCode}",
-  "time_now": "เมื่อสักครู่",
   "time_minutes_ago": "{minutesCount} นาทีที่แล้ว",
   "time_hours_ago": "{hoursCount} ชม. ที่แล้ว",
   "time_days_ago": "{daysCount} วันที่แล้ว",

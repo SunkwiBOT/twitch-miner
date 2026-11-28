@@ -418,7 +418,6 @@
   "error_unknown_account": "Невідомий обліковий запис",
   "error_invalid_proxy": "Ця адреса проксі недійсна.",
   "error_unknown": "Щось пішло не так: {errorCode}",
-  "time_now": "щойно",
   "time_minutes_ago": "{minutesCount} хв тому",
   "time_hours_ago": "{hoursCount} год тому",
   "time_days_ago": "{daysCount} дн тому",

@@ -390,7 +390,6 @@
   "error_unknown_account": "Ukjent konto",
   "error_invalid_proxy": "Denne proxyadressen er ikke gyldig.",
   "error_unknown": "Noe gikk galt: {errorCode}",
-  "time_now": "akkurat nå",
   "time_minutes_ago": "for {minutesCount} min siden",
   "time_hours_ago": "for {hoursCount} t siden",
   "time_days_ago": "for {daysCount} d siden",

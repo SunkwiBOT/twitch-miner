@@ -390,7 +390,6 @@
   "error_unknown_account": "Account sconosciuto",
   "error_invalid_proxy": "Questo indirizzo proxy non è valido.",
   "error_unknown": "Qualcosa è andato storto: {errorCode}",
-  "time_now": "adesso",
   "time_minutes_ago": "{minutesCount} min fa",
   "time_hours_ago": "{hoursCount} h fa",
   "time_days_ago": "{daysCount} g fa",
