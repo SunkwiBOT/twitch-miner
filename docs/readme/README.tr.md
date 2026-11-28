@@ -23,6 +23,7 @@
 
 <p align="center">
   <a href="#download"><strong>İndir</strong></a> •
+  <a href="https://dropsalerts.com/twitch-miner/demo">Demoyu dene</a> •
   <a href="#docker">Docker</a> •
   <a href="https://dropsalerts.com">Drops Alerts</a> •
   <a href="https://twitch.sunkwi.com">Twitch Alerts 🔔</a> •

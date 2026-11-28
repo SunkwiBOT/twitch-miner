@@ -23,6 +23,7 @@
 
 <p align="center">
   <a href="#download"><strong>下载</strong></a> •
+  <a href="https://dropsalerts.com/twitch-miner/demo">试用演示</a> •
   <a href="#docker">Docker</a> •
   <a href="https://dropsalerts.com">Drops Alerts</a> •
   <a href="https://twitch.sunkwi.com">Twitch Alerts 🔔</a> •
