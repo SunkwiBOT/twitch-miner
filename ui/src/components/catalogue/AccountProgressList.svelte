@@ -76,7 +76,7 @@
     <SearchNoResult shown={shown.length === 0} {query} />
   {/if}
   <ul
-    class="flex max-h-96 flex-col divide-y overflow-y-auto overscroll-contain rounded-lg border"
+    class="flex max-h-96 flex-col divide-y overflow-y-auto rounded-lg border"
     hidden={shown.length === 0}
     data-account-progress-list
   >
