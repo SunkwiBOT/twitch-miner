@@ -26,7 +26,7 @@ describe("relativeTime", () => {
 
     expect(relativeTime(isoAfter(-1_000), NOW)).toBe("1s ago");
     expect(relativeTime(isoAfter(-12_000), NOW)).toBe("12s ago");
-    expect(relativeTime(isoAfter(-500), NOW)).toBe("0s ago");
+    expect(relativeTime(isoAfter(-400), NOW)).toBe("0s ago");
   });
 
   it("formats a future timestamp in seconds", () => {
@@ -45,10 +45,11 @@ describe("relativeTime", () => {
     expect(relativeTime(isoAfter(125_000), NOW)).toBe("in 2 min");
   });
 
-  it("counts seconds for every resolved locale (French shown), minutes stay the French string", () => {
+  it("counts seconds for every resolved locale (French shown), translated and signed naturally", () => {
     locale.current = Language.FR;
 
-    expect(relativeTime(isoAfter(-3_000), NOW)).toBe("-3 s");
+    expect(relativeTime(isoAfter(-3_000), NOW)).toBe("il y a 3 s");
+    expect(relativeTime(isoAfter(5_000), NOW)).toBe("dans 5 s");
     expect(relativeTime(isoAfter(-125_000), NOW)).toBe("il y a 2 min");
   });
 });

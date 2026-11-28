@@ -167,24 +167,6 @@ export const formatZoneOffset = (zone: string, now: number): string => {
 
 export const listTimeZones = (): string[] => Intl.supportedValuesOf("timeZone");
 
-// ! Narrow: the compact "1s ago", "12s ago" shape the owner wants, in every locale with no
-// hand-written strings; minutes, hours and days keep their own existing translated strings below.
-const secondsFormatters = new Map<string, Intl.RelativeTimeFormat>();
-
-const secondsFormatter = (loc: string): Intl.RelativeTimeFormat => {
-  const cached = secondsFormatters.get(loc);
-
-  if (cached) {
-    return cached;
-  }
-
-  const formatter = new Intl.RelativeTimeFormat(loc, { numeric: "always", style: "narrow" });
-
-  secondsFormatters.set(loc, formatter);
-
-  return formatter;
-};
-
 export const relativeTime = (iso: string | undefined, now: number): string => {
   if (!iso) {
     return "";
@@ -192,16 +174,16 @@ export const relativeTime = (iso: string | undefined, now: number): string => {
 
   const diff = new Date(iso).getTime() - now;
   const abs = Math.abs(diff);
-
-  if (abs < MINUTE_MS) {
-    return secondsFormatter(locale.current).format(Math.round(diff / SECOND_MS), "second");
-  }
-
+  const seconds = Math.round(abs / SECOND_MS);
   const minutes = Math.round(abs / MINUTE_MS);
   const hours = Math.round(abs / HOUR_MS);
   const days = Math.round(abs / DAY_MS);
 
   if (diff < 0) {
+    if (seconds < 60) {
+      return t.time_seconds_ago({ secondsCount: seconds });
+    }
+
     if (minutes < 60) {
       return t.time_minutes_ago({ minutesCount: minutes });
     }
@@ -209,6 +191,10 @@ export const relativeTime = (iso: string | undefined, now: number): string => {
     return hours < 48
       ? t.time_hours_ago({ hoursCount: hours })
       : t.time_days_ago({ daysCount: days });
+  }
+
+  if (seconds < 60) {
+    return t.time_in_seconds({ secondsCount: seconds });
   }
 
   if (minutes < 60) {
