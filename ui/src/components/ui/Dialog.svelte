@@ -143,7 +143,9 @@
       <div
         class={cn(
           // ! One column no wider than the dialog: a long unbroken line would widen the track past the edge.
-          "grid min-h-0 grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto px-5 pt-1",
+          // ! A reserved gutter: content below (a reward grid's columns) never shifts between a sheet
+          // that needs to scroll and one that does not.
+          "grid min-h-0 grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto px-5 pt-1 [scrollbar-gutter:stable]",
           footer ? "pb-4" : "pb-5",
         )}
         onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
