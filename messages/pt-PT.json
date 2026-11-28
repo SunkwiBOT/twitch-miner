@@ -1854,5 +1854,7 @@
         "countPlural=*": "{streamerCount} streamers importados para a lista de {account}"
       }
     }
-  ]
+  ],
+  "demo_banner_text": "Demonstração — nada aqui é uma conta real, tudo é reposto ao atualizar a página.",
+  "demo_banner_download": "Transferir"
 }

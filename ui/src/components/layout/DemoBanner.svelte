@@ -1,17 +1,15 @@
 <script lang="ts">
+  import { t } from "../../lib/i18n/i18n.svelte";
   import { IconName } from "../../lib/icons.constants";
   import { LATEST_RELEASE_URL, REPO_URL } from "../../lib/partners.constants";
   import Icon from "../ui/Icon.svelte";
 </script>
 
-<!--
-  Demo-only, English: a single public artifact for an open-source audience, never localized like
-  the rest of the UI. Fixed height; `App.svelte` is not touched, `main.ts` reserves the space.
--->
+<!-- Fixed height; `App.svelte` is not touched, `main.ts` reserves the space (`.demo-mode #app`). -->
 <div
   class="fixed inset-x-0 top-0 z-50 flex h-9 items-center justify-center gap-4 bg-primary px-3 text-xs font-medium text-primary-foreground"
 >
-  <span>Demo — nothing here is a real account, everything resets on reload.</span>
+  <span>{t.demo_banner_text()}</span>
   <a
     class="inline-flex items-center gap-1 underline underline-offset-2"
     href={REPO_URL}
@@ -28,6 +26,6 @@
     target="_blank"
   >
     <Icon name={IconName.IMPORT} size={14} />
-    Download
+    {t.demo_banner_download()}
   </a>
 </div>

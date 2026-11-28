@@ -472,6 +472,10 @@ export const exportCsvToFile = async (
 };
 
 export const checkForUpdate = async (): Promise<AvailableUpdateType | null> => {
+  if (DEMO_MODE) {
+    return null;
+  }
+
   if (isTauri()) {
     return invoke(TauriCommand.CHECK_FOR_UPDATE);
   }
@@ -561,6 +565,10 @@ export const fetchAuthStatus = async (): Promise<AuthStatusType> => {
 };
 
 export const signIn = async (password: string): Promise<void> => {
+  if (DEMO_MODE) {
+    return;
+  }
+
   await http<null>(RoutesApi.AUTH, {
     method: HttpMethod.POST,
     data: { password } satisfies DashboardLoginRequestType,
@@ -568,9 +576,13 @@ export const signIn = async (password: string): Promise<void> => {
 };
 
 export const signOut = async (): Promise<void> => {
-  await http<null>(RoutesApi.AUTH, { method: HttpMethod.DELETE });
+  if (!DEMO_MODE) {
+    await http<null>(RoutesApi.AUTH, { method: HttpMethod.DELETE });
+  }
 };
 
 export const reportActivity = async (): Promise<void> => {
-  await http<null>(RoutesApi.ACTIVITY, { method: HttpMethod.POST });
+  if (!DEMO_MODE) {
+    await http<null>(RoutesApi.ACTIVITY, { method: HttpMethod.POST });
+  }
 };

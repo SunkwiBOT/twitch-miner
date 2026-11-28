@@ -390,7 +390,7 @@ const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => 
 });
 
 const buildSnapshot = (): SnapshotType => ({
-  version: "0.0.0-demo",
+  version: `${__APP_VERSION__} · demo`,
   install_kind: InstallKind.BINARY,
   star_prompt: starPrompt,
   accounts: accounts.map(buildAccountSnapshot),

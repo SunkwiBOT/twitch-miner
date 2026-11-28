@@ -1854,5 +1854,7 @@
         "countPlural=*": "{streamerCount} streamer importati nella lista di {account}"
       }
     }
-  ]
+  ],
+  "demo_banner_text": "Demo — qui non c'è nessun account reale, tutto si reimposta al ricaricamento.",
+  "demo_banner_download": "Scarica"
 }

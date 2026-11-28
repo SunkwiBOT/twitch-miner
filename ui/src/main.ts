@@ -46,14 +46,16 @@ if (
 
 const target = document.getElementById("app");
 
-if (DEMO_MODE) {
-  document.documentElement.classList.add("demo-mode");
-  mount(DemoBanner, { target: document.body, anchor: target ?? undefined });
-}
-
 if (target) {
   prepareLanguage()
     .then(() => {
+      // ! After `prepareLanguage()`, not before: the banner's text goes through `t.*()` too, and
+      // the language chunk is not loaded yet at the top of this module.
+      if (DEMO_MODE) {
+        document.documentElement.classList.add("demo-mode");
+        mount(DemoBanner, { target: document.body, anchor: target });
+      }
+
       mount(App, { target });
 
       return start();

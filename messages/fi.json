@@ -1802,5 +1802,7 @@
         "countPlural=*": "{streamerCount} striimaajaa tuotu tilin {account} listalle"
       }
     }
-  ]
+  ],
+  "demo_banner_text": "Demo — mikään täällä ei ole oikea tili, kaikki nollautuu sivua ladattaessa uudelleen.",
+  "demo_banner_download": "Lataa"
 }

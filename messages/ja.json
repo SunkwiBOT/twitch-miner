@@ -1361,5 +1361,7 @@
   "change_copied_drops_detail": "{sourceAccount} のドロップ設定を {account} にコピーしました",
   "change_copied_points_detail": "{sourceAccount} のポイント設定を {account} にコピーしました",
   "change_streamers_edited_detail": "{account} のリストで配信者 {streamerCount} 人を編集しました",
-  "change_streamers_imported_detail": "{account} のリストに配信者 {streamerCount} 人をインポートしました"
+  "change_streamers_imported_detail": "{account} のリストに配信者 {streamerCount} 人をインポートしました",
+  "demo_banner_text": "デモ — ここにあるものはすべて架空のアカウントで、再読み込みするとリセットされます。",
+  "demo_banner_download": "ダウンロード"
 }

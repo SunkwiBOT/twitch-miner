@@ -1916,5 +1916,7 @@
         "countPlural=*": "Importováno {streamerCount} streamerů do seznamu účtu {account}"
       }
     }
-  ]
+  ],
+  "demo_banner_text": "Demo — nic tady není skutečný účet, vše se po obnovení stránky resetuje.",
+  "demo_banner_download": "Stáhnout"
 }

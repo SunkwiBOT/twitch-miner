@@ -1361,5 +1361,7 @@
   "change_copied_drops_detail": "คัดลอกการตั้งค่า Drops ของ {sourceAccount} ไปยัง {account} แล้ว",
   "change_copied_points_detail": "คัดลอกการตั้งค่าแต้มของ {sourceAccount} ไปยัง {account} แล้ว",
   "change_streamers_edited_detail": "แก้ไขสตรีมเมอร์ {streamerCount} รายในรายการของ {account} แล้ว",
-  "change_streamers_imported_detail": "นำเข้าสตรีมเมอร์ {streamerCount} รายในรายการของ {account} แล้ว"
+  "change_streamers_imported_detail": "นำเข้าสตรีมเมอร์ {streamerCount} รายในรายการของ {account} แล้ว",
+  "demo_banner_text": "เดโม — ไม่มีบัญชีใดที่นี่เป็นของจริง ทุกอย่างจะรีเซ็ตเมื่อโหลดหน้าใหม่",
+  "demo_banner_download": "ดาวน์โหลด"
 }

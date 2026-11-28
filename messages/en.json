@@ -1854,5 +1854,7 @@
         "countPlural=*": "{streamerCount} streamers imported into {account}'s list"
       }
     }
-  ]
+  ],
+  "demo_banner_text": "Demo — nothing here is a real account, everything resets on reload.",
+  "demo_banner_download": "Download"
 }

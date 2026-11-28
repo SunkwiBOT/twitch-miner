@@ -1361,5 +1361,7 @@
   "change_copied_drops_detail": "Pengaturan Drops {sourceAccount} disalin ke {account}",
   "change_copied_points_detail": "Pengaturan poin {sourceAccount} disalin ke {account}",
   "change_streamers_edited_detail": "{streamerCount} streamer diedit dalam daftar {account}",
-  "change_streamers_imported_detail": "{streamerCount} streamer diimpor ke daftar {account}"
+  "change_streamers_imported_detail": "{streamerCount} streamer diimpor ke daftar {account}",
+  "demo_banner_text": "Demo — tidak ada akun asli di sini, semuanya akan direset saat memuat ulang.",
+  "demo_banner_download": "Unduh"
 }

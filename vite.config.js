@@ -2,10 +2,13 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const devHost = process.env.TAURI_DEV_HOST;
+const APP_VERSION = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+).version;
 
 const offlineTexts = () => ({
   name: "offline-texts",
@@ -32,11 +35,36 @@ const offlineTexts = () => ({
   },
 });
 
+// ! `manifest.webmanifest` is a static `public/` file, copied as-is: its own absolute paths
+// (`icons[].src`, `start_url`, `scope`, `id`) need the base path too, fixed up after the copy.
+const fixManifestBase = (base) => ({
+  name: "fix-manifest-base",
+  apply: "build",
+  closeBundle() {
+    if (base === "/") {
+      return;
+    }
+
+    const path = fileURLToPath(new URL("./ui/dist/manifest.webmanifest", import.meta.url));
+    const manifest = JSON.parse(readFileSync(path, "utf8"));
+    const withBase = (value) => (value.startsWith("/") ? `${base}${value.slice(1)}` : value);
+
+    manifest.id = withBase(manifest.id);
+    manifest.start_url = withBase(manifest.start_url);
+    manifest.scope = withBase(manifest.scope);
+    manifest.icons = manifest.icons.map((icon) => ({ ...icon, src: withBase(icon.src) }));
+    writeFileSync(path, JSON.stringify(manifest));
+  },
+});
+
 export default defineConfig(({ mode }) => ({
   root: "ui",
   // ! `npm run build:demo` only (`vite build --mode demo`, `ui/.env.demo`): the public demo is
   // served by drops-web under this sub-path; every other mode keeps the app at the domain root.
   base: mode === "demo" ? "/twitch-miner/demo/" : "/",
+  define: {
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
+  },
   plugins: [
     paraglideVitePlugin({
       project: fileURLToPath(new URL("./project.inlang", import.meta.url)),
@@ -48,6 +76,7 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
     svelte(),
     offlineTexts(),
+    fixManifestBase(mode === "demo" ? "/twitch-miner/demo/" : "/"),
   ],
   resolve: {
     alias: {

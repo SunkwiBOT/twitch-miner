@@ -1732,5 +1732,7 @@
         "countPlural=*": "{streamerCount} streamrar importerade till listan för {account}"
       }
     }
-  ]
+  ],
+  "demo_banner_text": "Demo — inget här är ett riktigt konto, allt återställs vid omladdning.",
+  "demo_banner_download": "Ladda ner"
 }

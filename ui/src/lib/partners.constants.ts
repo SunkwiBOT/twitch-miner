@@ -1,4 +1,5 @@
 import { TwitchPage } from "./bindings/TwitchPage";
+import { publicAsset } from "./public-asset.utils";
 
 export const DROPS_API_NAME = "Drops Alerts";
 
@@ -8,19 +9,19 @@ export const PARTNERS: readonly PartnerType[] = [
   {
     id: "drops",
     url: "https://dropsalerts.com",
-    mark: "/partners/drops-alerts.svg",
+    mark: publicAsset("/partners/drops-alerts.svg"),
     name: DROPS_API_NAME,
   },
   {
     id: "twitch",
     url: "https://twitch.sunkwi.com",
-    mark: "/partners/twitch-alerts.svg",
+    mark: publicAsset("/partners/twitch-alerts.svg"),
     name: "Twitch Alerts 🔔",
   },
   {
     id: "kick",
     url: "https://kick.sunkwi.com",
-    mark: "/partners/kick-alerts.svg",
+    mark: publicAsset("/partners/kick-alerts.svg"),
     name: "Kick Alerts 🔔",
   },
 ];
@@ -28,8 +29,8 @@ export const PARTNERS: readonly PartnerType[] = [
 export const ROTATION_MS = 30_000;
 export const ROTATION_FADE_MS = 350;
 export const REPO_URL = "https://github.com/SunkwiBOT/twitch-miner";
-export const APP_ICON_URL = "/app-icon.png";
-export const APP_LOGO_URL = "/app-mark.svg";
+export const APP_ICON_URL = publicAsset("/app-icon.png");
+export const APP_LOGO_URL = publicAsset("/app-mark.svg");
 export const ISSUES_URL = `${REPO_URL}/issues/new`;
 export const LATEST_RELEASE_URL = `${REPO_URL}/releases/latest`;
 export const DISCORD_URL = "https://discord.gg/support-bots-891685895781113886";

@@ -1854,5 +1854,7 @@
         "countPlural=*": "{streamerCount} streamers geïmporteerd in de lijst van {account}"
       }
     }
-  ]
+  ],
+  "demo_banner_text": "Demo — niets hier is een echt account, alles wordt gereset bij het herladen.",
+  "demo_banner_download": "Downloaden"
 }

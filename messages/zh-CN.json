@@ -1361,5 +1361,7 @@
   "change_copied_drops_detail": "{sourceAccount} 的掉宝设置已复制到 {account}",
   "change_copied_points_detail": "{sourceAccount} 的积分设置已复制到 {account}",
   "change_streamers_edited_detail": "已编辑 {account} 列表中的 {streamerCount} 位主播",
-  "change_streamers_imported_detail": "已向 {account} 的列表导入 {streamerCount} 位主播"
+  "change_streamers_imported_detail": "已向 {account} 的列表导入 {streamerCount} 位主播",
+  "demo_banner_text": "演示 — 这里没有真实账号，刷新后一切都会重置。",
+  "demo_banner_download": "下载"
 }

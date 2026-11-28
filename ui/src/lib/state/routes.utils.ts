@@ -2,16 +2,37 @@ import { ACCOUNT_PAGES, ACCOUNT_PATH, Page, PAGE_PATHS } from "./state.constants
 
 export type RouteType = { page: Page; login: string | null };
 
-export const routePath = (page: Page, login: string | null): string => {
-  if (!ACCOUNT_PAGES.has(page)) {
-    return PAGE_PATHS[page];
+// ! `import.meta.env.BASE_URL` is `/` for the normal app and Tauri, `/twitch-miner/demo/` for the
+// public demo (`vite.config.js`): every address the router writes or reads carries it, so a
+// reload or a deep link lands back on the same page instead of a 404 outside the demo's own path.
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const withBase = (path: string): string =>
+  BASE_PATH ? (path === "/" ? BASE_PATH : `${BASE_PATH}${path}`) : path;
+
+const withoutBase = (pathname: string): string => {
+  if (!BASE_PATH) {
+    return pathname;
   }
 
-  return `${ACCOUNT_PATH}/${encodeURIComponent(login ?? "")}${PAGE_PATHS[page]}`;
+  if (pathname === BASE_PATH) {
+    return "/";
+  }
+
+  return pathname.startsWith(`${BASE_PATH}/`) ? pathname.slice(BASE_PATH.length) : pathname;
+};
+
+export const routePath = (page: Page, login: string | null): string => {
+  if (!ACCOUNT_PAGES.has(page)) {
+    return withBase(PAGE_PATHS[page]);
+  }
+
+  return withBase(`${ACCOUNT_PATH}/${encodeURIComponent(login ?? "")}${PAGE_PATHS[page]}`);
 };
 
 export const parseRoute = (path: string): RouteType | null => {
-  const clean = path.length > 1 ? path.replace(/\/+$/, "") : path;
+  const withoutPrefix = withoutBase(path);
+  const clean = withoutPrefix.length > 1 ? withoutPrefix.replace(/\/+$/, "") : withoutPrefix;
   const prefix = `${ACCOUNT_PATH}/`;
 
   if (!clean.startsWith(prefix)) {
@@ -27,7 +48,7 @@ export const parseRoute = (path: string): RouteType | null => {
 
   try {
     login = decodeURIComponent(encoded).toLowerCase();
-  } catch (e: any) {
+  } catch {
     return null;
   }
 

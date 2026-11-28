@@ -1703,5 +1703,7 @@
         "countPlural=*": "{streamerCount} streamere importeret til listen for {account}"
       }
     }
-  ]
+  ],
+  "demo_banner_text": "Demo — intet her er en rigtig konto, alt nulstilles ved genindlæsning.",
+  "demo_banner_download": "Download"
 }

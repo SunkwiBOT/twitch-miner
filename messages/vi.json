@@ -1361,5 +1361,7 @@
   "change_copied_drops_detail": "Cài đặt Drops của {sourceAccount} đã được sao chép sang {account}",
   "change_copied_points_detail": "Cài đặt điểm của {sourceAccount} đã được sao chép sang {account}",
   "change_streamers_edited_detail": "Đã sửa {streamerCount} streamer trong danh sách của {account}",
-  "change_streamers_imported_detail": "Đã nhập {streamerCount} streamer vào danh sách của {account}"
+  "change_streamers_imported_detail": "Đã nhập {streamerCount} streamer vào danh sách của {account}",
+  "demo_banner_text": "Bản demo — không có tài khoản nào ở đây là thật, mọi thứ sẽ được đặt lại khi tải lại trang.",
+  "demo_banner_download": "Tải xuống"
 }

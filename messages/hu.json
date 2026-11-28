@@ -1388,5 +1388,7 @@
   "change_copied_drops_detail": "{sourceAccount} Drops-beállításai átmásolva ide: {account}",
   "change_copied_points_detail": "{sourceAccount} pontbeállításai átmásolva ide: {account}",
   "change_streamers_edited_detail": "{streamerCount} streamer szerkesztve {account} listáján",
-  "change_streamers_imported_detail": "{streamerCount} streamer importálva {account} listájára"
+  "change_streamers_imported_detail": "{streamerCount} streamer importálva {account} listájára",
+  "demo_banner_text": "Demó — itt semmi sem valódi fiók, minden visszaáll az oldal újratöltésekor.",
+  "demo_banner_download": "Letöltés"
 }

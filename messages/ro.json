@@ -1876,5 +1876,7 @@
         "countPlural=*": "{streamerCount} de streameri importați în lista contului {account}"
       }
     }
-  ]
+  ],
+  "demo_banner_text": "Demo — nimic de aici nu este un cont real, totul se resetează la reîncărcare.",
+  "demo_banner_download": "Descarcă"
 }

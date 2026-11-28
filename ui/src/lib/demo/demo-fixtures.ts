@@ -1,5 +1,6 @@
 // Fictional sample data for the public demo (`npm run build:demo`): no real login, token or id.
 // Shapes follow the generated bindings; `demo-backend.ts` ticks the numbers at runtime.
+import { APP_ICON_URL } from "../partners.constants";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import type { AccountSettingsType } from "../bindings/AccountSettingsType";
 import { BadgeSource } from "../bindings/BadgeSource";
@@ -129,8 +130,9 @@ export const defaultGlobalSettings = (): GlobalSettingsType => ({
     discord: { enabled: false, webhook_url: "" },
     telegram: { enabled: false, bot_token: "", chat_id: "" },
     webhook: { enabled: false, url: "", authorization: "" },
-    system: true,
-    system_update: true,
+    // ! Neither makes sense in a demo: no real OS notifications, no real version to check for.
+    system: false,
+    system_update: false,
     events: {
       drop_claimed: true,
       drop_progress: false,
@@ -212,7 +214,7 @@ export const fallbackCampaigns = (now: number): CampaignType[] => {
       categories: [auroraGame],
       sitewide: false,
       status: CampaignStatus.ACTIVE,
-      image_url: "/app-icon.png",
+      image_url: APP_ICON_URL,
       starts_at: starts,
       ends_at: ends,
       allowed_channels: [
@@ -234,7 +236,7 @@ export const fallbackCampaigns = (now: number): CampaignType[] => {
       categories: [emberGame],
       sitewide: false,
       status: CampaignStatus.ACTIVE,
-      image_url: "/app-icon.png",
+      image_url: APP_ICON_URL,
       starts_at: starts,
       ends_at: ends,
       allowed_channels: [demoChannel("demo-channel-3", "ironforgelive")],
@@ -256,7 +258,7 @@ export const fallbackBadges = (now: number): GlobalBadgeType[] => {
       version_id: "1",
       title: "Aurora Drift Fan",
       description: "Awarded for watching Aurora Drift during its launch week.",
-      image_url: "/app-icon.png",
+      image_url: APP_ICON_URL,
       first_seen_at: seen,
       requirement: {
         source: BadgeSource.DROPS,
@@ -276,7 +278,7 @@ export const fallbackBadges = (now: number): GlobalBadgeType[] => {
       version_id: "1",
       title: "Siege Veteran",
       description: "Awarded for watching Ember & Iron's siege event.",
-      image_url: "/app-icon.png",
+      image_url: APP_ICON_URL,
       first_seen_at: seen,
       requirement: {
         source: BadgeSource.DROPS,

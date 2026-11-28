@@ -1752,5 +1752,7 @@
         "countPlural=*": "Zaimportowano {streamerCount} streamerów na listę konta {account}"
       }
     }
-  ]
+  ],
+  "demo_banner_text": "Demo — nic tutaj nie jest prawdziwym kontem, wszystko resetuje się po odświeżeniu.",
+  "demo_banner_download": "Pobierz"
 }
