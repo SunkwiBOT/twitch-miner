@@ -1920,7 +1920,31 @@
       }
     }
   ],
-  "demo_banner_text": "Demo · ×5 rychlost · nic tady není skutečný účet, vše se po obnovení stránky resetuje.",
+  "demo_banner_text": "Demo · ×{speed} rychlost · nic tady není skutečný účet, vše se po obnovení stránky resetuje.",
   "demo_banner_download": "Stáhnout",
-  "login_demo_note": "Demo: tento kód je smyšlený — nikam ho nezadávejte. Za pár sekund se potvrdí sám."
+  "login_demo_note": "Demo: tento kód je smyšlený — nikam ho nezadávejte. Za pár sekund se potvrdí sám.",
+  "demo_tour_button": "Projít prohlídkou",
+  "demo_tour_step_of": "Krok {step} z {total}",
+  "demo_tour_skip": "Přeskočit",
+  "demo_tour_back": "Zpět",
+  "demo_tour_next": "Další",
+  "demo_tour_done": "Hotovo",
+  "demo_tour_step_account_title": "Účet, který těží",
+  "demo_tour_step_account_text": "Twitch Miner si Drops vyzvedává sám, bez otevřené karty prohlížeče.",
+  "demo_tour_step_order_title": "Pořadí těžby",
+  "demo_tour_step_order_text": "Vyberte, které kategorie a kampaně mají přednost.",
+  "demo_tour_step_badges_title": "Odznaky",
+  "demo_tour_step_badges_text": "Chatové odznaky Twitche a způsob, jak každý z nich získat.",
+  "demo_tour_step_stats_title": "Statistiky",
+  "demo_tour_step_stats_text": "Body, Drops a doba sledování za poslední dny.",
+  "demo_tour_step_catalogue_title": "Katalog",
+  "demo_tour_step_catalogue_text": "Všechny právě probíhající kampaně Drops.",
+  "demo_tour_step_settings_title": "Nastavení",
+  "demo_tour_step_settings_text": "Jazyk, rozvrh, oznámení a vlastní zámek aplikace.",
+  "demo_simulate_button": "Simulovat…",
+  "demo_simulate_drop": "Drop skončí",
+  "demo_simulate_stream": "Začíná stream",
+  "demo_simulate_outage": "Twitch spadne",
+  "demo_qr_button": "Otevřít na mobilu",
+  "demo_qr_title": "Naskenujte a otevřete demo na mobilu"
 }

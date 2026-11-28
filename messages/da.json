@@ -1707,7 +1707,31 @@
       }
     }
   ],
-  "demo_banner_text": "Demo · ×5 hastighed · intet her er en rigtig konto, alt nulstilles ved genindlæsning.",
+  "demo_banner_text": "Demo · ×{speed} hastighed · intet her er en rigtig konto, alt nulstilles ved genindlæsning.",
   "demo_banner_download": "Download",
-  "login_demo_note": "Demo: denne kode er fiktiv — der er intet at indtaste nogen steder. Den bekræfter sig selv om et par sekunder."
+  "login_demo_note": "Demo: denne kode er fiktiv — der er intet at indtaste nogen steder. Den bekræfter sig selv om et par sekunder.",
+  "demo_tour_button": "Tag rundvisningen",
+  "demo_tour_step_of": "Trin {step} af {total}",
+  "demo_tour_skip": "Spring over",
+  "demo_tour_back": "Tilbage",
+  "demo_tour_next": "Næste",
+  "demo_tour_done": "Færdig",
+  "demo_tour_step_account_title": "En konto, der miner",
+  "demo_tour_step_account_text": "Twitch Miner henter Drops helt af sig selv, uden en eneste åben browserfane.",
+  "demo_tour_step_order_title": "Minerækkefølgen",
+  "demo_tour_step_order_text": "Vælg hvilke kategorier og kampagner der kommer først.",
+  "demo_tour_step_badges_title": "Badges",
+  "demo_tour_step_badges_text": "Twitchs chat-badges, og hvordan man optjener hver af dem.",
+  "demo_tour_step_stats_title": "Statistik",
+  "demo_tour_step_stats_text": "Point, Drops og sete minutter de seneste dage.",
+  "demo_tour_step_catalogue_title": "Kataloget",
+  "demo_tour_step_catalogue_text": "Alle Drops-kampagner, der kører lige nu.",
+  "demo_tour_step_settings_title": "Indstillinger",
+  "demo_tour_step_settings_text": "Sprog, tidsplan, notifikationer og appens egen lås.",
+  "demo_simulate_button": "Simuler…",
+  "demo_simulate_drop": "En Drop bliver færdig",
+  "demo_simulate_stream": "En stream starter",
+  "demo_simulate_outage": "Twitch går ned",
+  "demo_qr_button": "Åbn på min telefon",
+  "demo_qr_title": "Scan for at åbne demoen på din telefon"
 }

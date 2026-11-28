@@ -1736,7 +1736,31 @@
       }
     }
   ],
-  "demo_banner_text": "Demo · ×5 hastighet · inget här är ett riktigt konto, allt återställs vid omladdning.",
+  "demo_banner_text": "Demo · ×{speed} hastighet · inget här är ett riktigt konto, allt återställs vid omladdning.",
   "demo_banner_download": "Ladda ner",
-  "login_demo_note": "Demo: den här koden är fiktiv — det finns inget att skriva in någonstans. Den bekräftas av sig själv om några sekunder."
+  "login_demo_note": "Demo: den här koden är fiktiv — det finns inget att skriva in någonstans. Den bekräftas av sig själv om några sekunder.",
+  "demo_tour_button": "Gör rundturen",
+  "demo_tour_step_of": "Steg {step} av {total}",
+  "demo_tour_skip": "Hoppa över",
+  "demo_tour_back": "Tillbaka",
+  "demo_tour_next": "Nästa",
+  "demo_tour_done": "Klart",
+  "demo_tour_step_account_title": "Ett konto som gräver",
+  "demo_tour_step_account_text": "Twitch Miner hämtar Drops helt på egen hand, utan någon öppen webbläsarflik.",
+  "demo_tour_step_order_title": "Grävordningen",
+  "demo_tour_step_order_text": "Välj vilka kategorier och kampanjer som kommer först.",
+  "demo_tour_step_badges_title": "Märken",
+  "demo_tour_step_badges_text": "Twitchs chattmärken, och hur man får vart och ett av dem.",
+  "demo_tour_step_stats_title": "Statistik",
+  "demo_tour_step_stats_text": "Poäng, Drops och visningstid de senaste dagarna.",
+  "demo_tour_step_catalogue_title": "Katalogen",
+  "demo_tour_step_catalogue_text": "Alla Drops-kampanjer som pågår just nu.",
+  "demo_tour_step_settings_title": "Inställningar",
+  "demo_tour_step_settings_text": "Språk, schema, aviseringar och appens egna lås.",
+  "demo_simulate_button": "Simulera…",
+  "demo_simulate_drop": "En Drop blir klar",
+  "demo_simulate_stream": "En sändning startar",
+  "demo_simulate_outage": "Twitch går ner",
+  "demo_qr_button": "Öppna på min telefon",
+  "demo_qr_title": "Skanna för att öppna demot på din telefon"
 }

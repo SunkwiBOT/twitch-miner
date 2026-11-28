@@ -1858,7 +1858,31 @@
       }
     }
   ],
-  "demo_banner_text": "Demonstração · velocidade ×5 · nada aqui é uma conta real, tudo é reiniciado ao recarregar a página.",
+  "demo_banner_text": "Demonstração · velocidade ×{speed} · nada aqui é uma conta real, tudo é reiniciado ao recarregar a página.",
   "demo_banner_download": "Baixar",
-  "login_demo_note": "Demonstração: este código é fictício — não há nada para digitar em lugar nenhum. Ele se confirma sozinho em alguns segundos."
+  "login_demo_note": "Demonstração: este código é fictício — não há nada para digitar em lugar nenhum. Ele se confirma sozinho em alguns segundos.",
+  "demo_tour_button": "Fazer o tour",
+  "demo_tour_step_of": "Passo {step} de {total}",
+  "demo_tour_skip": "Pular",
+  "demo_tour_back": "Voltar",
+  "demo_tour_next": "Avançar",
+  "demo_tour_done": "Concluído",
+  "demo_tour_step_account_title": "Uma conta minerando",
+  "demo_tour_step_account_text": "O Twitch Miner reivindica os Drops sozinho, sem nenhuma aba do navegador aberta.",
+  "demo_tour_step_order_title": "A ordem de mineração",
+  "demo_tour_step_order_text": "Escolha quais categorias e campanhas vêm primeiro.",
+  "demo_tour_step_badges_title": "Emblemas",
+  "demo_tour_step_badges_text": "Os emblemas de chat da Twitch, e como conseguir cada um.",
+  "demo_tour_step_stats_title": "Estatísticas",
+  "demo_tour_step_stats_text": "Pontos, Drops e tempo assistido nos últimos dias.",
+  "demo_tour_step_catalogue_title": "O catálogo",
+  "demo_tour_step_catalogue_text": "Todas as campanhas de Drops em andamento agora.",
+  "demo_tour_step_settings_title": "Configurações",
+  "demo_tour_step_settings_text": "Idioma, agenda, notificações e o próprio bloqueio do aplicativo.",
+  "demo_simulate_button": "Simular…",
+  "demo_simulate_drop": "Um Drop termina",
+  "demo_simulate_stream": "Uma live começa",
+  "demo_simulate_outage": "A Twitch cai",
+  "demo_qr_button": "Abrir no meu celular",
+  "demo_qr_title": "Escaneie para abrir a demonstração no seu celular"
 }

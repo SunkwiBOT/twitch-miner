@@ -1802,7 +1802,31 @@
       }
     }
   ],
-  "demo_banner_text": "Демо · скорость ×5 · здесь нет ни одного настоящего аккаунта, при обновлении страницы всё сбрасывается.",
+  "demo_banner_text": "Демо · скорость ×{speed} · здесь нет ни одного настоящего аккаунта, при обновлении страницы всё сбрасывается.",
   "demo_banner_download": "Скачать",
-  "login_demo_note": "Демо: этот код вымышленный — вводить его никуда не нужно. Он подтвердится сам через несколько секунд."
+  "login_demo_note": "Демо: этот код вымышленный — вводить его никуда не нужно. Он подтвердится сам через несколько секунд.",
+  "demo_tour_button": "Начать экскурсию",
+  "demo_tour_step_of": "Шаг {step} из {total}",
+  "demo_tour_skip": "Пропустить",
+  "demo_tour_back": "Назад",
+  "demo_tour_next": "Далее",
+  "demo_tour_done": "Готово",
+  "demo_tour_step_account_title": "Аккаунт, который фармит",
+  "demo_tour_step_account_text": "Twitch Miner сам забирает Drops, без единой открытой вкладки браузера.",
+  "demo_tour_step_order_title": "Порядок фарма",
+  "demo_tour_step_order_text": "Выберите, какие категории и кампании идут первыми.",
+  "demo_tour_step_badges_title": "Значки",
+  "demo_tour_step_badges_text": "Значки чата Twitch и способ получить каждый из них.",
+  "demo_tour_step_stats_title": "Статистика",
+  "demo_tour_step_stats_text": "Очки, Drops и время просмотра за последние дни.",
+  "demo_tour_step_catalogue_title": "Каталог",
+  "demo_tour_step_catalogue_text": "Все кампании Drops, идущие прямо сейчас.",
+  "demo_tour_step_settings_title": "Настройки",
+  "demo_tour_step_settings_text": "Язык, расписание, уведомления и собственная блокировка приложения.",
+  "demo_simulate_button": "Симулировать…",
+  "demo_simulate_drop": "Drop завершается",
+  "demo_simulate_stream": "Начинается трансляция",
+  "demo_simulate_outage": "Twitch падает",
+  "demo_qr_button": "Открыть на телефоне",
+  "demo_qr_title": "Отсканируйте, чтобы открыть демо на телефоне"
 }

@@ -725,6 +725,72 @@ const emit = (
   listeners?.onEvent(event);
 };
 
+// ! Distinct, toast-worthy live events beyond the constant points hum above: a channel points
+// bonus, a followed streamer going live, a prediction won — one every `SPECIAL_EVENT_TICKS`
+// ticks (minutes apart at the demo's own speed), rotated so two never land on the same tick.
+const SPECIAL_EVENT_TICKS = 6;
+let specialEventTicks = 0;
+let olgaLive = false;
+
+const emitSpecialEvent = (): void => {
+  const account = accounts.find((a) => a.mining && a.settings.enabled) ?? accounts[0];
+
+  const kind = Math.floor(specialEventTicks / SPECIAL_EVENT_TICKS) % 3;
+
+  if (kind === 0) {
+    const channel = account.pointsSlots.at(0)?.channel ?? realChannelType(realChannel("kaicenat"));
+
+    emit(
+      account.id,
+      account.login,
+      EventKind.BONUS_CLAIMED,
+      EventCategory.POINTS,
+      channel.display_name,
+      {
+        channel: channel.login,
+        channel_name: channel.display_name,
+        avatar: channel.avatar_url,
+      },
+    );
+  } else if (kind === 1) {
+    // ! `olga` starts offline (`channelBook`): the demo flips her live once, as a followed
+    // streamer going live, then leaves her live for the rest of the visit.
+    const channel = realChannelType(realChannel("olga"), { live: true });
+
+    olgaLive = true;
+    emit(
+      account.id,
+      account.login,
+      EventKind.STREAM_ONLINE,
+      EventCategory.OTHER,
+      channel.display_name,
+      {
+        channel: channel.login,
+        channel_name: channel.display_name,
+        avatar: channel.avatar_url,
+      },
+    );
+  } else {
+    const channel = account.pointsSlots.at(0)?.channel ?? realChannelType(realChannel("laerezh"));
+    const staked = 100 + (eventSeq % 400);
+
+    emit(
+      account.id,
+      account.login,
+      EventKind.PREDICTION_RESULT,
+      EventCategory.OTHER,
+      channel.display_name,
+      {
+        channel: channel.login,
+        channel_name: channel.display_name,
+        avatar: channel.avatar_url,
+        bet_result: BetResult.WIN,
+        points_won: Math.round(staked * 1.8),
+        staked,
+      },
+    );
+  }
+};
 const tick = (): void => {
   let changed = false;
 
@@ -817,6 +883,12 @@ const tick = (): void => {
     }
   }
 
+  specialEventTicks += 1;
+
+  if (specialEventTicks % SPECIAL_EVENT_TICKS === 0) {
+    emitSpecialEvent();
+  }
+
   if (changed) {
     push();
   }
@@ -869,6 +941,64 @@ export const demoSubscribe = (l: ListenersType): (() => void) => {
   return () => {
     listeners = null;
   };
+};
+
+// ! The banner's « Simulate… » menu calls these directly (never through `demoTransport`'s
+// `CommandType`: no such command exists in the real core, these are demo-only shortcuts):
+// each puts the real app into the exact state a live account would reach on its own.
+const SIMULATED_STREAM_START_LOGIN = "redkhey";
+
+export const simulateDropFinish = (): void => {
+  const account = accounts.find((a) => a.mining && a.wantsDrop && a.settings.enabled);
+  const active = account ? firstUnclaimedDrop(account) : null;
+  const drop = active?.campaign.drops.find((d) => d.id === active.dropId);
+
+  if (!account || !active || !drop) {
+    return;
+  }
+
+  const state = progressFor(account, active.dropId);
+
+  state.minutes = drop.required_minutes;
+  state.instanceId = `demo-instance-${account.id}-${drop.id}`;
+  state.claimed = true;
+  account.stats.drops_claimed += 1;
+  emit(account.id, account.login, EventKind.DROP_CLAIMED, EventCategory.DROPS, drop.name, {
+    campaign_id: active.campaign.id,
+    campaign_name: active.campaign.name,
+    drop_id: drop.id,
+    drop_name: drop.name,
+    game: active.campaign.game.name,
+  });
+  push();
+};
+
+export const simulateStreamStart = (): void => {
+  const account = accounts.find((a) => a.mining) ?? accounts[0];
+  const channel = realChannelType(realChannel(SIMULATED_STREAM_START_LOGIN), { live: true });
+
+  emit(
+    account.id,
+    account.login,
+    EventKind.STREAM_ONLINE,
+    EventCategory.OTHER,
+    channel.display_name,
+    {
+      channel: channel.login,
+      channel_name: channel.display_name,
+      avatar: channel.avatar_url,
+    },
+  );
+  push();
+};
+
+let outageTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** The app's own offline indicator, then its recovery, a few seconds later. */
+export const simulateTwitchOutage = (): void => {
+  clearTimeout(outageTimer);
+  listeners?.onConnection(false);
+  outageTimer = setTimeout(() => listeners?.onConnection(true), 4_000);
 };
 
 const settleLogin = (accountId: string): void => {
@@ -1043,7 +1173,7 @@ const channelBook = (): Map<string, ChannelType> => {
   const book = new Map<string, ChannelType>();
 
   for (const real of DEMO_REAL_CHANNELS) {
-    book.set(real.login, realChannelType(real, { live: real.login !== "olga" }));
+    book.set(real.login, realChannelType(real, { live: real.login !== "olga" || olgaLive }));
   }
 
   for (const account of accounts) {
@@ -1298,6 +1428,7 @@ export const demoTransport = async (
 
       const pointsByStreamer = new Map<string, number>();
       const minutesByStreamer = new Map<string, number>();
+      const predictionsWonByStreamer = new Map<string, number>();
 
       for (const event of pointsEvents) {
         if (event.context.channel) {
@@ -1313,6 +1444,15 @@ export const demoTransport = async (
           minutesByStreamer.set(
             event.context.channel,
             (minutesByStreamer.get(event.context.channel) ?? 0) + 30,
+          );
+        }
+      }
+
+      for (const event of predictionsWon) {
+        if (event.context.channel) {
+          predictionsWonByStreamer.set(
+            event.context.channel,
+            (predictionsWonByStreamer.get(event.context.channel) ?? 0) + 1,
           );
         }
       }
@@ -1334,6 +1474,10 @@ export const demoTransport = async (
         top_watched_streamer: [...minutesByStreamer.entries()]
           .sort(([, a], [, b]) => b - a)
           .map(([streamerLogin, minutes]) => ({ login: streamerLogin, minutes }))
+          .at(0),
+        top_predictions_streamer: [...predictionsWonByStreamer.entries()]
+          .sort(([, a], [, b]) => b - a)
+          .map(([streamerLogin, won]) => ({ login: streamerLogin, won }))
           .at(0),
       } satisfies HistoryStatsResponseType;
     }

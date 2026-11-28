@@ -1806,7 +1806,31 @@
       }
     }
   ],
-  "demo_banner_text": "Demo · ×5-nopeus · mikään täällä ei ole oikea tili, kaikki nollautuu sivua ladattaessa uudelleen.",
+  "demo_banner_text": "Demo · ×{speed}-nopeus · mikään täällä ei ole oikea tili, kaikki nollautuu sivua ladattaessa uudelleen.",
   "demo_banner_download": "Lataa",
-  "login_demo_note": "Demo: tämä koodi on keksitty — sitä ei tarvitse kirjoittaa mihinkään. Se vahvistuu itsestään muutaman sekunnin kuluttua."
+  "login_demo_note": "Demo: tämä koodi on keksitty — sitä ei tarvitse kirjoittaa mihinkään. Se vahvistuu itsestään muutaman sekunnin kuluttua.",
+  "demo_tour_button": "Aloita kierros",
+  "demo_tour_step_of": "Vaihe {step}/{total}",
+  "demo_tour_skip": "Ohita",
+  "demo_tour_back": "Takaisin",
+  "demo_tour_next": "Seuraava",
+  "demo_tour_done": "Valmis",
+  "demo_tour_step_account_title": "Louhiva tili",
+  "demo_tour_step_account_text": "Twitch Miner lunastaa Dropsit itsenäisesti, ilman yhtäkään avointa selainvälilehteä.",
+  "demo_tour_step_order_title": "Louhintajärjestys",
+  "demo_tour_step_order_text": "Valitse, mitkä kategoriat ja kampanjat tulevat ensin.",
+  "demo_tour_step_badges_title": "Merkit",
+  "demo_tour_step_badges_text": "Twitchin chat-merkit ja miten kukin niistä ansaitaan.",
+  "demo_tour_step_stats_title": "Tilastot",
+  "demo_tour_step_stats_text": "Pisteet, Dropsit ja katseluaika viime päiviltä.",
+  "demo_tour_step_catalogue_title": "Luettelo",
+  "demo_tour_step_catalogue_text": "Kaikki juuri nyt käynnissä olevat Drops-kampanjat.",
+  "demo_tour_step_settings_title": "Asetukset",
+  "demo_tour_step_settings_text": "Kieli, aikataulu, ilmoitukset ja sovelluksen oma lukitus.",
+  "demo_simulate_button": "Simuloi…",
+  "demo_simulate_drop": "Drop valmistuu",
+  "demo_simulate_stream": "Lähetys alkaa",
+  "demo_simulate_outage": "Twitch kaatuu",
+  "demo_qr_button": "Avaa puhelimessani",
+  "demo_qr_title": "Skannaa avataksesi demon puhelimellasi"
 }

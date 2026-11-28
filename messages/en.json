@@ -1858,7 +1858,31 @@
       }
     }
   ],
-  "demo_banner_text": "Demo · ×5 speed · nothing here is a real account, everything resets on reload.",
+  "demo_banner_text": "Demo · ×{speed} speed · nothing here is a real account, everything resets on reload.",
   "demo_banner_download": "Download",
-  "login_demo_note": "Demo: this code is fake — there is nothing to type anywhere. It confirms itself in a few seconds."
+  "login_demo_note": "Demo: this code is fake — there is nothing to type anywhere. It confirms itself in a few seconds.",
+  "demo_tour_button": "Take the tour",
+  "demo_tour_step_of": "Step {step} of {total}",
+  "demo_tour_skip": "Skip",
+  "demo_tour_back": "Back",
+  "demo_tour_next": "Next",
+  "demo_tour_done": "Done",
+  "demo_tour_step_account_title": "An account mining",
+  "demo_tour_step_account_text": "Twitch Miner claims Drops on its own, with no browser tab open.",
+  "demo_tour_step_order_title": "The mining order",
+  "demo_tour_step_order_text": "Pick which categories and campaigns come first.",
+  "demo_tour_step_badges_title": "Badges",
+  "demo_tour_step_badges_text": "Twitch's chat badges, and how to earn each one.",
+  "demo_tour_step_stats_title": "Statistics",
+  "demo_tour_step_stats_text": "Points, Drops and watch time over the last days.",
+  "demo_tour_step_catalogue_title": "The catalogue",
+  "demo_tour_step_catalogue_text": "Every Drops campaign running right now.",
+  "demo_tour_step_settings_title": "Settings",
+  "demo_tour_step_settings_text": "Language, schedule, notifications and the app's own lock.",
+  "demo_simulate_button": "Simulate…",
+  "demo_simulate_drop": "A Drop finishes",
+  "demo_simulate_stream": "A stream starts",
+  "demo_simulate_outage": "Twitch goes down",
+  "demo_qr_button": "Open on my phone",
+  "demo_qr_title": "Scan to open the demo on your phone"
 }

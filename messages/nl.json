@@ -1858,7 +1858,31 @@
       }
     }
   ],
-  "demo_banner_text": "Demo · ×5 snelheid · niets hier is een echt account, alles wordt gereset bij het herladen.",
+  "demo_banner_text": "Demo · ×{speed} snelheid · niets hier is een echt account, alles wordt gereset bij het herladen.",
   "demo_banner_download": "Downloaden",
-  "login_demo_note": "Demo: deze code is verzonnen — er hoeft niets ergens ingevoerd te worden. Hij bevestigt zichzelf na een paar seconden."
+  "login_demo_note": "Demo: deze code is verzonnen — er hoeft niets ergens ingevoerd te worden. Hij bevestigt zichzelf na een paar seconden.",
+  "demo_tour_button": "Volg de rondleiding",
+  "demo_tour_step_of": "Stap {step} van {total}",
+  "demo_tour_skip": "Overslaan",
+  "demo_tour_back": "Terug",
+  "demo_tour_next": "Volgende",
+  "demo_tour_done": "Klaar",
+  "demo_tour_step_account_title": "Een account dat mint",
+  "demo_tour_step_account_text": "Twitch Miner claimt Drops helemaal zelf, zonder geopend browsertabblad.",
+  "demo_tour_step_order_title": "De mijnvolgorde",
+  "demo_tour_step_order_text": "Kies welke categorieën en campagnes voorrang krijgen.",
+  "demo_tour_step_badges_title": "Badges",
+  "demo_tour_step_badges_text": "Twitch's chatbadges, en hoe je elke badge krijgt.",
+  "demo_tour_step_stats_title": "Statistieken",
+  "demo_tour_step_stats_text": "Punten, Drops en kijktijd van de afgelopen dagen.",
+  "demo_tour_step_catalogue_title": "De catalogus",
+  "demo_tour_step_catalogue_text": "Alle Drops-campagnes die nu lopen.",
+  "demo_tour_step_settings_title": "Instellingen",
+  "demo_tour_step_settings_text": "Taal, schema, meldingen en de eigen vergrendeling van de app.",
+  "demo_simulate_button": "Simuleer…",
+  "demo_simulate_drop": "Een Drop is klaar",
+  "demo_simulate_stream": "Een stream begint",
+  "demo_simulate_outage": "Twitch valt uit",
+  "demo_qr_button": "Open op mijn telefoon",
+  "demo_qr_title": "Scan om de demo op je telefoon te openen"
 }

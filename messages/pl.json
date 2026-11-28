@@ -1756,7 +1756,31 @@
       }
     }
   ],
-  "demo_banner_text": "Demo · ×5 prędkości · nic tutaj nie jest prawdziwym kontem, wszystko resetuje się po odświeżeniu.",
+  "demo_banner_text": "Demo · ×{speed} prędkości · nic tutaj nie jest prawdziwym kontem, wszystko resetuje się po odświeżeniu.",
   "demo_banner_download": "Pobierz",
-  "login_demo_note": "Demo: ten kod jest fikcyjny — nigdzie nie trzeba go wpisywać. Potwierdzi się sam po kilku sekundach."
+  "login_demo_note": "Demo: ten kod jest fikcyjny — nigdzie nie trzeba go wpisywać. Potwierdzi się sam po kilku sekundach.",
+  "demo_tour_button": "Rozpocznij wycieczkę",
+  "demo_tour_step_of": "Krok {step} z {total}",
+  "demo_tour_skip": "Pomiń",
+  "demo_tour_back": "Wstecz",
+  "demo_tour_next": "Dalej",
+  "demo_tour_done": "Gotowe",
+  "demo_tour_step_account_title": "Konto, które kopie",
+  "demo_tour_step_account_text": "Twitch Miner samodzielnie odbiera Drops, bez otwartej karty przeglądarki.",
+  "demo_tour_step_order_title": "Kolejność kopania",
+  "demo_tour_step_order_text": "Wybierz, które kategorie i kampanie mają pierwszeństwo.",
+  "demo_tour_step_badges_title": "Odznaki",
+  "demo_tour_step_badges_text": "Odznaki czatu Twitch i sposób zdobycia każdej z nich.",
+  "demo_tour_step_stats_title": "Statystyki",
+  "demo_tour_step_stats_text": "Punkty, Drops i czas oglądania z ostatnich dni.",
+  "demo_tour_step_catalogue_title": "Katalog",
+  "demo_tour_step_catalogue_text": "Wszystkie trwające obecnie kampanie Drops.",
+  "demo_tour_step_settings_title": "Ustawienia",
+  "demo_tour_step_settings_text": "Język, harmonogram, powiadomienia i własna blokada aplikacji.",
+  "demo_simulate_button": "Symuluj…",
+  "demo_simulate_drop": "Drop się kończy",
+  "demo_simulate_stream": "Rozpoczyna się stream",
+  "demo_simulate_outage": "Twitch przestaje działać",
+  "demo_qr_button": "Otwórz na telefonie",
+  "demo_qr_title": "Zeskanuj, aby otworzyć demo na telefonie"
 }

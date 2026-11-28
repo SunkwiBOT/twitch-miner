@@ -1858,7 +1858,31 @@
       }
     }
   ],
-  "demo_banner_text": "Démo · vitesse ×5 · rien ici n'est un vrai compte, tout est réinitialisé au rechargement.",
+  "demo_banner_text": "Démo · vitesse ×{speed} · rien ici n'est un vrai compte, tout est réinitialisé au rechargement.",
   "demo_banner_download": "Télécharger",
-  "login_demo_note": "Démo : ce code est fictif — il n'y a rien à saisir nulle part. Il se confirme tout seul au bout de quelques secondes."
+  "login_demo_note": "Démo : ce code est fictif — il n'y a rien à saisir nulle part. Il se confirme tout seul au bout de quelques secondes.",
+  "demo_tour_button": "Faire la visite",
+  "demo_tour_step_of": "Étape {step} sur {total}",
+  "demo_tour_skip": "Passer",
+  "demo_tour_back": "Précédent",
+  "demo_tour_next": "Suivant",
+  "demo_tour_done": "Terminé",
+  "demo_tour_step_account_title": "Un compte en train de miner",
+  "demo_tour_step_account_text": "Twitch Miner réclame les Drops tout seul, sans aucun onglet de navigateur ouvert.",
+  "demo_tour_step_order_title": "L'ordre de minage",
+  "demo_tour_step_order_text": "Choisissez les catégories et campagnes à mettre en priorité.",
+  "demo_tour_step_badges_title": "Badges",
+  "demo_tour_step_badges_text": "Les badges de chat de Twitch, et comment obtenir chacun d'eux.",
+  "demo_tour_step_stats_title": "Statistiques",
+  "demo_tour_step_stats_text": "Points, Drops et temps de visionnage sur les derniers jours.",
+  "demo_tour_step_catalogue_title": "Le catalogue",
+  "demo_tour_step_catalogue_text": "Toutes les campagnes de Drops en cours en ce moment.",
+  "demo_tour_step_settings_title": "Paramètres",
+  "demo_tour_step_settings_text": "Langue, horaires, notifications et le verrouillage de l'application.",
+  "demo_simulate_button": "Simuler…",
+  "demo_simulate_drop": "Un Drop se termine",
+  "demo_simulate_stream": "Un live démarre",
+  "demo_simulate_outage": "Twitch tombe en panne",
+  "demo_qr_button": "Ouvrir sur mon téléphone",
+  "demo_qr_title": "Scannez pour ouvrir la démo sur votre téléphone"
 }

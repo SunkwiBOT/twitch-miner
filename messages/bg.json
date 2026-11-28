@@ -1858,7 +1858,31 @@
       }
     }
   ],
-  "demo_banner_text": "Демо · ×5 скорост · нищо тук не е истински акаунт, всичко се нулира при презареждане.",
+  "demo_banner_text": "Демо · ×{speed} скорост · нищо тук не е истински акаунт, всичко се нулира при презареждане.",
   "demo_banner_download": "Изтегляне",
-  "login_demo_note": "Демо: този код е фалшив — няма нужда да го въвеждате никъде. Потвърждава се сам след няколко секунди."
+  "login_demo_note": "Демо: този код е фалшив — няма нужда да го въвеждате никъде. Потвърждава се сам след няколко секунди.",
+  "demo_tour_button": "Разгледай обиколката",
+  "demo_tour_step_of": "Стъпка {step} от {total}",
+  "demo_tour_skip": "Пропусни",
+  "demo_tour_back": "Назад",
+  "demo_tour_next": "Напред",
+  "demo_tour_done": "Готово",
+  "demo_tour_step_account_title": "Акаунт, който фърми",
+  "demo_tour_step_account_text": "Twitch Miner си взема Drops сам, без нито един отворен таб на браузъра.",
+  "demo_tour_step_order_title": "Редът на фърмене",
+  "demo_tour_step_order_text": "Изберете кои категории и кампании да са първи.",
+  "demo_tour_step_badges_title": "Значки",
+  "demo_tour_step_badges_text": "Значките в чата на Twitch и как се печели всяка от тях.",
+  "demo_tour_step_stats_title": "Статистика",
+  "demo_tour_step_stats_text": "Точки, Drops и гледано време за последните дни.",
+  "demo_tour_step_catalogue_title": "Каталогът",
+  "demo_tour_step_catalogue_text": "Всички кампании за Drops, активни точно сега.",
+  "demo_tour_step_settings_title": "Настройки",
+  "demo_tour_step_settings_text": "Език, график, известия и собственото заключване на приложението.",
+  "demo_simulate_button": "Симулирай…",
+  "demo_simulate_drop": "Завършва Drop",
+  "demo_simulate_stream": "Започва стрийм",
+  "demo_simulate_outage": "Twitch спира да работи",
+  "demo_qr_button": "Отвори на телефона ми",
+  "demo_qr_title": "Сканирайте, за да отворите демото на телефона си"
 }

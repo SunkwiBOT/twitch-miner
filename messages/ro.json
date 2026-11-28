@@ -1880,7 +1880,31 @@
       }
     }
   ],
-  "demo_banner_text": "Demo · viteză ×5 · nimic de aici nu este un cont real, totul se resetează la reîncărcare.",
+  "demo_banner_text": "Demo · viteză ×{speed} · nimic de aici nu este un cont real, totul se resetează la reîncărcare.",
   "demo_banner_download": "Descarcă",
-  "login_demo_note": "Demo: acest cod este fictiv — nu trebuie introdus nicăieri. Se confirmă singur în câteva secunde."
+  "login_demo_note": "Demo: acest cod este fictiv — nu trebuie introdus nicăieri. Se confirmă singur în câteva secunde.",
+  "demo_tour_button": "Pornește turul",
+  "demo_tour_step_of": "Pasul {step} din {total}",
+  "demo_tour_skip": "Omite",
+  "demo_tour_back": "Înapoi",
+  "demo_tour_next": "Înainte",
+  "demo_tour_done": "Gata",
+  "demo_tour_step_account_title": "Un cont care minează",
+  "demo_tour_step_account_text": "Twitch Miner revendică Drops-urile singur, fără niciun tab de browser deschis.",
+  "demo_tour_step_order_title": "Ordinea de minare",
+  "demo_tour_step_order_text": "Alege ce categorii și campanii vin primele.",
+  "demo_tour_step_badges_title": "Insigne",
+  "demo_tour_step_badges_text": "Insignele de chat ale Twitch și modul de a obține fiecare dintre ele.",
+  "demo_tour_step_stats_title": "Statistici",
+  "demo_tour_step_stats_text": "Puncte, Drops și timp de vizionare din ultimele zile.",
+  "demo_tour_step_catalogue_title": "Catalogul",
+  "demo_tour_step_catalogue_text": "Toate campaniile Drops active chiar acum.",
+  "demo_tour_step_settings_title": "Setări",
+  "demo_tour_step_settings_text": "Limbă, program, notificări și blocarea proprie a aplicației.",
+  "demo_simulate_button": "Simulează…",
+  "demo_simulate_drop": "Un Drop se termină",
+  "demo_simulate_stream": "Începe un live",
+  "demo_simulate_outage": "Twitch pică",
+  "demo_qr_button": "Deschide pe telefonul meu",
+  "demo_qr_title": "Scanează pentru a deschide demo-ul pe telefon"
 }

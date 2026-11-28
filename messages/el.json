@@ -1858,7 +1858,31 @@
       }
     }
   ],
-  "demo_banner_text": "Ντέμο · ταχύτητα ×5 · τίποτα εδώ δεν είναι πραγματικός λογαριασμός, όλα επαναφέρονται με την επαναφόρτωση.",
+  "demo_banner_text": "Ντέμο · ταχύτητα ×{speed} · τίποτα εδώ δεν είναι πραγματικός λογαριασμός, όλα επαναφέρονται με την επαναφόρτωση.",
   "demo_banner_download": "Λήψη",
-  "login_demo_note": "Ντέμο: αυτός ο κωδικός είναι πλασματικός — δεν χρειάζεται να τον πληκτρολογήσετε πουθενά. Επιβεβαιώνεται μόνος του σε λίγα δευτερόλεπτα."
+  "login_demo_note": "Ντέμο: αυτός ο κωδικός είναι πλασματικός — δεν χρειάζεται να τον πληκτρολογήσετε πουθενά. Επιβεβαιώνεται μόνος του σε λίγα δευτερόλεπτα.",
+  "demo_tour_button": "Ξεκίνα την ξενάγηση",
+  "demo_tour_step_of": "Βήμα {step} από {total}",
+  "demo_tour_skip": "Παράλειψη",
+  "demo_tour_back": "Πίσω",
+  "demo_tour_next": "Επόμενο",
+  "demo_tour_done": "Τέλος",
+  "demo_tour_step_account_title": "Ένας λογαριασμός που εξορύσσει",
+  "demo_tour_step_account_text": "Το Twitch Miner διεκδικεί τα Drops μόνο του, χωρίς καμία καρτέλα περιηγητή ανοιχτή.",
+  "demo_tour_step_order_title": "Η σειρά εξόρυξης",
+  "demo_tour_step_order_text": "Επίλεξε ποιες κατηγορίες και καμπάνιες προηγούνται.",
+  "demo_tour_step_badges_title": "Παράσημα",
+  "demo_tour_step_badges_text": "Τα παράσημα συνομιλίας του Twitch, και πώς αποκτάται το καθένα.",
+  "demo_tour_step_stats_title": "Στατιστικά",
+  "demo_tour_step_stats_text": "Πόντοι, Drops και χρόνος παρακολούθησης των τελευταίων ημερών.",
+  "demo_tour_step_catalogue_title": "Ο κατάλογος",
+  "demo_tour_step_catalogue_text": "Όλες οι ενεργές καμπάνιες Drops αυτή τη στιγμή.",
+  "demo_tour_step_settings_title": "Ρυθμίσεις",
+  "demo_tour_step_settings_text": "Γλώσσα, πρόγραμμα, ειδοποιήσεις και το δικό της κλείδωμα της εφαρμογής.",
+  "demo_simulate_button": "Προσομοίωση…",
+  "demo_simulate_drop": "Ένα Drop ολοκληρώνεται",
+  "demo_simulate_stream": "Ξεκινά μια μετάδοση",
+  "demo_simulate_outage": "Το Twitch πέφτει",
+  "demo_qr_button": "Άνοιγμα στο κινητό μου",
+  "demo_qr_title": "Σάρωσε για να ανοίξεις τη ντέμο στο κινητό σου"
 }

@@ -1802,7 +1802,31 @@
       }
     }
   ],
-  "demo_banner_text": "Демо · швидкість ×5 · тут немає жодного справжнього акаунта, усе скидається після оновлення сторінки.",
+  "demo_banner_text": "Демо · швидкість ×{speed} · тут немає жодного справжнього акаунта, усе скидається після оновлення сторінки.",
   "demo_banner_download": "Завантажити",
-  "login_demo_note": "Демо: цей код вигаданий — вводити його нікуди не потрібно. Він підтвердиться сам за кілька секунд."
+  "login_demo_note": "Демо: цей код вигаданий — вводити його нікуди не потрібно. Він підтвердиться сам за кілька секунд.",
+  "demo_tour_button": "Почати екскурсію",
+  "demo_tour_step_of": "Крок {step} з {total}",
+  "demo_tour_skip": "Пропустити",
+  "demo_tour_back": "Назад",
+  "demo_tour_next": "Далі",
+  "demo_tour_done": "Готово",
+  "demo_tour_step_account_title": "Акаунт, що майнить",
+  "demo_tour_step_account_text": "Twitch Miner сам забирає Drops, без жодної відкритої вкладки браузера.",
+  "demo_tour_step_order_title": "Порядок майнінгу",
+  "demo_tour_step_order_text": "Оберіть, які категорії та кампанії йдуть першими.",
+  "demo_tour_step_badges_title": "Значки",
+  "demo_tour_step_badges_text": "Значки чату Twitch і спосіб отримати кожен із них.",
+  "demo_tour_step_stats_title": "Статистика",
+  "demo_tour_step_stats_text": "Очки, Drops і час перегляду за останні дні.",
+  "demo_tour_step_catalogue_title": "Каталог",
+  "demo_tour_step_catalogue_text": "Усі кампанії Drops, що тривають зараз.",
+  "demo_tour_step_settings_title": "Налаштування",
+  "demo_tour_step_settings_text": "Мова, розклад, сповіщення і власне блокування застосунку.",
+  "demo_simulate_button": "Симулювати…",
+  "demo_simulate_drop": "Drop завершується",
+  "demo_simulate_stream": "Починається трансляція",
+  "demo_simulate_outage": "Twitch падає",
+  "demo_qr_button": "Відкрити на телефоні",
+  "demo_qr_title": "Відскануйте, щоб відкрити демо на телефоні"
 }
