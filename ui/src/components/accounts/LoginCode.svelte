@@ -49,7 +49,7 @@
       <span class="mt-1.5 flex min-w-0 items-center gap-1.5">
         <TextLink
           text={shortLink}
-          target={{ url: flow.verification_uri, mark: LinkMark.END }}
+          target={{ url: flow.verification_uri, mark: LinkMark.PUSH }}
           size={LinkSize.MD}
         />
         <CopyButton
