@@ -1096,7 +1096,7 @@ export const demoTransport = async (
         // ! Demo-only, never a real Twitch address: `LoginCode.svelte` reads `DEMO_MODE` and
         // never turns this into a clickable link, with a note saying so instead.
         user_code: randomCode(),
-        verification_uri: "https://www.twitch.tv/activate#demo",
+        verification_uri: "https://www.twitch.tv/activate",
         issued_at: iso(now()),
         expires_at: iso(now() + 5 * 60_000),
         status: LoginFlowStatus.PENDING,

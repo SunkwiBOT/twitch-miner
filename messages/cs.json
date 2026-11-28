@@ -1920,6 +1920,7 @@
       }
     }
   ],
-  "demo_banner_text": "Demo — nic tady není skutečný účet, vše se po obnovení stránky resetuje.",
-  "demo_banner_download": "Stáhnout"
+  "demo_banner_text": "Demo · ×5 rychlost · nic tady není skutečný účet, vše se po obnovení stránky resetuje.",
+  "demo_banner_download": "Stáhnout",
+  "login_demo_note": "Demo: tento kód je smyšlený — nikam ho nezadávejte. Za pár sekund se potvrdí sám."
 }

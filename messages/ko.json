@@ -1365,6 +1365,7 @@
   "change_copied_points_detail": "{sourceAccount}의 포인트 설정을 {account}에 복사했어요",
   "change_streamers_edited_detail": "{account}의 목록에서 스트리머 {streamerCount}명을 편집했어요",
   "change_streamers_imported_detail": "{account}의 목록에 스트리머 {streamerCount}명을 가져왔어요",
-  "demo_banner_text": "데모 — 여기 있는 것은 모두 가짜 계정이며, 새로고침하면 모두 초기화됩니다.",
-  "demo_banner_download": "다운로드"
+  "demo_banner_text": "데모 · ×5배속 · 여기 있는 것은 모두 가짜 계정이며, 새로고침하면 모두 초기화됩니다.",
+  "demo_banner_download": "다운로드",
+  "login_demo_note": "데모: 이 코드는 가짜입니다 — 어디에도 입력할 필요가 없습니다. 몇 초 후 자동으로 확인됩니다."
 }

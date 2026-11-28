@@ -1756,6 +1756,7 @@
       }
     }
   ],
-  "demo_banner_text": "Demo — nic tutaj nie jest prawdziwym kontem, wszystko resetuje się po odświeżeniu.",
-  "demo_banner_download": "Pobierz"
+  "demo_banner_text": "Demo · ×5 prędkości · nic tutaj nie jest prawdziwym kontem, wszystko resetuje się po odświeżeniu.",
+  "demo_banner_download": "Pobierz",
+  "login_demo_note": "Demo: ten kod jest fikcyjny — nigdzie nie trzeba go wpisywać. Potwierdzi się sam po kilku sekundach."
 }

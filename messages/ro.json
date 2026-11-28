@@ -1880,6 +1880,7 @@
       }
     }
   ],
-  "demo_banner_text": "Demo — nimic de aici nu este un cont real, totul se resetează la reîncărcare.",
-  "demo_banner_download": "Descarcă"
+  "demo_banner_text": "Demo · viteză ×5 · nimic de aici nu este un cont real, totul se resetează la reîncărcare.",
+  "demo_banner_download": "Descarcă",
+  "login_demo_note": "Demo: acest cod este fictiv — nu trebuie introdus nicăieri. Se confirmă singur în câteva secunde."
 }

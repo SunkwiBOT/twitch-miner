@@ -1707,6 +1707,7 @@
       }
     }
   ],
-  "demo_banner_text": "Demo — ingenting her er en ekte konto, alt tilbakestilles ved omlasting.",
-  "demo_banner_download": "Last ned"
+  "demo_banner_text": "Demo · ×5 hastighet · ingenting her er en ekte konto, alt tilbakestilles ved omlasting.",
+  "demo_banner_download": "Last ned",
+  "login_demo_note": "Demo: denne koden er fiktiv — det er ingenting å skrive inn noe sted. Den bekrefter seg selv om noen sekunder."
 }

@@ -1858,6 +1858,7 @@
       }
     }
   ],
-  "demo_banner_text": "Demo — qui non c'è nessun account reale, tutto si reimposta al ricaricamento.",
-  "demo_banner_download": "Scarica"
+  "demo_banner_text": "Demo · velocità ×5 · qui non c'è nessun account reale, tutto si reimposta al ricaricamento.",
+  "demo_banner_download": "Scarica",
+  "login_demo_note": "Demo: questo codice è fittizio — non c'è nulla da digitare da nessuna parte. Si conferma da solo dopo pochi secondi."
 }

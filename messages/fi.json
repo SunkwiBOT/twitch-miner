@@ -1806,6 +1806,7 @@
       }
     }
   ],
-  "demo_banner_text": "Demo — mikään täällä ei ole oikea tili, kaikki nollautuu sivua ladattaessa uudelleen.",
-  "demo_banner_download": "Lataa"
+  "demo_banner_text": "Demo · ×5-nopeus · mikään täällä ei ole oikea tili, kaikki nollautuu sivua ladattaessa uudelleen.",
+  "demo_banner_download": "Lataa",
+  "login_demo_note": "Demo: tämä koodi on keksitty — sitä ei tarvitse kirjoittaa mihinkään. Se vahvistuu itsestään muutaman sekunnin kuluttua."
 }

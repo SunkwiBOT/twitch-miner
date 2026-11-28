@@ -1365,6 +1365,7 @@
   "change_copied_points_detail": "{sourceAccount} のポイント設定を {account} にコピーしました",
   "change_streamers_edited_detail": "{account} のリストで配信者 {streamerCount} 人を編集しました",
   "change_streamers_imported_detail": "{account} のリストに配信者 {streamerCount} 人をインポートしました",
-  "demo_banner_text": "デモ — ここにあるものはすべて架空のアカウントで、再読み込みするとリセットされます。",
-  "demo_banner_download": "ダウンロード"
+  "demo_banner_text": "デモ · ×5 速度 · ここにあるものはすべて架空のアカウントで、再読み込みするとリセットされます。",
+  "demo_banner_download": "ダウンロード",
+  "login_demo_note": "デモ: このコードは架空のものです — どこにも入力する必要はありません。数秒後に自動的に確認されます。"
 }

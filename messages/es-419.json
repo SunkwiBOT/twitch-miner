@@ -1858,6 +1858,7 @@
       }
     }
   ],
-  "demo_banner_text": "Demo: nada aquí es una cuenta real, todo se reinicia al recargar la página.",
-  "demo_banner_download": "Descargar"
+  "demo_banner_text": "Demo · velocidad ×5 · nada aquí es una cuenta real, todo se reinicia al recargar la página.",
+  "demo_banner_download": "Descargar",
+  "login_demo_note": "Demo: este código es ficticio — no hay que escribirlo en ningún lado. Se confirma solo en unos segundos."
 }

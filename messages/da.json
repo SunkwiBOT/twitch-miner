@@ -1707,6 +1707,7 @@
       }
     }
   ],
-  "demo_banner_text": "Demo — intet her er en rigtig konto, alt nulstilles ved genindlæsning.",
-  "demo_banner_download": "Download"
+  "demo_banner_text": "Demo · ×5 hastighed · intet her er en rigtig konto, alt nulstilles ved genindlæsning.",
+  "demo_banner_download": "Download",
+  "login_demo_note": "Demo: denne kode er fiktiv — der er intet at indtaste nogen steder. Den bekræfter sig selv om et par sekunder."
 }

@@ -1392,6 +1392,7 @@
   "change_copied_points_detail": "{sourceAccount} hesabının puan ayarları {account} hesabına kopyalandı",
   "change_streamers_edited_detail": "{account} hesabının listesinde {streamerCount} yayıncı düzenlendi",
   "change_streamers_imported_detail": "{account} hesabının listesine {streamerCount} yayıncı aktarıldı",
-  "demo_banner_text": "Demo — burada hiçbir şey gerçek bir hesap değil, sayfa yenilendiğinde her şey sıfırlanır.",
-  "demo_banner_download": "İndir"
+  "demo_banner_text": "Demo · ×5 hız · burada hiçbir şey gerçek bir hesap değil, sayfa yenilendiğinde her şey sıfırlanır.",
+  "demo_banner_download": "İndir",
+  "login_demo_note": "Demo: bu kod sahte — hiçbir yere girmenize gerek yok. Birkaç saniye içinde kendiliğinden onaylanır."
 }

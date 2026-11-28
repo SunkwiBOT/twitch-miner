@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { DEMO_MODE } from "../../lib/demo/demo.constants";
   import type { LoginFlowViewType } from "../../lib/bindings/LoginFlowViewType";
   import { mmss } from "../../lib/format.utils";
   import { t } from "../../lib/i18n/i18n.svelte";
@@ -47,11 +48,15 @@
       <span class="font-semibold">{t.login_step_open()}</span>
       <span class="text-hint text-muted-foreground">{t.login_step_open_hint()}</span>
       <span class="mt-1.5 flex min-w-0 items-center gap-1.5">
-        <TextLink
-          text={shortLink}
-          target={{ url: flow.verification_uri, mark: LinkMark.PUSH }}
-          size={LinkSize.MD}
-        />
+        {#if DEMO_MODE}
+          <span class="truncate text-sm font-medium text-muted-foreground">{shortLink}</span>
+        {:else}
+          <TextLink
+            text={shortLink}
+            target={{ url: flow.verification_uri, mark: LinkMark.PUSH }}
+            size={LinkSize.MD}
+          />
+        {/if}
         <CopyButton
           text={() => flow.verification_uri}
           label={t.common_copy()}
@@ -102,9 +107,13 @@
     />
   </div>
   <p class="text-hint text-muted-foreground">
-    <RichText
-      text={t.login_note({ settings: linkMarker(0) })}
-      links={[{ label: t.login_note_settings(), url: TWITCH_CONNECTIONS_URL }]}
-    />
+    {#if DEMO_MODE}
+      {t.login_demo_note()}
+    {:else}
+      <RichText
+        text={t.login_note({ settings: linkMarker(0) })}
+        links={[{ label: t.login_note_settings(), url: TWITCH_CONNECTIONS_URL }]}
+      />
+    {/if}
   </p>
 </div>
