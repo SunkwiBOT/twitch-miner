@@ -54,6 +54,11 @@ type RawTimeBasedDropType = {
 
 type RawChannelRefType = { id: string; name: string; displayName?: string | null };
 
+// The game's channels currently live and drops-enabled right now (distinct from `allow.channels`,
+// the drop's own eligibility whitelist, usually empty for a sitewide campaign): used only to show
+// a plausible real streamer on the demo's own mining account, never written into `CampaignType`.
+type RawLiveChannelType = { id: string; login: string; displayName: string };
+
 type RawDropRewardType = {
   id: string;
   name: string;
@@ -64,6 +69,7 @@ type RawDropRewardType = {
   game: { id: string; name: string };
   allow: { isEnabled: boolean; channels?: RawChannelRefType[] };
   timeBasedDrops: RawTimeBasedDropType[];
+  liveChannels?: RawLiveChannelType[];
 };
 
 type RawGameCampaignType = {
@@ -154,35 +160,49 @@ const mapChannel = (channel: RawChannelRefType): ChannelRefType => ({
   display_name: channel.displayName ?? channel.name,
 });
 
+const mapLiveChannel = (channel: RawLiveChannelType): ChannelRefType => ({
+  id: channel.id,
+  login: channel.login,
+  display_name: channel.displayName,
+});
+
 const mapReward = (
   reward: RawDropRewardType,
   game: { id: string; name: string; boxArtUrl: string },
   now: number,
-): CampaignType => {
+): { campaign: CampaignType; liveChannels: ChannelRefType[] } => {
   const channels = reward.allow.channels ?? [];
   const gameType = { id: game.id, name: game.name, box_art_url: game.boxArtUrl };
 
   return {
-    id: reward.id,
-    name: reward.name,
-    kind: CampaignKind.DROPS,
-    game: gameType,
-    categories: [gameType],
-    sitewide: channels.length === 0,
-    status: statusOf(reward.startAt, reward.endAt, now),
-    image_url: reward.imageURL,
-    web_url: reward.webUrl,
-    starts_at: reward.startAt,
-    ends_at: reward.endAt,
-    allowed_channels: channels.map(mapChannel),
-    drops: reward.timeBasedDrops.map(mapDrop),
-    in_inventory: false,
+    campaign: {
+      id: reward.id,
+      name: reward.name,
+      kind: CampaignKind.DROPS,
+      game: gameType,
+      categories: [gameType],
+      sitewide: channels.length === 0,
+      status: statusOf(reward.startAt, reward.endAt, now),
+      image_url: reward.imageURL,
+      web_url: reward.webUrl,
+      starts_at: reward.startAt,
+      ends_at: reward.endAt,
+      allowed_channels: channels.map(mapChannel),
+      drops: reward.timeBasedDrops.map(mapDrop),
+      in_inventory: false,
+    },
+    liveChannels: (reward.liveChannels ?? []).map(mapLiveChannel),
   };
 };
 
-export const fetchLiveCampaigns = async (now: number): Promise<CampaignType[]> => {
+export type LiveCampaignsType = {
+  campaigns: CampaignType[];
+  liveChannelsByCampaignId: Map<string, ChannelRefType[]>;
+};
+
+export const fetchLiveCampaigns = async (now: number): Promise<LiveCampaignsType> => {
   const data = (await getJson("/api/twitch/drops")) as RawTwitchDropsResponseType;
-  const campaigns = data.games.flatMap((game) =>
+  const mapped = data.games.flatMap((game) =>
     game.rewards.map((reward) =>
       mapReward(
         reward,
@@ -192,11 +212,16 @@ export const fetchLiveCampaigns = async (now: number): Promise<CampaignType[]> =
     ),
   );
 
-  if (campaigns.length === 0) {
+  if (mapped.length === 0) {
     throw new Error("no live campaign");
   }
 
-  return campaigns;
+  return {
+    campaigns: mapped.map(({ campaign }) => campaign),
+    liveChannelsByCampaignId: new Map(
+      mapped.map(({ campaign, liveChannels }) => [campaign.id, liveChannels]),
+    ),
+  };
 };
 
 const mapBadge = (badge: RawTwitchBadgeType): GlobalBadgeType => ({

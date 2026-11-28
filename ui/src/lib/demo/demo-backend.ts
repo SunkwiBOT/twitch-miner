@@ -16,6 +16,7 @@ import type { CampaignType } from "../bindings/CampaignType";
 import type { CatalogResponseType } from "../bindings/CatalogResponseType";
 import type { CatalogViewType } from "../bindings/CatalogViewType";
 import type { ChannelQueryType } from "../bindings/ChannelQueryType";
+import type { ChannelRefType } from "../bindings/ChannelRefType";
 import type { ChannelsLookupResponseType } from "../bindings/ChannelsLookupResponseType";
 import type { ChannelType } from "../bindings/ChannelType";
 import { ClientPersonaType } from "../bindings/ClientPersonaType";
@@ -98,6 +99,7 @@ let liveHandle: ReturnType<typeof setInterval> | null = null;
 let eventSeq = 1;
 
 let catalogCampaigns: CampaignType[] = fallbackCampaigns(now());
+let liveChannelsByCampaignId = new Map<string, ChannelRefType[]>();
 let badgesList: BadgesResponseType["badges"] = fallbackBadges(now());
 let catalogMeta: CatalogViewType = {
   read_at: iso(now()),
@@ -302,7 +304,8 @@ const slotsFor = (account: DemoAccountType): SlotViewType[] => {
   }
 
   const ref =
-    active.campaign.allowed_channels[0] ??
+    active.campaign.allowed_channels.at(0) ??
+    liveChannelsByCampaignId.get(active.campaign.id)?.at(0) ??
     demoChannel(`demo-${account.id}-channel`, `${account.login}stream`);
   const channel: ChannelType = {
     id: ref.id,
@@ -492,9 +495,10 @@ const loadLiveData = async (): Promise<void> => {
   const readAt = iso(now());
 
   try {
-    const [campaigns, badges] = await Promise.all([fetchLiveCampaigns(now()), fetchLiveBadges()]);
+    const [live, badges] = await Promise.all([fetchLiveCampaigns(now()), fetchLiveBadges()]);
 
-    catalogCampaigns = campaigns;
+    catalogCampaigns = live.campaigns;
+    liveChannelsByCampaignId = live.liveChannelsByCampaignId;
     badgesList = badges;
   } catch {
     // Network unavailable, unexpected shape, or no live campaign/badge right now: keep the

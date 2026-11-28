@@ -2,13 +2,40 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const devHost = process.env.TAURI_DEV_HOST;
-const APP_VERSION = JSON.parse(
+const repoRoot = fileURLToPath(new URL(".", import.meta.url));
+const packageVersion = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8"),
 ).version;
+
+// ! The demo shows the latest published release, not this branch's own `package.json` (the
+// release workflow writes the real version only into the tagged commit, never merged back):
+// read it from the repo's own tags instead of a hand-copied number.
+const latestReleaseVersion = () => {
+  try {
+    execFileSync("git", ["fetch", "--tags", "--quiet"], { cwd: repoRoot, stdio: "ignore" });
+  } catch {
+    // Offline or no remote: fall through to whatever tags are already local.
+  }
+
+  try {
+    const latest = execFileSync("git", ["tag", "--list", "v*", "--sort=-v:refname"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    })
+      .split("\n")
+      .map((line) => line.trim())
+      .find(Boolean);
+
+    return latest ? latest.replace(/^v/, "") : packageVersion;
+  } catch {
+    return packageVersion;
+  }
+};
 
 const offlineTexts = () => ({
   name: "offline-texts",
@@ -63,7 +90,7 @@ export default defineConfig(({ mode }) => ({
   // served by drops-web under this sub-path; every other mode keeps the app at the domain root.
   base: mode === "demo" ? "/twitch-miner/demo/" : "/",
   define: {
-    __APP_VERSION__: JSON.stringify(APP_VERSION),
+    __APP_VERSION__: JSON.stringify(mode === "demo" ? latestReleaseVersion() : packageVersion),
   },
   plugins: [
     paraglideVitePlugin({
