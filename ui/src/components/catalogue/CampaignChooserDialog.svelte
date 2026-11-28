@@ -1,15 +1,23 @@
 <script lang="ts">
   import type { CampaignType } from "../../lib/bindings/CampaignType";
-  import { campaignChannelsText, campaignEnd } from "../../lib/catalogue/campaign.utils";
-  import { number } from "../../lib/format.utils";
+  import {
+    campaignArtUrl,
+    campaignChannelsText,
+    campaignEnd,
+  } from "../../lib/catalogue/campaign.utils";
+  import { BoxArtSize } from "../../lib/format.constants";
+  import { boxArt, number } from "../../lib/format.utils";
   import { t } from "../../lib/i18n/i18n.svelte";
   import { ticker } from "../../lib/state/ticker.svelte";
   import { strong } from "../../lib/text.utils";
   import { BadgeTone } from "../../lib/tones.constants";
+  import { IconName } from "../../lib/icons.constants";
   import Badge from "../ui/Badge.svelte";
   import Dialog from "../ui/Dialog.svelte";
   import List from "../ui/List.svelte";
   import ListRow from "../ui/ListRow.svelte";
+  import Thumb from "../ui/Thumb.svelte";
+  import { ThumbShape, ThumbSize } from "../ui/picture.constants";
 
   // ! A stacked calendar row names several campaigns of the same category: picking one opens its
   // own details, the same as a single-campaign row would have opened directly.
@@ -42,6 +50,18 @@
           onopen={() => onopen(campaign)}
           muted={false}
         >
+          {#snippet lead()}
+            <!-- ! Every row here shares one category: its own promotional picture (not the
+            category's box art, the same for all of them) is what tells them apart. -->
+            <Thumb
+              src={boxArt(campaign.image_url ?? campaignArtUrl(campaign), BoxArtSize.ROW)}
+              round={false}
+              contain={false}
+              size={ThumbSize.MD}
+              shape={ThumbShape.BOX_ART}
+              fallback={IconName.GIFT}
+            />
+          {/snippet}
           {#snippet badges()}
             <Badge
               text={t.catalogue_rewards({
