@@ -1860,6 +1860,7 @@
   ],
   "demo_banner_text": "Demo · ×{speed} Geschwindigkeit · hier ist kein echtes Konto, beim Neuladen wird alles zurückgesetzt.",
   "demo_banner_download": "Herunterladen",
+  "demo_banner_home": "Zurück zu {site}",
   "login_demo_note": "Demo: Dieser Code ist nicht echt – es gibt nirgendwo etwas einzugeben. Er bestätigt sich von selbst nach ein paar Sekunden.",
   "demo_tour_button": "Zur Tour",
   "demo_tour_step_of": "Schritt {step} von {total}",

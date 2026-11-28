@@ -1367,6 +1367,7 @@
   "change_streamers_imported_detail": "{streamerCount} streamer diimpor ke daftar {account}",
   "demo_banner_text": "Demo · kecepatan ×{speed} · tidak ada akun asli di sini, semuanya akan direset saat memuat ulang.",
   "demo_banner_download": "Unduh",
+  "demo_banner_home": "Kembali ke {site}",
   "login_demo_note": "Demo: kode ini palsu — tidak ada yang perlu diketik di mana pun. Kode ini akan terkonfirmasi sendiri dalam beberapa detik.",
   "demo_tour_button": "Ikuti tur",
   "demo_tour_step_of": "Langkah {step} dari {total}",

@@ -3,7 +3,13 @@
 
   import { t } from "../../lib/i18n/i18n.svelte";
   import { IconName } from "../../lib/icons.constants";
-  import { LATEST_RELEASE_URL, REPO_URL } from "../../lib/partners.constants";
+  import {
+    DROPS_WEB_HOST,
+    DROPS_WEB_URL,
+    LATEST_RELEASE_URL,
+    PARTNERS,
+    REPO_URL,
+  } from "../../lib/partners.constants";
   import {
     simulateDropFinish,
     simulateStreamStart,
@@ -39,20 +45,34 @@
   };
 
   const qrSvg = $derived(qrOpen ? renderSVG(location.href, { border: 1, ecc: "M" }) : "");
+  const dropsAlertsMark = PARTNERS.find((partner) => partner.id === "drops")?.mark;
 </script>
 
 <!-- A separate component tree (`main.ts` mounts it beside `App`, not inside it): its own
 `TooltipProvider`, independent of `App`'s, lets `Tip` work for the banner's own popovers. -->
 <TooltipProvider>
   <!-- Fixed height; `App.svelte` is not touched, `main.ts` reserves the space (`.demo-mode #app`).
-  The sentence is the only item allowed to shrink (`min-w-0 flex-1 truncate`): on a narrow viewport
-  or a long translation it loses characters to an ellipsis first, so the actions after it
-  (`shrink-0`) never get pushed off screen or wrap onto a second, clipped line. Below `sm` each
-  action drops its label (kept for screen readers through `aria-label`) and shows only its icon. -->
+  Three columns (`auto 1fr auto`): the site's own button on the left, the sentence centered in the
+  middle, the demo's actions on the right. The sentence is the only item allowed to shrink
+  (`min-w-0 truncate`): on a narrow viewport or a long translation it loses characters to an
+  ellipsis first, so the buttons on either side (`shrink-0`) never move or overlap. Below `sm`
+  every button drops its label (kept for screen readers through `aria-label`) and shows only its
+  icon. -->
   <div
-    class="fixed inset-x-0 top-0 z-50 flex h-9 items-center gap-2 bg-primary px-3 text-xs font-medium text-primary-foreground sm:gap-3"
+    class="fixed inset-x-0 top-0 z-50 grid h-9 grid-cols-[auto_1fr_auto] items-center gap-2 bg-primary px-3 text-xs font-medium text-primary-foreground sm:gap-3"
   >
-    <span class="min-w-0 flex-1 truncate">
+    <a
+      class="inline-flex shrink-0 items-center gap-1 underline underline-offset-2"
+      href={DROPS_WEB_URL}
+      aria-label={t.demo_banner_home({ site: DROPS_WEB_HOST })}
+    >
+      {#if dropsAlertsMark}
+        <img class="size-3.5 shrink-0 rounded-full" src={dropsAlertsMark} alt="" />
+      {/if}
+      <span class="max-sm:hidden">{DROPS_WEB_HOST}</span>
+    </a>
+
+    <span class="min-w-0 truncate text-center">
       {t.demo_banner_text({ speed: DEMO_SPEED_MULTIPLIER })}
     </span>
 

@@ -1860,6 +1860,7 @@
   ],
   "demo_banner_text": "Demo · velocidad ×{speed} · nada aquí es una cuenta real, todo se reinicia al recargar.",
   "demo_banner_download": "Descargar",
+  "demo_banner_home": "Volver a {site}",
   "login_demo_note": "Demo: este código es ficticio — no hay que escribirlo en ningún sitio. Se confirma solo en unos segundos.",
   "demo_tour_button": "Hacer la visita guiada",
   "demo_tour_step_of": "Paso {step} de {total}",

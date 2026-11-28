@@ -1922,6 +1922,7 @@
   ],
   "demo_banner_text": "Demo · ×{speed} rychlost · nic tady není skutečný účet, vše se po obnovení stránky resetuje.",
   "demo_banner_download": "Stáhnout",
+  "demo_banner_home": "Zpět na {site}",
   "login_demo_note": "Demo: tento kód je smyšlený — nikam ho nezadávejte. Za pár sekund se potvrdí sám.",
   "demo_tour_button": "Projít prohlídkou",
   "demo_tour_step_of": "Krok {step} z {total}",

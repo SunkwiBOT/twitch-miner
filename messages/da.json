@@ -1709,6 +1709,7 @@
   ],
   "demo_banner_text": "Demo · ×{speed} hastighed · intet her er en rigtig konto, alt nulstilles ved genindlæsning.",
   "demo_banner_download": "Download",
+  "demo_banner_home": "Tilbage til {site}",
   "login_demo_note": "Demo: denne kode er fiktiv — der er intet at indtaste nogen steder. Den bekræfter sig selv om et par sekunder.",
   "demo_tour_button": "Tag rundvisningen",
   "demo_tour_step_of": "Trin {step} af {total}",

@@ -1860,6 +1860,7 @@
   ],
   "demo_banner_text": "Demo · ×{speed} speed · nothing here is a real account, everything resets on reload.",
   "demo_banner_download": "Download",
+  "demo_banner_home": "Back to {site}",
   "login_demo_note": "Demo: this code is fake — there is nothing to type anywhere. It confirms itself in a few seconds.",
   "demo_tour_button": "Take the tour",
   "demo_tour_step_of": "Step {step} of {total}",

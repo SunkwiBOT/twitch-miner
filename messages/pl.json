@@ -1758,6 +1758,7 @@
   ],
   "demo_banner_text": "Demo · ×{speed} prędkości · nic tutaj nie jest prawdziwym kontem, wszystko resetuje się po odświeżeniu.",
   "demo_banner_download": "Pobierz",
+  "demo_banner_home": "Powrót do {site}",
   "login_demo_note": "Demo: ten kod jest fikcyjny — nigdzie nie trzeba go wpisywać. Potwierdzi się sam po kilku sekundach.",
   "demo_tour_button": "Rozpocznij wycieczkę",
   "demo_tour_step_of": "Krok {step} z {total}",

@@ -1367,6 +1367,7 @@
   "change_streamers_imported_detail": "นำเข้าสตรีมเมอร์ {streamerCount} รายในรายการของ {account} แล้ว",
   "demo_banner_text": "เดโม · ความเร็ว ×{speed} · ไม่มีบัญชีใดที่นี่เป็นของจริง ทุกอย่างจะรีเซ็ตเมื่อโหลดหน้าใหม่",
   "demo_banner_download": "ดาวน์โหลด",
+  "demo_banner_home": "กลับไปที่ {site}",
   "login_demo_note": "เดโม: รหัสนี้เป็นของปลอม — ไม่ต้องพิมพ์ที่ไหนทั้งนั้น ระบบจะยืนยันให้เองภายในไม่กี่วินาที",
   "demo_tour_button": "เริ่มทัวร์",
   "demo_tour_step_of": "ขั้นตอนที่ {step} จาก {total}",

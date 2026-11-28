@@ -1738,6 +1738,7 @@
   ],
   "demo_banner_text": "Demo · ×{speed} hastighet · inget här är ett riktigt konto, allt återställs vid omladdning.",
   "demo_banner_download": "Ladda ner",
+  "demo_banner_home": "Tillbaka till {site}",
   "login_demo_note": "Demo: den här koden är fiktiv — det finns inget att skriva in någonstans. Den bekräftas av sig själv om några sekunder.",
   "demo_tour_button": "Gör rundturen",
   "demo_tour_step_of": "Steg {step} av {total}",

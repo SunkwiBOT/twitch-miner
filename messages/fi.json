@@ -1808,6 +1808,7 @@
   ],
   "demo_banner_text": "Demo · ×{speed}-nopeus · mikään täällä ei ole oikea tili, kaikki nollautuu sivua ladattaessa uudelleen.",
   "demo_banner_download": "Lataa",
+  "demo_banner_home": "Takaisin sivulle {site}",
   "login_demo_note": "Demo: tämä koodi on keksitty — sitä ei tarvitse kirjoittaa mihinkään. Se vahvistuu itsestään muutaman sekunnin kuluttua.",
   "demo_tour_button": "Aloita kierros",
   "demo_tour_step_of": "Vaihe {step}/{total}",

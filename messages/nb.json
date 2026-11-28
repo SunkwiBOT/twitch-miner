@@ -1709,6 +1709,7 @@
   ],
   "demo_banner_text": "Demo · ×{speed} hastighet · ingenting her er en ekte konto, alt tilbakestilles ved omlasting.",
   "demo_banner_download": "Last ned",
+  "demo_banner_home": "Tilbake til {site}",
   "login_demo_note": "Demo: denne koden er fiktiv — det er ingenting å skrive inn noe sted. Den bekrefter seg selv om noen sekunder.",
   "demo_tour_button": "Ta omvisningen",
   "demo_tour_step_of": "Steg {step} av {total}",

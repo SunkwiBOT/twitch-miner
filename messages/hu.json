@@ -1394,6 +1394,7 @@
   "change_streamers_imported_detail": "{streamerCount} streamer importálva {account} listájára",
   "demo_banner_text": "Demó · ×{speed}-ös sebesség · itt semmi sem valódi fiók, minden visszaáll az oldal újratöltésekor.",
   "demo_banner_download": "Letöltés",
+  "demo_banner_home": "Vissza ide: {site}",
   "login_demo_note": "Demó: ez a kód kitalált — nincs hova beírni. Néhány másodperc múlva magától megerősítődik.",
   "demo_tour_button": "Indítsd a túrát",
   "demo_tour_step_of": "{step}. lépés / {total}",

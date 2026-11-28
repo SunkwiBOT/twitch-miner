@@ -1367,6 +1367,7 @@
   "change_streamers_imported_detail": "Đã nhập {streamerCount} streamer vào danh sách của {account}",
   "demo_banner_text": "Bản demo · tốc độ ×{speed} · không có tài khoản nào ở đây là thật, mọi thứ sẽ được đặt lại khi tải lại trang.",
   "demo_banner_download": "Tải xuống",
+  "demo_banner_home": "Quay lại {site}",
   "login_demo_note": "Bản demo: mã này là giả — không cần nhập vào bất kỳ đâu. Mã sẽ tự xác nhận sau vài giây.",
   "demo_tour_button": "Xem hướng dẫn",
   "demo_tour_step_of": "Bước {step} trên {total}",

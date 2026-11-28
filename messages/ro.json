@@ -1882,6 +1882,7 @@
   ],
   "demo_banner_text": "Demo · viteză ×{speed} · nimic de aici nu este un cont real, totul se resetează la reîncărcare.",
   "demo_banner_download": "Descarcă",
+  "demo_banner_home": "Înapoi la {site}",
   "login_demo_note": "Demo: acest cod este fictiv — nu trebuie introdus nicăieri. Se confirmă singur în câteva secunde.",
   "demo_tour_button": "Pornește turul",
   "demo_tour_step_of": "Pasul {step} din {total}",

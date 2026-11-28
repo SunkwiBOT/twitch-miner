@@ -1367,6 +1367,7 @@
   "change_streamers_imported_detail": "已向 {account} 的清單匯入 {streamerCount} 位實況主",
   "demo_banner_text": "展示 · ×{speed} 倍速 · 這裡沒有真實帳號，重新整理後一切都會重設。",
   "demo_banner_download": "下載",
+  "demo_banner_home": "返回 {site}",
   "login_demo_note": "展示：此驗證碼是虛構的 — 不需要在任何地方輸入。幾秒後會自動確認。",
   "demo_tour_button": "開始導覽",
   "demo_tour_step_of": "第 {step} 步，共 {total} 步",

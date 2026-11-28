@@ -1860,6 +1860,7 @@
   ],
   "demo_banner_text": "Demo · ×{speed} snelheid · niets hier is een echt account, alles wordt gereset bij het herladen.",
   "demo_banner_download": "Downloaden",
+  "demo_banner_home": "Terug naar {site}",
   "login_demo_note": "Demo: deze code is verzonnen — er hoeft niets ergens ingevoerd te worden. Hij bevestigt zichzelf na een paar seconden.",
   "demo_tour_button": "Volg de rondleiding",
   "demo_tour_step_of": "Stap {step} van {total}",
