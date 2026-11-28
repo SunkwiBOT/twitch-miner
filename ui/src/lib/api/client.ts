@@ -63,6 +63,8 @@ import {
 } from "./api.constants";
 import { http } from "./http";
 import { invoke, isTauri, listen, listenUpdate } from "./tauri";
+import { DEMO_MODE } from "../demo/demo.constants";
+import { demoAuthStatus, demoSubscribe, demoTransport } from "$demo-runtime";
 import type {
   ArgumentsType,
   TauriCommandsType,
@@ -71,7 +73,7 @@ import type {
   UpdateProgressType,
 } from "./tauri";
 
-type ListenersType = {
+export type ListenersType = {
   onSnapshot: (snapshot: SnapshotType) => void;
   onEvent: (event: MinerEventType) => void;
   onBurst: (progress: BurstProgressType) => void;
@@ -121,13 +123,17 @@ const ROUTES = {
   [TauriCommand.REQUESTS_REPORT]: { route: RoutesApi.REQUESTS_REPORT, method: HttpMethod.GET },
 } satisfies Partial<Record<TauriCommand, HttpRouteType>>;
 
-type RoutedCommandType = keyof typeof ROUTES;
+export type RoutedCommandType = keyof typeof ROUTES;
 
 const transport = async <K extends RoutedCommandType>(
   command: K,
   request: HttpBodyType,
   ...args: ArgumentsType<K>
 ): Promise<TauriCommandsType[K]["result"]> => {
+  if (DEMO_MODE) {
+    return (await demoTransport(command, request)) as TauriCommandsType[K]["result"];
+  }
+
   if (isTauri()) {
     return invoke(command, ...args);
   }
@@ -387,8 +393,13 @@ const subscribeDashboard = (listeners: ListenersType): UnsubscribeType => {
   };
 };
 
-export const subscribe = async (listeners: ListenersType): Promise<UnsubscribeType> =>
-  isTauri() ? subscribeDesktop(listeners) : subscribeDashboard(listeners);
+export const subscribe = async (listeners: ListenersType): Promise<UnsubscribeType> => {
+  if (DEMO_MODE) {
+    return demoSubscribe(listeners);
+  }
+
+  return isTauri() ? subscribeDesktop(listeners) : subscribeDashboard(listeners);
+};
 
 export const fetchAppInfo = async (): Promise<AppInfoType | null> => {
   if (!isTauri()) {
@@ -530,6 +541,10 @@ export const openBadgeLink = async (badgeKey: string, url: string): Promise<void
 };
 
 export const fetchAuthStatus = async (): Promise<AuthStatusType> => {
+  if (DEMO_MODE) {
+    return demoAuthStatus();
+  }
+
   if (isTauri()) {
     return {
       authorized: true,

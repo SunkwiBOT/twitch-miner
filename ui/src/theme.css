@@ -331,6 +331,11 @@
       env(safe-area-inset-left);
   }
 
+  /* ! The demo banner (`DemoBanner.svelte`, `main.ts`) is fixed above everything: reserve its height. */
+  .demo-mode #app {
+    padding-top: calc(env(safe-area-inset-top) + 2.25rem);
+  }
+
   :where(
     button,
     summary,

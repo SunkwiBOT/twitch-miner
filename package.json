@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:demo": "vite build --mode demo",
     "check": "svelte-check --workspace ./ui --tsconfig ./tsconfig.json --incremental --tsgo",
     "lint": "oxlint --deny-warnings ui/src",
     "format": "prettier --write \"ui/src/**/*.{ts,svelte,css}\" vite.config.js \"messages/*.json\"",

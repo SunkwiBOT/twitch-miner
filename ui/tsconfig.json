@@ -17,7 +17,9 @@
     "types": ["vite/client"],
     "paths": {
       "$lib": ["./src/lib"],
-      "$lib/*": ["./src/lib/*"]
+      "$lib/*": ["./src/lib/*"],
+      "$demo-runtime": ["./src/lib/demo/demo-backend.ts"],
+      "$demo-banner": ["./src/components/layout/DemoBanner.svelte"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.svelte"]

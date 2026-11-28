@@ -32,8 +32,11 @@ const offlineTexts = () => ({
   },
 });
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   root: "ui",
+  // ! `npm run build:demo` only (`vite build --mode demo`, `ui/.env.demo`): the public demo is
+  // served by drops-web under this sub-path; every other mode keeps the app at the domain root.
+  base: mode === "demo" ? "/twitch-miner/demo/" : "/",
   plugins: [
     paraglideVitePlugin({
       project: fileURLToPath(new URL("./project.inlang", import.meta.url)),
@@ -49,6 +52,23 @@ export default defineConfig({
   resolve: {
     alias: {
       $lib: fileURLToPath(new URL("./ui/src/lib", import.meta.url)),
+      // ! Swapped at the module-resolution level, not behind a runtime check: the real demo
+      // backend (fixtures, live-API mapping) and banner then never enter the normal or Tauri
+      // build's module graph at all, guaranteed regardless of what the minifier can prove dead.
+      "$demo-runtime": fileURLToPath(
+        new URL(
+          mode === "demo" ? "./ui/src/lib/demo/demo-backend.ts" : "./ui/src/lib/demo/demo-noop.ts",
+          import.meta.url,
+        ),
+      ),
+      "$demo-banner": fileURLToPath(
+        new URL(
+          mode === "demo"
+            ? "./ui/src/components/layout/DemoBanner.svelte"
+            : "./ui/src/components/layout/NoopBanner.svelte",
+          import.meta.url,
+        ),
+      ),
     },
   },
   clearScreen: false,
@@ -73,4 +93,4 @@ export default defineConfig({
     // ! A small font would become a `data:` URI, which `font-src 'self'` in the app's CSP refuses.
     assetsInlineLimit: (filePath) => (filePath.endsWith(".woff2") ? false : undefined),
   },
-});
+}));

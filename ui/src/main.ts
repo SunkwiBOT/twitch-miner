@@ -6,7 +6,9 @@ import "./theme.css";
 import App from "./components/layout/App.svelte";
 import LockWarningToast from "./components/layout/LockWarningToast.svelte";
 import ToastCard from "./components/layout/ToastCard.svelte";
+import DemoBanner from "$demo-banner";
 import { isTauri } from "./lib/api/tauri";
+import { DEMO_MODE } from "./lib/demo/demo.constants";
 import { prepareLanguage } from "./lib/i18n/i18n.svelte";
 import { applySavedTheme } from "./lib/state/preferences.svelte";
 import { start } from "./lib/state/session";
@@ -28,14 +30,26 @@ if (isTauri()) {
   });
 }
 
-// ! Web dashboard only, where a browser allows a service worker (HTTPS or localhost): an offline "no connection" screen.
-if (!isTauri() && import.meta.env.PROD && window.isSecureContext && "serviceWorker" in navigator) {
+// ! Web dashboard only, where a browser allows a service worker (HTTPS or localhost), never the
+// demo (no offline screen there, and `/sw.js` must not shadow the host site's own).
+if (
+  !DEMO_MODE &&
+  !isTauri() &&
+  import.meta.env.PROD &&
+  window.isSecureContext &&
+  "serviceWorker" in navigator
+) {
   navigator.serviceWorker
     .register("/sw.js", { updateViaCache: "none" })
     .catch((e: unknown) => console.warn("the offline screen could not be set up", e));
 }
 
 const target = document.getElementById("app");
+
+if (DEMO_MODE) {
+  document.documentElement.classList.add("demo-mode");
+  mount(DemoBanner, { target: document.body, anchor: target ?? undefined });
+}
 
 if (target) {
   prepareLanguage()

@@ -1,0 +1,259 @@
+// Reads dropsalerts.com's own public API, same origin, no key: `/api/twitch/drops` and
+// `/api/twitch/badges`. Used only in demo mode, to show the campaigns and badges actually running
+// right now. On any failure (network, shape, timeout) the caller falls back to fictional data.
+import { BadgeSource } from "../bindings/BadgeSource";
+import type { BenefitType } from "../bindings/BenefitType";
+import { BenefitKind } from "../bindings/BenefitKind";
+import type { CampaignType } from "../bindings/CampaignType";
+import { CampaignKind } from "../bindings/CampaignKind";
+import { CampaignStatus } from "../bindings/CampaignStatus";
+import type { ChannelRefType } from "../bindings/ChannelRefType";
+import type { GlobalBadgeType } from "../bindings/GlobalBadgeType";
+import type { TimedDropType } from "../bindings/TimedDropType";
+
+const LIVE_FETCH_TIMEOUT_MS = 8_000;
+
+const getJson = async (path: string): Promise<unknown> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LIVE_FETCH_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(path, {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+
+    if (!response.ok) {
+      throw new Error(`${path} answered ${response.status}`);
+    }
+
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+type RawBenefitType = {
+  id: string;
+  name: string;
+  imageAssetURL: string;
+};
+
+type RawBenefitEdgeType = { benefit: RawBenefitType };
+
+type RawTimeBasedDropType = {
+  id: string;
+  name: string;
+  startAt: string;
+  endAt: string;
+  requiredMinutesWatched: number;
+  requiredSubs: number;
+  benefitEdges: RawBenefitEdgeType[];
+  repeat?: { everyHours: number | null; times: number } | null;
+};
+
+type RawChannelRefType = { id: string; name: string; displayName?: string | null };
+
+type RawDropRewardType = {
+  id: string;
+  name: string;
+  imageURL: string;
+  webUrl?: string;
+  startAt: string;
+  endAt: string;
+  game: { id: string; name: string };
+  allow: { isEnabled: boolean; channels?: RawChannelRefType[] };
+  timeBasedDrops: RawTimeBasedDropType[];
+};
+
+type RawGameCampaignType = {
+  gameId: string;
+  gameDisplayName: string;
+  gameBoxArtURL: string;
+  rewards: RawDropRewardType[];
+};
+
+type RawTwitchDropsResponseType = { games: RawGameCampaignType[] };
+
+type RawTwitchBadgeCategoryType = { id: string; name: string };
+
+type RawTwitchBadgeRequirementType = {
+  source: string;
+  watchTimeOnly: boolean;
+  requiredMinutes: number;
+  requiredSubs: number;
+  gameId: string | null;
+  gameName: string;
+  channels: string[];
+  channelCount: number;
+  startAt: string | null;
+  endAt: string | null;
+  campaignId: string | null;
+  campaignName: string | null;
+  repeat?: { everyHours: number | null; times: number } | null;
+  categories?: RawTwitchBadgeCategoryType[];
+  collection?: { chestSize: number | null; completeAll: boolean } | null;
+  evolvesFrom?: { setId: string; versionId: string } | null;
+};
+
+type RawTwitchBadgeType = {
+  setId: string;
+  versionId: string;
+  title: string;
+  description: string;
+  imageUrl1x: string;
+  imageUrl2x: string;
+  clickUrl: string | null;
+  firstSeenAt: string | null;
+  requirement: RawTwitchBadgeRequirementType | null;
+  webUrl?: string;
+};
+
+type RawTwitchBadgesResponseType = { badges: RawTwitchBadgeType[] };
+
+const statusOf = (startsAt: string, endsAt: string, now: number): CampaignStatus => {
+  if (now < Date.parse(startsAt)) {
+    return CampaignStatus.UPCOMING;
+  }
+
+  return now > Date.parse(endsAt) ? CampaignStatus.EXPIRED : CampaignStatus.ACTIVE;
+};
+
+const mapBenefit = (benefit: RawBenefitType): BenefitType => ({
+  id: benefit.id,
+  name: benefit.name,
+  kind: BenefitKind.IN_GAME_ITEM,
+  image_url: benefit.imageAssetURL,
+  badges: [],
+});
+
+const mapDrop = (drop: RawTimeBasedDropType): TimedDropType => ({
+  id: drop.id,
+  name: drop.name,
+  starts_at: drop.startAt,
+  ends_at: drop.endAt,
+  required_minutes: drop.requiredMinutesWatched,
+  required_subs: drop.requiredSubs,
+  current_subs: 0,
+  current_minutes: 0,
+  claimed: false,
+  preconditions_met: true,
+  precondition_drop_ids: [],
+  benefits: drop.benefitEdges.map((edge) => mapBenefit(edge.benefit)),
+  badge_owned: false,
+  repeat: drop.repeat
+    ? { times: drop.repeat.times, every_hours: drop.repeat.everyHours ?? undefined }
+    : undefined,
+  after_all: false,
+  periods_done: 0,
+});
+
+const mapChannel = (channel: RawChannelRefType): ChannelRefType => ({
+  id: channel.id,
+  login: channel.name,
+  display_name: channel.displayName ?? channel.name,
+});
+
+const mapReward = (
+  reward: RawDropRewardType,
+  game: { id: string; name: string; boxArtUrl: string },
+  now: number,
+): CampaignType => {
+  const channels = reward.allow.channels ?? [];
+  const gameType = { id: game.id, name: game.name, box_art_url: game.boxArtUrl };
+
+  return {
+    id: reward.id,
+    name: reward.name,
+    kind: CampaignKind.DROPS,
+    game: gameType,
+    categories: [gameType],
+    sitewide: channels.length === 0,
+    status: statusOf(reward.startAt, reward.endAt, now),
+    image_url: reward.imageURL,
+    web_url: reward.webUrl,
+    starts_at: reward.startAt,
+    ends_at: reward.endAt,
+    allowed_channels: channels.map(mapChannel),
+    drops: reward.timeBasedDrops.map(mapDrop),
+    in_inventory: false,
+  };
+};
+
+export const fetchLiveCampaigns = async (now: number): Promise<CampaignType[]> => {
+  const data = (await getJson("/api/twitch/drops")) as RawTwitchDropsResponseType;
+  const campaigns = data.games.flatMap((game) =>
+    game.rewards.map((reward) =>
+      mapReward(
+        reward,
+        { id: game.gameId, name: game.gameDisplayName, boxArtUrl: game.gameBoxArtURL },
+        now,
+      ),
+    ),
+  );
+
+  if (campaigns.length === 0) {
+    throw new Error("no live campaign");
+  }
+
+  return campaigns;
+};
+
+const mapBadge = (badge: RawTwitchBadgeType): GlobalBadgeType => ({
+  set_id: badge.setId,
+  version_id: badge.versionId,
+  title: badge.title,
+  description: badge.description,
+  image_url: badge.imageUrl2x || badge.imageUrl1x,
+  click_url: badge.clickUrl ?? undefined,
+  web_url: badge.webUrl,
+  first_seen_at: badge.firstSeenAt ?? undefined,
+  requirement: badge.requirement
+    ? {
+        source:
+          badge.requirement.source === BadgeSource.TWITCH_DESCRIPTION
+            ? BadgeSource.TWITCH_DESCRIPTION
+            : BadgeSource.DROPS,
+        watch_time_only: badge.requirement.watchTimeOnly,
+        required_minutes: badge.requirement.requiredMinutes,
+        required_subs: badge.requirement.requiredSubs,
+        game_id: badge.requirement.gameId ?? undefined,
+        game_name: badge.requirement.gameName,
+        channels: badge.requirement.channels,
+        channel_count: badge.requirement.channelCount,
+        starts_at: badge.requirement.startAt ?? undefined,
+        ends_at: badge.requirement.endAt ?? undefined,
+        campaign_id: badge.requirement.campaignId ?? undefined,
+        campaign_name: badge.requirement.campaignName ?? undefined,
+        repeat: badge.requirement.repeat
+          ? {
+              times: badge.requirement.repeat.times,
+              every_hours: badge.requirement.repeat.everyHours ?? undefined,
+            }
+          : undefined,
+        categories: (badge.requirement.categories ?? []).map((category) => ({
+          id: category.id,
+          name: category.name,
+        })),
+        collection: badge.requirement.collection
+          ? {
+              chest_size: badge.requirement.collection.chestSize ?? undefined,
+              complete_all: badge.requirement.collection.completeAll,
+            }
+          : undefined,
+        evolves_from: badge.requirement.evolvesFrom
+          ? `${badge.requirement.evolvesFrom.setId}/${badge.requirement.evolvesFrom.versionId}`
+          : undefined,
+      }
+    : undefined,
+});
+
+export const fetchLiveBadges = async (): Promise<GlobalBadgeType[]> => {
+  const data = (await getJson("/api/twitch/badges")) as RawTwitchBadgesResponseType;
+
+  if (data.badges.length === 0) {
+    throw new Error("no live badge");
+  }
+
+  return data.badges.map(mapBadge);
+};
