@@ -25,6 +25,7 @@
   import { ticker } from "../../../lib/state/ticker.svelte";
   import { strong } from "../../../lib/text.utils";
   import CampaignBrowser from "../../catalogue/CampaignBrowser.svelte";
+  import CampaignChooserDialog from "../../catalogue/CampaignChooserDialog.svelte";
   import CampaignOverlay from "../../catalogue/CampaignOverlay.svelte";
   import { CATALOGUE_SORTS, QUEUE_SORTS } from "../../catalogue/catalogue.constants";
   import { viewOptions } from "../../catalogue/catalogue.utils";
@@ -54,6 +55,8 @@
     hidden = $bindable(),
     onopen,
   }: RewardsTabPropsType = $props();
+
+  let chooser = $state<CampaignType[] | null>(null);
 
   const view = $derived(
     openTab(Object.values(TimelineView), TIMELINE_VIEW_SLUGS, TimelineView.TIMELINE),
@@ -123,6 +126,7 @@
     return entry && timelineTag(entry, startsIn(entry), ticker.now);
   }}
   {onopen}
+  onopengroup={(campaigns) => (chooser = campaigns)}
 >
   {#snippet cover(campaign)}
     {@const entry = byId.get(campaign.id)}
@@ -142,3 +146,11 @@
     <EmptyState text={entries.length ? t.campaigns_empty() : groupEmpty(group)} {icon} />
   {/snippet}
 </CampaignBrowser>
+<CampaignChooserDialog
+  campaigns={chooser}
+  onopen={(campaign) => {
+    chooser = null;
+    onopen(campaign);
+  }}
+  onclose={() => (chooser = null)}
+/>

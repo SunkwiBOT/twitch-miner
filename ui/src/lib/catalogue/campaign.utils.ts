@@ -91,6 +91,15 @@ export const campaignEnd = (endsAt: string, now: number): string => {
     : t.dashboard_ended_ago({ endedTime: time });
 };
 
+// ! Same facet the catalogue card and the campaign dialog both show: allowed channels first,
+// the categories a sitewide quest lists next, any channel in the category last.
+export const campaignChannelsText = (campaign: CampaignType): string =>
+  campaign.allowed_channels.length
+    ? t.campaign_channels_some({ channelCount: strong(campaign.allowed_channels.length) })
+    : campaign.categories.length > 1
+      ? t.campaign_channels_categories({ categoryCount: strong(campaign.categories.length) })
+      : t.campaign_channels_any();
+
 // ! Same rule as `util::game_slug` in the core.
 const gameSlug = (name: string): string =>
   name

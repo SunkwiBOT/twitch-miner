@@ -2,6 +2,7 @@
   import { BADGE_FILTER_SLUGS, BadgeFilter } from "../../lib/badges/badges.constants";
   import { badgeList } from "../../lib/badges/badges.svelte";
   import { badgeKey, badgeTimelineRows, visibleBadges } from "../../lib/badges/badges.utils";
+  import type { GlobalBadgeType } from "../../lib/bindings/GlobalBadgeType";
   import type { SnapshotType } from "../../lib/bindings/SnapshotType";
   import {
     TIMELINE_VIEW_SLUGS,
@@ -24,6 +25,7 @@
   import { secondClock } from "../../lib/time/clock.svelte";
   import { relativeTime } from "../../lib/time/time.utils";
   import BadgeCard from "../badges/BadgeCard.svelte";
+  import BadgeChooserDialog from "../badges/BadgeChooserDialog.svelte";
   import Timeline from "../catalogue/Timeline.svelte";
   import { viewOptions, zoomOptions } from "../catalogue/catalogue.utils";
   import EmptyState from "../ui/EmptyState.svelte";
@@ -40,6 +42,8 @@
   type BadgesPropsType = { snapshot: SnapshotType };
 
   let { snapshot }: BadgesPropsType = $props();
+
+  let chooser = $state<GlobalBadgeType[] | null>(null);
 
   let query = $state("");
   const filter = $derived(
@@ -177,6 +181,7 @@
         {zoom}
         moreLabel={t.badges_show_all_rows({ categoryCount: strong(rows.length) })}
         onopen={(badge) => openBadgeSheet(badge, null)}
+        onopengroup={(badges) => (chooser = badges)}
       />
     {/if}
   {:else}
@@ -192,3 +197,11 @@
     </div>
   {/if}
 </PageBody>
+<BadgeChooserDialog
+  group={chooser}
+  onopen={(badge) => {
+    chooser = null;
+    openBadgeSheet(badge, null);
+  }}
+  onclose={() => (chooser = null)}
+/>

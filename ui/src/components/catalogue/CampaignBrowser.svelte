@@ -29,6 +29,7 @@
     tags?: Snippet<[CampaignType]>;
     empty: Snippet;
     onopen: (campaign: CampaignType) => void;
+    onopengroup: (campaigns: CampaignType[]) => void;
   };
 
   let {
@@ -41,6 +42,7 @@
     tags,
     empty,
     onopen,
+    onopengroup,
   }: CampaignBrowserPropsType = $props();
 
   const sort = $derived(openTab(sorts, CAMPAIGN_SORT_SLUGS, sorts[0]));
@@ -74,6 +76,7 @@
     {zoom}
     moreLabel={t.timeline_show_all({ categoryCount: strong(rows.length) })}
     {onopen}
+    {onopengroup}
   />
 {:else}
   <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">

@@ -51,6 +51,25 @@ export const questSubsOnly = (group: QuestGroupType): boolean =>
 export const badgeIsNew = (badge: GlobalBadgeType, now: number): boolean =>
   now - time(badge.first_seen_at) < NEW_BADGE_MS;
 
+export const badgeOwnedByAny = (
+  badge: GlobalBadgeType,
+  accounts: readonly AccountSnapshotType[],
+): boolean =>
+  accounts.some((account) =>
+    account.owned_badges.some(
+      (ref) => ref.set_id === badge.set_id && ref.version === badge.version_id,
+    ),
+  );
+
+// ! Same facet a campaign's own channels line shows: allowed channels first, a requirement's
+// categories next, any channel in the category last.
+export const badgeChannelsText = (requirement: BadgeRequirementType): string =>
+  requirement.channel_count > 0
+    ? t.campaign_channels_some({ channelCount: strong(requirement.channel_count) })
+    : requirement.categories.length > 1
+      ? t.campaign_channels_categories({ categoryCount: strong(requirement.categories.length) })
+      : t.campaign_channels_any();
+
 export const minableBadgeCount = (badges: GlobalBadgeType[], now: number): number =>
   badges.filter((badge) => badgeMinable(badge, now)).length;
 

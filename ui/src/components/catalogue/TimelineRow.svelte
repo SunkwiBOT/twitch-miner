@@ -11,12 +11,14 @@
     now: number;
     todayEnd: number;
     onopen: (value: T) => void;
+    onopengroup: (values: T[]) => void;
   };
 
-  let { row, range, laneWidth, now, todayEnd, onopen }: TimelineRowPropsType = $props();
+  let { row, range, laneWidth, now, todayEnd, onopen, onopengroup }: TimelineRowPropsType =
+    $props();
 
   const layout = $derived(getLaneLayout(row.items.length));
-  const first = $derived(row.items[0].value);
+  const values = $derived(row.items.map((item) => item.value));
 
   let brokenArt = $state<string | null>(null);
 </script>
@@ -54,7 +56,7 @@
       class="head flex min-w-0 cursor-pointer items-center gap-2.5 border-r bg-card px-3 py-1.5 text-left transition-colors hover:bg-accent"
       type="button"
       tabindex="-1"
-      onclick={() => onopen(first)}
+      onclick={() => onopengroup(values)}
     >
       {@render head()}
     </button>

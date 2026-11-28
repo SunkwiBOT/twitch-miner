@@ -2,6 +2,7 @@
   import { CommandName } from "../../lib/bindings/CommandName";
   import {
     campaignArtUrl,
+    campaignChannelsText,
     campaignEnd,
     campaignHeading,
     campaignSubtitle,
@@ -204,15 +205,9 @@
               />{/if}
           </div>
           <span class="text-hint text-muted-foreground">
-            <RichText
-              text={view.allowed_channels.length
-                ? t.campaign_channels_some({ channelCount: strong(view.allowed_channels.length) })
-                : view.categories.length > 1
-                  ? t.campaign_channels_categories({
-                      categoryCount: strong(view.categories.length),
-                    })
-                  : t.campaign_channels_any()}
-            />{" · "}<RichText text={campaignEnd(view.ends_at, ticker.now)} />
+            <RichText text={campaignChannelsText(view)} />{" · "}<RichText
+              text={campaignEnd(view.ends_at, ticker.now)}
+            />
           </span>
           {#if view.allowed_channels.length}
             <OverflowNames

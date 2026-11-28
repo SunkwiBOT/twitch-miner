@@ -12,6 +12,7 @@
   import { linkMarker, strong } from "../../lib/text.utils";
   import { relativeTime } from "../../lib/time/time.utils";
   import CampaignBrowser from "../catalogue/CampaignBrowser.svelte";
+  import CampaignChooserDialog from "../catalogue/CampaignChooserDialog.svelte";
   import { TIMELINE_VIEW_SLUGS, TimelineView } from "../../lib/catalogue/timeline.constants";
   import EmptyState from "../ui/EmptyState.svelte";
   import PageBody from "../ui/PageBody.svelte";
@@ -23,10 +24,13 @@
   import { CATALOGUE_SORTS } from "../catalogue/catalogue.constants";
   import { viewOptions } from "../catalogue/catalogue.utils";
   import { catalogue } from "../../lib/catalogue/catalogue.svelte";
+  import type { CampaignType } from "../../lib/bindings/CampaignType";
 
   type CataloguePropsType = { snapshot: SnapshotType };
 
   let { snapshot }: CataloguePropsType = $props();
+
+  let chooser = $state<CampaignType[] | null>(null);
 
   let query = $state("");
   const view = $derived(
@@ -88,6 +92,7 @@
     ordered={() => false}
     tagOf={() => undefined}
     onopen={(campaign) => openCampaignSheet(campaign, null)}
+    onopengroup={(campaigns) => (chooser = campaigns)}
   >
     {#snippet empty()}
       <EmptyState
@@ -100,4 +105,12 @@
       />
     {/snippet}
   </CampaignBrowser>
+  <CampaignChooserDialog
+    campaigns={chooser}
+    onopen={(campaign) => {
+      chooser = null;
+      openCampaignSheet(campaign, null);
+    }}
+    onclose={() => (chooser = null)}
+  />
 </PageBody>

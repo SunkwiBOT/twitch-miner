@@ -25,9 +25,10 @@
     zoom: TimelineZoom;
     moreLabel: string;
     onopen: (value: T) => void;
+    onopengroup: (values: T[]) => void;
   };
 
-  let { rows, now, zoom, moreLabel, onopen }: TimelinePropsType = $props();
+  let { rows, now, zoom, moreLabel, onopen, onopengroup }: TimelinePropsType = $props();
 
   let showAll = $state(false);
   let laneWidth = $state(DEFAULT_LANE_WIDTH);
@@ -55,7 +56,7 @@
       </div>
       <ul class="rows">
         {#each shown as row (row.key)}
-          <TimelineRow {row} {range} {laneWidth} {now} {todayEnd} {onopen} />
+          <TimelineRow {row} {range} {laneWidth} {now} {todayEnd} {onopen} {onopengroup} />
         {/each}
       </ul>
     </div>
