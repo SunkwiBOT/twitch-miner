@@ -453,14 +453,17 @@ _A v1.16.0-tól elérhető._
 Ha egy bejelentkezés áll több önhosztolt alkalmazás (Authelia, Authentik, oauth2-proxy…)
 előtt, a `MINER_AUTH_HEADER` kihagyja a dashboard saját jelszavát: elég a proxy
 bejelentkezése. Állítsd be a `MINER_AUTH_USERS`-t is az engedélyezett értékekre,
-különben bármilyen SSO-felhasználó adminisztrátorként jelentkezik be. A `MINER_PASSWORD`
-továbbra is működik azoknak a szkripteknek, amelyek közvetlenül a `POST /api/auth`
-végponttal jelentkeznek be, de soha böngészőn keresztül: a lenti router minden más
-kérést a `forwardAuth`-on át küld, így a dashboardot megnyitó böngészőnek mindig előbb
-működő SSO-ra van szüksége. Egy második router csak a `POST` és a `DELETE` metódusra
-lép közbe a `/api/auth`-on — a jelszavas be- és kijelentkezésre —, és maga üríti ki a
-fejlécet ahelyett, hogy elhagyná a `forwardAuth`-ot: ha ez a szabály ennél tágabbra
-nyúlna, ott egy kliens által hamisított fejléc is átjutna.
+különben bármilyen SSO-felhasználó adminisztrátorként jelentkezik be. A lenti router
+minden kérést a `forwardAuth`-on át küld, így a dashboardot megnyitó böngészőnek
+mindig előbb működő SSO-ra van szüksége; két másik router ezt kerüli meg a
+`MINER_PASSWORD` számára, maguk ürítve ki a fejlécet ahelyett, hogy elhagynák a
+`forwardAuth`-ot — ha bármelyik szabály tágabbra nyúlna, ott egy kliens által
+hamisított fejléc is átjutna. Az egyik csak a `POST` és a `DELETE` metódusra lép
+közbe a `/api/auth`-on, a jelszavas be- és kijelentkezésre, egy olyan szkriptnek,
+amely a szokásos módon szeretne munkamenet-sütit; a másik bármely kérésre illeszkedik,
+amely `Authorization: Bearer` fejlécet hordoz, bármelyik útvonalon — így egy szkript,
+amely így küldi a `MINER_PASSWORD`-t, a `/api/snapshot`-ot és mindent mást is eléri
+(lásd a Szkriptek részt lentebb).
 
 A proxynak a kérés eredeti `Host`-ját változatlanul kell tartania a minerhez vezető úton,
 különben a `MINER_PUBLIC_URL` sosem egyezik vele, és a fejléc csendben figyelmen kívül
@@ -527,10 +530,31 @@ services:
       # a szkripteknek, MINER_PASSWORD-del: megkerüli az Autheliát, de nem a fejléc kiürítését
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # bármely kérés, amelyben a MINER_PASSWORD bearer tokenként szerepel:
+      # megkerüli az Autheliát bármelyik útvonalon, nem csak a /api/auth-on, így
+      # egy szkript GET /api/snapshot kérése is működik — de nem a fejléc kiürítését
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Szkriptek
+
+Egy szkriptnek sosincs saját SSO-munkamenete, ezért add meg neki helyette a miner saját
+jelszavát, bearer tokenként küldve minden hívásnál — nem csak a `/api/auth`-on —, hogy
+olyan útvonalakat is elérjen, mint a `/api/snapshot`, amelyeket a `forwardAuth`
+egyébként letiltana:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Úgy számít, mint egy form alapú bejelentkezés, és ugyanúgy korlátozott: öt hibás
+bearer token egymás után 30 másodpercre kizárja azt a címet. Egy nulláról felépített
+proxynak, nem a lenti öt példa egyikének, saját szabályra van szüksége ehhez a
+megkerüléshez — lásd az egyes példák `README.md`-jét.
 
 #### Egy másik proxy megerősítése
 

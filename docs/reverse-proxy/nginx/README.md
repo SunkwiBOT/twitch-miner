@@ -74,6 +74,15 @@ curl -sk https://miner.example.com/api/auth --resolve miner.example.com:443:127.
 # expected: {"auth":{"authorized":true,"via_header":true,"header_user":"alice",...}}
 ```
 
+A script using `MINER_PASSWORD` as a bearer token reads `/api/snapshot` the
+same way, without any SSO session:
+
+```bash
+curl -sk https://miner.example.com/api/snapshot --resolve miner.example.com:443:127.0.0.1 \
+  -H "Authorization: Bearer $MINER_PASSWORD"
+# expected: {"snapshot":{...}}
+```
+
 ## Pitfalls this exact setup avoids (proven, not assumed)
 
 - **`auth_request` only validates — it never touches headers.** Unlike
@@ -96,3 +105,10 @@ curl -sk https://miner.example.com/api/auth --resolve miner.example.com:443:127.
   working for scripts) but still blanks `Remote-User` on the bypass path —
   a route without `auth_request` that still forwards a client's header lets
   anyone set it.
+- **The scripts' bearer check lives in `/auth-check` itself, not a second
+  route.** A request with `Authorization: Bearer` makes `/auth-check`
+  `return 200` without calling the real `auth-service`, so
+  `auth_request_set` then reads an empty `$upstream_http_remote_user` and
+  `proxy_set_header` still blanks whatever the client sent — this applies
+  to every `location` that calls `auth_request /auth-check;`, not just
+  `/api/auth`, so a script's `GET /api/snapshot` works too.

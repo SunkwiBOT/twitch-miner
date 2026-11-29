@@ -451,13 +451,15 @@ _Tilgængelig fra v1.16.0._
 Med ét login foran flere selv-hostede apps (Authelia, Authentik, oauth2-proxy…) springer
 `MINER_AUTH_HEADER` dashboardets eget kodeord over: proxyens login er nok. Angiv også
 `MINER_AUTH_USERS` til de tilladte værdier, ellers logger enhver SSO-bruger ind som
-administrator. `MINER_PASSWORD` virker stadig for scripts, der logger ind direkte med
-`POST /api/auth`, aldrig fra en browser: routeren nedenfor sender enhver anden
-anmodning gennem `forwardAuth`, så en browser, der besøger dashboardet, altid skal
-have SSO'en oppe. En anden router griber kun ind ved `POST` og `DELETE` på
-`/api/auth` — login og logout med kodeord — og tømmer selv headeren i stedet for at
-fjerne `forwardAuth`: en bredere regel her ville også lukke en header forfalsket af
-klienten igennem.
+administrator. Routeren nedenfor sender enhver anmodning gennem `forwardAuth`, så en
+browser, der besøger dashboardet, altid skal have SSO'en oppe; to andre routere går uden
+om det for `MINER_PASSWORD`, idet de selv tømmer headeren i stedet for at fjerne
+`forwardAuth` — en bredere regel i enten af dem ville også lukke en header forfalsket af
+klienten igennem. Den ene griber kun ind ved `POST` og `DELETE` på `/api/auth`, login og
+logout med kodeord, til et script, der ønsker en session-cookie på den sædvanlige måde;
+den anden matcher enhver anmodning med en `Authorization: Bearer`-header, på enhver sti
+— så et script, der sender `MINER_PASSWORD` på den måde, også når `/api/snapshot` og alt
+andet (se Scripts nedenfor).
 
 Proxyen skal beholde anmodningens oprindelige `Host` uændret på vej til mineren, ellers
 matcher `MINER_PUBLIC_URL` aldrig, og headeren ignoreres i stilhed, med en advarsel i
@@ -523,10 +525,30 @@ services:
       # til scripts, med MINER_PASSWORD: omgår Authelia, aldrig tømningen af headeren
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # enhver anmodning med MINER_PASSWORD som en bearer-token: omgår Authelia på
+      # enhver sti, ikke kun /api/auth, så et scripts GET /api/snapshot også virker —
+      # stadig aldrig tømningen af headeren
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Scripts
+
+Et script har aldrig sin egen SSO-session, så giv det i stedet minerens eget kodeord,
+sendt som en bearer-token ved hvert kald — ikke kun `/api/auth` — så det også når
+ruter som `/api/snapshot`, som `forwardAuth` ellers ville spærre for:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Tæller som et login via formular og er begrænset på samme måde: fem forkerte
+bearer-tokens i træk spærrer den adresse ude i 30 sekunder. En proxy bygget fra
+bunden, ikke et af de fem eksempler nedenfor, skal have sin egen regel for denne
+omgåelse — se hvert eksempels `README.md`.
 
 #### Hærdning af en anden proxy
 

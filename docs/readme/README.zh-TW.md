@@ -327,11 +327,13 @@ _自 v1.16.0 起可用。_
 若多個自架應用程式（Authelia、Authentik、oauth2-proxy……）前方只有一個統一登入，
 `MINER_AUTH_HEADER` 可省略儀表板自己的密碼：只要代理伺服器上的登入就足夠了。同時也
 請將 `MINER_AUTH_USERS` 設定為允許的值，否則任何 SSO 使用者都會以管理員身分登入。
-`MINER_PASSWORD` 仍然對直接以 `POST /api/auth` 登入的指令碼有效，但絕不透過瀏覽器：
-下方的路由器會把其他所有請求都送經 `forwardAuth`，所以造訪儀表板的瀏覽器一律需要
-先有可用的 SSO。第二個路由器只處理 `/api/auth` 上的 `POST` 和 `DELETE`——即密碼登入
-與登出——並自行清空該標頭，而不是移除 `forwardAuth`：若把這條規則放寬到那一條路徑
-之外，用戶端偽造的標頭也會從那裡通過。
+下方的路由器會把所有請求都送經 `forwardAuth`，所以造訪儀表板的瀏覽器一律需要先有
+可用的 SSO；另外兩個路由器會為 `MINER_PASSWORD` 繞過這一點，自行清空標頭，而不是
+移除 `forwardAuth`——把這兩條規則中的任何一條放寬，用戶端偽造的標頭也會從那裡通過。
+其中一個只處理 `/api/auth` 上的 `POST` 和 `DELETE`，即密碼登入與登出，適用於想以
+一般方式取得工作階段 cookie 的指令碼；另一個則符合帶有 `Authorization: Bearer`
+標頭的任何請求，不限路徑——如此以這種方式傳送 `MINER_PASSWORD` 的指令碼，也能存取
+`/api/snapshot` 以及其他所有東西（見下方「指令碼」）。
 
 代理伺服器必須在前往 miner 的途中保持請求原始的 `Host` 不變，否則 `MINER_PUBLIC_URL`
 永遠無法與之相符，該標頭會被靜默忽略，首次發生時會在日誌中寫下警告：nginx 需要
@@ -395,10 +397,29 @@ services:
       # 供指令碼使用，搭配 MINER_PASSWORD：繞過 Authelia，但不會跳過標頭的清空
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # 任何攜帶 MINER_PASSWORD 作為 bearer token 的請求：不限 /api/auth，在任意
+      # 路徑上都繞過 Authelia，所以指令碼的 GET /api/snapshot 也能用——依然不會
+      # 跳過標頭的清空
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### 指令碼
+
+指令碼永遠沒有自己的 SSO 工作階段，因此改為給它 miner 自己的密碼，在每次呼叫時都
+以 bearer token 的形式傳送——不僅僅是 `/api/auth`——這樣它也能存取像
+`/api/snapshot` 這樣原本會被 `forwardAuth` 擋下的路由：
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+這會像表單登入一樣被計數，並以相同方式限流：連續五次錯誤的 bearer token 會把該
+位址鎖定 30 秒。從零建立的代理伺服器（不是下面五個範例中的任何一個）需要自己的
+規則來實作這個繞過——請查看每個範例各自的 `README.md`。
 
 #### 強化其他代理伺服器
 

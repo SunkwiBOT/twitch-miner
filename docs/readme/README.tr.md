@@ -329,14 +329,16 @@ Birkaç kendi kendine barındırılan uygulamanın (Authelia, Authentik, oauth2-
 önünde tek bir oturum açma varsa, `MINER_AUTH_HEADER` panelin kendi şifresini atlar:
 proxy'deki oturum açma yeterlidir. İzin verilen değerler için `MINER_AUTH_USERS`
 değişkenini de ayarlayın, yoksa herhangi bir SSO kullanıcısı yönetici olarak oturum
-açar. `MINER_PASSWORD` doğrudan `POST /api/auth` ile oturum açan betikler için çalışmaya
-devam eder, asla bir tarayıcıdan değil: aşağıdaki router her başka isteği `forwardAuth`
-üzerinden gönderir, böylece paneli ziyaret eden bir tarayıcı her zaman SSO'nun açık
-olmasına ihtiyaç duyar. İkinci bir router yalnızca `/api/auth` üzerinde `POST` ve
-`DELETE`'e — şifreyle oturum açma ve kapatmaya — müdahale eder ve `forwardAuth`'u
-kaldırmak yerine başlığı kendisi boşaltır: bu kuralı o tek yolun ötesine genişletmek,
-istemci tarafından sahtekarlıkla oluşturulmuş bir başlığın da oradan geçmesine izin
-verirdi.
+açar. Aşağıdaki router her isteği `forwardAuth` üzerinden gönderir, böylece paneli
+ziyaret eden bir tarayıcı her zaman önce SSO'nun açık olmasına ihtiyaç duyar; iki
+router daha bunu `MINER_PASSWORD` için atlar ve `forwardAuth`'u kaldırmak yerine
+başlığı kendileri boşaltır — bu iki kuraldan birini genişletmek, istemci tarafından
+sahtekarlıkla oluşturulmuş bir başlığın da oradan geçmesine izin verirdi. Biri
+yalnızca `/api/auth` üzerinde `POST` ve `DELETE`'e — şifreyle oturum açma ve kapatmaya
+— müdahale eder, bunu olağan şekilde bir oturum çerezi isteyen bir betik için yapar;
+diğeri ise herhangi bir yolda `Authorization: Bearer` başlığı taşıyan her isteğe
+uyar — böylece `MINER_PASSWORD`'u bu şekilde gönderen bir betik `/api/snapshot`'a ve
+diğer her şeye de ulaşır (aşağıdaki Betikler bölümüne bakın).
 
 Proxy, isteğin özgün `Host` başlığını miner'a giden yolda değiştirmeden tutmalıdır, yoksa
 `MINER_PUBLIC_URL` onunla asla eşleşmez ve başlık sessizce yok sayılır; bu ilk
@@ -403,10 +405,31 @@ services:
       # betikler için, MINER_PASSWORD ile: Authelia'yı atlar, ama başlık boşaltmayı atlamaz
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # MINER_PASSWORD'u bearer token olarak taşıyan herhangi bir istek: /api/auth ile
+      # sınırlı kalmadan herhangi bir yolda Authelia'yı atlar, böylece bir betiğin
+      # GET /api/snapshot isteği de çalışır — yine de başlık boşaltmayı asla atlamaz
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Betikler
+
+Bir betiğin kendi SSO oturumu asla olmaz, bu yüzden bunun yerine ona miner'ın kendi
+şifresini verin; `/api/auth` ile sınırlı kalmadan her çağrıda bearer token olarak
+gönderilsin — böylece `forwardAuth`'un aksi halde engelleyeceği `/api/snapshot` gibi
+rotalara da ulaşır:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Form yoluyla oturum açma gibi sayılır ve aynı şekilde sınırlandırılır: art arda beş
+yanlış bearer token o adresi 30 saniyeliğine kilitler. Sıfırdan kurulan bir proxy —
+aşağıdaki beş örnekten biri değil — bu atlama için kendi kuralına ihtiyaç duyar; her
+örneğin `README.md` dosyasına bakın.
 
 #### Başka bir proxy'yi sağlamlaştırma
 

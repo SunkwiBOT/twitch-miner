@@ -328,13 +328,15 @@ _v1.16.0부터 사용할 수 있어요._
 여러 셀프호스팅 앱(Authelia, Authentik, oauth2-proxy…) 앞에 로그인을 하나만 두는
 구성이라면, `MINER_AUTH_HEADER`로 대시보드 자체 비밀번호를 건너뛸 수 있어요. 프록시의
 로그인만으로 충분해요. 허용할 값을 `MINER_AUTH_USERS`에도 설정하세요. 그러지 않으면 어떤
-SSO 사용자든 관리자로 로그인하게 돼요. `MINER_PASSWORD`는 `POST /api/auth`로 직접
-로그인하는 스크립트에는 계속 동작하지만, 브라우저로는 절대 쓸 수 없어요: 아래 라우터는
-다른 모든 요청을 `forwardAuth`를 거쳐 보내므로, 대시보드를 여는 브라우저는 항상 먼저
-동작하는 SSO가 필요해요. 두 번째 라우터는 `/api/auth`에 대한 `POST`와 `DELETE` —
-비밀번호 로그인과 로그아웃 — 에만 반응하고, `forwardAuth`를 빼는 대신 스스로 헤더를
-비워요: 이 규칙을 그 한 경로 너머로 넓히면 클라이언트가 위조한 헤더도 거기서
-통과해요.
+SSO 사용자든 관리자로 로그인하게 돼요. 아래 라우터는 모든 요청을 `forwardAuth`를 거쳐
+보내므로, 대시보드를 여는 브라우저는 항상 먼저 동작하는 SSO가 필요해요. 다른 두 라우터는
+`MINER_PASSWORD`를 위해 이를 우회하며, `forwardAuth`를 빼는 대신 스스로 헤더를 비워요 —
+둘 중 어느 규칙을 넓히더라도 클라이언트가 위조한 헤더가 거기서 통과해요. 하나는
+`/api/auth`에 대한 `POST`와 `DELETE` — 비밀번호 로그인과 로그아웃 — 에만 반응하고,
+평소대로 세션 쿠키를 원하는 스크립트를 위한 거예요. 다른 하나는 `Authorization: Bearer`
+헤더가 있는 모든 요청에, 어떤 경로든 매치돼요 — 그래서 이 방식으로 `MINER_PASSWORD`를
+보내는 스크립트는 `/api/snapshot`을 비롯한 다른 모든 것에도 닿을 수 있어요(아래 스크립트
+섹션 참고).
 
 프록시는 요청의 원래 `Host`를 마이너로 가는 길에서 바꾸지 않고 유지해야 해요. 그러지
 않으면 `MINER_PUBLIC_URL`이 절대 맞지 않고, 헤더는 조용히 무시되며, 처음 그 일이
@@ -400,10 +402,30 @@ services:
       # 스크립트용, MINER_PASSWORD와 함께: Authelia는 우회하지만 헤더 비우기는 우회하지 않아요
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # MINER_PASSWORD를 베어러 토큰으로 가진 모든 요청: /api/auth뿐 아니라 어떤
+      # 경로에서든 Authelia를 우회해서, 스크립트의 GET /api/snapshot도 동작해요 —
+      # 그래도 헤더 비우기는 여전히 우회하지 않아요
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### 스크립트
+
+스크립트는 SSO 자체 세션이 절대 없으니, 대신 마이너 자체 비밀번호를 줘서 — `/api/auth`뿐
+아니라 모든 호출에 — 베어러 토큰으로 보내게 하세요. 그러면 `forwardAuth`가 평소에는
+막는 `/api/snapshot` 같은 경로에도 닿을 수 있어요:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+폼으로 로그인하는 것처럼 횟수가 세어지고, 똑같이 제한돼요: 틀린 베어러 토큰을 연속
+다섯 번 보내면 그 주소는 30초 동안 잠겨요. 아래 다섯 가지 예시가 아니라 처음부터
+만든 프록시라면 이 우회를 위한 자체 규칙이 필요해요 — 각 예시의 `README.md`를
+참고하세요.
 
 #### 다른 프록시 강화하기
 

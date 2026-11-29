@@ -436,13 +436,15 @@ _Dostupné od verze v1.16.0._
 S jedním přihlášením před několika self-hosted aplikacemi (Authelia, Authentik,
 oauth2-proxy…) `MINER_AUTH_HEADER` přeskočí vlastní heslo dashboardu: přihlášení na proxy
 stačí. Nastavte i `MINER_AUTH_USERS` na povolené hodnoty, jinak se jako administrátor
-přihlásí libovolný SSO uživatel. `MINER_PASSWORD` funguje dál pro skripty, které se
-přihlašují přímo přes `POST /api/auth`, nikdy z prohlížeče: router níže posílá každý
-jiný požadavek přes `forwardAuth`, takže prohlížeč navštěvující dashboard vždy
-potřebuje funkční SSO. Druhý router zasahuje jen u `POST` a `DELETE` na `/api/auth` —
-přihlášení a odhlášení heslem — a sám vymazává hlavičku místo vynechání `forwardAuth`:
-rozšíření tohoto pravidla za tuto jedinou cestu by tam propustilo i hlavičku
-padělanou klientem.
+přihlásí libovolný SSO uživatel. Router níže posílá každý požadavek přes `forwardAuth`,
+takže prohlížeč navštěvující dashboard vždy potřebuje funkční SSO; dva další routery to
+pro `MINER_PASSWORD` obcházejí, přičemž samy vymazávají hlavičku místo vynechání
+`forwardAuth` — rozšíření kteréhokoli z obou pravidel by tam propustilo i hlavičku
+padělanou klientem. Jeden zasahuje jen u `POST` a `DELETE` na `/api/auth`, přihlášení a
+odhlášení heslem, pro skript, který chce sezení přes cookie obvyklým způsobem; druhý
+odpovídá každému požadavku s hlavičkou `Authorization: Bearer`, na jakékoli cestě — takže
+skript posílající `MINER_PASSWORD` tímto způsobem dosáhne i na `/api/snapshot` a na
+všechno ostatní (viz Skripty níže).
 
 Proxy musí zachovat původní `Host` požadavku nezměněný na cestě k mineru, jinak se
 `MINER_PUBLIC_URL` nikdy neshoduje a hlavička je tiše ignorována, s varováním v logu
@@ -508,10 +510,30 @@ services:
       # pro skripty, s MINER_PASSWORD: obchází Authelia, nikdy vymazání hlavičky
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # jakýkoli požadavek s MINER_PASSWORD jako bearer tokenem: obchází Authelia
+      # na jakékoli cestě, ne jen /api/auth, takže funguje i GET /api/snapshot ze
+      # skriptu — pořád nikdy vymazání hlavičky
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Skripty
+
+Skript nikdy nemá vlastní relaci SSO, dejte mu tedy místo toho heslo mineru, poslané
+jako bearer token u každého volání — nejen `/api/auth` — aby dosáhl i na trasy jako
+`/api/snapshot`, které by `forwardAuth` jinak blokoval:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Počítá se jako přihlášení formulářem a je omezeno stejným způsobem: pět špatných
+bearer tokenů za sebou uzamkne tuto adresu na 30 sekund. Proxy postavená od nuly,
+nikoli jeden z pěti příkladů níže, potřebuje vlastní pravidlo pro tento obchvat —
+viz `README.md` každého příkladu.
 
 #### Zabezpečení dalšího proxy
 

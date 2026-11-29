@@ -327,14 +327,16 @@ _v1.16.0 以降で利用できます。_
 複数のセルフホストアプリ(Authelia、Authentik、oauth2-proxy…)の前に一つのサインインを
 置く構成では、`MINER_AUTH_HEADER` によってダッシュボード独自のパスワードを省略できます。
 プロキシ側のサインインだけで十分です。`MINER_AUTH_USERS` にも許可する値を設定してくださ
-い。設定しないと、どの SSO ユーザーも管理者としてサインインできてしまいます。
-`MINER_PASSWORD` は引き続き、`POST /api/auth` で直接サインインするスクリプト向けに動作し
-ますが、ブラウザ経由では決して使えません。下記のルーターは他のすべてのリクエストを
-`forwardAuth` 経由で送るため、ダッシュボードを開くブラウザは常に先に動作する SSO を必要
-とします。2 つ目のルーターは `/api/auth` への `POST` と `DELETE`——パスワードによる
-サインインとサインアウト——にのみ反応し、`forwardAuth` を外す代わりに自分でヘッダーを
-空にします。このルールをその一つのパスより広げると、クライアントが偽造したヘッダーも
-そこを通ってしまいます。
+い。設定しないと、どの SSO ユーザーも管理者としてサインインできてしまいます。下記の
+ルーターはすべてのリクエストを `forwardAuth` 経由で送るため、ダッシュボードを開くブラ
+ウザは常に先に動作する SSO を必要とします。さらに二つのルーターが `MINER_PASSWORD` の
+ためにこれを回避し、`forwardAuth` を外す代わりに自分でヘッダーを空にします——どちらの
+ルールをその範囲より広げても、クライアントが偽造したヘッダーがそこを通ってしまいます。
+一つは `/api/auth` への `POST` と `DELETE`——パスワードによるサインインとサインアウト
+——にのみ反応し、通常どおりセッションクッキーを使いたいスクリプト向けです。もう一つは
+`Authorization: Bearer` ヘッダーを持つあらゆるリクエストに、どのパスでも一致します——
+そのため `MINER_PASSWORD` をこの方法で送るスクリプトは、`/api/snapshot` などすべてに
+も到達できます(下記の「スクリプト」を参照)。
 
 プロキシはリクエストの元の `Host` をマイナーへの経路上で変更せずに保つ必要があります。
 さもないと `MINER_PUBLIC_URL` が決して一致せず、ヘッダーは黙って無視され、最初にそれが
@@ -401,10 +403,31 @@ services:
       # スクリプト向け、MINER_PASSWORD と共に：Authelia を迂回するが、ヘッダーの空化は迂回しない
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # MINER_PASSWORD をベアラートークンとして持つあらゆるリクエスト：/api/auth だけで
+      # なくどのパスでも Authelia を迂回するので、スクリプトの GET /api/snapshot も
+      # 動作する——ヘッダーの空化は依然として迂回しない
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### スクリプト
+
+スクリプトは SSO の独自セッションを決して持たないため、代わりにマイナー自身のパス
+ワードを渡してください。`/api/auth` だけでなく、すべての呼び出しでベアラートークン
+として送ることで、`/api/snapshot` のように `forwardAuth` が通常は遮断するルートにも
+到達できます：
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+フォームによるサインインと同様にカウントされ、同じように制限されます：誤った
+ベアラートークンを5回連続で送ると、そのアドレスは30秒間ロックアウトされます。ゼロ
+から構築したプロキシ(下記の五つの例のいずれでもない場合)は、この迂回のために独自の
+ルールが必要です——各例の `README.md` を参照してください。
 
 #### 他のプロキシを堅牢化する
 

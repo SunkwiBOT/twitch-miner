@@ -448,14 +448,16 @@ _Disponibil începând cu v1.16.0._
 Cu o singură autentificare în fața mai multor aplicații self-hosted (Authelia, Authentik,
 oauth2-proxy…), `MINER_AUTH_HEADER` sare peste parola proprie a panoului: autentificarea
 la proxy este suficientă. Setează și `MINER_AUTH_USERS` cu valorile permise, altfel orice
-utilizator SSO se autentifică drept admin. `MINER_PASSWORD` continuă să funcționeze
-pentru scripturile care se autentifică direct prin `POST /api/auth`, niciodată printr-un
-browser: router-ul de mai jos trimite orice altă cerere prin `forwardAuth`, deci un
-browser care vizitează panoul are mereu nevoie de SSO pornit mai întâi. Un al doilea
-router acționează doar pe `POST` și `DELETE` pe `/api/auth` — autentificarea și
-deconectarea cu parola — și golește el însuși antetul, în loc să elimine `forwardAuth`:
-lărgirea acestei reguli dincolo de acea singură cale ar lăsa să treacă și un antet
-falsificat de client.
+utilizator SSO se autentifică drept admin. Router-ul de mai jos trimite orice cerere prin
+`forwardAuth`, deci un browser care vizitează panoul are mereu nevoie de SSO pornit mai
+întâi; alte două router-e ocolesc asta pentru `MINER_PASSWORD`, golind ele însele
+antetul în loc să elimine `forwardAuth` — lărgirea oricăreia dintre cele două reguli ar
+lăsa să treacă și un antet falsificat de client. Unul acționează doar pe `POST` și
+`DELETE` pe `/api/auth`, autentificarea și deconectarea cu parola, pentru un script
+care vrea un cookie de sesiune în mod obișnuit; celălalt se potrivește cu orice cerere
+care poartă un antet `Authorization: Bearer`, pe orice cale — astfel un script care
+trimite `MINER_PASSWORD` în acest fel ajunge și la `/api/snapshot` și la tot restul
+(vezi Scripturi mai jos).
 
 Proxy-ul trebuie să păstreze `Host`-ul original al cererii neschimbat pe drumul spre
 miner, altfel `MINER_PUBLIC_URL` nu se potrivește niciodată cu el, iar antetul este
@@ -522,10 +524,31 @@ services:
       # pentru scripturi, cu MINER_PASSWORD: ocolește Authelia, dar nu golirea antetului
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # orice cerere cu MINER_PASSWORD ca bearer token: ocolește Authelia pe orice
+      # cale, nu doar /api/auth, deci un GET /api/snapshot dintr-un script funcționează
+      # și el — tot fără a ocoli vreodată golirea antetului
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Scripturi
+
+Un script nu are niciodată propria sesiune SSO, așa că dă-i în schimb propria parolă
+a miner-ului, trimisă ca bearer token la fiecare apel — nu doar pe `/api/auth` —
+pentru a ajunge și la rute precum `/api/snapshot`, pe care `forwardAuth` altfel le-ar
+bloca:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Contează ca o autentificare prin formular și este limitat la fel: cinci bearer
+token-uri greșite la rând blochează acea adresă timp de 30 de secunde. Un proxy
+construit de la zero, nu unul dintre cele cinci exemple de mai jos, are nevoie de
+propria regulă pentru această ocolire — vezi `README.md`-ul fiecărui exemplu.
 
 #### Întărirea unui alt proxy
 

@@ -21,8 +21,10 @@ Tested with Podman Compose and Docker Compose, 2026-11-28, against
   subrequest primitive, so this is the common pattern for HAProxy instead
   of a subrequest. Your replacement only needs to set `Remote-User` for a
   signed-in visitor and refuse (401) otherwise — except the dashboard's own
-  password login/logout call (`POST`/`DELETE /api/auth`), which must still
-  go through unauthenticated so `MINER_PASSWORD` scripts keep working. It is
+  password login/logout call (`POST`/`DELETE /api/auth`) and any request
+  carrying `Authorization: Bearer`, both of which must still go through
+  unauthenticated, blanking `Remote-User` instead, so `MINER_PASSWORD`
+  scripts keep working on every route, not just `/api/auth`. It is
   deliberately minimal (a demo `ThreadingTCPServer`), not hardened for
   concurrent production traffic — your real SSO-aware proxy replacing it
   will not have this limitation.
@@ -82,6 +84,15 @@ curl -sk https://miner.example.com/api/auth --resolve miner.example.com:443:127.
 # expected: {"auth":{"authorized":true,"via_header":true,"header_user":"alice",...}}
 ```
 
+A script using `MINER_PASSWORD` as a bearer token reads `/api/snapshot` the
+same way, without any SSO session:
+
+```bash
+curl -sk https://miner.example.com/api/snapshot --resolve miner.example.com:443:127.0.0.1 \
+  -H "Authorization: Bearer $MINER_PASSWORD"
+# expected: {"snapshot":{...}}
+```
+
 ## Pitfalls this exact setup avoids (proven, not assumed)
 
 - **Nothing strips a client's own `Remote-User` by default.** HAProxy's
@@ -102,3 +113,9 @@ curl -sk https://miner.example.com/api/auth --resolve miner.example.com:443:127.
 - **`bind ... ssl crt` wants a combined PEM**, cert and key concatenated in
   one file — a separate `.crt`/`.key` pair (as used by the other proxies in
   this repo) will not load.
+- **The bearer bypass forces `Remote-User` to `None`, it doesn't just skip
+  the cookie check.** A request with `Authorization: Bearer` and a stray
+  valid cookie must still sign in through the miner's own password check,
+  never as whatever user that cookie names — `auth-gateway` checks
+  `is_bearer` first and short-circuits `user` to `None` before even
+  looking at `_authorized()`.

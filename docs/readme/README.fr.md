@@ -458,13 +458,16 @@ Avec une seule connexion devant plusieurs apps auto-hébergées (Authelia, Authe
 oauth2-proxy…), `MINER_AUTH_HEADER` évite le mot de passe propre au tableau de bord : la
 connexion du proxy suffit. Définissez aussi `MINER_AUTH_USERS` avec les valeurs
 autorisées, sinon n'importe quel utilisateur SSO se connecte en tant qu'administrateur.
-`MINER_PASSWORD` continue de fonctionner pour les scripts qui se connectent directement
-avec `POST /api/auth`, jamais depuis un navigateur : le routeur ci-dessous envoie toute
-autre requête par le `forwardAuth`, donc un navigateur visitant le tableau de bord a
-toujours besoin du SSO. Un second routeur ne vise que `POST` et `DELETE` sur
-`/api/auth` — la connexion et la déconnexion par mot de passe — et efface l'en-tête
-lui-même plutôt que de retirer `forwardAuth` : élargir sa règle au-delà de ce seul
-chemin laisserait aussi un en-tête forgé par le client y passer.
+Le routeur ci-dessous envoie toute requête par le `forwardAuth`, donc un navigateur
+visitant le tableau de bord a toujours besoin du SSO ; deux autres routeurs
+contournent cela pour `MINER_PASSWORD`, en effaçant eux-mêmes l'en-tête plutôt que de
+retirer `forwardAuth` — élargir l'une ou l'autre règle laisserait aussi un en-tête
+forgé par le client y passer. L'un ne vise que `POST` et `DELETE` sur `/api/auth`, la
+connexion et la déconnexion par mot de passe, pour un script qui veut un cookie de
+session de la façon habituelle ; l'autre vise toute requête portant un en-tête
+`Authorization: Bearer`, sur n'importe quel chemin — ainsi un script envoyant
+`MINER_PASSWORD` de cette façon atteint aussi `/api/snapshot` et tout le reste (voir
+Scripts ci-dessous).
 
 Le proxy doit conserver le `Host` d'origine de la requête sans le changer en route vers
 le miner, sinon `MINER_PUBLIC_URL` ne correspond jamais et l'en-tête est silencieusement
@@ -531,10 +534,31 @@ services:
       # pour les scripts, avec MINER_PASSWORD : contourne Authelia, jamais l'effacement de l'en-tête
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # toute requête avec MINER_PASSWORD comme jeton bearer : contourne Authelia
+      # sur n'importe quel chemin, pas seulement /api/auth, donc un GET /api/snapshot
+      # depuis un script marche aussi — toujours jamais l'effacement de l'en-tête
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Scripts
+
+Un script n'a jamais sa propre session SSO, donnez-lui donc le mot de passe du miner
+à la place, envoyé comme jeton bearer à chaque appel — pas seulement sur
+`/api/auth` — pour qu'il atteigne aussi des routes comme `/api/snapshot`, que
+`forwardAuth` bloquerait sinon :
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Compté comme une connexion par formulaire et limité de la même façon : cinq jetons
+bearer erronés d'affilée bloquent cette adresse pendant 30 secondes. Un proxy monté
+de zéro, pas l'un des cinq exemples ci-dessous, a besoin de sa propre règle pour ce
+contournement — voir le `README.md` de chaque exemple.
 
 #### Renforcer un autre proxy
 

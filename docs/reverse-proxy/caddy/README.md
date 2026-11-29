@@ -70,6 +70,15 @@ curl -sk https://miner.example.com/api/auth --resolve miner.example.com:443:127.
 # expected: {"auth":{"authorized":true,"via_header":true,"header_user":"alice",...}}
 ```
 
+A script using `MINER_PASSWORD` as a bearer token reads `/api/snapshot` the
+same way, without any SSO session:
+
+```bash
+curl -sk https://miner.example.com/api/snapshot --resolve miner.example.com:443:127.0.0.1 \
+  -H "Authorization: Bearer $MINER_PASSWORD"
+# expected: {"snapshot":{...}}
+```
+
 ## Pitfalls this exact setup avoids (proven, not assumed)
 
 - **`copy_headers` overwrites, it doesn't append.** A client sending its own
@@ -84,3 +93,8 @@ curl -sk https://miner.example.com/api/auth --resolve miner.example.com:443:127.
   working for scripts without a session), but that means it must blank
   `Remote-User` itself (`header_up -Remote-User`) — a route without
   `forward_auth` that still forwards a client's header lets anyone set it.
+- **The scripts' `@bearer` route needs the same strip, for the same
+  reason.** It matches `Authorization: Bearer` on every path, not just
+  `/api/auth`, so a script's `GET /api/snapshot` works too — and like
+  `@login`, it skips `forward_auth` entirely and so must blank
+  `Remote-User` itself instead of relying on `copy_headers`.

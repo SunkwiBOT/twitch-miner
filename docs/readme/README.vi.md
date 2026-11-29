@@ -328,13 +328,16 @@ _Có từ v1.16.0._
 Khi có một lần đăng nhập đứng trước nhiều ứng dụng self-hosted (Authelia, Authentik,
 oauth2-proxy…), `MINER_AUTH_HEADER` bỏ qua mật khẩu riêng của bảng điều khiển: chỉ cần
 đăng nhập ở proxy là đủ. Hãy đặt cả `MINER_AUTH_USERS` thành các giá trị được phép,
-nếu không bất kỳ người dùng SSO nào cũng sẽ đăng nhập với quyền quản trị viên.
-`MINER_PASSWORD` vẫn hoạt động cho các script đăng nhập trực tiếp bằng `POST /api/auth`,
-không bao giờ qua trình duyệt: router bên dưới gửi mọi yêu cầu khác qua `forwardAuth`,
-nên trình duyệt truy cập bảng điều khiển luôn cần SSO hoạt động trước. Router thứ hai
-chỉ xử lý `POST` và `DELETE` trên `/api/auth` — đăng nhập và đăng xuất bằng mật khẩu —
-và tự xóa trống header thay vì bỏ `forwardAuth`: mở rộng quy tắc này ra ngoài một
-đường dẫn đó cũng sẽ để lọt một header bị client giả mạo qua đó.
+nếu không bất kỳ người dùng SSO nào cũng sẽ đăng nhập với quyền quản trị viên. Router
+bên dưới gửi mọi yêu cầu qua `forwardAuth`, nên trình duyệt truy cập bảng điều khiển
+luôn cần SSO hoạt động trước; hai router khác bỏ qua điều này cho `MINER_PASSWORD`,
+tự xóa trống header thay vì bỏ `forwardAuth` — mở rộng một trong hai quy tắc này
+cũng sẽ để lọt một header bị client giả mạo qua đó. Một router chỉ xử lý `POST` và
+`DELETE` trên `/api/auth`, đăng nhập và đăng xuất bằng mật khẩu, dành cho script
+muốn một cookie phiên theo cách thông thường; router còn lại khớp với bất kỳ yêu cầu
+nào mang header `Authorization: Bearer`, trên bất kỳ đường dẫn nào — nhờ vậy một
+script gửi `MINER_PASSWORD` theo cách này cũng chạm được tới `/api/snapshot` và mọi
+thứ khác (xem Scripts bên dưới).
 
 Proxy phải giữ nguyên `Host` gốc của yêu cầu trên đường tới miner, nếu không
 `MINER_PUBLIC_URL` sẽ không bao giờ khớp và header bị âm thầm bỏ qua, kèm một cảnh báo
@@ -401,10 +404,30 @@ services:
       # cho script, cùng MINER_PASSWORD: bỏ qua Authelia, nhưng không bỏ qua việc xóa trống header
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # bất kỳ yêu cầu nào mang MINER_PASSWORD dưới dạng bearer token: bỏ qua
+      # Authelia trên bất kỳ đường dẫn nào, không chỉ /api/auth, nên GET
+      # /api/snapshot từ script cũng hoạt động — vẫn không bỏ qua việc xóa trống header
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Scripts
+
+Một script không bao giờ có phiên SSO riêng, vì vậy hãy đưa cho nó mật khẩu riêng
+của miner, gửi dưới dạng bearer token ở mỗi lần gọi — không chỉ `/api/auth` — để nó
+cũng tới được các tuyến như `/api/snapshot`, mà `forwardAuth` lẽ ra sẽ chặn lại:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Được tính như một lần đăng nhập qua form và bị giới hạn theo cùng cách: năm bearer
+token sai liên tiếp sẽ khóa địa chỉ đó trong 30 giây. Một proxy tự xây dựng từ đầu,
+không phải một trong năm ví dụ bên dưới, cần quy tắc riêng cho cách bỏ qua này —
+xem `README.md` của từng ví dụ.
 
 #### Siết chặt một proxy khác
 

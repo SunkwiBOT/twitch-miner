@@ -326,12 +326,14 @@ _自 v1.16.0 起可用。_
 
 如果多个自托管应用（Authelia、Authentik、oauth2-proxy……）前面只有一个统一登录，
 `MINER_AUTH_HEADER` 可以跳过仪表盘自身的密码：代理上的登录就足够了。同时也要将
-`MINER_AUTH_USERS` 设置为允许的值，否则任何 SSO 用户都会以管理员身份登录。
-`MINER_PASSWORD` 仍然对直接用 `POST /api/auth` 登录的脚本有效，但绝不经由浏览器：
-下面的路由器会把其他所有请求都发送经过 `forwardAuth`，所以访问仪表盘的浏览器始终需要
-先有可用的 SSO。第二个路由器只匹配 `/api/auth` 上的 `POST` 和 `DELETE`——即密码登录和
-登出——并自行清空该请求头，而不是去掉 `forwardAuth`：如果把这条规则放宽到那一条路径
-之外，客户端伪造的请求头也会在那里通过。
+`MINER_AUTH_USERS` 设置为允许的值，否则任何 SSO 用户都会以管理员身份登录。下面的
+路由器会把所有请求都发送经过 `forwardAuth`，所以访问仪表盘的浏览器始终需要先有可用的
+SSO；另外两个路由器会为 `MINER_PASSWORD` 绕过这一点，自行清空请求头，而不是去掉
+`forwardAuth`——放宽这两条规则中的任意一条，客户端伪造的请求头也会在那里通过。其中
+一个只匹配 `/api/auth` 上的 `POST` 和 `DELETE`，即密码登录和登出，适用于想要以常规
+方式获得会话 cookie 的脚本；另一个匹配带有 `Authorization: Bearer` 请求头的任意请求，
+不限路径——这样以这种方式发送 `MINER_PASSWORD` 的脚本也能访问 `/api/snapshot` 以及
+其他一切（见下文「脚本」）。
 
 代理必须在前往 miner 的途中保持请求原始的 `Host` 不变，否则 `MINER_PUBLIC_URL` 永远
 无法与之匹配，该请求头会被静默忽略，首次出现时会在日志中写入警告：nginx 需要
@@ -395,10 +397,29 @@ services:
       # 供脚本使用，配合 MINER_PASSWORD：绕过 Authelia，但不会跳过请求头的清空
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # 任何携带 MINER_PASSWORD 作为 bearer token 的请求：不限 /api/auth，在任意
+      # 路径上都绕过 Authelia，所以脚本的 GET /api/snapshot 也能用——依然不会跳过
+      # 请求头的清空
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### 脚本
+
+脚本永远没有自己的 SSO 会话，因此改为给它 miner 自己的密码，在每次调用时都以
+bearer token 的形式发送——不仅仅是 `/api/auth`——这样它也能访问像
+`/api/snapshot` 这样原本会被 `forwardAuth` 挡住的路由：
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+这会像表单登录一样被计数，并以相同方式限流：连续五次错误的 bearer token 会把该
+地址锁定 30 秒。从零搭建的代理（不是下面五个示例中的任何一个）需要自己的规则来
+实现这个绕过——请查看每个示例各自的 `README.md`。
 
 #### 加固另一种代理
 

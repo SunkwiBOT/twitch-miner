@@ -456,14 +456,16 @@ _Disponible a partir de la v1.16.0._
 Con un único inicio de sesión delante de varias apps autoalojadas (Authelia, Authentik,
 oauth2-proxy…), `MINER_AUTH_HEADER` evita la contraseña propia del dashboard: el inicio
 de sesión del proxy basta. Define también `MINER_AUTH_USERS` con los valores permitidos,
-o cualquier usuario de SSO iniciará sesión como administrador. `MINER_PASSWORD` sigue
-funcionando para scripts que inician sesión directamente con `POST /api/auth`, nunca
-desde un navegador: el router de abajo envía cualquier otra solicitud por
-`forwardAuth`, así que un navegador que visite el dashboard siempre necesita el SSO
-activo. Un segundo router solo actúa en `POST` y `DELETE` sobre `/api/auth` — el
-inicio y el cierre de sesión por contraseña — y vacía la cabecera él mismo en lugar
-de quitar `forwardAuth`: ampliar su regla más allá de esa única ruta dejaría pasar
-también una cabecera falsificada por el cliente.
+o cualquier usuario de SSO iniciará sesión como administrador. El router de abajo envía
+cualquier solicitud por `forwardAuth`, así que un navegador que visite el dashboard
+siempre necesita el SSO activo; otros dos routers lo evitan para `MINER_PASSWORD`,
+vaciando la cabecera ellos mismos en lugar de quitar `forwardAuth` — ampliar cualquiera
+de las dos reglas dejaría pasar también una cabecera falsificada por el cliente. Uno
+solo actúa en `POST` y `DELETE` sobre `/api/auth`, el inicio y el cierre de sesión por
+contraseña, para un script que quiera una cookie de sesión de la forma habitual; el otro
+coincide con cualquier solicitud que lleve una cabecera `Authorization: Bearer`, en
+cualquier ruta — así un script que envíe `MINER_PASSWORD` de ese modo también llega a
+`/api/snapshot` y a todo lo demás (ver Scripts más abajo).
 
 El proxy debe mantener el `Host` original de la solicitud sin cambiarlo camino al miner,
 o `MINER_PUBLIC_URL` nunca coincide y la cabecera se ignora en silencio, con un aviso en
@@ -530,10 +532,31 @@ services:
       # para scripts, con MINER_PASSWORD: evita Authelia, nunca el vaciado de la cabecera
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # cualquier solicitud con MINER_PASSWORD como bearer token: evita Authelia en
+      # cualquier ruta, no solo /api/auth, así un GET /api/snapshot de un script
+      # también funciona — tampoco nunca el vaciado de la cabecera
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Scripts
+
+Un script nunca tiene su propia sesión de SSO, así que dale en su lugar la propia
+contraseña del miner, enviada como bearer token en cada llamada — no solo en
+`/api/auth` — para que también llegue a rutas como `/api/snapshot`, que
+`forwardAuth` bloquearía de otro modo:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Cuenta como un inicio de sesión por formulario y está limitado del mismo modo: cinco
+bearer tokens incorrectos seguidos bloquean esa dirección durante 30 segundos. Un
+proxy montado desde cero, no uno de los cinco ejemplos de abajo, necesita su propia
+regla para esta excepción — consulta el `README.md` de cada ejemplo.
 
 #### Reforzar otro proxy
 

@@ -467,14 +467,16 @@ _Verfügbar ab v1.16.0._
 Mit einer Anmeldung vor mehreren selbst gehosteten Apps (Authelia, Authentik,
 oauth2-proxy…) überspringt `MINER_AUTH_HEADER` das eigene Passwort des Dashboards: die
 Anmeldung am Proxy genügt. Setzen Sie außerdem `MINER_AUTH_USERS` auf die erlaubten
-Werte, sonst meldet sich jeder SSO-Benutzer als Administrator an. `MINER_PASSWORD`
-funktioniert weiterhin für Skripte, die sich direkt mit `POST /api/auth` anmelden, nie
-über einen Browser: der untenstehende Router leitet jede andere Anfrage durch
-`forwardAuth`, sodass ein Browser, der das Dashboard besucht, immer das SSO benötigt.
-Ein zweiter Router greift nur bei `POST` und `DELETE` auf `/api/auth` — der
-Passwort-Anmeldung und -Abmeldung — und leert den Header selbst, statt `forwardAuth`
-wegzulassen: eine weitere Regel darüber hinaus ließe auch einen vom Client gefälschten
-Header dort durch.
+Werte, sonst meldet sich jeder SSO-Benutzer als Administrator an. Der untenstehende
+Router leitet jede Anfrage durch `forwardAuth`, sodass ein Browser, der das Dashboard
+besucht, immer das SSO benötigt; zwei weitere Router umgehen das für `MINER_PASSWORD`,
+indem sie den Header selbst leeren, statt `forwardAuth` wegzulassen — eine weitere Regel
+in beiden ließe auch einen vom Client gefälschten Header dort durch. Der eine greift nur
+bei `POST` und `DELETE` auf `/api/auth`, der Passwort-Anmeldung und -Abmeldung, für ein
+Skript, das auf dem üblichen Weg ein Sitzungscookie möchte; der andere passt auf jede
+Anfrage mit einem `Authorization: Bearer`-Header, auf jedem Pfad — sodass ein Skript,
+das `MINER_PASSWORD` so sendet, auch `/api/snapshot` und alles andere erreicht (siehe
+Skripte unten).
 
 Der Proxy muss den ursprünglichen `Host` der Anfrage auf dem Weg zum Miner unverändert
 lassen, sonst passt `MINER_PUBLIC_URL` nie dazu und der Header wird still ignoriert, mit
@@ -541,10 +543,31 @@ services:
       # für Skripte, mit MINER_PASSWORD: umgeht Authelia, nie das Leeren des Headers
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # jede Anfrage mit MINER_PASSWORD als Bearer-Token: umgeht Authelia auf
+      # jedem Pfad, nicht nur /api/auth, sodass ein GET /api/snapshot aus einem
+      # Skript auch funktioniert — immer noch nie das Leeren des Headers
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Skripte
+
+Ein Skript hat nie die eigene SSO-Sitzung, geben Sie ihm stattdessen das eigene
+Passwort des Miners, als Bearer-Token bei jedem Aufruf gesendet — nicht nur bei
+`/api/auth` — damit es auch Routen wie `/api/snapshot` erreicht, die `forwardAuth`
+sonst sperren würde:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Zählt wie eine Anmeldung per Formular und ist genauso begrenzt: fünf falsche
+Bearer-Token hintereinander sperren diese Adresse 30 Sekunden lang aus. Ein von
+Grund auf aufgebauter Proxy, keines der fünf Beispiele unten, braucht eine eigene
+Regel für diese Umgehung — siehe das `README.md` jedes Beispiels.
 
 #### Einen anderen Proxy härten
 

@@ -16,6 +16,11 @@ keep using MINER_PASSWORD without needing a session here. Every such request
 still has any client-sent Remote-User stripped first, so it can never forge
 a sign-in that way either.
 
+Scripts' route: a request carrying an Authorization: Bearer header skips
+the cookie check entirely too, on every path, and is forwarded with
+Remote-User blanked — the miner's own MINER_PASSWORD check (rate-limited)
+decides from there, not this gateway's cookie.
+
 The demo logic only checks a plain cookie so the example is runnable as-is.
 Replace `_authorized()` with a real session lookup, and `Remote-User` with
 whatever header your proxy's config names.
@@ -32,6 +37,10 @@ COOKIE_NAME = "demo_session"
 DEMO_USERS = {"demo-valid-session": "alice"}
 LOGIN_PATH = "/api/auth"
 LOGIN_METHODS = ("POST", "DELETE")
+
+
+def _has_bearer(headers):
+    return headers.get("Authorization", "").lower().startswith("bearer ")
 
 
 def _authorized(headers):
@@ -97,9 +106,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def _handle(self):
         is_login = self.path.split("?", 1)[0] == LOGIN_PATH and self.command in LOGIN_METHODS
-        user = _authorized(self.headers)
+        is_bearer = _has_bearer(self.headers)
+        user = None if is_bearer else _authorized(self.headers)
 
-        if not user and not is_login:
+        if user is None and not is_login and not is_bearer:
             self.send_response(401)
             self.send_header("Content-Length", "0")
             self.end_headers()

@@ -444,13 +444,16 @@ _Dostępne od wersji v1.16.0._
 Przy jednym logowaniu przed kilkoma samodzielnie hostowanymi aplikacjami (Authelia,
 Authentik, oauth2-proxy…) `MINER_AUTH_HEADER` pomija własne hasło panelu: wystarczy
 logowanie na proxy. Ustaw też `MINER_AUTH_USERS` na dozwolone wartości, inaczej każdy
-użytkownik SSO loguje się jako administrator. `MINER_PASSWORD` nadal działa dla
-skryptów, które logują się bezpośrednio przez `POST /api/auth`, nigdy z przeglądarki:
-router poniżej przekazuje każde inne żądanie przez `forwardAuth`, więc przeglądarka
-odwiedzająca panel zawsze potrzebuje działającego SSO. Drugi router reaguje tylko na
-`POST` i `DELETE` na `/api/auth` — logowanie i wylogowanie hasłem — i sam czyści
-nagłówek zamiast pomijać `forwardAuth`: poszerzenie tej reguły poza tę jedną ścieżkę
-przepuściłoby tam też nagłówek sfałszowany przez klienta.
+użytkownik SSO loguje się jako administrator. Router poniżej przekazuje każde żądanie
+przez `forwardAuth`, więc przeglądarka odwiedzająca panel zawsze potrzebuje najpierw
+działającego SSO; dwa kolejne routery omijają to dla `MINER_PASSWORD`, same czyszcząc
+nagłówek zamiast pomijać `forwardAuth` — poszerzenie którejkolwiek z tych dwóch reguł
+przepuściłoby tam też nagłówek sfałszowany przez klienta. Jeden reaguje tylko na
+`POST` i `DELETE` na `/api/auth`, logowanie i wylogowanie hasłem, dla skryptu, który
+chce ciasteczka sesji w zwykły sposób; drugi pasuje do każdego żądania niosącego
+nagłówek `Authorization: Bearer`, na dowolnej ścieżce — więc skrypt wysyłający
+`MINER_PASSWORD` w ten sposób dociera też do `/api/snapshot` i wszystkiego innego
+(zobacz Skrypty poniżej).
 
 Proxy musi zachować oryginalny `Host` żądania niezmieniony w drodze do minera, inaczej
 `MINER_PUBLIC_URL` nigdy się nie zgadza i nagłówek jest po cichu ignorowany, z
@@ -516,10 +519,31 @@ services:
       # dla skryptów, z MINER_PASSWORD: omija Authelię, nigdy czyszczenia nagłówka
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # dowolne żądanie z MINER_PASSWORD jako tokenem bearer: omija Authelię na
+      # dowolnej ścieżce, nie tylko /api/auth, więc GET /api/snapshot ze skryptu
+      # też działa — nadal nigdy czyszczenia nagłówka
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Skrypty
+
+Skrypt nigdy nie ma własnej sesji SSO, więc daj mu zamiast tego własne hasło minera,
+wysyłane jako token bearer przy każdym wywołaniu — nie tylko na `/api/auth` — żeby
+docierał też do tras takich jak `/api/snapshot`, które `forwardAuth` inaczej by
+zablokował:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Liczy się jak logowanie przez formularz i jest ograniczane tak samo: pięć błędnych
+tokenów bearer pod rząd blokuje ten adres na 30 sekund. Proxy zbudowane od zera, a
+nie jeden z pięciu przykładów poniżej, potrzebuje własnej reguły dla tego obejścia —
+zobacz `README.md` każdego przykładu.
 
 #### Wzmacnianie innego proxy
 

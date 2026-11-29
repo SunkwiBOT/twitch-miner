@@ -24,6 +24,19 @@ http:
       priority: 100
       tls: {}
 
+    # Scripts' route: any request carrying Authorization: Bearer skips
+    # Authelia entirely and reaches the miner with Remote-User blanked —
+    # the miner's own MINER_PASSWORD check (rate-limited) decides from
+    # there. Matches every path, unlike miner-login above, so a script's
+    # GET /api/snapshot works too.
+    miner-scripts:
+      rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      entryPoints: ["websecure"]
+      service: miner
+      middlewares: ["blank-remote-user"]
+      priority: 100
+      tls: {}
+
   middlewares:
     authelia:
       forwardAuth:

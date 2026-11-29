@@ -77,6 +77,15 @@ curl -sk https://miner.example.com/api/auth --resolve miner.example.com:443:127.
 # expected: {"auth":{"authorized":true,"via_header":true,"header_user":"alice",...}}
 ```
 
+A script using `MINER_PASSWORD` as a bearer token reads `/api/snapshot` the
+same way, without any Authelia session:
+
+```bash
+curl -sk https://miner.example.com/api/snapshot --resolve miner.example.com:443:127.0.0.1 \
+  -H "Authorization: Bearer $MINER_PASSWORD"
+# expected: {"snapshot":{...}}
+```
+
 ## Pitfalls this exact setup avoids (proven, not assumed)
 
 - **The scripts router's scope.** An earlier draft of this example scoped
@@ -95,3 +104,9 @@ curl -sk https://miner.example.com/api/auth --resolve miner.example.com:443:127.
   upgrade; the miner needs to recognize that as the TLS-equivalent of
   `https` for `/api/events` to work at all over this stack (fixed upstream;
   make sure you're on a miner version that includes it).
+- **`miner-scripts` is deliberately wide, unlike `miner-login`.** It
+  matches `HeaderRegexp(\`Authorization\`, \`^Bearer \`)` on every path, not
+  one method and path like `miner-login` — safe here because the condition
+  is the header's presence, not the path: without a bearer, a request still
+  needs Authelia regardless of path, and with one, the miner's own
+  `MINER_PASSWORD` check (rate-limited) decides, never Authelia.

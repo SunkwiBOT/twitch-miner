@@ -343,14 +343,16 @@ _Tersedia sejak v1.16.0._
 Dengan satu kali masuk di depan beberapa aplikasi self-hosted (Authelia, Authentik,
 oauth2-proxy…), `MINER_AUTH_HEADER` melewati kata sandi dashboard sendiri: masuk lewat
 proxy sudah cukup. Atur juga `MINER_AUTH_USERS` dengan nilai yang diizinkan, atau
-pengguna SSO mana pun akan masuk sebagai admin. `MINER_PASSWORD` tetap berfungsi untuk
-skrip yang masuk langsung dengan `POST /api/auth`, tidak pernah lewat peramban: router
-di bawah mengirim setiap permintaan lain lewat `forwardAuth`, sehingga peramban yang
-membuka dashboard selalu memerlukan SSO yang aktif lebih dulu. Router kedua hanya
-mencocokkan `POST` dan `DELETE` pada `/api/auth` — masuk dan keluar dengan kata sandi —
-dan mengosongkan header itu sendiri alih-alih melepas `forwardAuth`: jika aturannya
-diperlebar hingga mencakup lebih dari satu jalur itu, header yang dipalsukan klien juga
-bisa berfungsi di sana.
+pengguna SSO mana pun akan masuk sebagai admin. Router di bawah mengirim setiap
+permintaan lewat `forwardAuth`, sehingga peramban yang membuka dashboard selalu
+memerlukan SSO yang aktif lebih dulu; dua router lain melewati ini untuk
+`MINER_PASSWORD`, mengosongkan header itu sendiri alih-alih melepas `forwardAuth` —
+jika salah satu aturan diperlebar, header yang dipalsukan klien juga bisa berfungsi di
+sana. Satu hanya mencocokkan `POST` dan `DELETE` pada `/api/auth`, masuk dan keluar
+dengan kata sandi, untuk skrip yang ingin cookie sesi dengan cara biasa; yang lain
+mencocokkan permintaan apa pun yang membawa header `Authorization: Bearer`, di jalur
+mana pun — sehingga skrip yang mengirim `MINER_PASSWORD` dengan cara itu juga
+menjangkau `/api/snapshot` dan yang lainnya (lihat Skrip di bawah).
 
 Proxy harus menjaga `Host` asli permintaan tetap tidak berubah saat diteruskan ke miner,
 atau `MINER_PUBLIC_URL` tidak akan pernah cocok dan header itu diabaikan secara
@@ -419,10 +421,31 @@ services:
       # Authelia, tidak pernah melewati pengosongan header; aturan yang lebih luas juga akan begitu
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # permintaan apa pun dengan MINER_PASSWORD sebagai bearer token: melewati
+      # Authelia di jalur mana pun, bukan hanya /api/auth, sehingga GET /api/snapshot
+      # dari skrip juga berfungsi — tetap tidak pernah pengosongan header
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Skrip
+
+Skrip tidak pernah punya sesi SSO sendiri, jadi berikan saja kata sandi miner itu
+sendiri, dikirim sebagai bearer token di setiap panggilan — bukan hanya `/api/auth`
+— agar juga menjangkau rute seperti `/api/snapshot`, yang jika tidak akan diblokir
+`forwardAuth`:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Dihitung seperti masuk lewat formulir dan dibatasi dengan cara yang sama: lima
+bearer token yang salah berturut-turut mengunci alamat itu selama 30 detik. Proxy
+yang dibangun dari awal, bukan salah satu dari lima contoh di bawah, memerlukan
+aturannya sendiri untuk jalan pintas ini — lihat `README.md` setiap contoh.
 
 #### Mengamankan proxy lain
 

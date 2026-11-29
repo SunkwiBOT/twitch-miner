@@ -23,6 +23,20 @@ https://miner.example.com {
 		}
 	}
 
+	# Scripts' route: any request carrying Authorization: Bearer skips
+	# forward_auth entirely and reaches the miner with Remote-User
+	# blanked — the miner's own MINER_PASSWORD check (rate-limited)
+	# decides from there. Works on every path, not just /api/auth, so a
+	# script's GET /api/snapshot works too.
+	@bearer {
+		header Authorization Bearer*
+	}
+	handle @bearer {
+		reverse_proxy miner:8080 {
+			header_up -Remote-User
+		}
+	}
+
 	# Everything else: gated by auth-service. copy_headers overwrites a
 	# client's own Remote-User with the trusted value from auth-service's
 	# response — it does not append, so a forged header never survives

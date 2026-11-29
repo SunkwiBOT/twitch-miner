@@ -457,14 +457,16 @@ _Saatavilla versiosta v1.16.0 alkaen._
 Kun useiden itse isännöityjen sovellusten (Authelia, Authentik, oauth2-proxy…) edessä on
 yksi kirjautuminen, `MINER_AUTH_HEADER` ohittaa dashboardin oman salasanan: proxyn
 kirjautuminen riittää. Aseta myös `MINER_AUTH_USERS` sallituille arvoille, tai mikä
-tahansa SSO-käyttäjä kirjautuu sisään ylläpitäjänä. `MINER_PASSWORD` toimii edelleen
-skripteille, jotka kirjautuvat suoraan `POST /api/auth`-pyynnöllä, ei koskaan
-selaimesta: alla oleva reitti lähettää jokaisen muun pyynnön `forwardAuth`:n kautta,
-joten dashboardia käyttävä selain tarvitsee aina ensin toimivan SSO:n. Toinen reitti
-puuttuu vain `POST`- ja `DELETE`-pyyntöihin osoitteessa `/api/auth` — salasanalla
-kirjautumiseen ja uloskirjautumiseen — ja tyhjentää otsikon itse sen sijaan, että
-poistaisi `forwardAuth`:n: tämän säännön laajentaminen tuon yhden polun ulkopuolelle
-päästäisi myös asiakkaan väärentämän otsikon läpi.
+tahansa SSO-käyttäjä kirjautuu sisään ylläpitäjänä. Alla oleva reitti lähettää jokaisen
+pyynnön `forwardAuth`:n kautta, joten dashboardia käyttävä selain tarvitsee aina ensin
+toimivan SSO:n; kaksi muuta reittiä ohittavat tämän `MINER_PASSWORD`:lle tyhjentämällä
+otsikon itse sen sijaan, että poistaisivat `forwardAuth`:n — kummankin säännön
+laajentaminen päästäisi myös asiakkaan väärentämän otsikon läpi. Toinen puuttuu vain
+`POST`- ja `DELETE`-pyyntöihin osoitteessa `/api/auth`, salasanalla kirjautumiseen ja
+uloskirjautumiseen, skriptille, joka haluaa istuntoevästeen tavalliseen tapaan; toinen
+täsmää mihin tahansa pyyntöön, jossa on `Authorization: Bearer`-otsikko, millä tahansa
+polulla — joten skripti, joka lähettää `MINER_PASSWORD`:n näin, pääsee myös
+`/api/snapshot`-reitille ja kaikkeen muuhun (katso Skriptit alla).
 
 Proxyn on pidettävä pyynnön alkuperäinen `Host` muuttumattomana matkalla minerille,
 muuten `MINER_PUBLIC_URL` ei koskaan täsmää siihen ja otsikko ohitetaan hiljaa, ja
@@ -530,10 +532,31 @@ services:
       # skripteille, MINER_PASSWORD-asetuksella: ohittaa Authelian, mutta ei otsikon tyhjennystä
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
+      # mikä tahansa pyyntö, jossa MINER_PASSWORD on bearer-tokenina: ohittaa
+      # Authelian millä tahansa polulla, ei vain /api/auth:ssa, joten skriptin
+      # GET /api/snapshot toimii myös — ei silti koskaan otsikon tyhjennystä
+      traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
+      traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
 volumes:
   miner-data:
 ```
+
+#### Skriptit
+
+Skriptillä ei koskaan ole omaa SSO-istuntoa, joten anna sille sen sijaan minerin oma
+salasana, lähetettynä bearer-tokenina jokaisessa kutsussa — ei vain `/api/auth`:ssa —
+jotta se pääsee myös reiteille kuten `/api/snapshot`, jotka `forwardAuth` muuten
+estäisi:
+
+```bash
+curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/snapshot
+```
+
+Lasketaan samoin kuin lomakkeella kirjautuminen ja on rajoitettu samalla tavalla:
+viisi väärää bearer-tokenia peräkkäin lukitsee osoitteen 30 sekunniksi. Alusta asti
+rakennettu proxy, joka ei ole yksi alla olevista viidestä esimerkistä, tarvitsee oman
+sääntönsä tälle ohitukselle — katso kunkin esimerkin `README.md`.
 
 #### Toisen proxyn koventaminen
 
