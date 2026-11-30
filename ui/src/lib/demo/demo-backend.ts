@@ -1295,9 +1295,9 @@ export const demoTransport = async (
       return { snapshot: buildSnapshot() };
 
     case TauriCommand.COMMAND: {
-      const commandRequest = request.data as { command: CommandType };
-
-      handleCommand(commandRequest.command);
+      // ! `sendCommand` sends the command itself as the body (`{ data: command }`), the same body
+      // the web server's `POST /api/command` reads.
+      handleCommand(request.data as CommandType);
 
       return {};
     }
