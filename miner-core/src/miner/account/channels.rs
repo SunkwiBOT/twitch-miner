@@ -632,6 +632,18 @@ impl<T: TwitchApi> AccountMiner<T> {
             return None;
         }
 
+        // ! A channel the campaign names directly already counts, with no
+        // broadcaster "Drops & More" opt-in to cross-check (`credits_drops`
+        // in `scheduler.rs` makes the same exception): rejecting it on that
+        // generic signal alone would drop a channel still independently
+        // known live and eligible.
+        if !campaign.allowed_channels.is_empty() {
+            return Some(Channel {
+                drops_enabled: true,
+                ..now.clone()
+            });
+        }
+
         let drops_enabled = match self.offered(now) {
             Some(offered) if !offered.campaign_ids.contains(&campaign.id) => return None,
             Some(_) => true,
