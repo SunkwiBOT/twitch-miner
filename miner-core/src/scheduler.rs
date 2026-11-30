@@ -258,13 +258,19 @@ fn game_matches(campaign: &Campaign, name: &str) -> bool {
         || (!slug.is_empty() && campaign.game.slug().eq_ignore_ascii_case(&slug))
 }
 
-// ! An id, carried from search, matches exactly and never falls back to the
-// name match below: a category renamed on Twitch keeps matching by id.
+// ! Mirrors the UI's own `sameGame` (`ui/src/lib/catalogue/games.utils.ts`):
+// an id only settles the match when both sides actually carry one, so a
+// renamed category still matches by id; an id that is missing on either
+// side, or that drifted apart (a brand-new campaign whose catalogue record
+// has not caught up yet), falls back to the name/slug match instead of
+// letting the drift slip the exclusion.
 fn game_entry_matches(campaign: &Campaign, entry: &GameEntry) -> bool {
-    match entry.id.as_deref().filter(|id| !id.is_empty()) {
-        Some(id) => campaign.game.id == id,
-        None => game_matches(campaign, &entry.name),
-    }
+    let same_id = match entry.id.as_deref().filter(|id| !id.is_empty()) {
+        Some(id) if !campaign.game.id.is_empty() => campaign.game.id == id,
+        _ => false,
+    };
+
+    same_id || game_matches(campaign, &entry.name)
 }
 
 fn names_match(names: &[String], campaign: &Campaign) -> bool {
