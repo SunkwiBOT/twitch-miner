@@ -1360,6 +1360,9 @@
   "drops_add_game": "Add a category",
   "drops_add_game_hint": "Search for a category as on Twitch. Categories with Drops running come first.",
   "drops_add_game_placeholder": "Category name…",
+  "drops_exclude_also_badges_hint": "{category} is now excluded from Drops. A badge campaign for it is still mined unless it is also excluded from Badges.",
+  "drops_exclude_also_badges_add": "Also exclude from Badges",
+  "drops_exclude_also_badges_dismiss": "Dismiss",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

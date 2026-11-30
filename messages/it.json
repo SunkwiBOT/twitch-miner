@@ -1316,6 +1316,9 @@
   "drops_add_game": "Aggiungi una categoria",
   "drops_add_game_hint": "Cerca una categoria come su Twitch. Le categorie con Drops in corso compaiono per prime.",
   "drops_add_game_placeholder": "Nome della categoria…",
+  "drops_exclude_also_badges_hint": "{category} è ora esclusa dai Drops. Una campagna badge per questa categoria viene comunque minata, a meno che non venga esclusa anche dai Badge.",
+  "drops_exclude_also_badges_add": "Escludi anche dai Badge",
+  "drops_exclude_also_badges_dismiss": "Ignora",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

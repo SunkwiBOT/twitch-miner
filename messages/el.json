@@ -1316,6 +1316,9 @@
   "drops_add_game": "Προσθήκη κατηγορίας",
   "drops_add_game_hint": "Αναζητήστε μια κατηγορία όπως στο Twitch. Οι κατηγορίες με ενεργά Drops εμφανίζονται πρώτα.",
   "drops_add_game_placeholder": "Όνομα κατηγορίας…",
+  "drops_exclude_also_badges_hint": "Η {category} εξαιρείται τώρα από τα Drops. Μια καμπάνια σήματος για αυτήν εξακολουθεί να εξορύσσεται, εκτός αν εξαιρεθεί και από τα Σήματα.",
+  "drops_exclude_also_badges_add": "Εξαίρεση και από τα Σήματα",
+  "drops_exclude_also_badges_dismiss": "Παράβλεψη",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

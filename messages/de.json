@@ -1316,6 +1316,9 @@
   "drops_add_game": "Kategorie hinzufügen",
   "drops_add_game_hint": "Suchen Sie eine Kategorie wie auf Twitch. Kategorien mit laufenden Drops stehen oben.",
   "drops_add_game_placeholder": "Kategoriename…",
+  "drops_exclude_also_badges_hint": "{category} ist jetzt von Drops ausgeschlossen. Eine Abzeichen-Kampagne dafür wird trotzdem weiter gefarmt, es sei denn, sie wird auch bei Abzeichen ausgeschlossen.",
+  "drops_exclude_also_badges_add": "Auch bei Abzeichen ausschließen",
+  "drops_exclude_also_badges_dismiss": "Verwerfen",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

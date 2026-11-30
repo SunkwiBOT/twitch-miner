@@ -1264,6 +1264,9 @@
   "drops_add_game": "Lisää kategoria",
   "drops_add_game_hint": "Hae kategoriaa kuten Twitchissä. Kategoriat, joissa on käynnissä Dropseja, näkyvät ensin.",
   "drops_add_game_placeholder": "Kategorian nimi…",
+  "drops_exclude_also_badges_hint": "{category} on nyt ohitettu Dropseissa. Sen merkkikampanjaa louhitaan silti, ellei sitä ohiteta myös Merkeissä.",
+  "drops_exclude_also_badges_add": "Ohita myös Merkeissä",
+  "drops_exclude_also_badges_dismiss": "Hylkää",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

@@ -1323,6 +1323,9 @@
   "drops_add_game": "Adaugă o categorie",
   "drops_add_game_hint": "Caută o categorie ca pe Twitch. Categoriile cu Drops active apar primele.",
   "drops_add_game_placeholder": "Numele categoriei…",
+  "drops_exclude_also_badges_hint": "{category} este acum exclusă din Drops. O campanie de insignă pentru aceasta este în continuare minată, cu excepția cazului în care este exclusă și din Insigne.",
+  "drops_exclude_also_badges_add": "Exclude și din Insigne",
+  "drops_exclude_also_badges_dismiss": "Ignoră",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

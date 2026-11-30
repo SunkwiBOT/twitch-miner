@@ -1363,6 +1363,9 @@
   "drops_add_game": "Přidat kategorii",
   "drops_add_game_hint": "Vyhledejte kategorii jako na Twitchi. Kategorie s probíhajícími Drops jsou první.",
   "drops_add_game_placeholder": "Název kategorie…",
+  "drops_exclude_also_badges_hint": "{category} je nyní vyloučena z Drops. Kampaň na odznak pro ni se stále těží, pokud není vyloučena i z Odznaků.",
+  "drops_exclude_also_badges_add": "Vyloučit i z Odznaků",
+  "drops_exclude_also_badges_dismiss": "Zavřít",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

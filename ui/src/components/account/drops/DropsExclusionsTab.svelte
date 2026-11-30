@@ -2,13 +2,16 @@
   import PanelColumns from "../../ui/PanelColumns.svelte";
   import { DropsGameList, DropsList } from "../../../lib/accounts/accounts.constants";
   import {
+    editBadgesExcludedGames,
     editDropsGames,
     editDropsList,
     setIgnored,
+    suggestedBadgeExclusion,
   } from "../../../lib/accounts/drops-edits.utils";
   import type { IgnoredType } from "../../../lib/accounts/drops.utils";
   import type { AccountSnapshotType } from "../../../lib/bindings/AccountSnapshotType";
   import type { CampaignType } from "../../../lib/bindings/CampaignType";
+  import type { GameEntryType } from "../../../lib/bindings/GameEntryType";
   import {
     catalogueGameTags,
     categoryLine,
@@ -23,14 +26,16 @@
   import TextButton from "../../ui/TextButton.svelte";
   import EmptyState from "../../ui/EmptyState.svelte";
   import FormField from "../../ui/FormField.svelte";
+  import IconButton from "../../ui/IconButton.svelte";
   import List from "../../ui/List.svelte";
   import ListRow from "../../ui/ListRow.svelte";
+  import Notice from "../../ui/Notice.svelte";
   import Panel from "../../ui/Panel.svelte";
   import TagInput from "../../ui/TagInput.svelte";
   import Thumb from "../../ui/Thumb.svelte";
   import { ButtonSize, ButtonType, ButtonVariant } from "../../ui/button.constants";
   import { IconName } from "../../../lib/icons.constants";
-  import { PanelWidth } from "../../ui/ui.constants";
+  import { NoticeTone, PanelWidth } from "../../ui/ui.constants";
   import { ThumbShape, ThumbSize } from "../../ui/picture.constants";
 
   type DropsExclusionsTabPropsType = {
@@ -43,6 +48,25 @@
 
   const drops = $derived(account.settings.drops);
   const games = $derived(catalogueGameTags());
+  let suggestBadge = $state<GameEntryType | null>(null);
+
+  const onExcludeGamesChange = (list: GameEntryType[]): void => {
+    suggestBadge = suggestedBadgeExclusion(
+      drops.exclude_games,
+      list,
+      account.settings.badges.exclude_games,
+    );
+    editDropsGames(account, DropsGameList.EXCLUDE_GAMES, list);
+  };
+
+  const addSuggestedBadgeExclusion = (): void => {
+    if (!suggestBadge) {
+      return;
+    }
+
+    editBadgesExcludedGames(account, [...account.settings.badges.exclude_games, suggestBadge]);
+    suggestBadge = null;
+  };
 </script>
 
 <PanelColumns width={PanelWidth.LG}>
@@ -109,10 +133,38 @@
         removeLabel={t.common_remove()}
         confirmTitle={t.confirm_remove_excluded_game_title()}
         confirmText={() => t.confirm_remove_excluded_game_text({ category: categoryMarker(0) })}
-        onchange={(list) => editDropsGames(account, DropsGameList.EXCLUDE_GAMES, list)}
+        onchange={onExcludeGamesChange}
         remote={true}
       />
     </FormField>
+    {#if suggestBadge}
+      {@const category = suggestBadge}
+      <Notice
+        tone={NoticeTone.INFO}
+        text={t.drops_exclude_also_badges_hint({ category: strong(category.name) })}
+      >
+        {#snippet actions()}
+          <TextButton
+            label={t.drops_exclude_also_badges_add()}
+            icon={IconName.PLUS}
+            variant={ButtonVariant.OUTLINE}
+            size={ButtonSize.SM}
+            type={ButtonType.BUTTON}
+            disabled={false}
+            onclick={addSuggestedBadgeExclusion}
+          />
+          <IconButton
+            icon={IconName.X}
+            label={t.drops_exclude_also_badges_dismiss()}
+            busy={false}
+            disabled={false}
+            variant={ButtonVariant.GHOST}
+            size={ButtonSize.SM}
+            onclick={() => (suggestBadge = null)}
+          />
+        {/snippet}
+      </Notice>
+    {/if}
     <FormField
       id="drops-exclude-names"
       label={t.account_drops_exclude_names()}

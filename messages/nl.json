@@ -1316,6 +1316,9 @@
   "drops_add_game": "Categorie toevoegen",
   "drops_add_game_hint": "Zoek een categorie zoals op Twitch. Categorieën met lopende Drops staan bovenaan.",
   "drops_add_game_placeholder": "Categorienaam…",
+  "drops_exclude_also_badges_hint": "{category} is nu uitgesloten van Drops. Een badge-campagne hiervoor wordt nog steeds gemined, tenzij deze ook wordt uitgesloten van Badges.",
+  "drops_exclude_also_badges_add": "Ook uitsluiten van Badges",
+  "drops_exclude_also_badges_dismiss": "Negeren",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

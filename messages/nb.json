@@ -1188,6 +1188,9 @@
   "drops_add_game": "Legg til en kategori",
   "drops_add_game_hint": "Søk etter en kategori som på Twitch. Kategorier med aktive Drops kommer først.",
   "drops_add_game_placeholder": "Kategorinavn…",
+  "drops_exclude_also_badges_hint": "{category} er nå utelukket fra Drops. En merke-kampanje for den utvinnes fortsatt med mindre den også utelukkes fra Merker.",
+  "drops_exclude_also_badges_add": "Utelukk også fra Merker",
+  "drops_exclude_also_badges_dismiss": "Avvis",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

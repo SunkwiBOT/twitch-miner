@@ -1316,6 +1316,9 @@
   "drops_add_game": "Adicionar uma categoria",
   "drops_add_game_hint": "Busque uma categoria como na Twitch. Categorias com Drops ativos aparecem primeiro.",
   "drops_add_game_placeholder": "Nome da categoria…",
+  "drops_exclude_also_badges_hint": "{category} agora está excluída dos Drops. Uma campanha de emblema para ela ainda é minerada, a menos que também seja excluída dos Emblemas.",
+  "drops_exclude_also_badges_add": "Excluir também dos Emblemas",
+  "drops_exclude_also_badges_dismiss": "Dispensar",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

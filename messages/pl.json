@@ -1224,6 +1224,9 @@
   "drops_add_game": "Dodaj kategorię",
   "drops_add_game_hint": "Wyszukaj kategorię jak na Twitchu. Kategorie z trwającymi Drops są na początku.",
   "drops_add_game_placeholder": "Nazwa kategorii…",
+  "drops_exclude_also_badges_hint": "{category} jest teraz wykluczona z Drops. Kampania odznaki dla tej kategorii nadal jest wydobywana, chyba że zostanie wykluczona także z Odznak.",
+  "drops_exclude_also_badges_add": "Wyklucz też z Odznak",
+  "drops_exclude_also_badges_dismiss": "Odrzuć",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

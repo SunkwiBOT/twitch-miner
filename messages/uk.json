@@ -1271,6 +1271,9 @@
   "drops_add_game": "Додати категорію",
   "drops_add_game_hint": "Шукайте категорію як на Twitch. Категорії з активними Drops ідуть першими.",
   "drops_add_game_placeholder": "Назва категорії…",
+  "drops_exclude_also_badges_hint": "{category} тепер виключено з Drops. Кампанія на значок для цієї категорії й далі видобувається, якщо її не виключити також і зі Значків.",
+  "drops_exclude_also_badges_add": "Виключити також зі Значків",
+  "drops_exclude_also_badges_dismiss": "Відхилити",
   "game_drops_available": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],

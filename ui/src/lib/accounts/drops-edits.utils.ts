@@ -100,6 +100,20 @@ export const editBadgesExcludedGames = (
     next,
   );
 
+// ! A badge campaign is excluded only once both the Drops and the Badges
+// lists hold its category (`exclusion()` on the server, `games.utils.ts`
+// `sameGame` for the comparison): the newest category this edit actually
+// added, when the Badges list does not already hold it too.
+export const suggestedBadgeExclusion = (
+  before: GameEntryType[],
+  next: GameEntryType[],
+  badgesExcluded: GameEntryType[],
+): GameEntryType | null => {
+  const added = next.filter((entry) => !before.some((other) => sameGame(other, entry))).at(-1);
+
+  return added && !badgesExcluded.some((other) => sameGame(other, added)) ? added : null;
+};
+
 export const editBadgesList = (
   account: AccountSnapshotType,
   field: BadgesList,
