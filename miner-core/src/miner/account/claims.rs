@@ -379,6 +379,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             Err(Error::Gql { code, .. }) if BONUS_GONE.contains(&code.as_str()) => {
                 tracing::debug!(account = %self.login, channel = %login, %code, "bonus chest already gone");
             }
+            // ! Any other permanent refusal (`FORBIDDEN`, ...): keep the
+            // marker the same way, or this claim is retried every points
+            // interval forever instead of once.
+            Err(error) if !twitch::transient(&error) => {
+                tracing::debug!(account = %self.login, channel = %login, %error, "bonus chest claim refused for good, not retried");
+            }
             Err(error) => {
                 self.bonus_claims.remove(channel_id);
                 self.handle_error(error).await;
