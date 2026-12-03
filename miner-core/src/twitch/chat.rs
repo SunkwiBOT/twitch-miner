@@ -30,7 +30,6 @@ const PLACE: SocketPlace = SocketPlace {
     address: CHAT_URL,
     name: "chat",
     label: "chat",
-    ping_interval: PING_INTERVAL,
     reply_timeout: REPLY_TIMEOUT,
 };
 
@@ -53,7 +52,7 @@ impl Chat {
         let (desired, receiver) = watch::channel(BTreeSet::new());
         let (mentioned, mentions) = mpsc::channel(MENTIONS_QUEUE);
         let session = ChatSession { mentioned };
-        let task = tokio::spawn(keep_open(&PLACE, client, receiver, cancel.clone(), session));
+        let task = tokio::spawn(keep_open(client, receiver, cancel.clone(), session));
 
         Self {
             desired,
@@ -96,6 +95,10 @@ struct ChatSession {
 }
 
 impl SocketSession for ChatSession {
+    fn place(&mut self) -> &'static SocketPlace {
+        &PLACE
+    }
+
     async fn run(
         &mut self,
         client: &TwitchClient,
@@ -170,7 +173,11 @@ async fn connection(
     let mut wanted = desired.borrow_and_update().clone();
     let mut changed = true;
     let mut next_burst = tokio::time::Instant::now();
-    let mut heartbeat = Heartbeat::new(&PLACE, tokio::time::Instant::now() + PING_INTERVAL);
+    let mut heartbeat = Heartbeat::new(
+        &PLACE,
+        PING_INTERVAL,
+        tokio::time::Instant::now() + PING_INTERVAL,
+    );
 
     loop {
         if changed {

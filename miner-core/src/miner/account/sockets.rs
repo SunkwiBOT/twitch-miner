@@ -5,6 +5,8 @@ impl<T: TwitchApi> AccountMiner<T> {
         match event {
             PubSubEvent::Unauthorized => self.handle_error(Error::Unauthorized).await,
             PubSubEvent::Reconnected => self.pubsub_reconnected(),
+            PubSubEvent::FellBackToPubSub { reason } => self.pubsub_fell_back(&reason),
+            PubSubEvent::BackOnHermes => self.pubsub_back_on_hermes(),
             PubSubEvent::StreamUp { channel_id } => self.stream_changed(&channel_id, true),
             PubSubEvent::StreamDown { channel_id } => self.stream_changed(&channel_id, false),
             PubSubEvent::ViewCount {
@@ -76,6 +78,32 @@ impl<T: TwitchApi> AccountMiner<T> {
                 instance_id,
             } => self.drop_claimable(&drop_id, &instance_id).await,
             PubSubEvent::StreakRecovered { channel_id } => self.streak_recovered(&channel_id),
+        }
+    }
+
+    // ! The account's sockets leave Hermes one by one: the journal hears when the first one
+    // leaves and when the last one comes back.
+    pub(super) fn pubsub_fell_back(&mut self, reason: &str) {
+        self.pubsub_fallbacks += 1;
+
+        if self.pubsub_fallbacks == 1 {
+            let title = format!(
+                "Hermes failed ({reason}): live updates go over PubSub, Hermes is tried again every {} min",
+                pubsub::HERMES_RETRY.as_secs() / 60
+            );
+            let event = self.emit(EventKind::Info, title);
+
+            self.publish(event);
+        }
+    }
+
+    pub(super) fn pubsub_back_on_hermes(&mut self) {
+        self.pubsub_fallbacks = self.pubsub_fallbacks.saturating_sub(1);
+
+        if self.pubsub_fallbacks == 0 {
+            let event = self.emit(EventKind::Info, "Live updates go over Hermes again");
+
+            self.publish(event);
         }
     }
 

@@ -247,11 +247,13 @@ impl<T: TwitchApi> AccountMiner<T> {
         let recheck: Option<Channel> = missing_now.as_ref().and_then(|(campaign_id, now)| {
             let campaign = self.campaigns.get(campaign_id)?;
 
-            now.clone()
-                .filter(|channel| channel.live && counts_for(channel, campaign))
+            now.clone().filter(|channel| {
+                channel.live
+                    && (counts_for(channel, campaign) || !campaign.allowed_channels.is_empty())
+            })
         });
 
-        self.ask_offered_drops(&chosen, &directory, recheck.clone())
+        self.ask_offered_drops(&chosen, &directory, allowed.as_deref(), recheck.clone())
             .await;
 
         let mut kept: Option<(String, Channel)> = None;
@@ -281,7 +283,11 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.live_by_campaign =
             self.live_channels(&ranked, &looked_up, &sources, missing, kept.as_ref());
-        self.forget_stale_offers(&directory, recheck.as_ref());
+        self.forget_stale_offers(
+            &directory,
+            allowed.as_deref().unwrap_or_default(),
+            recheck.as_ref(),
+        );
 
         Ok(())
     }
@@ -539,13 +545,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     continue;
                 }
 
-                let counts = channel.live
-                    && channel
-                        .game
-                        .as_ref()
-                        .is_some_and(|game| campaign.plays(game));
-
-                if !counts {
+                if !(channel.live && self.counts(channel, campaign)) {
                     if is_api {
                         live.retain(|c| c.id != channel.id);
                     }
@@ -567,6 +567,22 @@ impl<T: TwitchApi> AccountMiner<T> {
                         ..channel.clone()
                     }),
                 }
+            }
+
+            // ! Twitch credits a channel an allow list names on whatever category
+            // it streams, as long as its own "Drops & More" answer lists the
+            // campaign: off the campaign's categories, that answer alone decides,
+            // and `drops_enabled` carries it to the scheduler.
+            if !campaign.allowed_channels.is_empty() {
+                live.retain_mut(|channel| {
+                    if counts_for(channel, campaign) {
+                        return true;
+                    }
+
+                    channel.drops_enabled = self.offers(channel, &campaign.id);
+
+                    channel.drops_enabled
+                });
             }
 
             // ! A non-sitewide Twitch event counts only on a channel listing it in
@@ -598,6 +614,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     pub(super) fn forget_stale_offers(
         &mut self,
         directory: &HashMap<String, Vec<Channel>>,
+        allowed: &[Channel],
         rechecked: Option<&Channel>,
     ) {
         let streamers = &self.streamer_channels;
@@ -605,6 +622,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.offered_drops.retain(|id, offered| {
             let seen = streamers
                 .values()
+                .chain(allowed)
                 .chain(rechecked)
                 .chain(directory.values().flatten())
                 .find(|channel| &channel.id == id);
@@ -628,7 +646,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             return Some(before.clone());
         };
 
-        if !now.live || !counts_for(now, campaign) {
+        if !now.live || !self.counts(now, campaign) {
             return None;
         }
 
@@ -669,6 +687,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         &mut self,
         campaigns: &[&Campaign],
         directory: &HashMap<String, Vec<Channel>>,
+        allowed: Option<&[Channel]>,
         recheck: Option<Channel>,
     ) {
         if self.settings.mode == Mode::Points {
@@ -695,6 +714,18 @@ impl<T: TwitchApi> AccountMiner<T> {
                 })
                 .cloned()
                 .collect();
+        }
+
+        for channel in allowed.unwrap_or_default() {
+            let off_category = campaigns.iter().any(|campaign| {
+                !campaign.allowed_channels.is_empty()
+                    && campaign.accepts_channel(&channel.id)
+                    && !counts_for(channel, campaign)
+            });
+
+            if off_category && !asked.iter().any(|c| c.id == channel.id) {
+                asked.push(channel.clone());
+            }
         }
 
         if let Some(channel) = recheck {
@@ -804,6 +835,15 @@ impl<T: TwitchApi> AccountMiner<T> {
     pub(super) fn offers(&self, channel: &Channel, campaign_id: &str) -> bool {
         self.offered(channel)
             .is_some_and(|offered| offered.campaign_ids.iter().any(|id| id == campaign_id))
+    }
+
+    // ! The channel streams one of the campaign's categories, or an allow list
+    // names it and Twitch offers the campaign on its current broadcast.
+    pub(super) fn counts(&self, channel: &Channel, campaign: &Campaign) -> bool {
+        counts_for(channel, campaign)
+            || (!campaign.allowed_channels.is_empty()
+                && campaign.accepts_channel(&channel.id)
+                && self.offers(channel, &campaign.id))
     }
 }
 

@@ -277,6 +277,8 @@ struct AccountMiner<T> {
     points_at: HashMap<String, tokio::time::Instant>,
     resynced_at: Option<tokio::time::Instant>,
     pubsub_left_out: usize,
+    // ! Sockets of this account now on PubSub because Hermes failed them.
+    pubsub_fallbacks: usize,
     goals_at: HashMap<String, tokio::time::Instant>,
     slots: Vec<ActiveSlot>,
     // ! Channel id to when this account last saw it offline or refused by
@@ -428,6 +430,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             points_at: HashMap::new(),
             resynced_at: None,
             pubsub_left_out: 0,
+            pubsub_fallbacks: 0,
             goals_at: HashMap::new(),
             slots: Vec::new(),
             seen_offline_or_refused: HashMap::new(),

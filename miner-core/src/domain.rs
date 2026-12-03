@@ -685,8 +685,8 @@ impl PredictionEvent {
                 0.0
             };
 
-            outcome.odds_percentage = if outcome.odds > 0.0 {
-                100.0 / outcome.odds
+            outcome.odds_percentage = if total_points > 0 {
+                outcome.total_points as f64 * 100.0 / total_points as f64
             } else {
                 0.0
             };

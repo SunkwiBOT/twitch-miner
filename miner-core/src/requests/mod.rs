@@ -24,6 +24,7 @@ pub enum RequestKind {
     Segment,
     ChannelPage,
     Beacon,
+    Hermes,
     Pubsub,
     Chat,
     Catalog,
@@ -38,13 +39,14 @@ pub enum RequestKind {
 }
 
 impl RequestKind {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::Gql,
         Self::Auth,
         Self::Playlist,
         Self::Segment,
         Self::ChannelPage,
         Self::Beacon,
+        Self::Hermes,
         Self::Pubsub,
         Self::Chat,
         Self::Catalog,
@@ -66,6 +68,7 @@ impl RequestKind {
             Self::Segment => "SEGMENT",
             Self::ChannelPage => "CHANNEL_PAGE",
             Self::Beacon => "BEACON",
+            Self::Hermes => "HERMES",
             Self::Pubsub => "PUBSUB",
             Self::Chat => "CHAT",
             Self::Catalog => "CATALOG",

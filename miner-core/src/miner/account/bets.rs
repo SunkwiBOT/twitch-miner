@@ -1,4 +1,5 @@
 use super::*;
+use crate::predictions::Verdict;
 
 impl<T: TwitchApi> AccountMiner<T> {
     pub(super) fn consider_prediction(&mut self, event: PredictionEvent) {
@@ -79,8 +80,29 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .get(&login)
                 .map(|p| p.balance)
                 .unwrap_or(0);
-            let Some(decision) = predictions::decide(&event, &settings, balance) else {
-                continue;
+            let decision = match predictions::decide(&event, &settings, balance) {
+                Verdict::Bet(decision) => decision,
+                Verdict::TooFewBettors { bettors, minimum } => {
+                    self.bets_tried.insert(event.id.clone());
+
+                    let miner_event = self
+                        .emit(
+                            EventKind::Info,
+                            format!(
+                                "No bet on {login} ({}): {bettors} people have bet, Smart waits for {minimum}",
+                                event.title
+                            ),
+                        )
+                        .context(EventContext {
+                            miner: Some(MinerKind::Points),
+                            ..EventContext::channel(&login)
+                        });
+
+                    self.publish(miner_event);
+
+                    continue;
+                }
+                Verdict::Pass => continue,
             };
 
             self.bets_tried.insert(event.id.clone());
@@ -106,8 +128,13 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .get(decision.outcome_index)
                         .map(|o| o.title.clone())
                         .unwrap_or_default();
+                    let reason = decision
+                        .pick
+                        .reason()
+                        .map(|reason| format!(": {reason}"))
+                        .unwrap_or_default();
                     let title = format!(
-                        "Bet {} points on \"{outcome}\" ({}) for {login}",
+                        "Bet {} points on \"{outcome}\" ({}) for {login}{reason}",
                         decision.points, event.title
                     );
                     let miner_event =

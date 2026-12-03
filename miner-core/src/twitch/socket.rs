@@ -14,24 +14,31 @@ use crate::error::{Error, NetworkErrorKind, Result};
 use crate::requests::{address_target, RequestKind, SocketEvent};
 use crate::util::sleep_until_some;
 
-const WARN_AFTER_TRIES: u32 = 3;
+pub const WARN_AFTER_TRIES: u32 = 3;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 const STEADY_AFTER: Duration = Duration::from_secs(60);
 
 pub type Socket = reqwest_websocket::WebSocket;
 
-type Frame = std::result::Result<Message, reqwest_websocket::Error>;
+pub type Frame = std::result::Result<Message, reqwest_websocket::Error>;
 
 pub struct SocketPlace {
     pub kind: RequestKind,
     pub address: &'static str,
     pub name: &'static str,
     pub label: &'static str,
-    pub ping_interval: Duration,
     pub reply_timeout: Duration,
 }
 
 pub trait SocketSession {
+    // ! Asked before every connection: a session may move to another transport between two.
+    fn place(&mut self) -> &'static SocketPlace;
+
+    // ! A session that resumes elsewhere names the URL of its next socket.
+    fn address(&mut self, _client: &TwitchClient) -> Option<String> {
+        None
+    }
+
     fn run(
         &mut self,
         client: &TwitchClient,
@@ -41,10 +48,15 @@ pub trait SocketSession {
     ) -> impl Future<Output = Result<()>> + Send;
 
     fn refused(&mut self, client: &TwitchClient) -> impl Future<Output = Duration> + Send;
+
+    // ! Told every failed attempt with the failures before it; `true` when the session moved to
+    // another transport, which then starts without the backoff.
+    fn failed(&mut self, _error: &Error, _failures: u32) -> impl Future<Output = bool> + Send {
+        std::future::ready(false)
+    }
 }
 
 pub async fn keep_open(
-    place: &'static SocketPlace,
     client: TwitchClient,
     mut desired: watch::Receiver<BTreeSet<String>>,
     cancel: CancellationToken,
@@ -63,15 +75,17 @@ pub async fn keep_open(
             continue;
         }
 
+        let place = session.place();
         let started = Instant::now();
         let event = if dropped {
             SocketEvent::Reconnect
         } else {
             SocketEvent::Connect
         };
+        let address = session.address(&client);
         let opened = tokio::select! { biased;
             _ = cancel.cancelled() => return,
-            opened = open(&client, place, event) => opened,
+            opened = open(&client, place, address.as_deref().unwrap_or(place.address), event) => opened,
         };
         let result = match opened {
             Ok(mut socket) => {
@@ -115,6 +129,17 @@ pub async fn keep_open(
                     );
                 }
 
+                let switched = tokio::select! { biased;
+                    _ = cancel.cancelled() => return,
+                    switched = session.failed(&error, failures) => switched,
+                };
+
+                if switched {
+                    failures = 0;
+
+                    continue;
+                }
+
                 let delay = Duration::from_secs(1 << failures.min(6));
 
                 failures = failures.saturating_add(1);
@@ -130,7 +155,12 @@ pub async fn keep_open(
     }
 }
 
-async fn open(client: &TwitchClient, place: &SocketPlace, event: SocketEvent) -> Result<Socket> {
+async fn open(
+    client: &TwitchClient,
+    place: &SocketPlace,
+    address: &str,
+    event: SocketEvent,
+) -> Result<Socket> {
     let name = place.name;
     let pending = client
         .http
@@ -143,7 +173,7 @@ async fn open(client: &TwitchClient, place: &SocketPlace, event: SocketEvent) ->
         client
             .http
             .socket_client
-            .get(place.address)
+            .get(address)
             .header("Client-Id", &client.identity.client_id)
             .header(reqwest::header::USER_AGENT, &client.identity.user_agent)
             .upgrade()
@@ -248,8 +278,8 @@ pub struct Heartbeat {
 }
 
 impl Heartbeat {
-    pub fn new(place: &'static SocketPlace, first_ping: Instant) -> Self {
-        let mut ping = tokio::time::interval_at(first_ping, place.ping_interval);
+    pub fn new(place: &'static SocketPlace, interval: Duration, first_ping: Instant) -> Self {
+        let mut ping = tokio::time::interval_at(first_ping, interval);
 
         ping.set_missed_tick_behavior(MissedTickBehavior::Delay);
 

@@ -12,13 +12,15 @@ use tokio_util::sync::CancellationToken;
 use super::socket::{
     keep_open, send_text, text_frame, Heartbeat, Socket, SocketPlace, SocketSession,
 };
+use super::transport::ShardSession;
 use super::{saturated, text, TwitchClient, PUBSUB_URL};
 use crate::domain::{PredictionEvent, PredictionOutcome};
 use crate::error::{Error, Result};
 use crate::requests::RequestKind;
 use crate::util::{random_hex, sleep_until_some};
 
-// ! Twitch PubSub takes at most 50 topics per socket.
+// ! Twitch PubSub takes at most 50 topics per socket. Hermes states no limit, but any shard may
+// fall back to PubSub, so every socket keeps to PubSub's cap.
 const TOPICS_PER_SOCKET: usize = 50;
 const SHARDS: usize = 4;
 const USER_TOPICS: usize = 4;
@@ -29,18 +31,20 @@ pub const MAX_CHANNELS: usize =
 const PING_INTERVAL: Duration = Duration::from_secs(240);
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
 const LISTEN_RETRY: Duration = Duration::from_secs(60);
-const UNAUTHORIZED_PAUSE: Duration = Duration::from_secs(60);
+pub(super) const UNAUTHORIZED_PAUSE: Duration = Duration::from_secs(60);
+// ! A Hermes outage or refusal outlasts any reconnect backoff: a shard on PubSub tries Hermes
+// again after this long.
+pub const HERMES_RETRY: Duration = Duration::from_secs(30 * 60);
 // ! Twitch's prediction windows last 30 s to 30 min: a longer one in a message is a broken payload.
 const PREDICTION_WINDOW_MAX_SECONDS: i64 = 3600;
 
 pub const WATCH_STREAK_REASON: &str = "WATCH_STREAK";
 
-const PLACE: SocketPlace = SocketPlace {
+pub(super) const PLACE: SocketPlace = SocketPlace {
     kind: RequestKind::Pubsub,
     address: PUBSUB_URL,
     name: "pubsub",
     label: "PubSub",
-    ping_interval: PING_INTERVAL,
     reply_timeout: REPLY_TIMEOUT,
 };
 
@@ -105,6 +109,10 @@ pub enum PubSubEvent {
     },
     Unauthorized,
     Reconnected,
+    FellBackToPubSub {
+        reason: String,
+    },
+    BackOnHermes,
 }
 
 // ! Twitch repeats `raid_update_v2` every second of the countdown: a failed join waits this long before another.
@@ -172,6 +180,7 @@ pub fn topics_for(user_id: &str, channels: &[String], predictions: &[String]) ->
     topics
 }
 
+// ! Twitch's pubsub topics, carried by Hermes or, for a shard Hermes failed, by the legacy PubSub.
 pub struct PubSub {
     shards: Vec<watch::Sender<BTreeSet<String>>>,
     placed: HashMap<String, usize>,
@@ -189,15 +198,12 @@ impl PubSub {
         let shards = (0..SHARDS)
             .map(|_| {
                 let (send, receive) = watch::channel(BTreeSet::new());
-                let session = PubSubSession {
-                    events: events.clone(),
-                };
+
                 tasks.spawn(keep_open(
-                    &PLACE,
                     client.clone(),
                     receive,
                     cancel.clone(),
-                    session,
+                    ShardSession::new(&client.login, events.clone()),
                 ));
 
                 send
@@ -268,11 +274,21 @@ impl PubSub {
     }
 }
 
-struct PubSubSession {
+pub(super) struct PubSubSession {
     events: mpsc::Sender<PubSubEvent>,
 }
 
+impl PubSubSession {
+    pub(super) fn new(events: mpsc::Sender<PubSubEvent>) -> Self {
+        Self { events }
+    }
+}
+
 impl SocketSession for PubSubSession {
+    fn place(&mut self) -> &'static SocketPlace {
+        &PLACE
+    }
+
     async fn run(
         &mut self,
         client: &TwitchClient,
@@ -329,7 +345,7 @@ async fn connection(
     let mut retrying: BTreeSet<String> = BTreeSet::new();
     let mut retry_at: Option<Instant> = None;
     let mut pending: HashMap<String, (&'static str, Vec<String>)> = HashMap::new();
-    let mut heartbeat = Heartbeat::new(&PLACE, Instant::now());
+    let mut heartbeat = Heartbeat::new(&PLACE, PING_INTERVAL, Instant::now());
     let mut announce = reconnected;
 
     loop {
@@ -433,6 +449,12 @@ async fn connection(
                         }
                     }
                     "MESSAGE" => {
+                        tracing::debug!(
+                            account = %client.login,
+                            topic = value["data"]["topic"].as_str().and_then(|topic| topic.split('.').next()).unwrap_or_default(),
+                            "notification over PubSub"
+                        );
+
                         if let Some(event) = parse_message(&value["data"]) {
                             if events.send(event).await.is_err() { return Ok(()); }
                         }
@@ -444,7 +466,7 @@ async fn connection(
     }
 }
 
-fn topic_kinds(topics: &[String]) -> String {
+pub(super) fn topic_kinds(topics: &[String]) -> String {
     topics
         .iter()
         .filter_map(|topic| topic.split('.').next())
@@ -463,8 +485,11 @@ fn topic_channel(topic: &str) -> Option<String> {
 }
 
 pub fn parse_message(data: &Value) -> Option<PubSubEvent> {
-    let topic = data["topic"].as_str()?;
-    let message: Value = serde_json::from_str(data["message"].as_str()?).ok()?;
+    parse_event(data["topic"].as_str()?, data["message"].as_str()?)
+}
+
+pub(super) fn parse_event(topic: &str, message: &str) -> Option<PubSubEvent> {
+    let message: Value = serde_json::from_str(message).ok()?;
     let kind = message["type"].as_str().unwrap_or("");
     let body = &message["data"];
     let prefix = topic.split('.').next().unwrap_or("");

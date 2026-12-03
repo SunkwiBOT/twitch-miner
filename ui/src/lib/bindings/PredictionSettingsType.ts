@@ -14,5 +14,6 @@ export type PredictionSettingsType = {
   timing_percent: number;
   stealth: boolean;
   percentage_gap: number;
+  min_bettors: number;
   filter?: BetFilterType;
 };

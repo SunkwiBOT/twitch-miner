@@ -4,6 +4,7 @@ pub mod auth;
 pub mod channels;
 pub mod chat;
 pub mod drops;
+mod hermes;
 pub mod operations;
 pub mod playback;
 pub mod points;
@@ -13,6 +14,7 @@ pub mod rewards;
 pub mod search;
 mod socket;
 pub mod spade;
+mod transport;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -38,6 +40,7 @@ pub const OAUTH_URL: &str = "https://id.twitch.tv/oauth2";
 pub const USHER_URL: &str = "https://usher.ttvnw.net/api/channel/hls/";
 pub const WEB_URL: &str = "https://www.twitch.tv/";
 pub const PUBSUB_URL: &str = "wss://pubsub-edge.twitch.tv/v1";
+pub const HERMES_URL: &str = "wss://hermes.twitch.tv/v1";
 pub const CHAT_URL: &str = "wss://irc-ws.chat.twitch.tv:443";
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(20);

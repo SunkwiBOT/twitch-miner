@@ -55,6 +55,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     pub(super) async fn close_sockets(&mut self) {
         if let Some(mut pubsub) = self.pubsub.take() {
             pubsub.close().await;
+            self.pubsub_fallbacks = 0;
         }
 
         if let Some(mut chat) = self.chat.take() {

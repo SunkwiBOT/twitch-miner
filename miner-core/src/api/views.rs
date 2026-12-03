@@ -333,6 +333,8 @@ pub struct CoreLimits {
     pub bet_timing_percent_max: u32,
     pub bet_gap_percent_min: u32,
     pub bet_gap_percent_max: u32,
+    pub bet_min_bettors_min: u32,
+    pub bet_min_bettors_max: u32,
     #[ts(as = "Vec<crate::config::ProxyScheme>")]
     pub proxy_schemes: [crate::config::ProxyScheme; 6],
 }
@@ -360,6 +362,8 @@ impl CoreLimits {
         bet_timing_percent_max: *crate::config::BET_TIMING_PERCENT.end() as u32,
         bet_gap_percent_min: *crate::config::BET_GAP_PERCENT.start() as u32,
         bet_gap_percent_max: *crate::config::BET_GAP_PERCENT.end() as u32,
+        bet_min_bettors_min: *crate::config::BET_MIN_BETTORS.start(),
+        bet_min_bettors_max: *crate::config::BET_MIN_BETTORS.end(),
         proxy_schemes: crate::config::ProxyScheme::ALL,
     };
 }
