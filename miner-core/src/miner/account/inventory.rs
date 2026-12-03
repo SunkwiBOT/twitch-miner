@@ -1,5 +1,6 @@
 use super::*;
 use crate::badges::GlobalBadge;
+use crate::domain::Evolution;
 use crate::twitch::drops::Inventory;
 
 pub(super) struct Held<'a> {
@@ -55,6 +56,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.owned_badges = read.owned;
                 self.selected_badge = read.selected;
                 self.badges_read_at = Some(Utc::now());
+                self.tell_locked_evolutions();
 
                 if !first {
                     self.tell_quest_progress(&before);
@@ -232,6 +234,31 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
+    // ! The queue leaves an evolution out of reach aside silently: why is logged once per badge,
+    // and again only once it was reachable in between.
+    fn tell_locked_evolutions(&mut self) {
+        let now = Utc::now();
+        let owned = OwnedBadges::new(&self.owned_badges);
+        let mut locked: Vec<(String, String)> = Vec::new();
+
+        if self.settings.badges.evolutions {
+            for quest in self.quests.iter().filter(|quest| quest.mined_at(now)) {
+                for (badge, evolution) in quest.locked_evolutions(&owned) {
+                    locked.push((badge.key(), locked_evolution_text(quest, badge, evolution)));
+                }
+            }
+        }
+
+        self.evolutions_told
+            .retain(|key| locked.iter().any(|(locked, _)| locked == key));
+
+        for (key, text) in locked {
+            if self.evolutions_told.insert(key) {
+                tracing::info!(account = %self.login, "{text}");
+            }
+        }
+    }
+
     pub(super) fn quest_group(&self, group_id: &str) -> Option<&QuestGroup> {
         self.quests
             .iter()
@@ -251,6 +278,18 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.claims
             .note_claimed(drop_id, quest_grant, periods_done, Utc::now());
     }
+}
+
+fn locked_evolution_text(quest: &Quest, badge: &BadgeRef, evolution: &Evolution) -> String {
+    let reason = match &evolution.from {
+        Some(from) => format!(
+            "it evolves from the {} badge, which this account does not own",
+            from.title
+        ),
+        None => "the badge list does not name the badge it evolves from".to_owned(),
+    };
+
+    format!("{} ({}) is not mined: {reason}", badge.title, quest.name)
 }
 
 // ! Whether any classic (non-Quest) Drops campaign's current minutes moved

@@ -316,6 +316,8 @@ struct AccountMiner<T> {
     // ! The live points channels the last plan left unwatched, as told in the
     // journal: only a change is told again.
     points_paused: Vec<PausedStreamer>,
+    // ! Badge keys of the evolutions logged as out of reach, each logged once while it stays so.
+    evolutions_told: HashSet<String>,
     snapshot: watch::Sender<AccountSnapshot>,
     pubsub: Option<PubSub>,
     chat: Option<Chat>,
@@ -458,6 +460,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             last_left_out: Vec::new(),
             passed_over_told: HashMap::new(),
             points_paused: Vec::new(),
+            evolutions_told: HashSet::new(),
             snapshot,
             pubsub: None,
             chat: None,

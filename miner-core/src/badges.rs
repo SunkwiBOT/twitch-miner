@@ -702,4 +702,22 @@ impl Quest {
             };
         }
     }
+
+    // ! The open evolutions Twitch would not count for this account, with the badge each unlocks:
+    // the badge it evolves from is not owned, or the list does not name it.
+    pub fn locked_evolutions<'a>(
+        &'a self,
+        owned: &'a OwnedBadges,
+    ) -> impl Iterator<Item = (&'a BadgeRef, &'a Evolution)> + 'a {
+        self.groups
+            .iter()
+            .filter(|group| group.open())
+            .filter_map(|group| {
+                let evolution = group.evolution.as_ref().filter(|e| !e.ready())?;
+                let mut badges = group.rewards.iter().flat_map(|reward| &reward.badges);
+                let badge = badges.next().filter(|_| badges.next().is_none())?;
+
+                (!owned.has_key(&badge.key())).then_some((badge, evolution))
+            })
+    }
 }
