@@ -58,6 +58,7 @@ const OPTIONS: Record<StreamerOption, OptionAccessType> = {
   [StreamerOption.DELAY_SECONDS]: bet("delay_seconds"),
   [StreamerOption.TIMING_PERCENT]: bet("timing_percent"),
   [StreamerOption.PERCENTAGE_GAP]: bet("percentage_gap"),
+  [StreamerOption.MIN_BETTORS]: bet("min_bettors"),
   [StreamerOption.STEALTH]: bet("stealth"),
   [StreamerOption.FILTER]: {
     read: (streamer) => Boolean(streamer.predictions.filter),
@@ -88,6 +89,7 @@ const STREAMER_OPTION_LABELS: Record<StreamerOption, () => string> = {
   [StreamerOption.DELAY_SECONDS]: () => t.streamer_predictions_delay(),
   [StreamerOption.TIMING_PERCENT]: () => t.streamer_predictions_timing_percent(),
   [StreamerOption.PERCENTAGE_GAP]: () => t.streamer_predictions_gap(),
+  [StreamerOption.MIN_BETTORS]: () => t.streamer_predictions_min_bettors(),
   [StreamerOption.STEALTH]: () => t.streamer_predictions_stealth(),
   [StreamerOption.FILTER]: () => t.streamer_predictions_filter(),
   [StreamerOption.FILTER_BY]: () => t.streamer_predictions_filter(),

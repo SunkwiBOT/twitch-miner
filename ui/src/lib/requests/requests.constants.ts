@@ -15,6 +15,7 @@ export const REQUEST_KIND_GROUPS: readonly { group: RequestKindGroup; kinds: Req
       RequestKind.SEGMENT,
       RequestKind.CHANNEL_PAGE,
       RequestKind.BEACON,
+      RequestKind.HERMES,
       RequestKind.PUBSUB,
       RequestKind.CHAT,
     ],

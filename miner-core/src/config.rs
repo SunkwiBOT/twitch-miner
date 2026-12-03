@@ -14,6 +14,7 @@ const SLOTS: RangeInclusive<u8> = 1..=MAX_WATCHED_CHANNELS;
 pub const BET_PERCENTAGE: RangeInclusive<u8> = 1..=100;
 pub const BET_TIMING_PERCENT: RangeInclusive<u8> = 1..=99;
 pub const BET_GAP_PERCENT: RangeInclusive<u8> = 0..=100;
+pub const BET_MIN_BETTORS: RangeInclusive<u32> = 0..=100_000;
 // ! A bet placed at the very close reaches Twitch once betting has closed.
 pub const BET_DELAY_SECONDS: RangeInclusive<u32> = 2..=300;
 pub const BET_POINTS_MIN: u32 = 1;
@@ -366,6 +367,7 @@ pub struct PredictionSettings {
     pub timing_percent: u8,
     pub stealth: bool,
     pub percentage_gap: u8,
+    pub min_bettors: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub filter: Option<BetFilter>,
@@ -384,6 +386,7 @@ impl Default for PredictionSettings {
             timing_percent: 80,
             stealth: false,
             percentage_gap: 20,
+            min_bettors: 20,
             filter: None,
         }
     }
@@ -607,6 +610,7 @@ impl PredictionSettings {
         within("percentage", self.percentage, &BET_PERCENTAGE)?;
         within("timing_percent", self.timing_percent, &BET_TIMING_PERCENT)?;
         within("percentage_gap", self.percentage_gap, &BET_GAP_PERCENT)?;
+        within("min_bettors", self.min_bettors, &BET_MIN_BETTORS)?;
         within("delay_seconds", self.delay_seconds, &BET_DELAY_SECONDS)?;
         within("min_points", self.min_points, &(BET_POINTS_MIN..=u32::MAX))?;
         within(
@@ -1120,6 +1124,7 @@ strict_input!(PredictionSettingsInput => PredictionSettings {
     timing_percent: u8,
     stealth: bool,
     percentage_gap: u8,
+    min_bettors: u32,
     filter: Option<BetFilter>,
 });
 

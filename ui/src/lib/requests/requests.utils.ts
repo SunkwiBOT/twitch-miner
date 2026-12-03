@@ -22,6 +22,7 @@ export const REQUEST_KIND_LABELS: Record<RequestKind, () => string> = {
   [RequestKind.SEGMENT]: () => t.request_kind_segment(),
   [RequestKind.CHANNEL_PAGE]: () => t.request_kind_channel_page(),
   [RequestKind.BEACON]: () => t.request_kind_beacon(),
+  [RequestKind.HERMES]: () => t.request_kind_hermes(),
   [RequestKind.PUBSUB]: () => t.request_kind_pubsub(),
   [RequestKind.CHAT]: () => t.request_kind_chat(),
   [RequestKind.CATALOG]: () => t.request_kind_catalog(),

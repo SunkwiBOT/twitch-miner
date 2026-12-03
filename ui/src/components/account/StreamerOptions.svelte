@@ -37,6 +37,7 @@
     | "delay_seconds"
     | "timing_percent"
     | "percentage_gap"
+    | "min_bettors"
   >;
 
   let { options = $bindable(), mixed, onchange }: StreamerOptionsPropsType = $props();
@@ -304,6 +305,15 @@
           limits.bet_gap_percent_min,
           limits.bet_gap_percent_max,
           t.streamer_predictions_gap_hint(),
+        )}
+        {@render numberField(
+          "streamer-min-bettors",
+          t.streamer_predictions_min_bettors(),
+          StreamerOption.MIN_BETTORS,
+          "min_bettors",
+          limits.bet_min_bettors_min,
+          limits.bet_min_bettors_max,
+          t.streamer_predictions_min_bettors_hint(),
         )}
       {/if}
       <div class="flex flex-col">

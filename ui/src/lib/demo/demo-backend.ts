@@ -255,6 +255,7 @@ const configuredStreamers = (watchingLogins: readonly string[]): StreamerSetting
       timing_percent: 80,
       stealth: false,
       percentage_gap: 5,
+      min_bettors: 20,
     },
   }));
 
@@ -474,6 +475,8 @@ const CORE_LIMITS: CoreLimitsType = {
   bet_timing_percent_max: 95,
   bet_gap_percent_min: 0,
   bet_gap_percent_max: 50,
+  bet_min_bettors_min: 0,
+  bet_min_bettors_max: 100_000,
   proxy_schemes: [
     ProxyScheme.HTTP,
     ProxyScheme.HTTPS,

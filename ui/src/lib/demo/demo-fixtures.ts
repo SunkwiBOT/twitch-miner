@@ -157,6 +157,7 @@ const streamerDefaults: StreamerSettingsType = {
     timing_percent: 80,
     stealth: false,
     percentage_gap: 5,
+    min_bettors: 20,
   },
 };
 

@@ -7,6 +7,7 @@ export enum RequestKind {
   SEGMENT = "SEGMENT",
   CHANNEL_PAGE = "CHANNEL_PAGE",
   BEACON = "BEACON",
+  HERMES = "HERMES",
   PUBSUB = "PUBSUB",
   CHAT = "CHAT",
   CATALOG = "CATALOG",

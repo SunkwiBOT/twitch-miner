@@ -702,9 +702,11 @@ fn pick_channel<'a>(
         .iter()
         .filter(|c| c.live && campaign.accepts_channel(&c.id))
         .filter(|c| {
-            // ! Twitch credits drop minutes only on a stream of the campaign's
-            // game, also for a channel of its allow list.
+            // ! Twitch credits drop minutes on a stream of the campaign's
+            // categories, or on a channel of its allow list whose own offer
+            // lists the campaign (marked drops-enabled by the account).
             c.game.as_ref().is_some_and(|g| campaign.plays(g))
+                || (!campaign.allowed_channels.is_empty() && c.drops_enabled)
         })
         .collect();
 

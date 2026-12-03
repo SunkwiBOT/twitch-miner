@@ -23,5 +23,7 @@ export type CoreLimitsType = {
   bet_timing_percent_max: number;
   bet_gap_percent_min: number;
   bet_gap_percent_max: number;
+  bet_min_bettors_min: number;
+  bet_min_bettors_max: number;
   proxy_schemes: Array<ProxyScheme>;
 };

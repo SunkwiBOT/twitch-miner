@@ -32,11 +32,38 @@ pub fn bet_time(event: &PredictionEvent, settings: &PredictionSettings) -> DateT
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Pick {
+    Strategy,
+    PointsMajority { share: f64 },
+    BestOdds { odds: f64, gap: u8 },
+}
+
+impl Pick {
+    pub fn reason(&self) -> Option<String> {
+        match self {
+            Self::Strategy => None,
+            Self::PointsMajority { share } => Some(format!("{share:.0}% of the points")),
+            Self::BestOdds { odds, gap } => {
+                Some(format!("best odds {odds:.2} (sides within {gap}%)"))
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct Decision {
     pub outcome_id: String,
     pub outcome_index: usize,
     pub points: i64,
+    pub pick: Pick,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Verdict {
+    Bet(Decision),
+    TooFewBettors { bettors: i64, minimum: u32 },
+    Pass,
 }
 
 fn max_by_f64(
@@ -76,7 +103,7 @@ fn max_by_i64(
 pub fn select_outcome(
     outcomes: &[PredictionOutcome],
     settings: &PredictionSettings,
-) -> Option<usize> {
+) -> Option<(usize, Pick)> {
     if outcomes.is_empty() {
         return None;
     }
@@ -89,7 +116,7 @@ pub fn select_outcome(
         }
     };
 
-    match settings.strategy {
+    let index = match settings.strategy {
         Strategy::MostVoted => max_by_i64(outcomes, |o| o.total_users),
         Strategy::HighOdds => max_by_f64(outcomes, |o| o.odds),
         Strategy::Percentage => max_by_f64(outcomes, |o| o.odds_percentage),
@@ -98,19 +125,37 @@ pub fn select_outcome(
         Strategy::Number2 => numbered(1),
         Strategy::Number3 => numbered(2),
         Strategy::Number4 => numbered(3),
-        Strategy::Smart => {
-            let gap = f64::from(settings.percentage_gap);
-            let mut sorted: Vec<f64> = outcomes.iter().map(|o| o.percentage_users).collect();
+        Strategy::Smart => return select_smart(outcomes, settings.percentage_gap),
+    };
 
-            sorted.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
+    index.map(|index| (index, Pick::Strategy))
+}
 
-            if sorted.len() >= 2 && (sorted[0] - sorted[1]).abs() < gap {
-                max_by_f64(outcomes, |o| o.odds)
-            } else {
-                max_by_i64(outcomes, |o| o.total_users)
-            }
-        }
+// ! Twitch shows each side's share of the points, not of the people, so Smart
+// follows the points.
+fn select_smart(outcomes: &[PredictionOutcome], gap: u8) -> Option<(usize, Pick)> {
+    let majority = max_by_i64(outcomes, |o| o.total_points)?;
+    let share = outcomes[majority].odds_percentage;
+    let runner_up = outcomes
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| *index != majority)
+        .map(|(_, o)| o.odds_percentage)
+        .reduce(f64::max);
+
+    if runner_up.is_some_and(|runner_up| share - runner_up < f64::from(gap)) {
+        let best = max_by_f64(outcomes, |o| o.odds)?;
+
+        return Some((
+            best,
+            Pick::BestOdds {
+                odds: outcomes[best].odds,
+                gap,
+            },
+        ));
     }
+
+    Some((majority, Pick::PointsMajority { share }))
 }
 
 fn passes_filter(filter: &BetFilter, event: &PredictionEvent, chosen: &PredictionOutcome) -> bool {
@@ -132,21 +177,30 @@ fn passes_filter(filter: &BetFilter, event: &PredictionEvent, chosen: &Predictio
     }
 }
 
-pub fn decide(
-    event: &PredictionEvent,
-    settings: &PredictionSettings,
-    balance: i64,
-) -> Option<Decision> {
+pub fn decide(event: &PredictionEvent, settings: &PredictionSettings, balance: i64) -> Verdict {
     if !settings.enabled || balance <= 0 || balance <= i64::from(settings.min_points) {
-        return None;
+        return Verdict::Pass;
     }
 
-    let index = select_outcome(&event.outcomes, settings)?;
+    if settings.strategy == Strategy::Smart {
+        let bettors: i64 = event.outcomes.iter().map(|o| o.total_users).sum();
+
+        if bettors < i64::from(settings.min_bettors) {
+            return Verdict::TooFewBettors {
+                bettors,
+                minimum: settings.min_bettors,
+            };
+        }
+    }
+
+    let Some((index, pick)) = select_outcome(&event.outcomes, settings) else {
+        return Verdict::Pass;
+    };
     let chosen = &event.outcomes[index];
 
     if let Some(filter) = &settings.filter {
         if !passes_filter(filter, event, chosen) {
-            return None;
+            return Verdict::Pass;
         }
     }
 
@@ -163,12 +217,13 @@ pub fn decide(
     }
 
     if points < MIN_PREDICTION_POINTS {
-        return None;
+        return Verdict::Pass;
     }
 
-    Some(Decision {
+    Verdict::Bet(Decision {
         outcome_id: chosen.id.clone(),
         outcome_index: index,
         points,
+        pick,
     })
 }
