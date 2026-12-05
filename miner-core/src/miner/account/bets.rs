@@ -3,10 +3,10 @@ use crate::predictions::{Skip, Verdict};
 use crate::store::PredictionBet;
 
 impl<T: TwitchApi> AccountMiner<T> {
-    // ! Only while the prediction history is on; a failed write costs the
-    // history its line, never the bet.
+    // ! Only while this account's prediction history is on; a failed write
+    // costs the history its line, never the bet.
     pub(super) fn record_prediction(&self, write: impl FnOnce(&Store, &str) -> Result<()>) {
-        if !self.prediction_history {
+        if !self.settings.points.prediction_history {
             return;
         }
 
@@ -49,7 +49,9 @@ impl<T: TwitchApi> AccountMiner<T> {
         let betting =
             settings.predictions.enabled && !self.predictions_placed.contains_key(&event.id);
 
-        if !(betting || self.prediction_history) || self.bets_tried.contains(&event.id) {
+        if !(betting || self.settings.points.prediction_history)
+            || self.bets_tried.contains(&event.id)
+        {
             return;
         }
 

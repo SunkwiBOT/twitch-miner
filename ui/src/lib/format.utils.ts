@@ -32,11 +32,12 @@ export const longDuration = (count: number): string =>
       }).format(count / 60)
     : minutes(count);
 
+export const listAll = (items: string[]): string =>
+  new Intl.ListFormat(locale.current, { type: "conjunction" }).format(items);
+
 // ! The persons `from`…`from + count - 1` of a sentence, joined as a list ("A, B and C").
 export const peopleMarkers = (from: number, count: number): string =>
-  new Intl.ListFormat(locale.current, { type: "conjunction" }).format(
-    Array.from({ length: count }, (_, index) => personMarker(from + index)),
-  );
+  listAll(Array.from({ length: count }, (_, index) => personMarker(from + index)));
 
 export const list = (items: string[]): string =>
   new Intl.ListFormat(locale.current, { type: "disjunction" }).format(items);

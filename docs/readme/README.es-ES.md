@@ -275,7 +275,8 @@ Los datos se guardan en la carpeta de datos del usuario:
   de escritorio guarda el archivo con un diálogo de guardado; el panel web lo descarga.
 - **Historial de predicciones.** Cada predicción vista, con o sin apuesta, con los puntos,
   participantes y cuotas de cada lado en el momento de apostar y al cierre, exportada en CSV
-  o JSON desde la página Estadísticas.
+  o JSON desde la página Estadísticas. Desactivado por defecto; se activa por cuenta en la
+  pestaña Puntos.
 
 ### En el escritorio o en un servidor
 

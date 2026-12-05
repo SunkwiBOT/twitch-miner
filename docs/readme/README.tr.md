@@ -193,7 +193,8 @@ Veriler kullanıcı veri klasöründe bulunur:
 - **CSV dışa aktarma ve kategoriye göre sayılar.** Günlük, alınan drop'ları bir CSV dosyası olarak dışa aktarır (tarih, hesap, kategori, kampanya, drop, dakika); hesaba göre filtrelenir ve bir iletişim kutusu her kategoride kaç drop alındığını listeler. Masaüstü uygulaması dosyayı bir kaydetme iletişim kutusuyla kaydeder; web paneli indirir.
 - **Tahmin geçmişi.** Görülen her tahmin, bahis yapılsın ya da yapılmasın, her tarafın bahis
   anındaki ve kapanıştaki puanları, katılımcıları ve oranlarıyla, İstatistikler sayfasından
-  CSV veya JSON olarak dışa aktarılır.
+  CSV veya JSON olarak dışa aktarılır. Varsayılan olarak kapalı; her hesap için Puan
+  sekmesinden açılır.
 
 ### Masaüstünde veya bir sunucuda
 

@@ -225,7 +225,6 @@
     accounts={snapshot.accounts.filter((account) => accountIds.includes(account.id))}
     accountIds={queryIds}
     {period}
-    recording={snapshot.settings.prediction_history}
     onclose={() => (exportOpen = false)}
   />
 

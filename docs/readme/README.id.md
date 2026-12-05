@@ -208,7 +208,7 @@ Data disimpan di folder data pengguna:
   menyimpan file lewat dialog simpan; dasbor web mengunduhnya.
 - **Riwayat prediksi.** Setiap prediksi yang terlihat, dipasang taruhan atau tidak, dengan
   poin, peserta, dan odds tiap sisi saat waktu taruhan dan saat ditutup, diekspor sebagai
-  CSV atau JSON dari halaman Statistik.
+  CSV atau JSON dari halaman Statistik. Mati secara bawaan; diaktifkan per akun di tab Poin.
 
 ### Di desktop atau di server
 

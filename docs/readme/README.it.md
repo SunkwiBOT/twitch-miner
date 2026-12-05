@@ -274,7 +274,8 @@ I dati si trovano nella cartella dei dati dell'utente:
   lo scarica.
 - **Cronologia delle previsioni.** Ogni previsione vista, con o senza scommessa, con punti,
   partecipanti e quote di ogni lato al momento della scommessa e alla chiusura, esportata in
-  CSV o JSON dalla pagina Statistiche.
+  CSV o JSON dalla pagina Statistiche. Disattivata di default; si attiva per account nella
+  scheda Punti.
 
 ### Sul desktop o su un server
 

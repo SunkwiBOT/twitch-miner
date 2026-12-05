@@ -271,7 +271,8 @@ Data lagras i användarens datamapp:
   filen via en spara-dialog; webbpanelen laddar ner den.
 - **Förutsägelsehistorik.** Varje förutsägelse som syns, med eller utan insats, med varje
   sidas poäng, deltagare och odds vid insatstillfället och vid stängning, exporterad som CSV
-  eller JSON från sidan Statistik.
+  eller JSON från sidan Statistik. Avstängd som standard; slås på per konto under fliken
+  Poäng.
 
 ### På skrivbordet eller på en server
 

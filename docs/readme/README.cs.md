@@ -265,7 +265,7 @@ Data jsou uložena ve složce s uživatelskými daty:
   přes dialog pro uložení; webový panel jej stáhne.
 - **Historie předpovědí.** Každá viděná předpověď, se sázkou i bez ní, s body, sázejícími a
   kurzy každé strany v okamžiku sázky a při uzavření, exportovaná jako CSV nebo JSON ze
-  stránky Statistiky.
+  stránky Statistiky. Ve výchozím stavu vypnutá; zapíná se pro každý účet na kartě Body.
 
 ### Na počítači nebo na serveru
 

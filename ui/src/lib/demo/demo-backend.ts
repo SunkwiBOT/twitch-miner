@@ -277,6 +277,7 @@ type DemoAccountOptionsType = {
   richInventory?: boolean;
   waitingForLink?: boolean;
   journalRich?: boolean;
+  predictionHistory?: boolean;
 };
 
 // ! One game can carry several campaigns (two Drops reward tiers, a points drop and a sitewide
@@ -315,6 +316,12 @@ const newAccount = (
   const login_ = nextLogin();
   const pointsLogins = options.pointsLogins ?? [];
   const priorityGames = topPriorityGames(catalogCampaigns);
+  const defaults = defaultAccountSettings({
+    mode: options.mode ?? Mode.AUTO,
+    autoClaim: options.autoClaim ?? true,
+    priorityGames,
+    streamers: configuredStreamers(pointsLogins),
+  });
 
   return {
     id: `demo-${login_}`,
@@ -323,18 +330,14 @@ const newAccount = (
     avatar_url: demoAvatar(),
     source: AccountSource.DEVICE_CODE,
     settings: {
-      ...defaultAccountSettings({
-        mode: options.mode ?? Mode.AUTO,
-        autoClaim: options.autoClaim ?? true,
-        priorityGames,
-        streamers: configuredStreamers(pointsLogins),
-      }),
+      ...defaults,
       enabled: status !== AccountStatus.PAUSED,
       paused_until: options.pausedUntil,
       drops: {
         ...defaultAccountSettings({ priorityGames }).drops,
         campaign_order: catalogCampaigns.map((campaign) => campaign.id),
       },
+      points: { ...defaults.points, prediction_history: options.predictionHistory ?? false },
     },
     status,
     problem: options.problem,
@@ -403,6 +406,7 @@ let accounts: DemoAccountType[] = [
     spamLogins: ["kaicenat", "encoore", "redkhey"],
     richInventory: true,
     journalRich: true,
+    predictionHistory: true,
   }),
   // Points only (`Mode.POINTS`): Twitch's own two-channel limit, both watched for points.
   newAccount(AccountStatus.MINING, {
@@ -416,6 +420,7 @@ let accounts: DemoAccountType[] = [
       staticStreamer("kaicenat", { subscribed: true }),
     ],
     spamLogins: ["encoore", "counfouzz"],
+    predictionHistory: true,
   }),
   // Simply paused: the account's own switch, "until I resume".
   newAccount(AccountStatus.PAUSED),
@@ -434,6 +439,7 @@ let accounts: DemoAccountType[] = [
     staticStreamers: [staticStreamer("olga")],
     waitingForLink: true,
     journalRich: true,
+    predictionHistory: true,
   }),
   // Twitch is holding some of her claims back (`drops_held`).
   newAccount(AccountStatus.MINING, {
@@ -1298,16 +1304,22 @@ const inRange = (event: MinerEventType, sinceMs: number, untilMs: number): boole
   return at >= sinceMs && at <= untilMs;
 };
 
-// ! The demo's predictions are the journal's results, each given two sides with made-up
-// numbers, shaped like the core's export records.
+// ! The demo's predictions are the journal's results of the accounts recording them, each given
+// two sides with made-up numbers, shaped like the core's export records.
 const demoPredictions = (query: PredictionExportQueryType) => {
   const sinceMs = query.since ? Date.parse(query.since) : -Infinity;
   const untilMs = query.until ? Date.parse(query.until) : Infinity;
+  const recording = new Set(
+    accounts
+      .filter((account) => account.settings.points.prediction_history)
+      .map((account) => account.id),
+  );
 
   return journal
     .filter(
       (event) =>
         event.kind === EventKind.PREDICTION_RESULT &&
+        recording.has(event.account_id) &&
         inRange(event, sinceMs, untilMs) &&
         (!query.account_ids || query.account_ids.includes(event.account_id)) &&
         (!query.channels || query.channels.includes(event.context.channel ?? "")),

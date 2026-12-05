@@ -189,6 +189,13 @@
       (settings) => (settings.points.subscriber_priority = value),
     );
   };
+
+  const setPredictionHistory = (value: boolean): void => {
+    edits.set(
+      AccountField.PREDICTION_HISTORY,
+      (settings) => (settings.points.prediction_history = value),
+    );
+  };
 </script>
 
 <PageBody>
@@ -253,6 +260,13 @@
         checked={shown.subscriber_priority}
         disabled={false}
         onchange={setSubscriberPriority}
+      />
+      <Setting
+        title={t.account_points_prediction_history()}
+        description={t.account_points_prediction_history_hint()}
+        checked={shown.prediction_history}
+        disabled={false}
+        onchange={setPredictionHistory}
       />
     </div>
     <StreamerList

@@ -273,7 +273,7 @@ Dataene ligger i brukerens datamappe:
   filen via en lagre-dialog; nettdashbordet laster den ned.
 - **Spådomshistorikk.** Hver spådom som ses, med eller uten innsats, med hver sides poeng,
   deltakere og odds ved innsatstidspunktet og ved stenging, eksportert som CSV eller JSON
-  fra Statistikk-siden.
+  fra Statistikk-siden. Av som standard; slås på per konto i fanen Poeng.
 
 ### På skrivebordet eller på en server
 

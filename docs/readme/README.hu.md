@@ -276,7 +276,8 @@ Az adatok a felhasználói adatmappában vannak:
   mentési párbeszédablakkal menti a fájlt; a webes vezérlőpult letölti.
 - **Előrejelzési előzmények.** Minden látott előrejelzés, fogadással vagy anélkül, mindkét
   oldal pontjaival, fogadóival és szorzóival a fogadás pillanatában és lezáráskor, CSV vagy
-  JSON formátumban exportálva a Statisztika oldalról.
+  JSON formátumban exportálva a Statisztika oldalról. Alapból kikapcsolva; fiókonként
+  kapcsolható be a Pontok lapon.
 
 ### Asztalon vagy szerveren
 

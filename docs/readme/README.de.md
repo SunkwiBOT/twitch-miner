@@ -283,7 +283,8 @@ Die Daten liegen im Benutzerdatenordner:
   herunter.
 - **Vorhersageverlauf.** Jede gesehene Vorhersage, mit oder ohne Wette, mit Punkten,
   Teilnehmern und Quoten jeder Seite zum Wettzeitpunkt und beim Schließen, exportiert als
-  CSV oder JSON über die Seite Statistik.
+  CSV oder JSON über die Seite Statistik. Standardmäßig aus; pro Konto im Tab Punkte
+  einschaltbar.
 
 ### Auf dem Desktop oder auf einem Server
 

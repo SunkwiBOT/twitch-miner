@@ -271,7 +271,8 @@ Datele se află în dosarul de date al utilizatorului:
   desktop salvează fișierul printr-o fereastră de salvare; panoul web îl descarcă.
 - **Istoricul predicțiilor.** Fiecare predicție văzută, cu sau fără pariu, cu punctele,
   participanții și cotele fiecărei părți la momentul pariului și la închidere, exportată ca
-  CSV sau JSON din pagina Statistici.
+  CSV sau JSON din pagina Statistici. Dezactivat implicit; se activează pentru fiecare cont
+  în fila Puncte.
 
 ### Pe desktop sau pe un server
 

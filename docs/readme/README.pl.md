@@ -271,7 +271,8 @@ Dane są przechowywane w folderze danych użytkownika:
   zapisuje plik przez okno zapisu; panel webowy go pobiera.
 - **Historia prognoz.** Każda widziana prognoza, obstawiona lub nie, z punktami,
   uczestnikami i kursami każdej strony w chwili zakładu i przy zamknięciu, eksportowana jako
-  CSV lub JSON ze strony Statystyki.
+  CSV lub JSON ze strony Statystyki. Domyślnie wyłączona; włącza się dla każdego konta na
+  karcie Punkty.
 
 ### Na komputerze lub na serwerze
 

@@ -3,7 +3,7 @@
   import type { AccountSnapshotType } from "../../lib/bindings/AccountSnapshotType";
   import { ExportFormat } from "../../lib/bindings/ExportFormat";
   import { describeError } from "../../lib/errors/errors.utils";
-  import { number } from "../../lib/format.utils";
+  import { listAll, number } from "../../lib/format.utils";
   import { t } from "../../lib/i18n/i18n.svelte";
   import { IconName } from "../../lib/icons.constants";
   import { ToastKind } from "../../lib/state/state.constants";
@@ -26,12 +26,14 @@
     accounts: AccountSnapshotType[];
     accountIds: string[] | undefined;
     period: StatsPeriodDaysType;
-    recording: boolean;
     onclose: () => void;
   };
 
-  let { open, accounts, accountIds, period, recording, onclose }: PredictionExportDialogPropsType =
-    $props();
+  let { open, accounts, accountIds, period, onclose }: PredictionExportDialogPropsType = $props();
+
+  const notRecording = $derived(
+    accounts.filter((account) => !account.settings.points.prediction_history),
+  );
 
   const channels = $derived(
     [
@@ -101,8 +103,15 @@
 >
   <div class="flex flex-col gap-3">
     <p class="text-hint text-muted-foreground">{t.predictions_export_text()}</p>
-    {#if !recording}
+    {#if notRecording.length > 0 && notRecording.length === accounts.length}
       <Notice tone={NoticeTone.WARNING} text={t.predictions_export_off()} />
+    {:else if notRecording.length > 0}
+      <Notice
+        tone={NoticeTone.WARNING}
+        text={t.predictions_export_off_for({
+          accounts: listAll(notRecording.map((account) => strong(account.display_name))),
+        })}
+      />
     {/if}
     <div class="flex flex-wrap items-center gap-2.5">
       <div class="w-56">

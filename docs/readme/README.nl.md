@@ -276,7 +276,8 @@ De gegevens staan in de map met gebruikersgegevens:
   desktop-app bewaart het bestand via een opslaan-dialoog; het webdashboard downloadt het.
 - **Voorspellingsgeschiedenis.** Elke geziene voorspelling, met of zonder inzet, met de
   punten, deelnemers en odds van elke kant op het inzetmoment en bij het sluiten,
-  geëxporteerd als CSV of JSON vanaf de pagina Statistieken.
+  geëxporteerd als CSV of JSON vanaf de pagina Statistieken. Standaard uit; per account aan
+  te zetten op het tabblad Punten.
 
 ### Op de desktop of op een server
 

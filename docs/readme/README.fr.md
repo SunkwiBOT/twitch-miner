@@ -277,7 +277,8 @@ Les données sont dans le dossier de données de l'utilisateur :
   le tableau de bord web le télécharge.
 - **Historique des prédictions.** Chaque prédiction vue, pariée ou non, avec les points,
   parieurs et cotes de chaque côté au moment du pari et à la clôture, exportée en CSV ou
-  JSON depuis la page Statistiques.
+  JSON depuis la page Statistiques. Désactivé par défaut ; s'active par compte dans l'onglet
+  Points.
 
 ### Sur le bureau ou sur un serveur
 

@@ -215,6 +215,7 @@ export const defaultAccountSettings = ({
     streamers,
     streak_priority: true,
     subscriber_priority: true,
+    prediction_history: false,
     streamer_defaults: streamerDefaults,
   },
 });
@@ -264,7 +265,6 @@ export const defaultGlobalSettings = (now = Date.now()): GlobalSettingsType => (
   date_format: DateFormat.AUTO,
   clock_format: ClockFormat.AUTO,
   history_retention: HistoryRetention.DAYS90,
-  prediction_history: true,
   spam_points: { show_disabled: false, show_out_of_stock: false, delay_ms: 650 },
   // ! A window that already started an hour ago and runs for four more: the demo's own quiet
   // window badge and the two accounts built around it (`emberquill`, `frostvale`) show right away.

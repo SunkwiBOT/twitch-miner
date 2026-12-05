@@ -193,7 +193,7 @@ Dữ liệu nằm trong thư mục dữ liệu người dùng:
 - **Xuất CSV và số lượng theo danh mục.** Nhật ký xuất các drop đã nhận thành tệp CSV (ngày, tài khoản, danh mục, chiến dịch, drop, phút), lọc theo tài khoản, và một hộp thoại liệt kê số drop đã nhận trong mỗi danh mục. Ứng dụng máy tính lưu tệp qua hộp thoại lưu; bảng điều khiển web tải tệp xuống.
 - **Lịch sử dự đoán.** Mọi dự đoán đã thấy, dù có đặt cược hay không, cùng điểm, số người
   tham gia và tỷ lệ cược của từng bên tại thời điểm đặt cược và lúc đóng, xuất dạng CSV hoặc
-  JSON từ trang Thống kê.
+  JSON từ trang Thống kê. Tắt theo mặc định; bật cho từng tài khoản trong thẻ Điểm.
 
 ### Trên máy tính hoặc trên máy chủ
 

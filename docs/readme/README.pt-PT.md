@@ -272,7 +272,8 @@ Os dados ficam na pasta de dados do utilizador:
   painel web descarrega-o.
 - **Histórico de previsões.** Cada previsão vista, com ou sem aposta, com os pontos,
   participantes e odds de cada lado no momento da aposta e no fecho, exportada em CSV ou
-  JSON a partir da página Estatísticas.
+  JSON a partir da página Estatísticas. Desativado por predefinição; ativado por conta no
+  separador Pontos.
 
 ### No computador ou num servidor
 

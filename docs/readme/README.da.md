@@ -273,7 +273,8 @@ Data ligger i brugerens datamappe:
   filen via en gem-dialog; webdashboardet downloader den.
 - **Forudsigelseshistorik.** Hver forudsigelse, der ses, med eller uden indsats, med hver
   sides point, deltagere og odds på indsatstidspunktet og ved lukning, eksporteret som CSV
-  eller JSON fra siden Statistik.
+  eller JSON fra siden Statistik. Slået fra som standard; slås til for hver konto under
+  fanen Point.
 
 ### På skrivebordet eller på en server
 

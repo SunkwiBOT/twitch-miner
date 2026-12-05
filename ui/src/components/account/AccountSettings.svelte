@@ -222,6 +222,17 @@
               (settings) => (settings.points.subscriber_priority = value),
             )}
         />
+        <Setting
+          title={t.account_points_prediction_history()}
+          description={t.account_points_prediction_history_hint()}
+          checked={shown.points.prediction_history}
+          disabled={false}
+          onchange={(value) =>
+            edits.set(
+              AccountField.PREDICTION_HISTORY,
+              (settings) => (settings.points.prediction_history = value),
+            )}
+        />
       </div>
     </Panel>
   </PanelColumns>

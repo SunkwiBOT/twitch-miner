@@ -1176,7 +1176,6 @@ impl Manager {
             stats,
             spends: self.spam.spends(&record.id),
             quiet_window: self.quiet_window_now().await,
-            prediction_history: self.settings.read().await.prediction_history,
         };
         let handle = account::spawn(record, credential, context);
 
@@ -2167,10 +2166,6 @@ impl Manager {
         };
 
         self.store.save_global_settings(&settings)?;
-
-        let prediction_history = (current.prediction_history != settings.prediction_history)
-            .then_some(settings.prediction_history);
-
         self.notifier.update(
             settings.notifications.clone(),
             settings.notification_language(),
@@ -2180,22 +2175,6 @@ impl Manager {
         if let Some((catalog_client, badges_client)) = dropsalerts_clients {
             self.catalog.client.use_client(catalog_client);
             self.badges.client.use_client(badges_client);
-        }
-
-        if let Some(recording) = prediction_history {
-            let commands: Vec<mpsc::Sender<AccountCommand>> = self
-                .accounts
-                .lock()
-                .await
-                .values()
-                .map(|handle| handle.commands.clone())
-                .collect();
-
-            for commands in commands {
-                let _ = commands
-                    .send(AccountCommand::PredictionHistory(recording))
-                    .await;
-            }
         }
 
         if let Some(http) = http {

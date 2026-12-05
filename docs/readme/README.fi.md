@@ -276,7 +276,8 @@ Tiedot sijaitsevat käyttäjän datakansiossa:
   verkkokäyttöliittymä lataa sen.
 - **Ennustushistoria.** Jokainen nähty ennustus, panoksella tai ilman, kunkin puolen
   pisteineen, osallistujineen ja kertoimineen panoshetkellä ja sulkeutuessa, vietynä CSV-
-  tai JSON-muodossa Tilastot-sivulta.
+  tai JSON-muodossa Tilastot-sivulta. Oletuksena pois päältä; otetaan käyttöön
+  tilikohtaisesti Pisteet-välilehdellä.
 
 ### Työpöydällä tai palvelimella
 

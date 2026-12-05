@@ -450,6 +450,9 @@ pub struct PointsSettings {
     pub streamers: Vec<StreamerSettings>,
     pub streak_priority: bool,
     pub subscriber_priority: bool,
+    // ! Every prediction this account sees, bet on or not, kept for its export
+    // as long as `history_retention` keeps the journal.
+    pub prediction_history: bool,
     pub streamer_defaults: StreamerSettings,
 }
 
@@ -459,6 +462,7 @@ impl Default for PointsSettings {
             streamers: Vec::new(),
             streak_priority: true,
             subscriber_priority: true,
+            prediction_history: false,
             streamer_defaults: StreamerSettings::default(),
         }
     }
@@ -895,9 +899,6 @@ pub struct GlobalSettings {
     pub date_format: DateFormat,
     pub clock_format: ClockFormat,
     pub history_retention: HistoryRetention,
-    // ! Every prediction the accounts see, bet on or not, kept for its export
-    // as long as `history_retention` keeps the journal.
-    pub prediction_history: bool,
     pub spam_points: SpamPointsSettings,
     pub quiet_window: QuietWindowSettings,
 }
@@ -1063,7 +1064,6 @@ impl Default for GlobalSettings {
             date_format: DateFormat::Auto,
             clock_format: ClockFormat::Auto,
             history_retention: HistoryRetention::Days30,
-            prediction_history: true,
             spam_points: SpamPointsSettings::default(),
             quiet_window: QuietWindowSettings::default(),
         }
@@ -1163,6 +1163,7 @@ strict_input!(PointsSettingsInput => PointsSettings {
     streamers: StreamersInput,
     streak_priority: bool,
     subscriber_priority: bool,
+    prediction_history: bool,
     streamer_defaults: StreamerSettingsInput,
 });
 
@@ -1267,7 +1268,6 @@ strict_input!(GlobalSettingsInput => GlobalSettings {
     date_format: DateFormat,
     clock_format: ClockFormat,
     history_retention: HistoryRetention,
-    prediction_history: bool,
     spam_points: SpamPointsSettingsInput,
     quiet_window: QuietWindowSettingsInput,
 });

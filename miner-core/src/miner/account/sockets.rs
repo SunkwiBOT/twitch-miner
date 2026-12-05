@@ -511,7 +511,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             .points
             .streamers
             .iter()
-            .filter(|s| s.enabled && (s.predictions.enabled || self.prediction_history))
+            .filter(|s| {
+                s.enabled && (s.predictions.enabled || self.settings.points.prediction_history)
+            })
             .filter_map(|s| self.streamer_channels.get(&s.login).map(|c| c.id.clone()))
             .collect();
 
