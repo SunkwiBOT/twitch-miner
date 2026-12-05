@@ -55,6 +55,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.last_queue = plan.queue.clone();
         self.last_left_out = plan.left_out.clone();
         self.tell_passed_over(&plan.passed_over);
+        self.tell_points_paused(&plan.points_paused);
         self.equip_for(&plan).await;
 
         // ! Twitch pays the streak bonus to a Drops watch too: the bonus window counts
@@ -249,6 +250,49 @@ impl<T: TwitchApi> AccountMiner<T> {
                 queue_block: Some(*block),
                 ..EventContext::campaign(campaign_id)
             });
+
+            self.publish(event);
+        }
+    }
+
+    fn tell_points_paused(&mut self, paused: &[PausedStreamer]) {
+        let fresh: Vec<PausedStreamer> = paused
+            .iter()
+            .filter(|item| !self.points_paused.contains(item))
+            .cloned()
+            .collect();
+
+        self.points_paused = paused.to_vec();
+
+        for PausedStreamer {
+            login,
+            campaign_id,
+            pause,
+        } in fresh
+        {
+            let name = self
+                .campaigns
+                .get(&campaign_id)
+                .map(|c| c.name.clone())
+                .unwrap_or_default();
+
+            tracing::info!(
+                account = %self.login,
+                channel = %login,
+                campaign_id,
+                "points channel paused: it would take the Drops session",
+            );
+
+            let event = self
+                .emit(
+                    EventKind::Info,
+                    format!("Points paused on {login}: watching it would send the Drops minutes to {name}"),
+                )
+                .context(EventContext {
+                    points_pause: Some(pause),
+                    campaign_id: Some(campaign_id),
+                    ..EventContext::channel(login)
+                });
 
             self.publish(event);
         }
@@ -833,6 +877,14 @@ pub(super) fn stop_reason(
         drop_id,
     } = &slot.purpose
     else {
+        if plan
+            .points_paused
+            .iter()
+            .any(|paused| paused.login == slot.channel.login)
+        {
+            return "watching it would take the Drops session".to_owned();
+        }
+
         // ! Points watches no campaign: a replacement is only true once the new
         // plan actually wants another points channel, never assumed from the stop alone.
         return if plan

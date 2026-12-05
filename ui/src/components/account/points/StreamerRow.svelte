@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ChannelType } from "../../../lib/bindings/ChannelType";
+  import { PointsPause } from "../../../lib/bindings/PointsPause";
   import { PointsReason } from "../../../lib/bindings/PointsReason";
   import type { StreamerSettingsType } from "../../../lib/bindings/StreamerSettingsType";
   import type { StreamerViewType } from "../../../lib/bindings/StreamerViewType";
@@ -154,6 +155,12 @@
               hint={t.badge_hint_watching()}
             />{/if}
           {#if view?.streak_at_risk}<PointsReasonBadge reason={PointsReason.STREAK_AT_RISK} />{/if}
+          {#if view?.paused === PointsPause.DROPS_SESSION}<Badge
+              text={t.status_paused()}
+              tone={BadgeTone.WARNING}
+              icon={IconName.PAUSE}
+              hint={t.badge_hint_points_paused_drops()}
+            />{/if}
         </span>
         <span
           class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground"

@@ -679,6 +679,12 @@ Twitch credits **one Drops campaign** and **two channels for points** at a time 
 account. Since October 2026, a drop can only be claimed when the publisher account is linked.
 Unlinked campaigns still make progress, and the dashboard shows the link.
 
+Twitch also keeps a single Drops session per account, and any watched channel can take it.
+While a campaign is mined, a points channel streaming the category of another campaign the
+account can still earn (even one it sets aside or excludes) is skipped for the next streamer
+of the list, and shown as “Paused” on the Points page. With no other streamer live, the
+account watches no channel for points rather than lose its Drops minutes.
+
 If Twitch's own progress on the top campaign hasn't moved after 30 minutes of real
 watching, it is not crediting that campaign: the account sets it aside, the next-ranked
 campaign gets the slot, and it is retried automatically 6 hours later — sooner if progress

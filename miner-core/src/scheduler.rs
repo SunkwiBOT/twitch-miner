@@ -31,6 +31,23 @@ impl PointsReason {
     }
 }
 
+// ! Why a live points channel is left unwatched.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum PointsPause {
+    // ! Twitch keeps a single Drops session per account: a watched channel
+    // showing another campaign the account can earn may take it from the Drops slot.
+    DropsSession,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PausedStreamer {
+    pub login: String,
+    pub campaign_id: String,
+    pub pause: PointsPause,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE")]
 #[ts(rename = "SlotPurposeType")]
@@ -198,6 +215,8 @@ pub struct Plan {
     pub left_out: Vec<LeftOutCampaign>,
     #[serde(default)]
     pub passed_over: Vec<PassedOver>,
+    #[serde(default)]
+    pub points_paused: Vec<PausedStreamer>,
 }
 
 // ! Twitch pays the watch streak bonus a few minutes into the watch of a new
@@ -673,6 +692,35 @@ pub fn credits_drops(channel: &Channel, campaign: &Campaign) -> bool {
     channel.drops_enabled || !campaign.allowed_channels.is_empty()
 }
 
+// ! Twitch credits drop minutes on a stream of the campaign's categories, or
+// on a channel of its allow list whose own offer lists the campaign (marked
+// drops-enabled by the account).
+fn streams_for(campaign: &Campaign, channel: &Channel) -> bool {
+    campaign.accepts_channel(&channel.id)
+        && (channel.game.as_ref().is_some_and(|g| campaign.plays(g))
+            || (!campaign.allowed_channels.is_empty() && channel.drops_enabled))
+}
+
+// ! Twitch's view, not the queue's: a campaign set aside, excluded or held by
+// the miner still takes the session while one of its drops is open.
+fn takes_drops_session<'a>(
+    campaigns: &'a [Campaign],
+    channel: &Channel,
+    mined: &str,
+    now: DateTime<Utc>,
+) -> Option<&'a Campaign> {
+    campaigns.iter().find(|campaign| {
+        campaign.id != mined
+            && campaign.kind == CampaignKind::Drops
+            && campaign.active_at(now)
+            && streams_for(campaign, channel)
+            && campaign
+                .drops
+                .iter()
+                .any(|d| d.required_minutes > 0 && d.active_at(now) && !d.earned_for_now(now))
+    })
+}
+
 fn pick_channel<'a>(
     settings: &AccountSettings,
     campaign: &Campaign,
@@ -700,14 +748,7 @@ fn pick_channel<'a>(
 
     let eligible: Vec<&Channel> = live
         .iter()
-        .filter(|c| c.live && campaign.accepts_channel(&c.id))
-        .filter(|c| {
-            // ! Twitch credits drop minutes on a stream of the campaign's
-            // categories, or on a channel of its allow list whose own offer
-            // lists the campaign (marked drops-enabled by the account).
-            c.game.as_ref().is_some_and(|g| campaign.plays(g))
-                || (!campaign.allowed_channels.is_empty() && c.drops_enabled)
-        })
+        .filter(|c| c.live && streams_for(campaign, c))
         .collect();
 
     let kind = |c: &Channel| (subscriber(c), preferred(c), c.drops_enabled);
@@ -989,12 +1030,30 @@ pub fn plan(
     }
 
     if settings.mode != Mode::Drops {
+        let mined = plan.slots.iter().find_map(|slot| match &slot.purpose {
+            SlotPurpose::Drop { campaign_id, .. } => Some(campaign_id.clone()),
+            SlotPurpose::Points { .. } => None,
+        });
+
         for (channel, reason) in rank_streamers(settings, streamers, now) {
             if plan.slots.len() >= slots {
                 break;
             }
 
             if used.contains(&channel.id) {
+                continue;
+            }
+
+            if let Some(campaign) = mined
+                .as_deref()
+                .and_then(|mined| takes_drops_session(campaigns, channel, mined, now))
+            {
+                plan.points_paused.push(PausedStreamer {
+                    login: channel.login.clone(),
+                    campaign_id: campaign.id.clone(),
+                    pause: PointsPause::DropsSession,
+                });
+
                 continue;
             }
 

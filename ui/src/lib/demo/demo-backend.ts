@@ -55,6 +55,7 @@ import { ExportFormat } from "../bindings/ExportFormat";
 import type { PredictionExportQueryType } from "../bindings/PredictionExportQueryType";
 import type { PredictionExportResponseType } from "../bindings/PredictionExportResponseType";
 import { Mode } from "../bindings/Mode";
+import { PointsPause } from "../bindings/PointsPause";
 import { PointsReason } from "../bindings/PointsReason";
 import { Strategy } from "../bindings/Strategy";
 import { ProxyScheme } from "../bindings/ProxyScheme";
@@ -120,6 +121,7 @@ type StaticStreamerType = {
   streak?: WatchStreakType;
   subscribed?: boolean;
   streakAtRisk?: boolean;
+  paused?: PointsPause;
 };
 
 type DemoAccountType = {
@@ -396,7 +398,7 @@ let accounts: DemoAccountType[] = [
     staticStreamers: [
       staticStreamer("kaicenat", { subscribed: true, streak: { count: 14, missed_streams: 0 } }),
       staticStreamer("laerezh", { streak: { count: 5, missed_streams: 1 } }),
-      staticStreamer("stableronaldo"),
+      staticStreamer("stableronaldo", { paused: PointsPause.DROPS_SESSION }),
     ],
     spamLogins: ["kaicenat", "encoore", "redkhey"],
     richInventory: true,
@@ -733,11 +735,14 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
   }));
 
   const watchingLogins = new Set(watching.map((view) => view.login));
+  // ! A paused channel streams the category of another campaign than the mined one.
+  const mined = firstUnclaimedDrop(account)?.campaign.id;
+  const otherGame = catalogCampaigns.find((campaign) => campaign.id !== mined)?.game;
   const last = account.staticStreamers
     .filter((entry) => !watchingLogins.has(entry.channel.login))
     .map((entry): StreamerViewType => ({
       login: entry.channel.login,
-      channel: entry.channel,
+      channel: entry.paused && otherGame ? { ...entry.channel, game: otherGame } : entry.channel,
       points: {
         balance: entry.balance,
         enabled: true,
@@ -747,6 +752,7 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
       },
       watching: false,
       streak_at_risk: entry.streakAtRisk ?? false,
+      paused: entry.paused,
     }));
 
   return [...watching, ...last];

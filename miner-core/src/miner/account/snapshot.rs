@@ -70,6 +70,11 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .is_some_and(|streak| streak.at_risk(now)),
                     points,
                     watching: self.slots.iter().any(|slot| slot.channel.login == s.login),
+                    paused: self
+                        .points_paused
+                        .iter()
+                        .find(|paused| paused.login == s.login)
+                        .map(|paused| paused.pause),
                 }
             })
             .collect();

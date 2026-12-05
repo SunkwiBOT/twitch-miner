@@ -1,6 +1,7 @@
 import { BetResult } from "../bindings/BetResult";
 import { EventKind } from "../bindings/EventKind";
 import type { MinerEventType } from "../bindings/MinerEventType";
+import { PointsPause } from "../bindings/PointsPause";
 import { PointsReason } from "../bindings/PointsReason";
 import { PauseReason } from "../bindings/PauseReason";
 import { QueueBlock } from "../bindings/QueueBlock";
@@ -311,6 +312,10 @@ export const eventText = (
 
         if (campaign && context.queue_block === QueueBlock.DROPS_HELD) {
           return t.ev_campaign_drops_held({ campaign });
+        }
+
+        if (campaign && context.points_pause === PointsPause.DROPS_SESSION) {
+          return pick([t.ev_points_paused_drops_short, t.ev_points_paused_drops], { campaign });
         }
 
         return campaign && context.queue_block === QueueBlock.ONE_CAMPAIGN_AT_A_TIME

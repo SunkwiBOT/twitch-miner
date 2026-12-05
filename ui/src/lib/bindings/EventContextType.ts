@@ -3,6 +3,7 @@ import type { BetResult } from "./BetResult";
 import type { ErrorApiMessage } from "./ErrorApiMessage";
 import type { MinerKind } from "./MinerKind";
 import type { PauseReason } from "./PauseReason";
+import type { PointsPause } from "./PointsPause";
 import type { PointsReason } from "./PointsReason";
 import type { QueueBlock } from "./QueueBlock";
 
@@ -23,6 +24,7 @@ export type EventContextType = {
   set_aside_until?: string;
   watch_reason?: PointsReason;
   queue_block?: QueueBlock;
+  points_pause?: PointsPause;
   reward?: string;
   current?: number;
   required?: number;

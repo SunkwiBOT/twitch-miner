@@ -8,7 +8,7 @@ use crate::config::{AccountSettings, AccountSettingsPatch, GlobalSettings};
 use crate::domain::{BadgeRef, Campaign, Channel, PointsState};
 use crate::error::ErrorCode;
 use crate::events::{MinerEvent, MinerKind};
-use crate::scheduler::{LeftOutCampaign, QueueItem, SlotPurpose};
+use crate::scheduler::{LeftOutCampaign, PointsPause, QueueItem, SlotPurpose};
 use crate::spam::SpamChannelEntry;
 use crate::store::{AccountSource, VaultStatus};
 use crate::twitch::identity::ClientPersona;
@@ -74,6 +74,9 @@ pub struct StreamerView {
     pub watching: bool,
     #[serde(default)]
     pub streak_at_risk: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub paused: Option<PointsPause>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default, TS)]

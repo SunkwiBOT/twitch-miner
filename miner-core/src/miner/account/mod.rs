@@ -40,8 +40,8 @@ use crate::error::{Error, ErrorCode, NetworkErrorKind, Result};
 use crate::events::{BetResult, EventContext, EventKind, MinerEvent, MinerKind};
 use crate::predictions;
 use crate::scheduler::{
-    self, LeftOutCampaign, PassedOver, QueueBlock, QueueItem, QueueReason, SlotPurpose,
-    StreakBonus, StreamerState,
+    self, LeftOutCampaign, PassedOver, PausedStreamer, QueueBlock, QueueItem, QueueReason,
+    SlotPurpose, StreakBonus, StreamerState,
 };
 use crate::spam::BurstSpends;
 use crate::store::vault::Vault;
@@ -313,6 +313,9 @@ struct AccountMiner<T> {
     // ! What keeps each campaign ranked above the mined one from being mined,
     // as told in the journal: only a change is told again.
     passed_over_told: HashMap<String, QueueBlock>,
+    // ! The live points channels the last plan left unwatched, as told in the
+    // journal: only a change is told again.
+    points_paused: Vec<PausedStreamer>,
     snapshot: watch::Sender<AccountSnapshot>,
     pubsub: Option<PubSub>,
     chat: Option<Chat>,
@@ -454,6 +457,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             last_queue: Vec::new(),
             last_left_out: Vec::new(),
             passed_over_told: HashMap::new(),
+            points_paused: Vec::new(),
             snapshot,
             pubsub: None,
             chat: None,
