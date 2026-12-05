@@ -263,6 +263,9 @@ Data jsou uložena ve složce s uživatelskými daty:
   (datum, účet, kategorie, kampaň, drop, minuty) filtrovaný podle účtu a dialog uvede,
   kolik dropů bylo vyzvednuto v jednotlivých kategoriích. Desktopová aplikace soubor uloží
   přes dialog pro uložení; webový panel jej stáhne.
+- **Historie předpovědí.** Každá viděná předpověď, se sázkou i bez ní, s body, sázejícími a
+  kurzy každé strany v okamžiku sázky a při uzavření, exportovaná jako CSV nebo JSON ze
+  stránky Statistiky.
 
 ### Na počítači nebo na serveru
 

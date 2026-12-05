@@ -274,6 +274,9 @@ Tiedot sijaitsevat käyttäjän datakansiossa:
   suodatettuna, ja valintaikkuna listaa, montako droppia lunastettiin kussakin
   kategoriassa. Työpöytäsovellus tallentaa tiedoston tallennusikkunan kautta;
   verkkokäyttöliittymä lataa sen.
+- **Ennustushistoria.** Jokainen nähty ennustus, panoksella tai ilman, kunkin puolen
+  pisteineen, osallistujineen ja kertoimineen panoshetkellä ja sulkeutuessa, vietynä CSV-
+  tai JSON-muodossa Tilastot-sivulta.
 
 ### Työpöydällä tai palvelimella
 

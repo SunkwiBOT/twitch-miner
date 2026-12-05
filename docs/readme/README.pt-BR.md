@@ -269,6 +269,9 @@ Os dados ficam na pasta de dados do usuário:
   conta, e uma caixa de diálogo lista quantos drops foram resgatados em cada categoria. O
   app desktop salva o arquivo por uma caixa de diálogo de salvamento; o painel web o
   baixa.
+- **Histórico de previsões.** Cada previsão vista, com ou sem aposta, com os pontos,
+  participantes e odds de cada lado no momento da aposta e no fechamento, exportada em CSV
+  ou JSON pela página Estatísticas.
 
 ### No desktop ou em um servidor
 

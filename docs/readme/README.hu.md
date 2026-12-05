@@ -274,6 +274,9 @@ Az adatok a felhasználói adatmappában vannak:
   exportálja (dátum, fiók, kategória, kampány, drop, perc), fiók szerint szűrve, és egy
   párbeszédablak felsorolja, hány dropot vettek be kategóriánként. Az asztali alkalmazás
   mentési párbeszédablakkal menti a fájlt; a webes vezérlőpult letölti.
+- **Előrejelzési előzmények.** Minden látott előrejelzés, fogadással vagy anélkül, mindkét
+  oldal pontjaival, fogadóival és szorzóival a fogadás pillanatában és lezáráskor, CSV vagy
+  JSON formátumban exportálva a Statisztika oldalról.
 
 ### Asztalon vagy szerveren
 

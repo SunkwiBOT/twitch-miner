@@ -20,12 +20,13 @@ use crate::api::{
     HistoryStatsQuery, HistoryStatsResponse, ImportTokenOutcome, ImportTokensFlowStatus,
     ImportTokensFlowView, InstallKind, LoginFlowStatus, LoginFlowView, LogsQuery,
     LogsReportResponse, LogsResponse, NotificationTarget, NotificationTest,
-    NotificationTestRequest, PointsByDay, ProxyTestResponse, ProxyTestTarget, RedeemRequest,
-    RefreshCount, RequestsQuery, RequestsResponse, Snapshot, StreamerMinutes, StreamerPoints,
-    StreamerPredictions, TokenCheck, BINARY_ASSET_PREFIX, CHANNELS_LOOKUP_MAX, FOLLOWS_MAX,
-    HISTORY_EXPORT_MAX, HISTORY_LIMIT_DEFAULT, HISTORY_LIMIT_MAX, HISTORY_STATS_MAX_SPAN_DAYS,
-    HISTORY_STATS_TOP_MAX, LOGS_LIMIT_DEFAULT, LOGS_LIMIT_MAX, REQUESTS_LIMIT_DEFAULT,
-    REQUESTS_LIMIT_MAX, TOKENS_IMPORT_MAX, TOKEN_LINE_MAX_CHARS,
+    NotificationTestRequest, PointsByDay, PredictionExportQuery, PredictionExportResponse,
+    ProxyTestResponse, ProxyTestTarget, RedeemRequest, RefreshCount, RequestsQuery,
+    RequestsResponse, Snapshot, StreamerMinutes, StreamerPoints, StreamerPredictions, TokenCheck,
+    BINARY_ASSET_PREFIX, CHANNELS_LOOKUP_MAX, FOLLOWS_MAX, HISTORY_EXPORT_MAX,
+    HISTORY_LIMIT_DEFAULT, HISTORY_LIMIT_MAX, HISTORY_STATS_MAX_SPAN_DAYS, HISTORY_STATS_TOP_MAX,
+    LOGS_LIMIT_DEFAULT, LOGS_LIMIT_MAX, REQUESTS_LIMIT_DEFAULT, REQUESTS_LIMIT_MAX,
+    TOKENS_IMPORT_MAX, TOKEN_LINE_MAX_CHARS,
 };
 use crate::badges::{BadgeCatalog, BadgeCatalogClient};
 use crate::catalog::{Catalog, CatalogClient};
@@ -41,7 +42,7 @@ use crate::spam::{BurstProgress, SpamBalance, SpamChannelView};
 use crate::store::vault::{random_salt, Vault, VaultMode};
 use crate::store::{
     AccountRecord, AccountSource, Credential, HistoryCurveFilter, HistoryExportFilter,
-    HistoryFilter, HistoryStatsFilter, Store, VaultStatus,
+    HistoryFilter, HistoryStatsFilter, PredictionExportFilter, Store, VaultStatus,
 };
 use crate::twitch::auth::{self, DeviceCode, Poll};
 use crate::twitch::identity::AccountIdentity;
@@ -850,6 +851,7 @@ impl Manager {
         let pruned = tokio::task::spawn_blocking(move || {
             if let Some(cutoff) = history_cutoff {
                 store.prune_history(cutoff)?;
+                store.prune_predictions(cutoff)?;
             }
 
             store.prune_requests(requests_cutoff)
@@ -1174,6 +1176,7 @@ impl Manager {
             stats,
             spends: self.spam.spends(&record.id),
             quiet_window: self.quiet_window_now().await,
+            prediction_history: self.settings.read().await.prediction_history,
         };
         let handle = account::spawn(record, credential, context);
 
@@ -2164,6 +2167,10 @@ impl Manager {
         };
 
         self.store.save_global_settings(&settings)?;
+
+        let prediction_history = (current.prediction_history != settings.prediction_history)
+            .then_some(settings.prediction_history);
+
         self.notifier.update(
             settings.notifications.clone(),
             settings.notification_language(),
@@ -2173,6 +2180,22 @@ impl Manager {
         if let Some((catalog_client, badges_client)) = dropsalerts_clients {
             self.catalog.client.use_client(catalog_client);
             self.badges.client.use_client(badges_client);
+        }
+
+        if let Some(recording) = prediction_history {
+            let commands: Vec<mpsc::Sender<AccountCommand>> = self
+                .accounts
+                .lock()
+                .await
+                .values()
+                .map(|handle| handle.commands.clone())
+                .collect();
+
+            for commands in commands {
+                let _ = commands
+                    .send(AccountCommand::PredictionHistory(recording))
+                    .await;
+            }
         }
 
         if let Some(http) = http {
@@ -2671,6 +2694,28 @@ impl Manager {
         })
     }
 
+    pub fn predictions_export(
+        &self,
+        query: &PredictionExportQuery,
+    ) -> Result<PredictionExportResponse> {
+        let filter = PredictionExportFilter {
+            account_ids: query.account_ids.as_deref(),
+            channels: query.channels.as_deref(),
+            since: query.since,
+            until: query.until,
+        };
+        let mut records = self.store.predictions(&filter, HISTORY_EXPORT_MAX + 1)?;
+        let truncated = records.len() > HISTORY_EXPORT_MAX;
+
+        records.truncate(HISTORY_EXPORT_MAX);
+
+        Ok(PredictionExportResponse {
+            content: crate::prediction_history::render(&records, query.format)?,
+            predictions: records.len() as u32,
+            truncated,
+        })
+    }
+
     async fn quiet_window_now(&self) -> bool {
         let settings = self.settings.read().await;
 
@@ -2968,45 +3013,24 @@ struct ClaimedDropRow {
     minutes: Option<u32>,
 }
 
-// ! RFC 4180 escaping (a value touching a comma, quote or line break is
-// quoted, with any quote inside doubled), a UTF-8 BOM and CRLF endings:
-// ready for a spreadsheet to open as-is. A value starting with a character
-// a spreadsheet treats as a formula prefix (publisher-controlled campaign,
-// drop or category names included) is quoted with a leading `'` guard too,
-// per https://owasp.org/www-community/attacks/CSV_Injection.
 fn claimed_drops_csv(rows: &[ClaimedDropRow]) -> String {
-    fn field(value: &str) -> String {
-        let guarded = value.starts_with(['=', '+', '-', '@', '\t', '\r']);
-
-        if guarded || value.contains(['"', ',', '\n', '\r']) {
-            let prefix = if guarded { "'" } else { "" };
-
-            format!("\"{prefix}{}\"", value.replace('"', "\"\""))
-        } else {
-            value.to_owned()
-        }
-    }
-
-    let mut csv = String::from('\u{feff}');
+    let mut csv = String::from(crate::util::CSV_BOM);
     csv.push_str("Date,Account,Category,Campaign,Drop,Minutes\r\n");
 
     for row in rows {
-        csv.push_str(&field(&row.at.to_rfc3339()));
-        csv.push(',');
-        csv.push_str(&field(&row.account_login));
-        csv.push(',');
-        csv.push_str(&field(&row.category));
-        csv.push(',');
-        csv.push_str(&field(&row.campaign));
-        csv.push(',');
-        csv.push_str(&field(&row.drop));
-        csv.push(',');
+        let minutes = row.minutes.map(|minutes| minutes.to_string());
 
-        if let Some(minutes) = row.minutes {
-            csv.push_str(&minutes.to_string());
-        }
-
-        csv.push_str("\r\n");
+        crate::util::push_csv_row(
+            &mut csv,
+            [
+                row.at.to_rfc3339().as_str(),
+                row.account_login.as_str(),
+                row.category.as_str(),
+                row.campaign.as_str(),
+                row.drop.as_str(),
+                minutes.as_deref().unwrap_or_default(),
+            ],
+        );
     }
 
     csv

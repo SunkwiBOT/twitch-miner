@@ -117,6 +117,8 @@ pub enum AccountCommand {
     // ! Never persisted on the account: the global quiet window's own state,
     // pushed by the manager whenever it changes.
     QuietWindow(bool),
+    // ! The global `prediction_history` setting, pushed when it changes.
+    PredictionHistory(bool),
 }
 
 enum Wake {
@@ -236,6 +238,7 @@ pub struct AccountContext {
     // spawned or respawned account can run a full first pass mining before
     // the manager's own `QuietWindow` command catches up with it.
     pub quiet_window: bool,
+    pub prediction_history: bool,
 }
 
 struct AccountMiner<T> {
@@ -322,6 +325,7 @@ struct AccountMiner<T> {
     session_valid_at: Option<tokio::time::Instant>,
     login_checked_at: Option<tokio::time::Instant>,
     quiet_window: bool,
+    prediction_history: bool,
 }
 
 pub fn spawn(
@@ -391,6 +395,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         let (pubsub_sender, pubsub_events) = mpsc::channel(256);
         let stats = context.stats.clone();
         let quiet_window = context.quiet_window;
+        let prediction_history = context.prediction_history;
         let miner = Self {
             id: record.id,
             login: record.login,
@@ -457,6 +462,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             followed_at: None,
             pubsub_events,
             quiet_window,
+            prediction_history,
             pubsub_sender,
             cancel,
             session_valid_at: None,
@@ -684,6 +690,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             Wake::Command(AccountCommand::QuietWindow(active)) => {
                 self.apply_quiet_window(active).await
             }
+            Wake::Command(AccountCommand::PredictionHistory(recording)) => {
+                self.apply_prediction_history(recording).await
+            }
             Wake::Command(AccountCommand::Refresh) => {
                 self.inventory_at = None;
                 self.channels_at = None;
@@ -760,6 +769,17 @@ impl<T: TwitchApi> AccountMiner<T> {
             self.channels_at = None;
         }
 
+        self.tick().await;
+    }
+
+    // ! Recording follows every streamer's predictions, betting or not: the
+    // next pass sets the sockets' topics again.
+    async fn apply_prediction_history(&mut self, recording: bool) {
+        if self.prediction_history == recording {
+            return;
+        }
+
+        self.prediction_history = recording;
         self.tick().await;
     }
 

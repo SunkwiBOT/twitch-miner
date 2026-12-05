@@ -269,6 +269,9 @@ Datele se află în dosarul de date al utilizatorului:
   CSV (data, contul, categoria, campania, drop, minute), filtrate după cont, iar o
   fereastră de dialog arată câte drops au fost revendicate în fiecare categorie. Aplicația
   desktop salvează fișierul printr-o fereastră de salvare; panoul web îl descarcă.
+- **Istoricul predicțiilor.** Fiecare predicție văzută, cu sau fără pariu, cu punctele,
+  participanții și cotele fiecărei părți la momentul pariului și la închidere, exportată ca
+  CSV sau JSON din pagina Statistici.
 
 ### Pe desktop sau pe un server
 

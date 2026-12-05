@@ -275,6 +275,9 @@ Les données sont dans le dossier de données de l'utilisateur :
   une boîte de dialogue liste combien de drops ont été réclamés dans chaque catégorie.
   L'application de bureau enregistre le fichier via une boîte de dialogue d'enregistrement,
   le tableau de bord web le télécharge.
+- **Historique des prédictions.** Chaque prédiction vue, pariée ou non, avec les points,
+  parieurs et cotes de chaque côté au moment du pari et à la clôture, exportée en CSV ou
+  JSON depuis la page Statistiques.
 
 ### Sur le bureau ou sur un serveur
 

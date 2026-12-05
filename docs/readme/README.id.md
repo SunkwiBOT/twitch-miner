@@ -206,6 +206,9 @@ Data disimpan di folder data pengguna:
   CSV (tanggal, akun, kategori, kampanye, drop, menit), disaring menurut akun, dan sebuah
   dialog mencantumkan berapa banyak drop yang diklaim di setiap kategori. Aplikasi desktop
   menyimpan file lewat dialog simpan; dasbor web mengunduhnya.
+- **Riwayat prediksi.** Setiap prediksi yang terlihat, dipasang taruhan atau tidak, dengan
+  poin, peserta, dan odds tiap sisi saat waktu taruhan dan saat ditutup, diekspor sebagai
+  CSV atau JSON dari halaman Statistik.
 
 ### Di desktop atau di server
 

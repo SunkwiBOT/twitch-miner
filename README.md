@@ -265,6 +265,9 @@ Data lives in the user data folder:
   file (date, account, category, campaign, drop, minutes), filtered by account, and a
   dialog lists how many drops were claimed in each category. The desktop app saves the
   file through a save dialog; the web dashboard downloads it.
+- **Prediction history.** Every prediction seen, bet on or not, with each side's points,
+  bettors and odds at the bet time and at closure, exported as CSV or JSON from the
+  Statistics page.
 
 ### On the desktop or on a server
 

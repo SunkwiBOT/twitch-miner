@@ -219,3 +219,35 @@ pub async fn sleep_until_some(at: Option<tokio::time::Instant>) {
         None => std::future::pending().await,
     }
 }
+
+// ! Exports open as-is in a spreadsheet: UTF-8 BOM, CRLF endings, RFC 4180
+// escaping (a value touching a comma, quote or line break is quoted, with any
+// quote inside doubled). A value starting with a formula prefix (Twitch titles
+// and campaign names are set by others) is quoted with a leading `'` guard too,
+// per https://owasp.org/www-community/attacks/CSV_Injection.
+pub const CSV_BOM: char = '\u{feff}';
+
+pub fn push_csv_row<'a>(csv: &mut String, fields: impl IntoIterator<Item = &'a str>) {
+    for (index, value) in fields.into_iter().enumerate() {
+        if index > 0 {
+            csv.push(',');
+        }
+
+        let guarded = value.starts_with(['=', '+', '-', '@', '\t', '\r']);
+
+        if guarded || value.contains(['"', ',', '\n', '\r']) {
+            csv.push('"');
+
+            if guarded {
+                csv.push('\'');
+            }
+
+            csv.push_str(&value.replace('"', "\"\""));
+            csv.push('"');
+        } else {
+            csv.push_str(value);
+        }
+    }
+
+    csv.push_str("\r\n");
+}

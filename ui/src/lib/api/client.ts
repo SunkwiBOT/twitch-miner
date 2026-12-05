@@ -38,6 +38,8 @@ import type { HistoryExportResponseType } from "../bindings/HistoryExportRespons
 import type { MinerEventType } from "../bindings/MinerEventType";
 import type { NotificationTestRequestType } from "../bindings/NotificationTestRequestType";
 import type { NotificationTestType } from "../bindings/NotificationTestType";
+import type { PredictionExportQueryType } from "../bindings/PredictionExportQueryType";
+import type { PredictionExportResponseType } from "../bindings/PredictionExportResponseType";
 import type { ProxyTestRequestType } from "../bindings/ProxyTestRequestType";
 import { ProxyTestTarget } from "../bindings/ProxyTestTarget";
 import type { RedeemRequestType } from "../bindings/RedeemRequestType";
@@ -46,6 +48,7 @@ import type { RequestsResponseType } from "../bindings/RequestsResponseType";
 import type { SearchQueryType } from "../bindings/SearchQueryType";
 import type { SearchResponseType } from "../bindings/SearchResponseType";
 import type { ChannelBannersRequestType } from "../bindings/ChannelBannersRequestType";
+import { ExportFormat } from "../bindings/ExportFormat";
 import { RoutesApi } from "../bindings/RoutesApi";
 import type { ServerMessageType } from "../bindings/ServerMessageType";
 import type { SnapshotType } from "../bindings/SnapshotType";
@@ -55,6 +58,7 @@ import type { SpamChannelViewType } from "../bindings/SpamChannelViewType";
 import type { StartupProblemType } from "../bindings/StartupProblemType";
 import type { UpdateCheckResponseType } from "../bindings/UpdateCheckResponseType";
 import {
+  EXPORT_MIME_TYPES,
   HttpMethod,
   RECONNECT_DELAY_MAX_MS,
   RECONNECT_DELAY_MIN_MS,
@@ -116,6 +120,10 @@ const ROUTES = {
   [TauriCommand.HISTORY_EXPORT]: { route: RoutesApi.HISTORY_EXPORT, method: HttpMethod.GET },
   [TauriCommand.HISTORY_STATS]: { route: RoutesApi.HISTORY_STATS, method: HttpMethod.GET },
   [TauriCommand.HISTORY_CURVE]: { route: RoutesApi.HISTORY_CURVE, method: HttpMethod.GET },
+  [TauriCommand.PREDICTIONS_EXPORT]: {
+    route: RoutesApi.PREDICTIONS_EXPORT,
+    method: HttpMethod.GET,
+  },
   [TauriCommand.BADGES]: { route: RoutesApi.BADGES, method: HttpMethod.GET },
   [TauriCommand.CATALOG]: { route: RoutesApi.CATALOG, method: HttpMethod.GET },
   [TauriCommand.LOGS]: { route: RoutesApi.LOGS, method: HttpMethod.GET },
@@ -288,6 +296,11 @@ export const fetchHistoryCurve = async (
 ): Promise<HistoryCurveResponseType> =>
   transport(TauriCommand.HISTORY_CURVE, { params: query }, { query });
 
+export const fetchPredictionsExport = async (
+  query: PredictionExportQueryType,
+): Promise<PredictionExportResponseType> =>
+  transport(TauriCommand.PREDICTIONS_EXPORT, { params: query }, { query });
+
 export const fetchBadges = async (): Promise<BadgesResponseType> =>
   transport(TauriCommand.BADGES, {});
 
@@ -449,6 +462,20 @@ export type ExportCsvOutcomeType = {
   path?: string;
 } | null;
 
+const downloadFile = (content: string, type: string, filename: string): void => {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  // ! Revoked on a timer, not right after `click()`: an immediate revoke
+  // cancels the download on iOS Safari and some Firefox versions
+  // (https://bugs.webkit.org/show_bug.cgi?id=211234).
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DOWNLOAD_URL_MS);
+};
+
 export const exportCsvToFile = async (
   query: HistoryExportQueryType,
   filename: string,
@@ -460,19 +487,32 @@ export const exportCsvToFile = async (
   }
 
   const response = await fetchHistoryExport(query);
-  const blob = new Blob([response.csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
 
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  // ! Revoked on a timer, not right after `click()`: an immediate revoke
-  // cancels the download on iOS Safari and some Firefox versions
-  // (https://bugs.webkit.org/show_bug.cgi?id=211234).
-  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DOWNLOAD_URL_MS);
+  downloadFile(response.csv, EXPORT_MIME_TYPES[ExportFormat.CSV], filename);
 
   return { counts: response.counts, truncated: response.truncated };
+};
+
+export type ExportPredictionsOutcomeType = {
+  predictions: number;
+  truncated: boolean;
+  // ! Only on desktop, where the command itself names the saved file.
+  path?: string;
+} | null;
+
+export const exportPredictionsToFile = async (
+  query: PredictionExportQueryType,
+  filename: string,
+): Promise<ExportPredictionsOutcomeType> => {
+  if (isTauri()) {
+    return invoke(TauriCommand.EXPORT_PREDICTIONS_FILE, { query });
+  }
+
+  const response = await fetchPredictionsExport(query);
+
+  downloadFile(response.content, EXPORT_MIME_TYPES[query.format], filename);
+
+  return { predictions: response.predictions, truncated: response.truncated };
 };
 
 export const checkForUpdate = async (): Promise<AvailableUpdateType | null> => {

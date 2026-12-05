@@ -24,6 +24,7 @@ export type GlobalSettingsType = {
   date_format: DateFormat;
   clock_format: ClockFormat;
   history_retention: HistoryRetention;
+  prediction_history: boolean;
   spam_points: SpamPointsSettingsType;
   quiet_window: QuietWindowSettingsType;
 };

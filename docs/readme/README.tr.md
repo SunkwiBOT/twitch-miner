@@ -191,6 +191,9 @@ Veriler kullanıcı veri klasöründe bulunur:
 
 - **Duraklatma ve günlük duraklatma.** Tek bir duraklatma düğmesi, bir hesap veya tüm hesaplar için: siz devam ettirene kadar duraklatın, ya da 30 dakika, 1 saat, 4 saat, yarın 09:00'a kadar veya özel bir tarih ve saate kadar; duraklatılmışken aynı düğme “Devam et” yazar. Bir rozet süreli duraklatmanın ne zaman biteceğini gösterir ve kenar çubuğundaki her hesap durumunu gösterir: çalışıyor, duraklatıldı veya bakılması gereken bir sorun. Günlük duraklatma, her gün iki saat arasında, seçtiğiniz saat diliminde tüm hesapların madenciliğini durdurur ve süre bitince üst çubuktaki kendi rozetiyle birlikte devam ettirir.
 - **CSV dışa aktarma ve kategoriye göre sayılar.** Günlük, alınan drop'ları bir CSV dosyası olarak dışa aktarır (tarih, hesap, kategori, kampanya, drop, dakika); hesaba göre filtrelenir ve bir iletişim kutusu her kategoride kaç drop alındığını listeler. Masaüstü uygulaması dosyayı bir kaydetme iletişim kutusuyla kaydeder; web paneli indirir.
+- **Tahmin geçmişi.** Görülen her tahmin, bahis yapılsın ya da yapılmasın, her tarafın bahis
+  anındaki ve kapanıştaki puanları, katılımcıları ve oranlarıyla, İstatistikler sayfasından
+  CSV veya JSON olarak dışa aktarılır.
 
 ### Masaüstünde veya bir sunucuda
 

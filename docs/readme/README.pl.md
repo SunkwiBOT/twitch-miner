@@ -269,6 +269,9 @@ Dane są przechowywane w folderze danych użytkownika:
   CSV (data, konto, kategoria, kampania, drop, minuty), przefiltrowane według konta, a
   okno dialogowe wyświetla, ile dropów odebrano w każdej kategorii. Aplikacja desktopowa
   zapisuje plik przez okno zapisu; panel webowy go pobiera.
+- **Historia prognoz.** Każda widziana prognoza, obstawiona lub nie, z punktami,
+  uczestnikami i kursami każdej strony w chwili zakładu i przy zamknięciu, eksportowana jako
+  CSV lub JSON ze strony Statystyki.
 
 ### Na komputerze lub na serwerze
 

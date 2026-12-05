@@ -254,6 +254,16 @@ pub(super) async fn history_export(
 }
 
 #[tauri::command]
+pub(super) async fn predictions_export(
+    state: tauri::State<'_, AppState>,
+    query: PredictionExportQuery,
+) -> Answer<PredictionExportResponse> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.predictions_export(&query)?)
+}
+
+#[tauri::command]
 pub(super) async fn history(
     state: tauri::State<'_, AppState>,
     query: HistoryQuery,
@@ -438,28 +448,25 @@ pub(super) struct ExportCsvResult {
     truncated: bool,
 }
 
-#[tauri::command]
-pub(super) async fn export_csv_file(
-    app: AppHandle,
-    state: tauri::State<'_, AppState>,
-    query: HistoryExportQuery,
-) -> Answer<Option<ExportCsvResult>> {
-    unlocked(&state).await?;
-
-    let response = state.manager.history_export(&query)?;
+// ! Opens the dialog and writes the file itself, from the query: the webview
+// never names a path or the content, so it needs no `dialog:allow-save`
+// capability. `None` means the user closed the dialog. The content is written
+// as-is (a CSV already carries its UTF-8 BOM).
+fn save_export(
+    app: &AppHandle,
+    name: &str,
+    extension: &str,
+    content: &str,
+) -> Answer<Option<String>> {
     let filename = format!(
-        "claimed-drops-{}.csv",
+        "{name}-{}.{extension}",
         chrono::Utc::now().format("%Y-%m-%d")
     );
-
-    // ! Opens the dialog and writes the file itself, from the query: the
-    // webview never names a path or the CSV content, so it needs no
-    // `dialog:allow-save` capability. `None` means the user closed the dialog.
     let Some(path) = app
         .dialog()
         .file()
         .set_file_name(&filename)
-        .add_filter("CSV", &["csv"])
+        .add_filter(extension.to_uppercase(), &[extension])
         .blocking_save_file()
     else {
         return Ok(None);
@@ -470,15 +477,60 @@ pub(super) async fn export_csv_file(
         ApiError::new(ErrorCode::StorageError)
     })?;
 
-    // ! `csv` already carries the UTF-8 BOM from `history_export`: written as-is here.
-    std::fs::write(&path, &response.csv).map_err(|error| {
-        tracing::warn!("writing the CSV export failed: {error}");
+    std::fs::write(&path, content).map_err(|error| {
+        tracing::warn!("writing the export failed: {error}");
         ApiError::new(ErrorCode::StorageError)
     })?;
 
-    Ok(Some(ExportCsvResult {
-        path: path.to_string_lossy().into_owned(),
-        counts: response.counts,
+    Ok(Some(path.to_string_lossy().into_owned()))
+}
+
+#[tauri::command]
+pub(super) async fn export_csv_file(
+    app: AppHandle,
+    state: tauri::State<'_, AppState>,
+    query: HistoryExportQuery,
+) -> Answer<Option<ExportCsvResult>> {
+    unlocked(&state).await?;
+
+    let response = state.manager.history_export(&query)?;
+
+    Ok(
+        save_export(&app, "claimed-drops", "csv", &response.csv)?.map(|path| ExportCsvResult {
+            path,
+            counts: response.counts,
+            truncated: response.truncated,
+        }),
+    )
+}
+
+// ! No `ts-rs` binding: hand-mirrored as `ExportPredictionsResultType` in `ui/src/lib/api/tauri.ts`.
+#[derive(serde::Serialize)]
+pub(super) struct ExportPredictionsResult {
+    path: String,
+    predictions: u32,
+    truncated: bool,
+}
+
+#[tauri::command]
+pub(super) async fn export_predictions_file(
+    app: AppHandle,
+    state: tauri::State<'_, AppState>,
+    query: PredictionExportQuery,
+) -> Answer<Option<ExportPredictionsResult>> {
+    unlocked(&state).await?;
+
+    let response = state.manager.predictions_export(&query)?;
+
+    Ok(save_export(
+        &app,
+        "predictions",
+        query.format.extension(),
+        &response.content,
+    )?
+    .map(|path| ExportPredictionsResult {
+        path,
+        predictions: response.predictions,
         truncated: response.truncated,
     }))
 }

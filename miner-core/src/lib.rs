@@ -13,6 +13,7 @@ pub mod links;
 pub mod logs;
 pub mod miner;
 pub mod notifications;
+pub mod prediction_history;
 pub mod predictions;
 pub mod release_notes;
 pub mod requests;

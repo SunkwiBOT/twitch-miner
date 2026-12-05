@@ -270,6 +270,9 @@ Os dados ficam na pasta de dados do utilizador:
   uma caixa de diálogo lista quantos drops foram reclamados em cada categoria. A aplicação
   de ambiente de trabalho guarda o ficheiro através de uma caixa de diálogo de gravação; o
   painel web descarrega-o.
+- **Histórico de previsões.** Cada previsão vista, com ou sem aposta, com os pontos,
+  participantes e odds de cada lado no momento da aposta e no fecho, exportada em CSV ou
+  JSON a partir da página Estatísticas.
 
 ### No computador ou num servidor
 

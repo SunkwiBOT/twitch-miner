@@ -23,10 +23,11 @@ use miner_core::api::{
     DashboardLoginRequest, FollowsQuery, FollowsResponse, HistoryCurveQuery, HistoryCurveResponse,
     HistoryExportQuery, HistoryExportResponse, HistoryQuery, HistoryResponse, HistoryStatsQuery,
     HistoryStatsResponse, ImportTokensRequest, ImportTokensResponse, LoginFlowResponse, LogsQuery,
-    LogsReportResponse, LogsResponse, NotificationTest, NotificationTestRequest, ProxyTestRequest,
-    ProxyTestResponse, RedeemRequest, RedeemResponse, RefreshResponse, RequestsQuery,
-    RequestsResponse, SearchQuery, SearchResponse, ServerMessage, SnapshotResponse, SocketClose,
-    SpamBalanceResponse, SpamChannelQuery, SpamChannelResponse, UpdateCheck, UpdateCheckResponse,
+    LogsReportResponse, LogsResponse, NotificationTest, NotificationTestRequest,
+    PredictionExportQuery, PredictionExportResponse, ProxyTestRequest, ProxyTestResponse,
+    RedeemRequest, RedeemResponse, RefreshResponse, RequestsQuery, RequestsResponse, SearchQuery,
+    SearchResponse, ServerMessage, SnapshotResponse, SocketClose, SpamBalanceResponse,
+    SpamChannelQuery, SpamChannelResponse, UpdateCheck, UpdateCheckResponse,
 };
 use miner_core::error::{ApiError, ErrorCode};
 use miner_core::Manager;
@@ -130,6 +131,7 @@ pub fn router(state: Shared) -> Router {
         .route(ApiRoute::HistoryExport.path(), get(history_export))
         .route(ApiRoute::HistoryStats.path(), get(history_stats))
         .route(ApiRoute::HistoryCurve.path(), get(history_curve))
+        .route(ApiRoute::PredictionsExport.path(), get(predictions_export))
         .route(ApiRoute::Badges.path(), get(badges))
         .route(ApiRoute::Logs.path(), get(logs))
         .route(ApiRoute::LogsReport.path(), get(logs_report))
@@ -355,6 +357,13 @@ async fn history_export(
     Params(query): Params<HistoryExportQuery>,
 ) -> Result<Json<HistoryExportResponse>, Failure> {
     Ok(Json(state.manager.history_export(&query)?))
+}
+
+async fn predictions_export(
+    State(state): State<Shared>,
+    Params(query): Params<PredictionExportQuery>,
+) -> Result<Json<PredictionExportResponse>, Failure> {
+    Ok(Json(state.manager.predictions_export(&query)?))
 }
 
 async fn history_stats(

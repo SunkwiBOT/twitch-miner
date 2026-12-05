@@ -1,8 +1,29 @@
 use super::*;
-use crate::predictions::Verdict;
+use crate::predictions::{Skip, Verdict};
+use crate::store::PredictionBet;
 
 impl<T: TwitchApi> AccountMiner<T> {
+    // ! Only while the prediction history is on; a failed write costs the
+    // history its line, never the bet.
+    pub(super) fn record_prediction(&self, write: impl FnOnce(&Store, &str) -> Result<()>) {
+        if !self.prediction_history {
+            return;
+        }
+
+        if let Err(error) = write(&self.context.store, &self.id) {
+            tracing::warn!(account = %self.login, %error, "prediction history write failed");
+        }
+    }
+
     pub(super) fn consider_prediction(&mut self, event: PredictionEvent) {
+        let login = self.streamer_login(&event.channel_id);
+
+        if let Some(login) = &login {
+            self.record_prediction(|store, account| {
+                store.record_prediction(account, login, &event, Utc::now())
+            });
+        }
+
         if event.status != "ACTIVE" {
             self.pending_bets.retain(|(p, _)| p.id != event.id);
             self.bets_tried.remove(&event.id);
@@ -10,7 +31,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             return;
         }
 
-        let Some(login) = self.streamer_login(&event.channel_id) else {
+        let Some(login) = login else {
             return;
         };
 
@@ -24,10 +45,11 @@ impl<T: TwitchApi> AccountMiner<T> {
             return;
         };
 
-        if !settings.predictions.enabled
-            || self.predictions_placed.contains_key(&event.id)
-            || self.bets_tried.contains(&event.id)
-        {
+        // ! The history wants the numbers at the bet time even where no bet goes.
+        let betting =
+            settings.predictions.enabled && !self.predictions_placed.contains_key(&event.id);
+
+        if !(betting || self.prediction_history) || self.bets_tried.contains(&event.id) {
             return;
         }
 
@@ -80,7 +102,25 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .get(&login)
                 .map(|p| p.balance)
                 .unwrap_or(0);
-            let decision = match predictions::decide(&event, &settings, balance) {
+            self.record_prediction(|store, account| {
+                store.record_prediction_bet_time(account, &event, now)
+            });
+
+            if self.predictions_placed.contains_key(&event.id) {
+                self.bets_tried.insert(event.id.clone());
+
+                continue;
+            }
+
+            let verdict = predictions::decide(&event, &settings, balance);
+
+            if let Some(skip) = verdict.skip() {
+                self.record_prediction(|store, account| {
+                    store.record_prediction_skip(account, &event.id, skip)
+                });
+            }
+
+            let decision = match verdict {
                 Verdict::Bet(decision) => decision,
                 Verdict::TooFewBettors { bettors, minimum } => {
                     self.bets_tried.insert(event.id.clone());
@@ -102,7 +142,12 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                     continue;
                 }
-                Verdict::Pass => continue,
+                Verdict::Pass(Skip::PredictionsOff) => {
+                    self.bets_tried.insert(event.id.clone());
+
+                    continue;
+                }
+                Verdict::Pass(_) => continue,
             };
 
             self.bets_tried.insert(event.id.clone());
@@ -122,6 +167,18 @@ impl<T: TwitchApi> AccountMiner<T> {
                             Some(login.clone()),
                         ),
                     );
+                    self.record_prediction(|store, account| {
+                        store.record_prediction_bet(
+                            account,
+                            &event.id,
+                            &PredictionBet {
+                                strategy: settings.strategy,
+                                outcome_id: &decision.outcome_id,
+                                reason: decision.pick.reason(),
+                                stake: decision.points,
+                            },
+                        )
+                    });
 
                     let outcome = event
                         .outcomes
@@ -150,6 +207,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                 Err(Error::Gql { code, .. })
                     if PREDICTION_CLOSED.iter().any(|part| code.contains(part)) =>
                 {
+                    self.record_prediction(|store, account| {
+                        store.record_prediction_skip(account, &event.id, Skip::BetRefused)
+                    });
+
                     let miner_event = self
                         .emit(
                             EventKind::Info,
@@ -165,6 +226,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                     self.publish(miner_event);
                 }
                 Err(error) => {
+                    self.record_prediction(|store, account| {
+                        store.record_prediction_skip(account, &event.id, Skip::BetFailed)
+                    });
+
                     let miner_event = self
                         .emit(
                             EventKind::Error,

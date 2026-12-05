@@ -620,19 +620,20 @@ fn parse_prediction(event: &Value, channel_id: &str) -> Option<PredictionEvent> 
             })
         })
         .collect();
+    let time = |key: &str| text(&event[key]).and_then(|v| v.parse::<DateTime<Utc>>().ok());
     let mut prediction = PredictionEvent {
         id: text(&event["id"])?,
         channel_id: text(&event["channel_id"]).unwrap_or_else(|| channel_id.to_owned()),
         title: text(&event["title"]).unwrap_or_default(),
         status: text(&event["status"]).unwrap_or_default(),
-        created_at: text(&event["created_at"])
-            .and_then(|v| v.parse::<DateTime<Utc>>().ok())
-            .unwrap_or_else(Utc::now),
+        created_at: time("created_at").unwrap_or_else(Utc::now),
         window_seconds: event["prediction_window_seconds"]
             .as_i64()
             .unwrap_or(0)
             .clamp(0, PREDICTION_WINDOW_MAX_SECONDS),
         outcomes,
+        locked_at: time("locked_at"),
+        ended_at: time("ended_at"),
         winning_outcome_id: text(&event["winning_outcome_id"]),
     };
 

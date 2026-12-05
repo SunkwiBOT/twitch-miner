@@ -895,6 +895,9 @@ pub struct GlobalSettings {
     pub date_format: DateFormat,
     pub clock_format: ClockFormat,
     pub history_retention: HistoryRetention,
+    // ! Every prediction the accounts see, bet on or not, kept for its export
+    // as long as `history_retention` keeps the journal.
+    pub prediction_history: bool,
     pub spam_points: SpamPointsSettings,
     pub quiet_window: QuietWindowSettings,
 }
@@ -1060,6 +1063,7 @@ impl Default for GlobalSettings {
             date_format: DateFormat::Auto,
             clock_format: ClockFormat::Auto,
             history_retention: HistoryRetention::Days30,
+            prediction_history: true,
             spam_points: SpamPointsSettings::default(),
             quiet_window: QuietWindowSettings::default(),
         }
@@ -1263,6 +1267,7 @@ strict_input!(GlobalSettingsInput => GlobalSettings {
     date_format: DateFormat,
     clock_format: ClockFormat,
     history_retention: HistoryRetention,
+    prediction_history: bool,
     spam_points: SpamPointsSettingsInput,
     quiet_window: QuietWindowSettingsInput,
 });

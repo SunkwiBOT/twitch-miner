@@ -664,6 +664,10 @@ pub struct PredictionEvent {
     pub window_seconds: i64,
     pub outcomes: Vec<PredictionOutcome>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub locked_at: Option<DateTime<Utc>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended_at: Option<DateTime<Utc>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub winning_outcome_id: Option<String>,
 }
 

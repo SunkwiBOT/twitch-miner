@@ -271,6 +271,9 @@ Dataene ligger i brukerens datamappe:
   CSV-fil (dato, konto, kategori, kampanje, drop, minutter), filtrert etter konto, og en
   dialog viser hvor mange drops som er hentet i hver kategori. Skrivebordsappen lagrer
   filen via en lagre-dialog; nettdashbordet laster den ned.
+- **Spådomshistorikk.** Hver spådom som ses, med eller uten innsats, med hver sides poeng,
+  deltakere og odds ved innsatstidspunktet og ved stenging, eksportert som CSV eller JSON
+  fra Statistikk-siden.
 
 ### På skrivebordet eller på en server
 

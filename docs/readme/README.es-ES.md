@@ -273,6 +273,9 @@ Los datos se guardan en la carpeta de datos del usuario:
   como un archivo CSV (fecha, cuenta, categoría, campaña, drop, minutos), filtrados por
   cuenta, y un diálogo lista cuántos drops se reclamaron en cada categoría. La aplicación
   de escritorio guarda el archivo con un diálogo de guardado; el panel web lo descarga.
+- **Historial de predicciones.** Cada predicción vista, con o sin apuesta, con los puntos,
+  participantes y cuotas de cada lado en el momento de apostar y al cierre, exportada en CSV
+  o JSON desde la página Estadísticas.
 
 ### En el escritorio o en un servidor
 

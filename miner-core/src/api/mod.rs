@@ -8,9 +8,10 @@ pub use command::{Command, CommandName};
 pub use push::{DesktopEvent, ServerMessage, ServerMessageKind, SocketClose};
 pub use queries::{
     ChannelBannersRequest, ChannelQuery, ChannelsLookupRequest, CheckPastedTokenRequest,
-    DashboardLoginRequest, FollowsQuery, HistoryCurveQuery, HistoryExportQuery, HistoryQuery,
-    HistoryStatsQuery, ImportTokensRequest, LogsQuery, NotificationTestRequest, ProxyTestRequest,
-    ProxyTestTarget, RedeemRequest, RequestsQuery, SearchQuery, SpamChannelQuery,
+    DashboardLoginRequest, ExportFormat, FollowsQuery, HistoryCurveQuery, HistoryExportQuery,
+    HistoryQuery, HistoryStatsQuery, ImportTokensRequest, LogsQuery, NotificationTestRequest,
+    PredictionExportQuery, ProxyTestRequest, ProxyTestTarget, RedeemRequest, RequestsQuery,
+    SearchQuery, SpamChannelQuery,
 };
 pub use responses::{
     AppInfo, AppInfoResponse, AuthResponse, AuthStatus, AutostartResponse, BadgesResponse,
@@ -18,10 +19,10 @@ pub use responses::{
     ChannelsLookupResponse, CheckPastedTokenResponse, DropsByCategory, FollowsResponse,
     HistoryCurveResponse, HistoryExportResponse, HistoryResponse, HistoryStatsResponse,
     ImportTokensResponse, LoginFlowResponse, LogsReportResponse, LogsResponse, NotificationTarget,
-    NotificationTest, PointsByDay, ProxyTestResponse, RedeemResponse, RefreshCount,
-    RefreshResponse, RequestsResponse, SearchResponse, SnapshotResponse, SpamBalanceResponse,
-    SpamChannelResponse, StartupProblem, StartupProblemResponse, StreamerMinutes, StreamerPoints,
-    StreamerPredictions, UpdateCheck, UpdateCheckResponse,
+    NotificationTest, PointsByDay, PredictionExportResponse, ProxyTestResponse, RedeemResponse,
+    RefreshCount, RefreshResponse, RequestsResponse, SearchResponse, SnapshotResponse,
+    SpamBalanceResponse, SpamChannelResponse, StartupProblem, StartupProblemResponse,
+    StreamerMinutes, StreamerPoints, StreamerPredictions, UpdateCheck, UpdateCheckResponse,
 };
 pub use views::{
     AccountSnapshot, AccountStats, AccountStatus, AvailableUpdate, BadgeCatalogView, BinaryAsset,
@@ -146,6 +147,8 @@ pub enum ApiRoute {
     HistoryStats,
     #[serde(rename = "/api/history/curve")]
     HistoryCurve,
+    #[serde(rename = "/api/predictions/export")]
+    PredictionsExport,
     #[serde(rename = "/api/badges")]
     Badges,
     #[serde(rename = "/api/badges/refresh")]
@@ -192,6 +195,7 @@ impl ApiRoute {
             Self::HistoryExport => "/api/history/export",
             Self::HistoryStats => "/api/history/stats",
             Self::HistoryCurve => "/api/history/curve",
+            Self::PredictionsExport => "/api/predictions/export",
             Self::Badges => "/api/badges",
             Self::BadgesRefresh => "/api/badges/refresh",
             Self::Logs => "/api/logs",

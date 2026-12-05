@@ -274,6 +274,9 @@ De gegevens staan in de map met gebruikersgegevens:
   als CSV-bestand (datum, account, categorie, campagne, drop, minuten), gefilterd op
   account, en een dialoogvenster toont hoeveel drops in elke categorie geclaimd zijn. De
   desktop-app bewaart het bestand via een opslaan-dialoog; het webdashboard downloadt het.
+- **Voorspellingsgeschiedenis.** Elke geziene voorspelling, met of zonder inzet, met de
+  punten, deelnemers en odds van elke kant op het inzetmoment en bij het sluiten,
+  geëxporteerd als CSV of JSON vanaf de pagina Statistieken.
 
 ### Op de desktop of op een server
 

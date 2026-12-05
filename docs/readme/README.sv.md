@@ -269,6 +269,9 @@ Data lagras i användarens datamapp:
   CSV-fil (datum, konto, kategori, kampanj, drop, minuter), filtrerade efter konto, och en
   dialogruta listar hur många drops som hämtats i varje kategori. Skrivbordsappen sparar
   filen via en spara-dialog; webbpanelen laddar ner den.
+- **Förutsägelsehistorik.** Varje förutsägelse som syns, med eller utan insats, med varje
+  sidas poäng, deltagare och odds vid insatstillfället och vid stängning, exporterad som CSV
+  eller JSON från sidan Statistik.
 
 ### På skrivbordet eller på en server
 

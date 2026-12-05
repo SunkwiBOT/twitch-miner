@@ -21,9 +21,10 @@ use miner_core::api::{
     HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse,
     HistoryQuery, HistoryResponse, HistoryStatsQuery, HistoryStatsResponse, ImportTokensResponse,
     InstallKind, LoginFlowResponse, LogsQuery, LogsReportResponse, LogsResponse, NotificationTest,
-    NotificationTestRequest, ProxyTestResponse, ProxyTestTarget, RedeemRequest, RedeemResponse,
-    RefreshResponse, RequestsQuery, RequestsResponse, SearchResponse, Snapshot, SnapshotResponse,
-    SpamBalanceResponse, SpamChannelResponse, StartupProblem, StartupProblemResponse,
+    NotificationTestRequest, PredictionExportQuery, PredictionExportResponse, ProxyTestResponse,
+    ProxyTestTarget, RedeemRequest, RedeemResponse, RefreshResponse, RequestsQuery,
+    RequestsResponse, SearchResponse, Snapshot, SnapshotResponse, SpamBalanceResponse,
+    SpamChannelResponse, StartupProblem, StartupProblemResponse,
 };
 use miner_core::config::{AccountSettingsPatch, CloseAction, GlobalSettings};
 use miner_core::error::{ApiError, ErrorCode};
@@ -155,6 +156,7 @@ fn main() {
             history_export,
             history_stats,
             history_curve,
+            predictions_export,
             badges,
             refresh_badges,
             logs,
@@ -168,6 +170,7 @@ fn main() {
             open_logs_directory,
             open_data_directory,
             export_csv_file,
+            export_predictions_file,
             open_url::open_url,
             open_url::open_campaign_link,
             open_url::open_badge_link,

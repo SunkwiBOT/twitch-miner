@@ -268,6 +268,17 @@ pub struct HistoryExportResponse {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "PredictionExportResponseType")]
+pub struct PredictionExportResponse {
+    // ! The finished file in the asked format, CSV with the same BOM, line
+    // endings and escaping as `HistoryExportResponse.csv`.
+    pub content: String,
+    pub predictions: u32,
+    // ! The file stops at `HISTORY_EXPORT_MAX` predictions, newest kept.
+    pub truncated: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "AuthStatusType")]
 pub struct AuthStatus {
     pub authorized: bool,

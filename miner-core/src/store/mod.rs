@@ -1,11 +1,13 @@
 mod accounts;
 mod history;
+mod predictions;
 mod requests;
 mod spam;
 pub mod vault;
 
 pub use accounts::{AccountRecord, AccountSource, Credential};
 pub use history::{HistoryCurveFilter, HistoryExportFilter, HistoryFilter, HistoryStatsFilter};
+pub use predictions::{PredictionBet, PredictionExportFilter};
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -109,6 +111,46 @@ CREATE TABLE IF NOT EXISTS spam_channel (
 CREATE TABLE IF NOT EXISTS account_source (
     account_id TEXT PRIMARY KEY REFERENCES account(id) ON DELETE CASCADE,
     source     TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS prediction (
+    account_id      TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    id              TEXT NOT NULL,
+    channel         TEXT NOT NULL,
+    title           TEXT NOT NULL,
+    created_at      INTEGER NOT NULL,
+    window_seconds  INTEGER NOT NULL,
+    locked_at       INTEGER,
+    ended_at        INTEGER,
+    status          TEXT NOT NULL,
+    winning_outcome TEXT,
+    bet_at          INTEGER,
+    strategy        TEXT,
+    pick            TEXT,
+    pick_reason     TEXT,
+    stake           INTEGER,
+    result          TEXT,
+    payout          INTEGER,
+    skip            TEXT,
+    PRIMARY KEY (account_id, id)
+) STRICT;
+CREATE INDEX IF NOT EXISTS prediction_created ON prediction(created_at);
+
+CREATE TABLE IF NOT EXISTS prediction_outcome (
+    account_id    TEXT NOT NULL,
+    prediction_id TEXT NOT NULL,
+    id            TEXT NOT NULL,
+    position      INTEGER NOT NULL,
+    title         TEXT NOT NULL,
+    color         TEXT NOT NULL,
+    bet_points    INTEGER,
+    bet_users     INTEGER,
+    bet_odds      REAL,
+    close_points  INTEGER,
+    close_users   INTEGER,
+    close_odds    REAL,
+    PRIMARY KEY (account_id, prediction_id, id),
+    FOREIGN KEY (account_id, prediction_id) REFERENCES prediction(account_id, id) ON DELETE CASCADE
 ) STRICT;
 ";
 

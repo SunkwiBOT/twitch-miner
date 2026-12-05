@@ -272,6 +272,9 @@ I dati si trovano nella cartella dei dati dell'utente:
   e una finestra di dialogo elenca quanti drop sono stati riscattati in ciascuna
   categoria. L'app desktop salva il file con una finestra di salvataggio; la dashboard web
   lo scarica.
+- **Cronologia delle previsioni.** Ogni previsione vista, con o senza scommessa, con punti,
+  partecipanti e quote di ogni lato al momento della scommessa e alla chiusura, esportata in
+  CSV o JSON dalla pagina Statistiche.
 
 ### Sul desktop o su un server
 

@@ -1,4 +1,5 @@
 use chrono::{DateTime, Duration, Utc};
+use serde::{Deserialize, Serialize};
 
 use crate::config::{
     BetFilter, BetTiming, FilterBy, FilterOp, PredictionSettings, Strategy, BET_TIMING_PERCENT,
@@ -59,11 +60,36 @@ pub struct Decision {
     pub pick: Pick,
 }
 
+// ! Why a prediction got no bet, as kept in the prediction history and its export.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum Skip {
+    PredictionsOff,
+    NotEnoughPoints,
+    TooFewBettors,
+    NoOutcome,
+    Filtered,
+    StakeTooSmall,
+    ClosedBeforeBetTime,
+    BetRefused,
+    BetFailed,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Verdict {
     Bet(Decision),
     TooFewBettors { bettors: i64, minimum: u32 },
-    Pass,
+    Pass(Skip),
+}
+
+impl Verdict {
+    pub fn skip(&self) -> Option<Skip> {
+        match self {
+            Self::Bet(_) => None,
+            Self::TooFewBettors { .. } => Some(Skip::TooFewBettors),
+            Self::Pass(skip) => Some(*skip),
+        }
+    }
 }
 
 fn max_by_f64(
@@ -178,8 +204,12 @@ fn passes_filter(filter: &BetFilter, event: &PredictionEvent, chosen: &Predictio
 }
 
 pub fn decide(event: &PredictionEvent, settings: &PredictionSettings, balance: i64) -> Verdict {
-    if !settings.enabled || balance <= 0 || balance <= i64::from(settings.min_points) {
-        return Verdict::Pass;
+    if !settings.enabled {
+        return Verdict::Pass(Skip::PredictionsOff);
+    }
+
+    if balance <= 0 || balance <= i64::from(settings.min_points) {
+        return Verdict::Pass(Skip::NotEnoughPoints);
     }
 
     if settings.strategy == Strategy::Smart {
@@ -194,13 +224,13 @@ pub fn decide(event: &PredictionEvent, settings: &PredictionSettings, balance: i
     }
 
     let Some((index, pick)) = select_outcome(&event.outcomes, settings) else {
-        return Verdict::Pass;
+        return Verdict::Pass(Skip::NoOutcome);
     };
     let chosen = &event.outcomes[index];
 
     if let Some(filter) = &settings.filter {
         if !passes_filter(filter, event, chosen) {
-            return Verdict::Pass;
+            return Verdict::Pass(Skip::Filtered);
         }
     }
 
@@ -217,7 +247,7 @@ pub fn decide(event: &PredictionEvent, settings: &PredictionSettings, balance: i
     }
 
     if points < MIN_PREDICTION_POINTS {
-        return Verdict::Pass;
+        return Verdict::Pass(Skip::StakeTooSmall);
     }
 
     Verdict::Bet(Decision {

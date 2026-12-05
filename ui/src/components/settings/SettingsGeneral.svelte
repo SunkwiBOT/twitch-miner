@@ -5,6 +5,7 @@
   import FormField from "../ui/FormField.svelte";
   import Panel from "../ui/Panel.svelte";
   import Select from "../ui/Select.svelte";
+  import Setting from "../ui/Setting.svelte";
   import { MenuAlign } from "../ui/menu.constants";
   import { RETENTION_LABELS, RETENTION_OPTIONS } from "./settings.constants";
 
@@ -58,5 +59,12 @@
         onchange={(value) => (draft.history_retention = value)}
       />
     </FormField>
+    <Setting
+      title={t.settings_prediction_history()}
+      description={t.settings_prediction_history_hint()}
+      checked={draft.prediction_history}
+      disabled={false}
+      onchange={(value) => (draft.prediction_history = value)}
+    />
   </div>
 </Panel>

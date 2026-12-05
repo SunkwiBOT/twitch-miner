@@ -16,12 +16,15 @@
   import { Skeleton } from "$lib/components/ui/skeleton";
   import AccountFilter from "../ui/AccountFilter.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import TextButton from "../ui/TextButton.svelte";
+  import { ButtonSize, ButtonType, ButtonVariant } from "../ui/button.constants";
   import PageBody from "../ui/PageBody.svelte";
   import PageHeader from "../ui/PageHeader.svelte";
   import Panel from "../ui/Panel.svelte";
   import PanelGrid from "../ui/PanelGrid.svelte";
   import CategoryBarList from "../stats/charts/CategoryBarList.svelte";
   import DailyPointsChart from "../stats/charts/DailyPointsChart.svelte";
+  import PredictionExportDialog from "../stats/PredictionExportDialog.svelte";
   import StatsPeriodSelector from "../stats/StatsPeriodSelector.svelte";
   import StatsTile from "../stats/StatsTile.svelte";
   import StatsTopCategory from "../stats/StatsTopCategory.svelte";
@@ -45,6 +48,7 @@
   let stats = $state<HistoryStatsResponseType | null>(null);
   let loading = $state(true);
   let problem = $state<string | null>(null);
+  let exportOpen = $state(false);
 
   const accountIds = $derived(visibleAccountIds(snapshot.accounts, hiddenAccounts));
   const queryIds = $derived(queryAccountIds(accountIds, snapshot.accounts.length));
@@ -199,6 +203,15 @@
       onchange={(next) => (hiddenAccounts = next)}
     />
     <span class="flex-1"></span>
+    <TextButton
+      label={t.predictions_export_button()}
+      icon={IconName.FILE}
+      variant={ButtonVariant.OUTLINE}
+      size={ButtonSize.MD}
+      type={ButtonType.BUTTON}
+      disabled={false}
+      onclick={() => (exportOpen = true)}
+    />
     <StatsPeriodSelector
       value={period}
       retention={snapshot.settings.history_retention}
@@ -206,6 +219,15 @@
       onchange={(next) => showTab(STATS_PERIOD_SLUGS, next)}
     />
   </PageHeader>
+
+  <PredictionExportDialog
+    open={exportOpen}
+    accounts={snapshot.accounts.filter((account) => accountIds.includes(account.id))}
+    accountIds={queryIds}
+    {period}
+    recording={snapshot.settings.prediction_history}
+    onclose={() => (exportOpen = false)}
+  />
 
   {#if loading && stats === null && !problem}
     <div class="grid grid-cols-2 gap-3 @3xl:grid-cols-4">

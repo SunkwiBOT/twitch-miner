@@ -52,6 +52,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                 outcome_id,
                 points,
             } => {
+                self.record_prediction(|store, account| {
+                    store.record_prediction_made(account, &event_id, &outcome_id, points)
+                });
+
                 let login = self
                     .predictions_placed
                     .get(&event_id)
@@ -316,6 +320,10 @@ impl<T: TwitchApi> AccountMiner<T> {
         let login = placed.and_then(|(_, _, login)| login);
         let result = BetResult::from_twitch(result);
 
+        self.record_prediction(|store, account| {
+            store.record_prediction_result(account, event_id, result, points_won)
+        });
+
         let title = match result {
             BetResult::Win => {
                 self.stats.predictions_won += 1;
@@ -503,7 +511,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             .points
             .streamers
             .iter()
-            .filter(|s| s.enabled && s.predictions.enabled)
+            .filter(|s| s.enabled && (s.predictions.enabled || self.prediction_history))
             .filter_map(|s| self.streamer_channels.get(&s.login).map(|c| c.id.clone()))
             .collect();
 

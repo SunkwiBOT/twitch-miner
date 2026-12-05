@@ -37,6 +37,8 @@ import type { LogsResponseType } from "../bindings/LogsResponseType";
 import type { MinerEventType } from "../bindings/MinerEventType";
 import type { NotificationTestRequestType } from "../bindings/NotificationTestRequestType";
 import type { NotificationTestType } from "../bindings/NotificationTestType";
+import type { PredictionExportQueryType } from "../bindings/PredictionExportQueryType";
+import type { PredictionExportResponseType } from "../bindings/PredictionExportResponseType";
 import type { ProxyTestResponseType } from "../bindings/ProxyTestResponseType";
 import type { ProxyTestTarget } from "../bindings/ProxyTestTarget";
 import type { RedeemRequestType } from "../bindings/RedeemRequestType";
@@ -65,6 +67,13 @@ export type UpdateProgressType = {
 export type ExportCsvResultType = {
   path: string;
   counts: CategoryCountType[];
+  truncated: boolean;
+};
+
+// ! Hand mirror of `commands::ExportPredictionsResult` (src-tauri/src/commands.rs): no binding there.
+export type ExportPredictionsResultType = {
+  path: string;
+  predictions: number;
   truncated: boolean;
 };
 
@@ -122,6 +131,10 @@ export type TauriCommandsType = {
     args: { query: HistoryCurveQueryType };
     result: HistoryCurveResponseType;
   };
+  [TauriCommand.PREDICTIONS_EXPORT]: {
+    args: { query: PredictionExportQueryType };
+    result: PredictionExportResponseType;
+  };
   [TauriCommand.BADGES]: { args: undefined; result: BadgesResponseType };
   [TauriCommand.CATALOG]: { args: undefined; result: CatalogResponseType };
   [TauriCommand.LOGS]: { args: { query: LogsQueryType }; result: LogsResponseType };
@@ -142,6 +155,10 @@ export type TauriCommandsType = {
   [TauriCommand.EXPORT_CSV_FILE]: {
     args: { query: HistoryExportQueryType };
     result: ExportCsvResultType | null;
+  };
+  [TauriCommand.EXPORT_PREDICTIONS_FILE]: {
+    args: { query: PredictionExportQueryType };
+    result: ExportPredictionsResultType | null;
   };
   [TauriCommand.CHECK_FOR_UPDATE]: { args: undefined; result: AvailableUpdateType | null };
   [TauriCommand.FOUND_UPDATE]: { args: undefined; result: AvailableUpdateType | null };

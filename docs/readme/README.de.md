@@ -281,6 +281,9 @@ Die Daten liegen im Benutzerdatenordner:
   und ein Dialog listet auf, wie viele Drops in welcher Kategorie eingelöst wurden. Die
   Desktop-App speichert die Datei über einen Speichern-Dialog; das Web-Dashboard lädt sie
   herunter.
+- **Vorhersageverlauf.** Jede gesehene Vorhersage, mit oder ohne Wette, mit Punkten,
+  Teilnehmern und Quoten jeder Seite zum Wettzeitpunkt und beim Schließen, exportiert als
+  CSV oder JSON über die Seite Statistik.
 
 ### Auf dem Desktop oder auf einem Server
 

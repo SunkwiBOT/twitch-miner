@@ -8,11 +8,12 @@ use miner_core::api::{
     FollowsQuery, FollowsResponse, ForwardedHeader, HistoryCurveQuery, HistoryCurveResponse,
     HistoryExportQuery, HistoryExportResponse, HistoryQuery, HistoryResponse, HistoryStatsQuery,
     HistoryStatsResponse, ImportTokensRequest, ImportTokensResponse, LoginFlowResponse, LogsQuery,
-    LogsReportResponse, LogsResponse, NotificationTest, NotificationTestRequest, ProxyTestRequest,
-    ProxyTestResponse, RedeemRequest, RedeemResponse, RefreshResponse, RequestsQuery,
-    RequestsResponse, SearchQuery, SearchResponse, ServerMessage, ServerMessageKind,
-    SnapshotResponse, SocketClose, SpamBalanceResponse, SpamChannelQuery, SpamChannelResponse,
-    StartupProblemResponse, TwitchPage, UpdateCheckResponse,
+    LogsReportResponse, LogsResponse, NotificationTest, NotificationTestRequest,
+    PredictionExportQuery, PredictionExportResponse, ProxyTestRequest, ProxyTestResponse,
+    RedeemRequest, RedeemResponse, RefreshResponse, RequestsQuery, RequestsResponse, SearchQuery,
+    SearchResponse, ServerMessage, ServerMessageKind, SnapshotResponse, SocketClose,
+    SpamBalanceResponse, SpamChannelQuery, SpamChannelResponse, StartupProblemResponse, TwitchPage,
+    UpdateCheckResponse,
 };
 use miner_core::error::{ApiError, ErrorCode};
 use miner_core::scheduler::SlotPurposeKind;
@@ -104,6 +105,8 @@ fn main() {
     export::<HistoryStatsResponse>(&cfg);
     export::<HistoryCurveQuery>(&cfg);
     export::<HistoryCurveResponse>(&cfg);
+    export::<PredictionExportQuery>(&cfg);
+    export::<PredictionExportResponse>(&cfg);
     export::<ProxyTestResponse>(&cfg);
     export::<AuthResponse>(&cfg);
     export::<AppInfoResponse>(&cfg);

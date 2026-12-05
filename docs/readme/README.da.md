@@ -271,6 +271,9 @@ Data ligger i brugerens datamappe:
   CSV-fil (dato, konto, kategori, kampagne, drop, minutter), filtreret efter konto, og en
   dialog viser, hvor mange drops der er hentet i hver kategori. Skrivebordsappen gemmer
   filen via en gem-dialog; webdashboardet downloader den.
+- **Forudsigelseshistorik.** Hver forudsigelse, der ses, med eller uden indsats, med hver
+  sides point, deltagere og odds på indsatstidspunktet og ved lukning, eksporteret som CSV
+  eller JSON fra siden Statistik.
 
 ### På skrivebordet eller på en server
 
