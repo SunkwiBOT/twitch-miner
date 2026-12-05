@@ -25,9 +25,10 @@
 
   let testing = $state<ProxyTestTarget | undefined>();
 
-  const REACHED: Record<ProxyTestTarget, (ms: string) => string> = {
-    [ProxyTestTarget.TWITCH]: (ms) => t.settings_proxy_ok({ ms }),
-    [ProxyTestTarget.DROPS_ALERTS]: (ms) => t.settings_dropsalerts_proxy_ok({ ms }),
+  const REACHED: Record<ProxyTestTarget, (latency: number) => string> = {
+    [ProxyTestTarget.TWITCH]: (latency) => t.settings_proxy_ok({ ms: strong(latency) }),
+    [ProxyTestTarget.DROPS_ALERTS]: (latency) =>
+      t.settings_dropsalerts_proxy_ok({ ms: strong(latency) }),
   };
 
   const checkProxy = async (target: ProxyTestTarget, proxy: string): Promise<void> => {
@@ -35,7 +36,7 @@
 
     try {
       toast(ToastKind.SUCCESS, t.settings_proxy_ok_title(), {
-        description: REACHED[target](strong(await testProxy(proxy.trim(), target))),
+        description: REACHED[target](await testProxy(proxy.trim(), target)),
       });
     } catch (e: any) {
       toast(ToastKind.ERROR, t.action_failed(), { description: describeError(e) });
