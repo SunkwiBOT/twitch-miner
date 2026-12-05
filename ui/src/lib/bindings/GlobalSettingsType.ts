@@ -13,6 +13,7 @@ import type { UpdateInterval } from "./UpdateInterval";
 export type GlobalSettingsType = {
   language: string;
   default_proxy: string;
+  dropsalerts_proxy: string;
   notifications: NotificationSettingsType;
   close_action: CloseAction;
   start_minimized: boolean;

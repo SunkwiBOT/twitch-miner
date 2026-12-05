@@ -315,7 +315,8 @@ Tiedot sijaitsevat käyttäjän datakansiossa:
   läsnäolo chatissa (voi poistaa käytöstä), uusien streamaajien oletusvalinnat, Discord-,
   Telegram- ja webhook-ilmoitukset kuvineen ja kullekin oma ”Testaa”-painike (palvelimella
   niiden kieli valitaan kohdassa **Asetukset › Ilmoitukset**), yleinen tai tilikohtainen
-  proxy.
+  proxy sekä proxy pelkälle dropsalerts.comille (kampanja- ja merkkiluettelo), jos sivusto
+  on estetty sijainnissasi; tilien Twitch-liikenne pysyy ennallaan.
 - 29 kieltä, tumma ja vaalea teema, työpöytäilmoitukset, ilmoitusalueen kuvake,
   käynnistys järjestelmän mukana.
 

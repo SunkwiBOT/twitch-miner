@@ -229,6 +229,7 @@ const minutesOfDay = (at: number): number => {
 export const defaultGlobalSettings = (now = Date.now()): GlobalSettingsType => ({
   language: "en",
   default_proxy: "",
+  dropsalerts_proxy: "",
   notifications: {
     discord: { enabled: false, webhook_url: "" },
     telegram: { enabled: false, bot_token: "", chat_id: "" },

@@ -335,7 +335,12 @@ async fn test_proxy(
     State(state): State<Shared>,
     Body(request): Body<ProxyTestRequest>,
 ) -> Result<Json<ProxyTestResponse>, Failure> {
-    Ok(Json(state.manager.test_proxy(&request.url).await?))
+    Ok(Json(
+        state
+            .manager
+            .test_proxy(&request.url, request.target)
+            .await?,
+    ))
 }
 
 async fn history(

@@ -681,6 +681,7 @@ impl GlobalSettings {
 
         [
             ("default_proxy", &self.default_proxy),
+            ("dropsalerts_proxy", &self.dropsalerts_proxy),
             ("discord.webhook_url", &notifications.discord.webhook_url),
             ("telegram.bot_token", &notifications.telegram.bot_token),
             ("telegram.chat_id", &notifications.telegram.chat_id),
@@ -881,6 +882,9 @@ impl QuietWindowSettings {
 pub struct GlobalSettings {
     pub language: String,
     pub default_proxy: String,
+    // ! Only for dropsalerts.com (catalogue, badges): never an account's
+    // Twitch traffic, which keeps `default_proxy` or its own.
+    pub dropsalerts_proxy: String,
     pub notifications: NotificationSettings,
     pub close_action: CloseAction,
     pub start_minimized: bool,
@@ -1045,6 +1049,7 @@ impl Default for GlobalSettings {
         Self {
             language: crate::i18n::AUTO.into(),
             default_proxy: String::new(),
+            dropsalerts_proxy: String::new(),
             notifications: NotificationSettings::default(),
             close_action: CloseAction::Ask,
             start_minimized: false,
@@ -1247,6 +1252,7 @@ strict_input!(QuietWindowSettingsInput => QuietWindowSettings {
 strict_input!(GlobalSettingsInput => GlobalSettings {
     language: String,
     default_proxy: String,
+    dropsalerts_proxy: String,
     notifications: NotificationSettingsInput,
     close_action: CloseAction,
     start_minimized: bool,

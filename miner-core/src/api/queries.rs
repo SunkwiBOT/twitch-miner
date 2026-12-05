@@ -319,11 +319,24 @@ impl RedeemRequest {
     }
 }
 
+// ! What a proxy test reaches: Twitch for the accounts' proxies,
+// dropsalerts.com for the catalogue's own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum ProxyTestTarget {
+    #[default]
+    Twitch,
+    DropsAlerts,
+}
+
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 #[ts(rename = "ProxyTestRequestType")]
 pub struct ProxyTestRequest {
     pub url: String,
+    #[serde(default)]
+    pub target: ProxyTestTarget,
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

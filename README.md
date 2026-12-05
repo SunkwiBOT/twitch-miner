@@ -303,7 +303,9 @@ Data lives in the user data folder:
   (strategies, when to bet, conditions), watch streaks and subscribed channels first,
   chat presence (can be turned off), default options for new streamers, Discord, Telegram
   and webhook notifications with images and a “Test” button for each (on the server,
-  their language is chosen in **Settings › Notifications**), a global or per-account proxy.
+  their language is chosen in **Settings › Notifications**), a global or per-account proxy,
+  and a proxy for dropsalerts.com alone (the campaign and badge catalogue) when that site
+  is blocked where you are, which leaves your accounts' Twitch traffic as it is.
 - 29 languages, dark and light themes, desktop notifications, a tray icon, start with the
   system.
 

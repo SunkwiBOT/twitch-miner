@@ -21,8 +21,8 @@ use miner_core::api::{
     HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse,
     HistoryQuery, HistoryResponse, HistoryStatsQuery, HistoryStatsResponse, ImportTokensResponse,
     InstallKind, LoginFlowResponse, LogsQuery, LogsReportResponse, LogsResponse, NotificationTest,
-    NotificationTestRequest, ProxyTestResponse, RedeemRequest, RedeemResponse, RefreshResponse,
-    RequestsQuery, RequestsResponse, SearchResponse, Snapshot, SnapshotResponse,
+    NotificationTestRequest, ProxyTestResponse, ProxyTestTarget, RedeemRequest, RedeemResponse,
+    RefreshResponse, RequestsQuery, RequestsResponse, SearchResponse, Snapshot, SnapshotResponse,
     SpamBalanceResponse, SpamChannelResponse, StartupProblem, StartupProblemResponse,
 };
 use miner_core::config::{AccountSettingsPatch, CloseAction, GlobalSettings};

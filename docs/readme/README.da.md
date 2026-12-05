@@ -312,7 +312,8 @@ Data ligger i brugerens datamappe:
   tilstedeværelse i chatten (kan slås fra), standardindstillinger for nye streamere,
   notifikationer via Discord, Telegram og webhook med billeder og en »Test«-knap for hver
   (på serveren vælges deres sprog under **Indstillinger › Notifikationer**), en global
-  proxy eller én pr. konto.
+  proxy eller én pr. konto, og en proxy kun til dropsalerts.com (kampagne- og
+  badgekataloget), når siden er blokeret, hvor du er, uden at ændre kontoenes Twitch-trafik.
 - 29 sprog, mørkt og lyst tema, skrivebordsnotifikationer, et ikon i proceslinjen, start
   sammen med systemet.
 

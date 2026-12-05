@@ -315,7 +315,9 @@ Az adatok a felhasználói adatmappában vannak:
   csatornák előnyben részesítése, jelenlét a chatben (kikapcsolható), alapértelmezett
   beállítások az új streamerekhez, Discord-, Telegram- és webhook-értesítések képekkel és
   mindegyikhez egy „Tesztelés” gombbal (a szerveren a nyelvüket a **Beállítások › Értesítések**
-  alatt választod ki), globális vagy fiókonkénti proxy.
+  alatt választod ki), globális vagy fiókonkénti proxy,
+  valamint külön proxy csak a dropsalerts.comhoz (a kampány- és jelvénykatalógus), ha
+  nálad le van tiltva az oldal; a fiókok Twitch-forgalma ettől változatlan marad.
 - 29 nyelv, sötét és világos téma, asztali értesítések, tálcaikon, indítás a rendszerrel.
 
   <img src="../media/hu/basics.avif" alt="Nyelvek, világos és sötét téma, egy asztali értesítés és a tálcaikon">

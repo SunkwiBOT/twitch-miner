@@ -236,10 +236,11 @@ pub(super) async fn test_notification(
 pub(super) async fn test_proxy(
     state: tauri::State<'_, AppState>,
     url: String,
+    target: ProxyTestTarget,
 ) -> Answer<ProxyTestResponse> {
     unlocked(&state).await?;
 
-    Ok(state.manager.test_proxy(&url).await?)
+    Ok(state.manager.test_proxy(&url, target).await?)
 }
 
 #[tauri::command]

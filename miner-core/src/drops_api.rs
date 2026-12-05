@@ -3,6 +3,8 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::domain::{Channel, Game};
+use crate::error::{Error, Result};
+use crate::requests::{address_target, RequestKind, RequestLog};
 use crate::twitch::note_left_out;
 
 const BASE_URL: &str = "https://dropsalerts.com";
@@ -30,6 +32,27 @@ pub(crate) fn catalog_url() -> String {
 
 pub(crate) fn badges_url() -> String {
     format!("{BASE_URL}/{BADGES_PATH}")
+}
+
+// ! The site's root, never the catalogue or badges endpoints: testing the
+// proxy spends none of their anonymous quota.
+pub(crate) async fn test_proxy(proxy: &str, requests: RequestLog) -> Result<std::time::Duration> {
+    let client = reqwest::Client::builder()
+        .proxy(crate::twitch::parse_proxy(proxy)?)
+        .timeout(crate::twitch::PROXY_TEST_TIMEOUT)
+        .build()
+        .map_err(|e| Error::Network(e.to_string()))?;
+    let started = std::time::Instant::now();
+    let response = requests
+        .start(RequestKind::ProxyTest, address_target(BASE_URL))
+        .send(client.get(BASE_URL))
+        .await?;
+
+    if !response.status().is_success() {
+        return Err(Error::Status(response.status()));
+    }
+
+    Ok(started.elapsed())
 }
 
 // ! The dashboard opens this address in a button with no variable in its

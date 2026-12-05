@@ -308,7 +308,9 @@ Dane są przechowywane w folderze danych użytkownika:
   kanałów, obecność na czacie (można ją wyłączyć), domyślne opcje dla nowych streamerów,
   powiadomienia Discord, Telegram i webhook z obrazkami i przyciskiem „Testuj” dla każdego
   z nich (na serwerze ich język wybierasz w **Ustawienia › Powiadomienia**), proxy
-  globalne lub osobne dla każdego konta.
+  globalne lub osobne dla każdego konta oraz proxy tylko dla dropsalerts.com (katalog
+  kampanii i odznak), gdy ta strona jest u Ciebie zablokowana, bez zmiany ruchu kont do
+  Twitcha.
 - 29 języków, ciemny i jasny motyw, powiadomienia na pulpicie, ikona w zasobniku,
   uruchamianie razem z systemem.
 

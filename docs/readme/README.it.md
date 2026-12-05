@@ -312,7 +312,9 @@ I dati si trovano nella cartella dei dati dell'utente:
   canali abbonati, presenza in chat (disattivabile), opzioni predefinite per i nuovi
   streamer, notifiche Discord, Telegram e webhook con immagini e un pulsante «Prova» per
   ciascuna (sul server, la loro lingua si sceglie in **Impostazioni › Notifiche**), proxy
-  globale o per account.
+  globale o per account, e un proxy solo per dropsalerts.com (il catalogo di campagne e
+  badge) quando il sito è bloccato dove ti trovi, senza toccare il traffico Twitch degli
+  account.
 - 29 lingue, temi scuro e chiaro, notifiche desktop, icona nell'area di notifica, avvio con
   il sistema.
 

@@ -210,7 +210,7 @@ Veriler kullanıcı veri klasöründe bulunur:
 
 ### Ve ayrıca
 
-- Diğer madencilerde olduğu gibi: bonus sandıkları, baskınlar, anlar, topluluk hedefleri, tahminler (stratejiler, bahis zamanı, koşullar), önce izleme serileri ve abone olunan kanallar, sohbette bulunma (kapatılabilir), yeni yayıncılar için varsayılan seçenekler, resimli ve her biri için bir “Test et” düğmesine sahip Discord, Telegram ve webhook bildirimleri (sunucuda dilleri **Ayarlar › Bildirimler** bölümünden seçilir), genel veya hesap başına proxy.
+- Diğer madencilerde olduğu gibi: bonus sandıkları, baskınlar, anlar, topluluk hedefleri, tahminler (stratejiler, bahis zamanı, koşullar), önce izleme serileri ve abone olunan kanallar, sohbette bulunma (kapatılabilir), yeni yayıncılar için varsayılan seçenekler, resimli ve her biri için bir “Test et” düğmesine sahip Discord, Telegram ve webhook bildirimleri (sunucuda dilleri **Ayarlar › Bildirimler** bölümünden seçilir), genel veya hesap başına proxy ve bulunduğunuz yerde engellendiğinde yalnızca dropsalerts.com (kampanya ve rozet kataloğu) için bir proxy; hesaplarınızın Twitch trafiği olduğu gibi kalır.
 - 29 dil, koyu ve açık tema, masaüstü bildirimleri, sistem tepsisi simgesi, sistemle birlikte başlatma.
 
   <img src="../media/tr/basics.avif" alt="Diller, açık ve koyu tema, bir masaüstü bildirimi ve sistem tepsisi simgesi">

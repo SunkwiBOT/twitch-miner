@@ -38,6 +38,7 @@ import type { MinerEventType } from "../bindings/MinerEventType";
 import type { NotificationTestRequestType } from "../bindings/NotificationTestRequestType";
 import type { NotificationTestType } from "../bindings/NotificationTestType";
 import type { ProxyTestResponseType } from "../bindings/ProxyTestResponseType";
+import type { ProxyTestTarget } from "../bindings/ProxyTestTarget";
 import type { RedeemRequestType } from "../bindings/RedeemRequestType";
 import type { RedeemResponseType } from "../bindings/RedeemResponseType";
 import type { RequestsQueryType } from "../bindings/RequestsQueryType";
@@ -104,7 +105,10 @@ export type TauriCommandsType = {
     args: { request: NotificationTestRequestType };
     result: NotificationTestType;
   };
-  [TauriCommand.TEST_PROXY]: { args: { url: string }; result: ProxyTestResponseType };
+  [TauriCommand.TEST_PROXY]: {
+    args: { url: string; target: ProxyTestTarget };
+    result: ProxyTestResponseType;
+  };
   [TauriCommand.HISTORY]: { args: { query: HistoryQueryType }; result: HistoryResponseType };
   [TauriCommand.HISTORY_EXPORT]: {
     args: { query: HistoryExportQueryType };

@@ -39,6 +39,7 @@ import type { MinerEventType } from "../bindings/MinerEventType";
 import type { NotificationTestRequestType } from "../bindings/NotificationTestRequestType";
 import type { NotificationTestType } from "../bindings/NotificationTestType";
 import type { ProxyTestRequestType } from "../bindings/ProxyTestRequestType";
+import { ProxyTestTarget } from "../bindings/ProxyTestTarget";
 import type { RedeemRequestType } from "../bindings/RedeemRequestType";
 import type { RequestsQueryType } from "../bindings/RequestsQueryType";
 import type { RequestsResponseType } from "../bindings/RequestsResponseType";
@@ -257,12 +258,15 @@ export const testNotificationTarget = async (
 ): Promise<NotificationTestType> =>
   transport(TauriCommand.TEST_NOTIFICATION, { data: request }, { request });
 
-export const testProxy = async (url: string): Promise<number> =>
+export const testProxy = async (
+  url: string,
+  target: ProxyTestTarget = ProxyTestTarget.TWITCH,
+): Promise<number> =>
   (
     await transport(
       TauriCommand.TEST_PROXY,
-      { data: { url } satisfies ProxyTestRequestType },
-      { url },
+      { data: { url, target } satisfies ProxyTestRequestType },
+      { url, target },
     )
   ).latency_ms;
 

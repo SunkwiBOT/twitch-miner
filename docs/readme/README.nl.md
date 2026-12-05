@@ -315,7 +315,9 @@ De gegevens staan in de map met gebruikersgegevens:
   eerst, aanwezigheid in de chat (uit te zetten), standaardopties voor nieuwe streamers,
   meldingen via Discord, Telegram en webhook met afbeeldingen en een knop “Testen” voor
   elk (op de server kies je hun taal onder **Instellingen › Meldingen**), een globale
-  proxy of een proxy per account.
+  proxy of een proxy per account, en een proxy alleen voor dropsalerts.com (de catalogus
+  van campagnes en badges) als die site bij jou geblokkeerd is, zonder het Twitch-verkeer
+  van je accounts te veranderen.
 - 29 talen, donker en licht thema, bureaubladmeldingen, een pictogram in het systeemvak,
   starten met het systeem.
 

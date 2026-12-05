@@ -309,7 +309,9 @@ Datele se află în dosarul de date al utilizatorului:
   vizionare și pentru canalele cu abonament, prezență în chat (se poate dezactiva), opțiuni
   implicite pentru streamerii noi, notificări Discord, Telegram și webhook cu imagini și
   un buton „Testează” pentru fiecare (pe
-  server, limba lor se alege în **Setări › Notificări**), proxy global sau per cont.
+  server, limba lor se alege în **Setări › Notificări**), proxy global sau per cont,
+  plus un proxy doar pentru dropsalerts.com (catalogul de campanii și insigne) când site-ul
+  e blocat la tine, fără să schimbe traficul Twitch al conturilor.
 - 29 de limbi, teme întunecată și luminoasă, notificări desktop, pictogramă în bara de
   sistem, pornire odată cu sistemul.
 

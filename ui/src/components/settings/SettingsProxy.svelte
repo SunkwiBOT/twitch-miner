@@ -1,6 +1,7 @@
 <script lang="ts">
   import { testProxy } from "../../lib/api/client";
   import type { GlobalSettingsType } from "../../lib/bindings/GlobalSettingsType";
+  import { ProxyTestTarget } from "../../lib/bindings/ProxyTestTarget";
   import { describeError } from "../../lib/errors/errors.utils";
   import { t } from "../../lib/i18n/i18n.svelte";
   import { ToastKind } from "../../lib/state/state.constants";
@@ -22,26 +23,29 @@
 
   let { draft = $bindable() }: SettingsProxyPropsType = $props();
 
-  let testingProxy = $state(false);
+  let testing = $state<ProxyTestTarget | undefined>();
 
-  const checkProxy = async (): Promise<void> => {
-    testingProxy = true;
+  const REACHED: Record<ProxyTestTarget, (ms: string) => string> = {
+    [ProxyTestTarget.TWITCH]: (ms) => t.settings_proxy_ok({ ms }),
+    [ProxyTestTarget.DROPS_ALERTS]: (ms) => t.settings_dropsalerts_proxy_ok({ ms }),
+  };
+
+  const checkProxy = async (target: ProxyTestTarget, proxy: string): Promise<void> => {
+    testing = target;
 
     try {
       toast(ToastKind.SUCCESS, t.settings_proxy_ok_title(), {
-        description: t.settings_proxy_ok({
-          ms: strong(await testProxy(draft.default_proxy.trim())),
-        }),
+        description: REACHED[target](strong(await testProxy(proxy.trim(), target))),
       });
     } catch (e: any) {
       toast(ToastKind.ERROR, t.action_failed(), { description: describeError(e) });
     } finally {
-      testingProxy = false;
+      testing = undefined;
     }
   };
 </script>
 
-{#snippet input()}
+{#snippet defaultInput()}
   <SecretInput
     id="default-proxy"
     class="font-mono"
@@ -51,23 +55,55 @@
   />
 {/snippet}
 
-{#snippet test()}
+{#snippet defaultTest()}
   <ActionButton
     icon={IconName.GLOBE}
     label={t.settings_proxy_test()}
-    ariaLabel={`${t.settings_proxy_test()} ${t.settings_proxy()}`}
+    ariaLabel={`${t.settings_proxy_test()} ${t.settings_default_proxy()}`}
     busyLabel={t.common_testing()}
-    busy={testingProxy}
-    disabled={!draft.default_proxy.trim()}
+    busy={testing === ProxyTestTarget.TWITCH}
+    disabled={!draft.default_proxy.trim() || testing !== undefined}
     variant={ButtonVariant.DEFAULT}
     size={ButtonSize.MD}
     type={ButtonType.BUTTON}
-    onclick={checkProxy}
+    onclick={() => checkProxy(ProxyTestTarget.TWITCH, draft.default_proxy)}
+  />
+{/snippet}
+
+{#snippet dropsAlertsInput()}
+  <SecretInput
+    id="dropsalerts-proxy"
+    class="font-mono"
+    autocomplete="off"
+    bind:value={draft.dropsalerts_proxy}
+    placeholder={PROXY_EXAMPLE}
+  />
+{/snippet}
+
+{#snippet dropsAlertsTest()}
+  <ActionButton
+    icon={IconName.GLOBE}
+    label={t.settings_proxy_test()}
+    ariaLabel={`${t.settings_proxy_test()} ${t.settings_dropsalerts_proxy()}`}
+    busyLabel={t.common_testing()}
+    busy={testing === ProxyTestTarget.DROPS_ALERTS}
+    disabled={!draft.dropsalerts_proxy.trim() || testing !== undefined}
+    variant={ButtonVariant.DEFAULT}
+    size={ButtonSize.MD}
+    type={ButtonType.BUTTON}
+    onclick={() => checkProxy(ProxyTestTarget.DROPS_ALERTS, draft.dropsalerts_proxy)}
   />
 {/snippet}
 
 <Panel title={t.settings_proxy()}>
   <FormField id="default-proxy" label={t.settings_default_proxy()} hint={proxyHint()}>
-    <FieldActions field={input} actions={test} />
+    <FieldActions field={defaultInput} actions={defaultTest} />
+  </FormField>
+  <FormField
+    id="dropsalerts-proxy"
+    label={t.settings_dropsalerts_proxy()}
+    hint={`${t.settings_dropsalerts_proxy_hint()} ${proxyHint()}`}
+  >
+    <FieldActions field={dropsAlertsInput} actions={dropsAlertsTest} />
   </FormField>
 </Panel>

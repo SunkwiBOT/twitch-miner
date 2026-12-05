@@ -317,7 +317,9 @@ Les données sont dans le dossier de données de l'utilisateur :
   aux chaînes abonnées, présence dans le chat (désactivable), options par défaut des
   nouveaux streamers, notifications Discord, Telegram et webhook avec images et un bouton
   « Tester » pour chacune (sur le serveur, leur langue se choisit dans
-  **Paramètres › Notifications**), proxy global ou par compte.
+  **Paramètres › Notifications**), proxy global ou par compte,
+  et un proxy pour dropsalerts.com seul (le catalogue des campagnes et des badges) quand
+  ce site est bloqué chez vous, sans toucher au trafic Twitch de vos comptes.
 - 29 langues, thèmes sombre et clair, notifications de bureau, icône dans la zone de
   notification, lancement au démarrage du système.
 

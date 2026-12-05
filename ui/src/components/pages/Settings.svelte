@@ -81,6 +81,7 @@
         ),
       );
       const proxy = draft.default_proxy.trim();
+      const dropsAlertsProxy = draft.dropsalerts_proxy.trim();
       const resolvedZone = draft.time_zone === AUTO_TIME_ZONE ? deviceTimeZone() : draft.time_zone;
       const quietWindow = { ...draft.quiet_window, time_zone: resolvedZone };
 
@@ -89,10 +90,12 @@
           ...current(),
           ...changes,
           default_proxy: proxy,
+          dropsalerts_proxy: dropsAlertsProxy,
           quiet_window: quietWindow,
         })
       ) {
         draft.default_proxy = proxy;
+        draft.dropsalerts_proxy = dropsAlertsProxy;
         draft.quiet_window.time_zone = resolvedZone;
         base = $state.snapshot(draft);
       }

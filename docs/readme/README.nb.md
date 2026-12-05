@@ -313,7 +313,8 @@ Dataene ligger i brukerens datamappe:
   tilstedeværelse i chatten (kan slås av), standardalternativer for nye streamere, varsler
   via Discord, Telegram og webhook med bilder og en «Test»-knapp for hver (på serveren
   velges språket deres under **Innstillinger › Varsler**), en global proxy eller én per
-  konto.
+  konto, og en proxy bare for dropsalerts.com (kampanje- og merkekatalogen) når siden er
+  blokkert der du er, uten å endre kontoenes Twitch-trafikk.
 - 29 språk, mørkt og lyst tema, skrivebordsvarsler, et ikon i systemstatusfeltet, start
   med systemet.
 

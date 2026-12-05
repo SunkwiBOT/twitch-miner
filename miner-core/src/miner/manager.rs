@@ -20,8 +20,8 @@ use crate::api::{
     HistoryStatsQuery, HistoryStatsResponse, ImportTokenOutcome, ImportTokensFlowStatus,
     ImportTokensFlowView, InstallKind, LoginFlowStatus, LoginFlowView, LogsQuery,
     LogsReportResponse, LogsResponse, NotificationTarget, NotificationTest,
-    NotificationTestRequest, PointsByDay, ProxyTestResponse, RedeemRequest, RefreshCount,
-    RequestsQuery, RequestsResponse, Snapshot, StreamerMinutes, StreamerPoints,
+    NotificationTestRequest, PointsByDay, ProxyTestResponse, ProxyTestTarget, RedeemRequest,
+    RefreshCount, RequestsQuery, RequestsResponse, Snapshot, StreamerMinutes, StreamerPoints,
     StreamerPredictions, TokenCheck, BINARY_ASSET_PREFIX, CHANNELS_LOOKUP_MAX, FOLLOWS_MAX,
     HISTORY_EXPORT_MAX, HISTORY_LIMIT_DEFAULT, HISTORY_LIMIT_MAX, HISTORY_STATS_MAX_SPAN_DAYS,
     HISTORY_STATS_TOP_MAX, LOGS_LIMIT_DEFAULT, LOGS_LIMIT_MAX, REQUESTS_LIMIT_DEFAULT,
@@ -33,7 +33,7 @@ use crate::config::{AccountSettings, AccountSettingsPatch, GlobalSettings};
 use crate::domain::{Campaign, Channel};
 use crate::error::{Error, ErrorCode, Result};
 use crate::events::{EventContext, EventKind, MinerEvent, PauseReason};
-use crate::feed::{Feed, FeedAnswer};
+use crate::feed::{Feed, FeedAnswer, FeedClient};
 use crate::logs::LogFilter;
 use crate::notifications::Notifier;
 use crate::requests::{RequestCursor, RequestFilter, RequestLog, REPORT_MAX};
@@ -377,6 +377,11 @@ impl Manager {
         );
         let requests = RequestLog::new(Some(store.clone()));
         let http = shared_http(&device_id, &settings.default_proxy, &requests)?;
+        let catalog_client = CatalogClient::new(requests.clone(), install_kind, &install_id)?;
+        let badges_client = BadgeCatalogClient::new(requests.clone(), install_kind, &install_id)?;
+
+        use_dropsalerts_proxy(&catalog_client, &settings.dropsalerts_proxy);
+        use_dropsalerts_proxy(&badges_client, &settings.dropsalerts_proxy);
 
         Ok(Arc::new(Self {
             notifier: Notifier::new(
@@ -390,16 +395,8 @@ impl Manager {
             http: std::sync::RwLock::new(Arc::new(http)),
             device_id,
             install_id: install_id.clone(),
-            catalog: Feed::new(
-                catalog,
-                CatalogClient::new(requests.clone(), install_kind, &install_id)?,
-                changed.clone(),
-            ),
-            badges: Feed::new(
-                badges,
-                BadgeCatalogClient::new(requests.clone(), install_kind, &install_id)?,
-                changed.clone(),
-            ),
+            catalog: Feed::new(catalog, catalog_client, changed.clone()),
+            badges: Feed::new(badges, badges_client, changed.clone()),
             install_kind,
             settings: RwLock::new(settings),
             accounts: Mutex::new(HashMap::new()),
@@ -2140,14 +2137,28 @@ impl Manager {
         let mut settings = settings;
 
         settings.default_proxy = crate::twitch::trim_and_validate_proxy(&settings.default_proxy)?;
+        settings.dropsalerts_proxy =
+            crate::twitch::trim_and_validate_proxy(&settings.dropsalerts_proxy)?;
 
-        let proxy_changed = self.settings.read().await.default_proxy != settings.default_proxy;
-        let http = if proxy_changed {
+        let current = self.settings.read().await.clone();
+        let http = if current.default_proxy != settings.default_proxy {
             Some(shared_http(
                 &self.device_id,
                 &settings.default_proxy,
                 &self.requests,
             )?)
+        } else {
+            None
+        };
+        let dropsalerts_clients = if current.dropsalerts_proxy != settings.dropsalerts_proxy {
+            Some((
+                self.catalog
+                    .client
+                    .proxied_client(&settings.dropsalerts_proxy)?,
+                self.badges
+                    .client
+                    .proxied_client(&settings.dropsalerts_proxy)?,
+            ))
         } else {
             None
         };
@@ -2158,6 +2169,11 @@ impl Manager {
             settings.notification_language(),
         );
         *self.settings.write().await = settings;
+
+        if let Some((catalog_client, badges_client)) = dropsalerts_clients {
+            self.catalog.client.use_client(catalog_client);
+            self.badges.client.use_client(badges_client);
+        }
 
         if let Some(http) = http {
             *write_locked(&self.http) = Arc::new(http);
@@ -2598,10 +2614,21 @@ impl Manager {
         Ok(access)
     }
 
-    pub async fn test_proxy(&self, url: &str) -> Result<ProxyTestResponse> {
+    pub async fn test_proxy(
+        &self,
+        url: &str,
+        target: ProxyTestTarget,
+    ) -> Result<ProxyTestResponse> {
         check_test_rate_limit(&self.proxy_test_at)?;
 
-        let latency = crate::twitch::test_proxy(url, self.requests.clone()).await?;
+        let latency = match target {
+            ProxyTestTarget::Twitch => {
+                crate::twitch::test_proxy(url, self.requests.clone()).await?
+            }
+            ProxyTestTarget::DropsAlerts => {
+                crate::drops_api::test_proxy(url, self.requests.clone()).await?
+            }
+        };
 
         Ok(ProxyTestResponse {
             latency_ms: u64::try_from(latency.as_millis()).unwrap_or(u64::MAX),
@@ -2992,6 +3019,14 @@ fn shared_http(device_id: &str, proxy: &str, requests: &RequestLog) -> Result<Tw
         tracing::warn!(%error, "default proxy rejected, continuing without it");
         TwitchHttp::new(device_id.to_owned(), None, requests.clone())
     })
+}
+
+// ! Same tolerance at start for dropsalerts.com: a refused proxy leaves the
+// catalogue and badges direct rather than failing the start.
+fn use_dropsalerts_proxy<T: FeedAnswer>(client: &FeedClient<T>, proxy: &str) {
+    if let Err(error) = client.set_proxy(proxy.trim()) {
+        tracing::warn!(%error, "dropsalerts proxy rejected, continuing without it");
+    }
 }
 
 // ! A refused proxy is reported as invalid, not swallowed into a different

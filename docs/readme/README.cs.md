@@ -300,7 +300,9 @@ Data jsou uložena ve složce s uživatelskými daty:
   (strategie, kdy vsadit, podmínky), přednost sériím sledování a předplaceným kanálům,
   přítomnost v chatu (lze vypnout), výchozí možnosti pro nové streamery, oznámení přes
   Discord, Telegram a webhook s obrázky a tlačítkem „Otestovat“ pro každý z nich (na serveru
-  se jejich jazyk volí v **Nastavení › Oznámení**), globální proxy nebo proxy pro každý účet.
+  se jejich jazyk volí v **Nastavení › Oznámení**), globální proxy nebo proxy pro každý účet,
+  a proxy jen pro dropsalerts.com (katalog kampaní a odznaků), když je u vás tento web
+  blokovaný; provoz účtů na Twitchi tím zůstává beze změny.
 - 29 jazyků, tmavý a světlý motiv, oznámení na ploše, ikona v liště, spouštění se systémem.
 
   <img src="../media/cs/basics.avif" alt="Jazyky, světlý a tmavý motiv, oznámení na ploše a ikona v liště">

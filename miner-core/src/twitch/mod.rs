@@ -51,7 +51,7 @@ pub const POINTS_READS_AT_ONCE: usize = 4;
 pub const DIRECTORY_READS_AT_ONCE: usize = 4;
 const GQL_ATTEMPTS: u32 = 3;
 const GQL_BACKOFF: Duration = Duration::from_millis(400);
-const PROXY_TEST_TIMEOUT: Duration = Duration::from_secs(15);
+pub(crate) const PROXY_TEST_TIMEOUT: Duration = Duration::from_secs(15);
 
 pub struct TwitchHttp {
     pub client: reqwest::Client,

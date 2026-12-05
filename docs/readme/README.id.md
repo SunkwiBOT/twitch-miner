@@ -225,7 +225,7 @@ Data disimpan di folder data pengguna:
 
 ### Selain itu
 
-- Seperti penambang lain: peti bonus, raid, momen, target komunitas, prediksi (strategi, kapan bertaruh, syarat), streak tonton dan channel langganan lebih dulu, kehadiran di chat (bisa dimatikan), opsi default untuk streamer baru, notifikasi Discord, Telegram, dan webhook dengan gambar dan tombol “Uji” untuk masing-masing (di server, bahasanya dipilih di **Pengaturan › Notifikasi**), proxy global atau per akun.
+- Seperti penambang lain: peti bonus, raid, momen, target komunitas, prediksi (strategi, kapan bertaruh, syarat), streak tonton dan channel langganan lebih dulu, kehadiran di chat (bisa dimatikan), opsi default untuk streamer baru, notifikasi Discord, Telegram, dan webhook dengan gambar dan tombol “Uji” untuk masing-masing (di server, bahasanya dipilih di **Pengaturan › Notifikasi**), proxy global atau per akun, serta proxy khusus dropsalerts.com (katalog kampanye dan lencana) saat situs itu diblokir di tempat Anda, tanpa mengubah lalu lintas Twitch akun Anda.
 - 29 bahasa, tema gelap dan terang, notifikasi desktop, ikon tray, jalan saat sistem dimulai.
 
   <img src="../media/id/basics.avif" alt="Bahasa, tema terang dan gelap, notifikasi desktop, dan ikon tray">

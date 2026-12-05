@@ -315,7 +315,9 @@ Los datos se guardan en la carpeta de datos del usuario:
   y canales suscritos primero, presencia en el chat (desactivable), opciones por defecto
   para nuevos streamers, notificaciones de Discord, Telegram y webhook con imágenes y un
   botón «Probar» para cada una (en el servidor, su idioma se elige en **Ajustes ›
-  Notificaciones**), proxy global o por cuenta.
+  Notificaciones**), proxy global o por cuenta, y un
+  proxy solo para dropsalerts.com (el catálogo de campañas e insignias) cuando ese sitio
+  está bloqueado donde estás, sin cambiar el tráfico de Twitch de tus cuentas.
 - 29 idiomas, temas oscuro y claro, notificaciones de escritorio, icono en la bandeja,
   inicio con el sistema.
 

@@ -12,7 +12,7 @@ use crate::error::{Error, ErrorCode, Result};
 use crate::http::read_bounded;
 use crate::requests::{address_target, RequestKind, RequestLog};
 use crate::store::Store;
-use crate::util::locked;
+use crate::util::{locked, read_locked, write_locked};
 
 // ! Badges' anonymous request: one every 10 minutes, or 5 for a manual one. The
 // catalogue keeps its own interval in `catalog.rs`.
@@ -45,7 +45,10 @@ pub trait FeedAnswer: Default + Serialize + DeserializeOwned + Send + Sync + 'st
 }
 
 pub struct FeedClient<T> {
-    client: reqwest::Client,
+    // ! Replaced whole when the dropsalerts.com proxy setting changes; the
+    // tag below survives it, so the next read can still be a free 304.
+    client: std::sync::RwLock<reqwest::Client>,
+    agent: String,
     url: String,
     requests: RequestLog,
     headers: Vec<(&'static str, String)>,
@@ -71,16 +74,9 @@ impl<T: FeedAnswer> FeedClient<T> {
         agent: &str,
         headers: &[(&'static str, String)],
     ) -> Result<Self> {
-        let client = reqwest::Client::builder()
-            .user_agent(agent)
-            .timeout(Duration::from_secs(30))
-            .redirect(reqwest::redirect::Policy::none())
-            .gzip(true)
-            .build()
-            .map_err(|e| Error::Network(e.to_string()))?;
-
         Ok(Self {
-            client,
+            client: std::sync::RwLock::new(http_client(agent, "")?),
+            agent: agent.to_owned(),
             url: url.to_owned(),
             requests,
             headers: headers.to_vec(),
@@ -89,14 +85,28 @@ impl<T: FeedAnswer> FeedClient<T> {
         })
     }
 
+    // ! An empty proxy means direct. Built apart from `use_client` so a
+    // caller can refuse a proxy before committing anything else.
+    pub(crate) fn proxied_client(&self, proxy: &str) -> Result<reqwest::Client> {
+        http_client(&self.agent, proxy)
+    }
+
+    pub(crate) fn use_client(&self, client: reqwest::Client) {
+        *write_locked(&self.client) = client;
+    }
+
+    pub(crate) fn set_proxy(&self, proxy: &str) -> Result<()> {
+        self.use_client(self.proxied_client(proxy)?);
+
+        Ok(())
+    }
+
     pub async fn fetch(&self) -> Fetch<T> {
         let mut retry_after = Duration::ZERO;
         let result = async {
             let tag = locked(&self.tag).clone();
-            let mut request = self
-                .client
-                .get(&self.url)
-                .header("Accept", "application/json");
+            let client = read_locked(&self.client).clone();
+            let mut request = client.get(&self.url).header("Accept", "application/json");
 
             for (name, value) in &self.headers {
                 request = request.header(*name, value);
@@ -163,6 +173,21 @@ impl<T: FeedAnswer> FeedClient<T> {
         *locked(&self.tag) = None;
     }
 }
+
+fn http_client(agent: &str, proxy: &str) -> Result<reqwest::Client> {
+    let mut builder = reqwest::Client::builder()
+        .user_agent(agent)
+        .timeout(Duration::from_secs(30))
+        .redirect(reqwest::redirect::Policy::none())
+        .gzip(true);
+
+    if !proxy.is_empty() {
+        builder = builder.proxy(crate::twitch::parse_proxy(proxy)?);
+    }
+
+    builder.build().map_err(|e| Error::Network(e.to_string()))
+}
+
 pub struct Refresh {
     pub result: Result<(usize, bool)>,
     pub retry_after: Duration,

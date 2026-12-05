@@ -324,7 +324,9 @@ Die Daten liegen im Benutzerdatenordner:
   zuerst, Chat-Präsenz (abschaltbar), Standardoptionen für neue Streamer, Benachrichtigungen
   über Discord, Telegram und Webhook mit Bildern und einem „Testen“-Button für jede davon
   (auf dem Server wird ihre Sprache unter **Einstellungen › Benachrichtigungen** gewählt),
-  ein globaler Proxy oder einer pro Konto.
+  ein globaler Proxy oder einer pro Konto, dazu ein Proxy nur für dropsalerts.com (den
+  Kampagnen- und Abzeichenkatalog), wenn die Seite bei Ihnen gesperrt ist; der
+  Twitch-Verkehr Ihrer Konten bleibt dabei unverändert.
 - 29 Sprachen, dunkles und helles Design, Desktop-Benachrichtigungen, Symbol im
   Infobereich, Start mit dem System.
 

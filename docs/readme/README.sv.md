@@ -309,7 +309,9 @@ Data lagras i användarens datamapp:
   närvaro i chatten (kan stängas av), standardalternativ för nya streamers, aviseringar via
   Discord, Telegram och webhook med bilder och en ”Testa”-knapp för var och en (på
   servern väljs deras språk under
-  **Inställningar › Aviseringar**), en global proxy eller en per konto.
+  **Inställningar › Aviseringar**), en global proxy eller en per konto,
+  och en proxy bara för dropsalerts.com (katalogen över kampanjer och märken) när sidan är
+  blockerad där du är, utan att ändra kontonas Twitch-trafik.
 - 29 språk, mörkt och ljust tema, skrivbordsaviseringar, en ikon i systemfältet, start med
   systemet.
 

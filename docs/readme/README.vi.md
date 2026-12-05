@@ -210,7 +210,7 @@ Dữ liệu nằm trong thư mục dữ liệu người dùng:
 
 ### Và còn nữa
 
-- Như các trình đào khác: rương thưởng, raid, khoảnh khắc, mục tiêu cộng đồng, dự đoán (chiến lược, thời điểm cược, điều kiện), ưu tiên chuỗi xem và kênh đã đăng ký, hiện diện trong chat (có thể tắt), tùy chọn mặc định cho streamer mới, thông báo Discord, Telegram và webhook kèm hình ảnh và một nút “Kiểm tra” cho mỗi kênh (trên máy chủ, ngôn ngữ thông báo được chọn trong **Cài đặt › Thông báo**), proxy chung hoặc theo từng tài khoản.
+- Như các trình đào khác: rương thưởng, raid, khoảnh khắc, mục tiêu cộng đồng, dự đoán (chiến lược, thời điểm cược, điều kiện), ưu tiên chuỗi xem và kênh đã đăng ký, hiện diện trong chat (có thể tắt), tùy chọn mặc định cho streamer mới, thông báo Discord, Telegram và webhook kèm hình ảnh và một nút “Kiểm tra” cho mỗi kênh (trên máy chủ, ngôn ngữ thông báo được chọn trong **Cài đặt › Thông báo**), proxy chung hoặc theo từng tài khoản, và một proxy chỉ dành cho dropsalerts.com (danh mục chiến dịch và huy hiệu) khi trang này bị chặn ở nơi bạn ở, không thay đổi lưu lượng Twitch của các tài khoản.
 - 29 ngôn ngữ, giao diện tối và sáng, thông báo trên máy tính, biểu tượng trong khay hệ thống, khởi động cùng hệ thống.
 
   <img src="../media/vi/basics.avif" alt="Ngôn ngữ, giao diện sáng và tối, một thông báo trên máy tính và biểu tượng trong khay hệ thống">

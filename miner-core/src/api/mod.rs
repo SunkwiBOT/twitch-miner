@@ -10,7 +10,7 @@ pub use queries::{
     ChannelBannersRequest, ChannelQuery, ChannelsLookupRequest, CheckPastedTokenRequest,
     DashboardLoginRequest, FollowsQuery, HistoryCurveQuery, HistoryExportQuery, HistoryQuery,
     HistoryStatsQuery, ImportTokensRequest, LogsQuery, NotificationTestRequest, ProxyTestRequest,
-    RedeemRequest, RequestsQuery, SearchQuery, SpamChannelQuery,
+    ProxyTestTarget, RedeemRequest, RequestsQuery, SearchQuery, SpamChannelQuery,
 };
 pub use responses::{
     AppInfo, AppInfoResponse, AuthResponse, AuthStatus, AutostartResponse, BadgesResponse,

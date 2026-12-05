@@ -310,7 +310,8 @@ Os dados ficam na pasta de dados do usuário:
   presença no chat (pode ser desativada), opções padrão para novos streamers, notificações
   por Discord, Telegram e webhook com imagens e um botão “Testar” para cada uma (no
   servidor, o idioma é escolhido em **Configurações › Notificações**), proxy global ou
-  por conta.
+  por conta, e um proxy só para o dropsalerts.com (o catálogo de campanhas e insígnias)
+  quando esse site está bloqueado onde você está, sem mudar o tráfego Twitch das contas.
 - 29 idiomas, temas escuro e claro, notificações da área de trabalho, ícone na bandeja,
   inicialização com o sistema.
 
