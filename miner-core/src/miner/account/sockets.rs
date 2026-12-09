@@ -363,10 +363,13 @@ impl<T: TwitchApi> AccountMiner<T> {
         required_minutes: u32,
     ) -> bool {
         let mut matched: Option<(String, String, String, u32, u32)> = None;
+        let mut gained = false;
 
         for campaign in self.campaigns.values_mut() {
             if let Some(drop) = campaign.drops.iter_mut().find(|d| d.id == drop_id) {
                 let before = (drop.current_minutes, drop.required_minutes);
+
+                gained = current_minutes > before.0;
 
                 drop.current_minutes = if drop.repeat.is_some() {
                     current_minutes
@@ -394,6 +397,15 @@ impl<T: TwitchApi> AccountMiner<T> {
         let Some((campaign_id, campaign_name, drop_name, current, required)) = matched else {
             return false;
         };
+
+        if gained
+            && self.slots.iter().any(|slot| {
+                matches!(&slot.purpose, SlotPurpose::Drop { campaign_id: id, .. } if *id == campaign_id)
+            })
+        {
+            self.drop_credit_at = Utc::now();
+        }
+
         let event = self
             .emit(
                 EventKind::DropProgress,

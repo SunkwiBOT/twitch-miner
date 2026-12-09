@@ -11,7 +11,8 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let ignored_drops = &self.settings.drops.exclude_drop_ids;
 
-        // ! See `Campaign::claims_delivered`: told once, not every tick.
+        // ! See `Campaign::claims_delivered`: told once per drop, not every tick,
+        // as a warning the user acts on.
         let unlinked: Vec<(String, String, String)> = self
             .campaigns
             .values()
@@ -45,14 +46,14 @@ impl<T: TwitchApi> AccountMiner<T> {
             .collect();
 
         for (campaign_id, drop_id, drop_name) in unlinked {
-            if !self.claims.tell_unlinked(&drop_id) {
+            if !self.claims.tell_unlinked(&drop_id) || self.told_unlinked_before(&drop_id) {
                 continue;
             }
 
             let event = self
                 .emit(
-                    EventKind::Info,
-                    format!("{drop_name} is done: link the publisher account to claim it"),
+                    EventKind::DropUnlinked,
+                    format!("{drop_name} is done: link the game account to claim it"),
                 )
                 .context(EventContext {
                     drop_name: Some(drop_name),
@@ -149,6 +150,17 @@ impl<T: TwitchApi> AccountMiner<T> {
                 Err(error) => self.handle_error(error).await,
             }
         }
+    }
+
+    fn told_unlinked_before(&self, drop_id: &str) -> bool {
+        self.context
+            .store
+            .told_unlinked(&self.id, drop_id)
+            .unwrap_or_else(|error| {
+                tracing::warn!(account = %self.login, %error, "the journal could not be read");
+
+                false
+            })
     }
 
     // ! "Already claimed" on a repeated Drops reward names a period Twitch counted already: its next inventory says which.

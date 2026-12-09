@@ -191,6 +191,19 @@ impl Store {
         )
     }
 
+    // ! A drop waiting for its game account link is told once: the journal
+    // keeps that across restarts, for as long as it keeps the line.
+    pub fn told_unlinked(&self, account_id: &str, drop_id: &str) -> Result<bool> {
+        let connection = self.lock();
+
+        Ok(connection.query_row(
+            "SELECT EXISTS(SELECT 1 FROM history WHERE account_id = ?1 AND kind = ?2
+             AND json_extract(context, '$.drop_id') = ?3)",
+            params![account_id, EventKind::DropUnlinked.as_str(), drop_id],
+            |row| row.get(0),
+        )?)
+    }
+
     fn insert_history(&self, event: &MinerEvent, sql: &str) -> Result<Option<u64>> {
         let stored = event.stored();
         let connection = self.lock();

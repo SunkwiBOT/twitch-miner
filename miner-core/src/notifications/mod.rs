@@ -105,7 +105,8 @@ pub fn wanted(events: &NotificationEvents, kind: EventKind) -> bool {
         EventKind::MomentClaimed => events.moment,
         EventKind::ChatMention => events.chat_mention,
         EventKind::SessionExpired => events.session_expired,
-        EventKind::Error => events.errors,
+        // ! A drop that waits for the game account link needs the user, like an error.
+        EventKind::Error | EventKind::DropUnlinked => events.errors,
         EventKind::UpdateAvailable | EventKind::VersionUpdated => events.update_available,
         EventKind::Info
         | EventKind::WatchStarted
@@ -511,7 +512,7 @@ pub(crate) fn color_for(kind: EventKind) -> u32 {
         EventKind::DropClaimed | EventKind::CampaignFinished => 0x9146ff,
         EventKind::BonusClaimed | EventKind::PointsEarned => 0x00f593,
         EventKind::PredictionPlaced | EventKind::ChatMention => 0x2b9bff,
-        EventKind::PredictionResult => 0xffb86b,
+        EventKind::PredictionResult | EventKind::DropUnlinked => 0xffb86b,
         EventKind::Error | EventKind::SessionExpired => 0xeb0400,
         EventKind::StreamOnline => 0x00f593,
         EventKind::StreamOffline => 0x53535f,

@@ -51,6 +51,7 @@
   import AccountProgressList from "./AccountProgressList.svelte";
   import CampaignActions from "./CampaignActions.svelte";
   import LinkBadge from "./LinkBadge.svelte";
+  import LinkNotice from "./LinkNotice.svelte";
   import { LinkFacet } from "../../lib/accounts/campaign-groups.constants";
   import { linkFacet } from "../../lib/accounts/campaign-groups.utils";
   import RewardTiles from "./RewardTiles.svelte";
@@ -283,6 +284,10 @@
               <span class="text-hint text-muted-foreground">{t.live_channels_empty()}</span>
             {/if}
           </div>
+          {#each picked as account (account.id)}
+            {@const own = campaignOf(account, view.id)}
+            {#if own}<LinkNotice {account} campaign={own} />{/if}
+          {/each}
           <div class="flex flex-wrap gap-2">
             {#if onDropsPage(view)}
               <ExternalButton

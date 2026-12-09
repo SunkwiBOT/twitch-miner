@@ -224,6 +224,7 @@ export const checkSession = async (): Promise<boolean> => {
 
 const TOAST_EVENT_KINDS: Partial<Record<EventKind, ToastKind>> = {
   [EventKind.DROP_CLAIMED]: ToastKind.SUCCESS,
+  [EventKind.DROP_UNLINKED]: ToastKind.INFO,
   [EventKind.LOGIN_COMPLETED]: ToastKind.SUCCESS,
   [EventKind.SESSION_EXPIRED]: ToastKind.ERROR,
   [EventKind.CHAT_MENTION]: ToastKind.INFO,

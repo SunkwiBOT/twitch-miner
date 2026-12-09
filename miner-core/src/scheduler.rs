@@ -217,6 +217,22 @@ pub struct Plan {
     pub passed_over: Vec<PassedOver>,
     #[serde(default)]
     pub points_paused: Vec<PausedStreamer>,
+    // ! Why the mined campaign's watch moves to another of its streams.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub switch: Option<ChannelSwitch>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum ChannelSwitch {
+    // ! The watched stream is no longer among the campaign's live channels.
+    Gone,
+    // ! A channel the account is subscribed to, for a reward behind subscriptions.
+    Subscribed,
+    // ! A channel of the streamer list, with "My streamers first" on.
+    Listed,
+    // ! Twitch marks the other stream drops-enabled, not the watched one.
+    DropsEnabled,
 }
 
 // ! Twitch pays the watch streak bonus a few minutes into the watch of a new
@@ -721,6 +737,60 @@ fn takes_drops_session<'a>(
     })
 }
 
+// ! The ranks a stream of the campaign is picked by: a subscribed channel
+// when the reward is behind subscriptions, then one of the streamer list,
+// then one Twitch marks drops-enabled. A quest's live list only holds streams
+// its watch counts on, so that mark says nothing about it.
+struct ChannelFit<'a> {
+    settings: &'a AccountSettings,
+    campaign: &'a Campaign,
+    subscribed: &'a [&'a str],
+    behind_subs: bool,
+}
+
+impl<'a> ChannelFit<'a> {
+    fn new(
+        settings: &'a AccountSettings,
+        campaign: &'a Campaign,
+        subscribed: &'a [&'a str],
+    ) -> Self {
+        // ! A reward behind subscriptions is watched on a channel the account is
+        // subscribed to, as far as the channel points already read tell.
+        let behind_subs = campaign
+            .drops
+            .iter()
+            .any(|d| d.required_subs > 0 && d.subs_counted() && !d.complete());
+
+        Self {
+            settings,
+            campaign,
+            subscribed,
+            behind_subs,
+        }
+    }
+
+    fn eligible(&self, channel: &Channel) -> bool {
+        channel.live && streams_for(self.campaign, channel)
+    }
+
+    fn rank(&self, channel: &Channel) -> (bool, bool, bool) {
+        let preferred = self.settings.drops.streamers_first
+            && credits_drops(channel, self.campaign)
+            && self
+                .settings
+                .points
+                .streamers
+                .iter()
+                .any(|s| s.enabled && s.login == channel.login);
+        let subscriber = self.behind_subs && self.subscribed.contains(&channel.login.as_str());
+        let marked = self.campaign.kind == CampaignKind::Quest || channel.drops_enabled;
+
+        (subscriber, preferred, marked)
+    }
+}
+
+// ! The watched stream stays while it is eligible and ranks as high as the
+// best one: a stream of the same rank never takes its place.
 fn pick_channel<'a>(
     settings: &AccountSettings,
     campaign: &Campaign,
@@ -728,37 +798,42 @@ fn pick_channel<'a>(
     watching: Option<&str>,
     subscribed: &[&str],
 ) -> Option<&'a Channel> {
-    let preferred = |channel: &Channel| {
-        settings.drops.streamers_first
-            && credits_drops(channel, campaign)
-            && settings
-                .points
-                .streamers
-                .iter()
-                .any(|s| s.enabled && s.login == channel.login)
-    };
-    // ! A reward behind subscriptions is watched on a channel the account is
-    // subscribed to, as far as the channel points already read tell.
-    let behind_subs = campaign
-        .drops
+    let fit = ChannelFit::new(settings, campaign, subscribed);
+    let eligible: Vec<&Channel> = live.iter().filter(|c| fit.eligible(c)).collect();
+    let best_rank = eligible.iter().map(|c| fit.rank(c)).max()?;
+    let best = eligible
         .iter()
-        .any(|d| d.required_subs > 0 && d.subs_counted() && !d.complete());
-    let subscriber =
-        |channel: &Channel| behind_subs && subscribed.contains(&channel.login.as_str());
-
-    let eligible: Vec<&Channel> = live
-        .iter()
-        .filter(|c| c.live && streams_for(campaign, c))
-        .collect();
-
-    let kind = |c: &Channel| (subscriber(c), preferred(c), c.drops_enabled);
-    let best_kind = eligible.iter().map(|c| kind(c)).max()?;
-    let best = eligible.iter().copied().find(|c| kind(c) == best_kind)?;
+        .copied()
+        .find(|c| fit.rank(c) == best_rank)?;
 
     watching
         .and_then(|id| eligible.iter().copied().find(|c| c.id == id))
-        .filter(|current| kind(current) == kind(best))
+        .filter(|current| fit.rank(current) == best_rank)
         .or(Some(best))
+}
+
+fn channel_switch(
+    settings: &AccountSettings,
+    campaign: &Campaign,
+    live: &[Channel],
+    watched: &str,
+    next: &Channel,
+    subscribed: &[&str],
+) -> ChannelSwitch {
+    let fit = ChannelFit::new(settings, campaign, subscribed);
+    let Some(current) = live.iter().find(|c| c.id == watched && fit.eligible(c)) else {
+        return ChannelSwitch::Gone;
+    };
+    let (subscriber, listed, _) = fit.rank(current);
+    let (next_subscriber, next_listed, _) = fit.rank(next);
+
+    if next_subscriber && !subscriber {
+        ChannelSwitch::Subscribed
+    } else if next_listed && !listed {
+        ChannelSwitch::Listed
+    } else {
+        ChannelSwitch::DropsEnabled
+    }
 }
 
 pub fn rank_streamers<'a>(
@@ -980,6 +1055,18 @@ pub fn plan(
                     mining = true;
                     held = campaign.hold_minutes(now, &settings.drops.exclude_drop_ids);
                     used.push(channel.id.clone());
+
+                    if let Some(watched) = watching(campaign).filter(|id| *id != channel.id) {
+                        plan.switch = Some(channel_switch(
+                            settings,
+                            campaign,
+                            live,
+                            watched,
+                            channel,
+                            &subscribed,
+                        ));
+                    }
+
                     plan.slots.push(Slot {
                         channel: channel.clone(),
                         purpose: SlotPurpose::Drop {

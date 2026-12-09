@@ -15,6 +15,7 @@ export const EVENT_KIND_LABELS: Record<EventKind, () => string> = {
   [EventKind.CAMPAIGN_FINISHED]: () => t.event_kind_campaign_finished(),
   [EventKind.CAMPAIGN_SET_ASIDE]: () => t.event_kind_campaign_set_aside(),
   [EventKind.CAMPAIGN_RETRIED]: () => t.event_kind_campaign_retried(),
+  [EventKind.DROP_UNLINKED]: () => t.event_kind_drop_unlinked(),
   [EventKind.POINTS_EARNED]: () => t.event_kind_points_earned(),
   [EventKind.POINTS_SPENT]: () => t.event_kind_points_spent(),
   [EventKind.REWARD_REDEEMED]: () => t.event_kind_reward_redeemed(),

@@ -258,18 +258,30 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let mut kept: Option<(String, Channel)> = None;
 
-        if let Some((campaign_id, now)) = missing_now.as_ref() {
-            if let Some(campaign) = self.campaigns.get(campaign_id).cloned() {
-                let result = self.still_watched(&campaign, watched.as_ref(), now.as_ref());
+        self.watch_lost = None;
 
-                if result.is_none() && now.is_some() {
-                    if let Some((_, channel)) = watched.as_ref() {
+        if let (Some((campaign_id, now)), Some((_, before))) =
+            (missing_now.as_ref(), watched.as_ref())
+        {
+            if let Some(campaign) = self.campaigns.get(campaign_id).cloned() {
+                match self.still_watched(&campaign, before, now.as_ref()) {
+                    Ok(channel) => kept = Some((campaign_id.clone(), channel)),
+                    Err(lost) => {
                         self.seen_offline_or_refused
-                            .insert(channel.id.clone(), Utc::now());
+                            .insert(before.id.clone(), Utc::now());
+
+                        if let Some(broadcast_id) = now
+                            .as_ref()
+                            .and_then(|now| now.broadcast_id.clone())
+                            .filter(|_| lost == WatchLost::Refused)
+                        {
+                            self.refused_broadcasts
+                                .insert((campaign_id.clone(), broadcast_id));
+                        }
+
+                        self.watch_lost = Some((before.id.clone(), lost));
                     }
                 }
-
-                kept = result.map(|channel| (campaign_id.clone(), channel));
             }
         }
         let looked_up: HashSet<&str> = chosen.iter().map(|c| c.id.as_str()).collect();
@@ -531,6 +543,16 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
             }
 
+            // ! A broadcast whose refusal was confirmed (`still_watched`: its
+            // « Drops & More » answer leaves the campaign out and no minute
+            // was credited on it) stays out for as long as it lasts, or every
+            // newer catalogue read would offer it again.
+            live.retain(|c| {
+                !self.refused_broadcasts.iter().any(|(id, broadcast)| {
+                    id == &campaign.id && c.broadcast_id.as_ref() == Some(broadcast)
+                })
+            });
+
             if let Some((_, channel)) = kept.filter(|(campaign_id, _)| *campaign_id == campaign.id)
             {
                 live.push(channel.clone());
@@ -632,22 +654,34 @@ impl<T: TwitchApi> AccountMiner<T> {
                     && channel.broadcast_id.as_deref() == Some(offered.broadcast_id.as_str())
             })
         });
+
+        let offered = &self.offered_drops;
+
+        self.refused_broadcasts.retain(|(campaign_id, broadcast)| {
+            offered.values().any(|answer| {
+                &answer.broadcast_id == broadcast && !answer.campaign_ids.contains(campaign_id)
+            })
+        });
     }
 
+    // ! The Drops watch's own stream as one fresh read sees it: only that read
+    // ends the watch, never a list leaving the stream out or naming another.
     pub(super) fn still_watched(
         &self,
         campaign: &Campaign,
-        watched: Option<&(String, Channel)>,
+        before: &Channel,
         now: Option<&Channel>,
-    ) -> Option<Channel> {
-        let (_, before) = watched?;
-
+    ) -> std::result::Result<Channel, WatchLost> {
         let Some(now) = now else {
-            return Some(before.clone());
+            return Ok(before.clone());
         };
 
-        if !now.live || !self.counts(now, campaign) {
-            return None;
+        if !now.live {
+            return Err(WatchLost::Offline);
+        }
+
+        if !self.counts(now, campaign) {
+            return Err(WatchLost::Category);
         }
 
         // ! A channel the campaign names directly already counts, with no
@@ -656,22 +690,37 @@ impl<T: TwitchApi> AccountMiner<T> {
         // generic signal alone would drop a channel still independently
         // known live and eligible.
         if !campaign.allowed_channels.is_empty() {
-            return Some(Channel {
+            return Ok(Channel {
                 drops_enabled: true,
                 ..now.clone()
             });
         }
 
         let drops_enabled = match self.offered(now) {
-            Some(offered) if !offered.campaign_ids.contains(&campaign.id) => return None,
+            Some(offered) if !offered.campaign_ids.contains(&campaign.id) => {
+                if self.refusal_holds(campaign) {
+                    return Err(WatchLost::Refused);
+                }
+
+                before.drops_enabled
+            }
             Some(_) => true,
             None => before.drops_enabled,
         };
 
-        Some(Channel {
+        Ok(Channel {
             drops_enabled,
             ..now.clone()
         })
+    }
+
+    // ! "Drops & More" can leave out a campaign the watched stream is still
+    // credited for: its answer alone never ends a working watch, only once no
+    // minute was credited on it for `CHANNEL_STALL_MINUTES`. A sitewide Twitch
+    // event counts any stream of its categories, whatever that answer says.
+    fn refusal_holds(&self, campaign: &Campaign) -> bool {
+        !(campaign.kind == CampaignKind::Quest && campaign.sitewide)
+            && Utc::now() - self.drop_credit_at >= chrono::Duration::minutes(CHANNEL_STALL_MINUTES)
     }
 
     pub(super) fn drops_watch(&self) -> Option<(String, Channel)> {

@@ -85,6 +85,9 @@ const OWN_SPEND_WAIT: Duration = Duration::from_secs(2 * 60);
 // ! Real minutes sent for a campaign's Drop slot without Twitch moving its
 // own progress counter, before the campaign is set aside for the account.
 const PROGRESS_STALL_MINUTES: u32 = 30;
+// ! Real minutes the Drops watch may go without a credited minute before a
+// "Drops & More" answer leaving its campaign out is trusted.
+const CHANNEL_STALL_MINUTES: i64 = 10;
 // ! How long a set-aside campaign waits before Twitch is asked to credit it again.
 const SET_ASIDE_RETRY: chrono::Duration = chrono::Duration::hours(6);
 // ! How long a lane Twitch would not equip stays out before it is asked again.
@@ -222,6 +225,26 @@ struct OfferedDrops {
     campaign_ids: Vec<String>,
 }
 
+// ! What a channel refresh confirmed about the Drops watch's own stream.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WatchLost {
+    Offline,
+    Category,
+    Refused,
+}
+
+impl WatchLost {
+    fn describe(self) -> String {
+        match self {
+            Self::Offline => "the stream ended".to_owned(),
+            Self::Category => "the stream left the campaign's category".to_owned(),
+            Self::Refused => format!(
+                "its broadcast no longer offers the campaign and was credited no minute for {CHANNEL_STALL_MINUTES} minutes"
+            ),
+        }
+    }
+}
+
 pub struct AccountContext {
     pub store: Store,
     pub vault: Vault,
@@ -288,6 +311,12 @@ struct AccountMiner<T> {
     // a non-sitewide Quest's live list empties out the same way a confirmed "no" would,
     // so this is worth telling the user, just not on every refresh pass.
     offers_ask_warned_at: HashMap<String, DateTime<Utc>>,
+    // ! When the Drops watch started or Twitch last credited it a minute.
+    drop_credit_at: DateTime<Utc>,
+    // ! The Drops watch's stream and why the last channel refresh confirmed it lost.
+    watch_lost: Option<(String, WatchLost)>,
+    // ! Campaign id and broadcast id of each refusal `still_watched` confirmed.
+    refused_broadcasts: HashSet<(String, String)>,
     // ! The login is known only when this account placed the bet itself
     // (`place_due_bets`); `None` when Twitch's own echo of an external bet
     // (`PredictionMade`) inserts the entry first.
@@ -440,6 +469,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             slots: Vec::new(),
             seen_offline_or_refused: HashMap::new(),
             offers_ask_warned_at: HashMap::new(),
+            drop_credit_at: Utc::now(),
+            watch_lost: None,
+            refused_broadcasts: HashSet::new(),
             predictions_placed: HashMap::new(),
             bets_tried: HashSet::new(),
             claims: ClaimRegistry::default(),

@@ -19,6 +19,8 @@ pub enum EventKind {
     CampaignFinished,
     CampaignSetAside,
     CampaignRetried,
+    // ! A drop watched to the end that Twitch only gives once the game account is linked.
+    DropUnlinked,
     PointsEarned,
     PointsSpent,
     BonusClaimed,
@@ -41,7 +43,7 @@ pub enum EventKind {
 }
 
 impl EventKind {
-    pub const ALL: [EventKind; 28] = [
+    pub const ALL: [EventKind; 29] = [
         Self::Info,
         Self::Error,
         Self::WatchStarted,
@@ -51,6 +53,7 @@ impl EventKind {
         Self::CampaignFinished,
         Self::CampaignSetAside,
         Self::CampaignRetried,
+        Self::DropUnlinked,
         Self::PointsEarned,
         Self::PointsSpent,
         Self::BonusClaimed,
@@ -78,7 +81,8 @@ impl EventKind {
             | Self::DropClaimed
             | Self::CampaignFinished
             | Self::CampaignSetAside
-            | Self::CampaignRetried => Some(MinerKind::Drops),
+            | Self::CampaignRetried
+            | Self::DropUnlinked => Some(MinerKind::Drops),
             Self::PointsEarned
             | Self::PointsSpent
             | Self::BonusClaimed
@@ -148,6 +152,7 @@ impl EventKind {
             Self::CampaignFinished => "CAMPAIGN_FINISHED",
             Self::CampaignSetAside => "CAMPAIGN_SET_ASIDE",
             Self::CampaignRetried => "CAMPAIGN_RETRIED",
+            Self::DropUnlinked => "DROP_UNLINKED",
             Self::PointsEarned => "POINTS_EARNED",
             Self::PointsSpent => "POINTS_SPENT",
             Self::BonusClaimed => "BONUS_CLAIMED",

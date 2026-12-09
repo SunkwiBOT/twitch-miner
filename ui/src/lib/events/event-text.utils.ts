@@ -138,6 +138,8 @@ export const eventText = (
           : fallback;
       case EventKind.CAMPAIGN_RETRIED:
         return campaign ? t.ev_campaign_retried({ campaign }) : fallback;
+      case EventKind.DROP_UNLINKED:
+        return drop && campaign ? t.ev_drop_unlinked({ drop, campaign }) : fallback;
       case EventKind.DROP_PROGRESS:
         if (context.current === undefined || context.required === undefined) {
           return fallback;

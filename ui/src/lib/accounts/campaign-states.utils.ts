@@ -17,6 +17,7 @@ import {
   SUB_REQUIRED_VIEW,
 } from "../badge-views.constants";
 import { minesCampaign } from "../catalogue/campaign-progress.utils";
+import { needsLink } from "../catalogue/campaign.utils";
 import { shortDuration } from "../format.utils";
 import { t } from "../i18n/i18n.svelte";
 import { IconName } from "../icons.constants";
@@ -32,6 +33,7 @@ import {
   queueBlockLabel,
 } from "./accounts.utils";
 import {
+  excludedDropIds,
   facetKey,
   QUEUE_BLOCK_STATES,
   type AccountCampaignType,
@@ -357,3 +359,22 @@ export const filterOptions = (
     group: FACET_LABELS[option.facet](),
     ...facetLabel(option),
   }));
+
+// ! The core keeps mining a campaign whose game account is not linked, but Twitch only gives its
+// drops once it is (`Campaign::claims_delivered`): told until the user links it.
+export const linkNotice = (account: AccountSnapshotType, campaign: CampaignType): string | null => {
+  if (campaign.linked !== false || !needsLink(campaign)) {
+    return null;
+  }
+
+  const excluded = excludedDropIds(account);
+  const waiting = campaign.drops.find(
+    (drop) => !excluded.has(drop.id) && !drop.claimed && drop.instance_id !== undefined,
+  );
+
+  if (waiting) {
+    return t.campaign_notice_unlinked_done({ drop: strong(waiting.name) });
+  }
+
+  return minesCampaign(account, campaign.id) ? t.campaign_notice_unlinked_mining() : null;
+};

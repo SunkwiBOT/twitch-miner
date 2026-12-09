@@ -263,6 +263,7 @@ pub fn kind_label(language: &str, kind: EventKind) -> String {
         EventKind::CampaignFinished => "event_kind_campaign_finished",
         EventKind::CampaignSetAside => "event_kind_campaign_set_aside",
         EventKind::CampaignRetried => "event_kind_campaign_retried",
+        EventKind::DropUnlinked => "event_kind_drop_unlinked",
         EventKind::PointsEarned => "event_kind_points_earned",
         EventKind::PointsSpent => "event_kind_points_spent",
         EventKind::BonusClaimed => "event_kind_bonus_claimed",
@@ -489,6 +490,13 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
         EventKind::CampaignRetried => {
             campaign.and_then(|campaign| say("ev_campaign_retried", &[("campaign", campaign)]))
         }
+        EventKind::DropUnlinked => match (drop, campaign) {
+            (Some(drop), Some(campaign)) => say(
+                "ev_drop_unlinked",
+                &[("drop", drop), ("campaign", campaign)],
+            ),
+            _ => None,
+        },
         EventKind::Paused => match (context.pause_reason, context.pause_until) {
             (Some(PauseReason::QuietWindow), _) => say("ev_paused_quiet_window", &[]),
             (_, Some(until)) => say(

@@ -108,7 +108,12 @@ impl<T: TwitchApi> AccountMiner<T> {
                             .streamer_channels
                             .get(&watched.channel.login)
                             .is_none_or(|channel| channel.live);
-                    let reason = stop_reason(watched, live, &plan, &campaigns, now);
+                    let gone = self
+                        .watch_lost
+                        .as_ref()
+                        .filter(|(id, _)| *id == watched.channel.id)
+                        .map(|(_, lost)| *lost);
+                    let reason = stop_reason(watched, live, &plan, &campaigns, now, gone);
                     let slot = self.slots.remove(index);
                     let event = self
                         .emit(
@@ -497,6 +502,8 @@ impl<T: TwitchApi> AccountMiner<T> {
     pub(super) fn watch_started(&mut self, channel: &Channel, purpose: &SlotPurpose) -> MinerEvent {
         let title = match purpose {
             SlotPurpose::Drop { campaign_id, .. } => {
+                self.drop_credit_at = Utc::now();
+
                 let name = self
                     .campaigns
                     .get(campaign_id)
@@ -867,6 +874,7 @@ pub(super) fn stop_reason(
     plan: &scheduler::Plan,
     campaigns: &[Campaign],
     now: DateTime<Utc>,
+    gone: Option<WatchLost>,
 ) -> String {
     if !live {
         return "the stream ended".to_owned();
@@ -946,11 +954,27 @@ pub(super) fn stop_reason(
     match plan.slots.iter().find_map(|wanted| match &wanted.purpose {
         SlotPurpose::Drop {
             campaign_id: id, ..
-        } => Some(id),
+        } => Some((id, &wanted.channel)),
         SlotPurpose::Points { .. } => None,
     }) {
-        Some(id) if id == campaign_id => "another channel of the campaign".to_owned(),
-        Some(id) => format!(
+        Some((id, next)) if id == campaign_id => match plan.switch {
+            Some(scheduler::ChannelSwitch::Subscribed) => format!(
+                "{} is a subscribed channel, which the reward needs",
+                next.display_name
+            ),
+            Some(scheduler::ChannelSwitch::Listed) => {
+                format!("{} of the streamer list is live", next.display_name)
+            }
+            Some(scheduler::ChannelSwitch::DropsEnabled) => format!(
+                "Twitch shows Drops on {}, not on this stream",
+                next.display_name
+            ),
+            Some(scheduler::ChannelSwitch::Gone) | None => gone.map_or_else(
+                || "the stream left the campaign's live channels".to_owned(),
+                WatchLost::describe,
+            ),
+        },
+        Some((id, _)) => format!(
             "{} comes first",
             campaigns
                 .iter()

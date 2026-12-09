@@ -118,8 +118,19 @@ impl<T: TwitchApi> AccountMiner<T> {
             .collect();
 
         let classic_progress = classic_progress(&self.campaigns, &campaigns);
+        // ! The inventory read can be the only one telling a credited minute.
+        let watch_credited = self.drops_watch().is_some_and(|(campaign_id, _)| {
+            self.campaigns
+                .get(&campaign_id)
+                .zip(campaigns.get(&campaign_id))
+                .is_some_and(|(previous, next)| credited(previous, next))
+        });
 
         self.campaigns = campaigns;
+
+        if watch_credited {
+            self.drop_credit_at = Utc::now();
+        }
 
         let stale_quests: HashSet<String> = if quests_read {
             HashSet::new()
@@ -299,15 +310,20 @@ fn locked_evolution_text(quest: &Quest, badge: &BadgeRef, evolution: &Evolution)
 fn classic_progress(old: &HashMap<String, Campaign>, new: &HashMap<String, Campaign>) -> bool {
     new.values().any(|next| {
         next.kind != CampaignKind::Quest
-            && old.get(&next.id).is_some_and(|previous| {
-                next.drops.iter().any(|drop| {
-                    previous
-                        .drops
-                        .iter()
-                        .find(|p| p.id == drop.id)
-                        .is_some_and(|p| drop.current_minutes > p.current_minutes)
-                })
-            })
+            && old
+                .get(&next.id)
+                .is_some_and(|previous| credited(previous, next))
+    })
+}
+
+// ! Whether a drop of the campaign gained a minute between two inventory reads.
+fn credited(previous: &Campaign, next: &Campaign) -> bool {
+    next.drops.iter().any(|drop| {
+        previous
+            .drops
+            .iter()
+            .find(|p| p.id == drop.id)
+            .is_some_and(|p| drop.current_minutes > p.current_minutes)
     })
 }
 

@@ -1,7 +1,11 @@
 <script lang="ts">
   import { cn } from "$lib/utils";
   import { DropsGameList } from "../../../lib/accounts/accounts.constants";
-  import { queueReasonView, queueStateView } from "../../../lib/accounts/campaign-states.utils";
+  import {
+    linkNotice,
+    queueReasonView,
+    queueStateView,
+  } from "../../../lib/accounts/campaign-states.utils";
   import { miningOrder, reorderBy } from "../../../lib/accounts/changes.utils";
   import {
     catalogueGame,
@@ -36,6 +40,7 @@
   import { categoryMarker, escapeEmphasis, strong } from "../../../lib/text.utils";
   import TextButton from "../../ui/TextButton.svelte";
   import LinkBadge from "../../catalogue/LinkBadge.svelte";
+  import LinkNotice from "../../catalogue/LinkNotice.svelte";
   import { LinkFacet } from "../../../lib/accounts/campaign-groups.constants";
   import { linkFacet } from "../../../lib/accounts/campaign-groups.utils";
   import Badge from "../../ui/Badge.svelte";
@@ -210,6 +215,11 @@
               stacked={false}
             />
           </span>
+          {#if c && linkNotice(account, c)}
+            <span class={cn(RAISED_CLASSES, "mt-2 block")}>
+              <LinkNotice {account} campaign={c} />
+            </span>
+          {/if}
         </span>
       {/snippet}
       {#snippet actions(item)}

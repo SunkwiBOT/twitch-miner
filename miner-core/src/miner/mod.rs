@@ -43,7 +43,7 @@ fn announce(events: &broadcast::Sender<MinerEvent>, event: MinerEvent) {
     let account = Some(event.account_login.as_str()).filter(|login| !login.is_empty());
 
     match event.kind {
-        EventKind::Error => tracing::warn!(account, "{}", event.title),
+        EventKind::Error | EventKind::DropUnlinked => tracing::warn!(account, "{}", event.title),
         _ => tracing::info!(account, "{}", event.title),
     }
 
