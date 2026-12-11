@@ -223,6 +223,17 @@
             )}
         />
         <Setting
+          title={t.points_skip_drops_streams()}
+          description={t.points_skip_drops_streams_hint()}
+          checked={shown.points.skip_drops_streams}
+          disabled={false}
+          onchange={(value) =>
+            edits.set(
+              AccountField.SKIP_DROPS_STREAMS,
+              (settings) => (settings.points.skip_drops_streams = value),
+            )}
+        />
+        <Setting
           title={t.account_points_prediction_history()}
           description={t.account_points_prediction_history_hint()}
           checked={shown.points.prediction_history}

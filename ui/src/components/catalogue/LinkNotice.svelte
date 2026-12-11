@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { linkNotice } from "../../lib/accounts/campaign-states.utils";
   import { refreshWhenBack } from "../../lib/accounts/refresh.utils";
   import type { AccountSnapshotType } from "../../lib/bindings/AccountSnapshotType";
   import type { CampaignType } from "../../lib/bindings/CampaignType";
@@ -11,27 +10,24 @@
   import { ResolveKind } from "../ui/external-button.constants";
   import { NoticeTone } from "../ui/ui.constants";
 
-  type LinkNoticePropsType = { account: AccountSnapshotType; campaign: CampaignType };
+  // ! `text` from `linkNotice`: the caller needs it anyway, to place the notice or drop a button.
+  type LinkNoticePropsType = { account: AccountSnapshotType; campaign: CampaignType; text: string };
 
-  let { account, campaign }: LinkNoticePropsType = $props();
-
-  const text = $derived(linkNotice(account, campaign));
+  let { account, campaign, text }: LinkNoticePropsType = $props();
 </script>
 
-{#if text}
-  <Notice tone={NoticeTone.WARNING} {text}>
-    {#snippet actions()}
-      {#if campaign.link_url}
-        <ExternalButton
-          url={campaign.link_url}
-          resolve={{ kind: ResolveKind.CAMPAIGN, accountId: account.id, campaignId: campaign.id }}
-          label={t.campaign_link_game()}
-          variant={ButtonVariant.OUTLINE}
-          size={ButtonSize.SM}
-          icon={IconName.LINK}
-          onfollow={() => refreshWhenBack(account.id)}
-        />
-      {/if}
-    {/snippet}
-  </Notice>
-{/if}
+<Notice tone={NoticeTone.WARNING} {text}>
+  {#snippet actions()}
+    {#if campaign.link_url}
+      <ExternalButton
+        url={campaign.link_url}
+        resolve={{ kind: ResolveKind.CAMPAIGN, accountId: account.id, campaignId: campaign.id }}
+        label={t.campaign_link_game()}
+        variant={ButtonVariant.OUTLINE}
+        size={ButtonSize.SM}
+        icon={IconName.LINK}
+        onfollow={() => refreshWhenBack(account.id)}
+      />
+    {/if}
+  {/snippet}
+</Notice>

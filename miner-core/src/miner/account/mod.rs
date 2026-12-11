@@ -90,6 +90,10 @@ const PROGRESS_STALL_MINUTES: u32 = 30;
 const CHANNEL_STALL_MINUTES: i64 = 10;
 // ! How long a set-aside campaign waits before Twitch is asked to credit it again.
 const SET_ASIDE_RETRY: chrono::Duration = chrono::Duration::hours(6);
+// ! A campaign ending within this window is asked again sooner, so the full
+// wait does not eat the little time it has left.
+const SET_ASIDE_ENDING_SOON: chrono::Duration = chrono::Duration::hours(24);
+const SET_ASIDE_RETRY_ENDING_SOON: chrono::Duration = chrono::Duration::hours(1);
 // ! How long a lane Twitch would not equip stays out before it is asked again.
 const LANE_REFUSED_RETRY: chrono::Duration = chrono::Duration::hours(6);
 // ! Twitch's answer stays for the broadcast anyway (`forget_stale_offers`); this only
@@ -151,6 +155,19 @@ struct ActiveSlot {
     next_playback: tokio::time::Instant,
     beacon_failures: u32,
     playback_accumulated: Duration,
+}
+
+impl ActiveSlot {
+    // ! A slot kept on its channel under another purpose starts or stops its video with it.
+    fn follow_purpose(&mut self) {
+        if !self.purpose.fetches_video() {
+            self.playback = None;
+            self.playback_accumulated = Duration::ZERO;
+        } else if self.playback.is_none() {
+            self.playback = Some(Playback::new(&self.channel.login));
+            self.next_playback = tokio::time::Instant::now();
+        }
+    }
 }
 
 struct OwnSpend {
@@ -313,6 +330,8 @@ struct AccountMiner<T> {
     offers_ask_warned_at: HashMap<String, DateTime<Utc>>,
     // ! When the Drops watch started or Twitch last credited it a minute.
     drop_credit_at: DateTime<Utc>,
+    // ! When the last Drops channel pass ran, on the wall clock like `drop_credit_at`.
+    drops_pass_at: Option<DateTime<Utc>>,
     // ! The Drops watch's stream and why the last channel refresh confirmed it lost.
     watch_lost: Option<(String, WatchLost)>,
     // ! Campaign id and broadcast id of each refusal `still_watched` confirmed.
@@ -470,6 +489,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             seen_offline_or_refused: HashMap::new(),
             offers_ask_warned_at: HashMap::new(),
             drop_credit_at: Utc::now(),
+            drops_pass_at: None,
             watch_lost: None,
             refused_broadcasts: HashSet::new(),
             predictions_placed: HashMap::new(),

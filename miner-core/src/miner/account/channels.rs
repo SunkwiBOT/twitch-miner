@@ -180,6 +180,14 @@ impl<T: TwitchApi> AccountMiner<T> {
         let ranked = scheduler::rank_campaigns(&self.settings, &campaigns, Utc::now());
         let now = Utc::now();
 
+        // ! A pass that late after the previous one (a suspend) had no chance to see a
+        // credited minute in between: the stall counts again from now.
+        let stall = chrono::Duration::minutes(CHANNEL_STALL_MINUTES);
+        if self.drops_pass_at.is_some_and(|at| now - at >= stall) {
+            self.drop_credit_at = now;
+        }
+        self.drops_pass_at = Some(now);
+
         self.seen_offline_or_refused
             .retain(|_, at| now - *at < drops_api::LIVE_CHANNELS_MAX_AGE);
         self.offers_ask_warned_at
@@ -543,16 +551,6 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
             }
 
-            // ! A broadcast whose refusal was confirmed (`still_watched`: its
-            // « Drops & More » answer leaves the campaign out and no minute
-            // was credited on it) stays out for as long as it lasts, or every
-            // newer catalogue read would offer it again.
-            live.retain(|c| {
-                !self.refused_broadcasts.iter().any(|(id, broadcast)| {
-                    id == &campaign.id && c.broadcast_id.as_ref() == Some(broadcast)
-                })
-            });
-
             if let Some((_, channel)) = kept.filter(|(campaign_id, _)| *campaign_id == campaign.id)
             {
                 live.push(channel.clone());
@@ -618,6 +616,17 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                 live.retain(|c| Some(c.id.as_str()) == kept_id || self.offers(c, &campaign.id));
             }
+
+            // ! A broadcast whose refusal was confirmed (`still_watched`: its
+            // « Drops & More » answer leaves the campaign out and no minute
+            // was credited on it) stays out for as long as it lasts, whichever
+            // source offers it again: a newer catalogue read or the account's
+            // own streamer list.
+            live.retain(|c| {
+                !self.refused_broadcasts.iter().any(|(id, broadcast)| {
+                    id == &campaign.id && c.broadcast_id.as_ref() == Some(broadcast)
+                })
+            });
 
             if !is_api {
                 live.sort_by_cached_key(|channel| {
@@ -719,7 +728,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     // minute was credited on it for `CHANNEL_STALL_MINUTES`. A sitewide Twitch
     // event counts any stream of its categories, whatever that answer says.
     fn refusal_holds(&self, campaign: &Campaign) -> bool {
-        !(campaign.kind == CampaignKind::Quest && campaign.sitewide)
+        !sitewide_event(campaign)
             && Utc::now() - self.drop_credit_at >= chrono::Duration::minutes(CHANNEL_STALL_MINUTES)
     }
 
@@ -953,7 +962,7 @@ pub(super) fn lookup_targets(chosen: &[&Campaign], turn: usize) -> Lookup {
             lookup.by_directory.insert(campaign.id.clone());
         }
 
-        let sitewide = campaign.kind == CampaignKind::Quest && campaign.sitewide;
+        let sitewide = sitewide_event(campaign);
         let games = if sitewide {
             &mut lookup.sitewide_games
         } else {
@@ -990,6 +999,12 @@ pub(super) fn lookup_targets(chosen: &[&Campaign], turn: usize) -> Lookup {
     lookup.sitewide_games.truncate(DIRECTORIES_MAX);
 
     lookup
+}
+
+// ! A sitewide Twitch event counts any live stream of its categories, with no
+// broadcaster "Drops & More" opt-in to ask.
+pub(super) fn sitewide_event(campaign: &Campaign) -> bool {
+    campaign.kind == CampaignKind::Quest && campaign.sitewide
 }
 
 pub(super) fn counts_for(channel: &Channel, campaign: &Campaign) -> bool {

@@ -5,6 +5,7 @@ export type PointsSettingsType = {
   streamers: Array<StreamerSettingsType>;
   streak_priority: boolean;
   subscriber_priority: boolean;
+  skip_drops_streams: boolean;
   prediction_history: boolean;
   streamer_defaults: StreamerSettingsType;
 };

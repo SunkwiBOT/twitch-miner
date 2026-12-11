@@ -665,11 +665,13 @@ systemd skapar `/var/lib/twitch-miner` för data och kör servern under sin egen
 användare, aldrig som root. Öppna `http://<serverns adress>:8080`; loggarna finns i
 `journalctl -u twitch-miner`.
 
-Den här filen uppdaterar inte sig själv. När översikten visar en ny version laddar du ner
-den nya filen från utgåvan, ersätter sedan den gamla och startar om:
+Den här filen uppdaterar inte sig själv. När översikten visar en ny version ger den
+kommandona för den här servern: de laddar ner filen för den versionen,
+ersätter den gamla och startar om:
 
 ```bash
-# ARM64: twitch-miner-server_linux_arm64
+# ARM64: twitch-miner-server_linux_arm64; <version>: den som översikten visar
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<version>/twitch-miner-server_linux_x64
 sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
@@ -686,14 +688,16 @@ Twitch krediterar **en Drops-kampanj** och **två kanaler för poäng** åt gån
 Sedan oktober 2026 kan en drop bara hämtas när utgivarkontot är länkat. Olänkade kampanjer
 ger fortfarande framsteg, och översikten visar länken.
 
+Twitch har också bara en Drops-session per konto, och den sändning vars video lästes senast tar den. Därför läser bara Drops-kanalen video; en poängkanal får bara Twitchs signal ”minut tittad”. Medan en kampanj minas hoppas en poängkanal som sänder kategorin för en annan kampanj eller ett annat uppdrag som kontot fortfarande kan tjäna (även en som lagts åt sidan eller uteslutits) dessutom över till förmån för nästa streamer i listan, och visas som pausad på sidan Poäng. Är ingen annan streamer live tittar kontot hellre inte på någon kanal för poäng än förlorar sina Drops-minuter. Inställningen **Hoppa över sändningar med andra Drops** är på som standard; avstängd tittas dessa kanaler ändå på för poäng.
+
 Om Twitch inte har fört den översta kampanjens framsteg framåt efter 30 minuters verkligt
 tittande krediterar den inte den kampanjen: kontot lägger den åt sidan, nästa kampanj i
-kön tar platsen, och ett nytt försök görs automatiskt 6 timmar senare — tidigare om
+kön tar platsen, och ett nytt försök görs automatiskt 6 timmar senare (1 timme senare om kampanjen slutar inom 24 timmar, och aldrig efter att den har slutat) — tidigare om
 framsteg dyker upp innan dess, även om den återförsökta kampanjen ändå kan få vänta bakom
 den som för tillfället minas. Varje framsteg återställer väntetiden, och det gäller alla
 typer av kampanjer (Drops, märken, uppdrag). Om Twitch i stället krediterar en annan
 kampanj i samma kategori, och den kampanjen avslutas eller hämtas ut, hävs
-åtsidosättningen direkt i stället för att vänta de fulla 6 timmarna. Att starta om appen eller servern glömmer
+åtsidosättningen direkt i stället för att vänta ut hela väntetiden. Att starta om appen eller servern glömmer
 alla åtsidosättningar: en fastnad kampanj får helt enkelt 30 nya minuter.
 
 Kampanjlistan kommer från projektet [Drops Alerts](https://dropsalerts.com)
@@ -712,8 +716,8 @@ tittar på högst två kanaler per konto, Twitchs gräns, utan att ladda ner nå
 **Tittar den verkligen på videon?**\
 Nej, ingen video laddas ner. För Drops läser minern var 15:e sekund sändningens spellista
 i lägsta kvalitet och begär bara huvudet för varje nytt segment. För poäng skickar den
-varje minut Twitchs signal ”minut tittad”. Varje kanal som tittas på visar hur många
-segment som har begärts.
+varje minut Twitchs signal ”minut tittad”. Bara Drops-kanalen läser spellistan, och den visar
+hur många segment som har begärts.
 
 **Varför högst två kanaler?**\
 Det är Twitchs gräns: per konto krediteras bara två kanaler som tittas på samtidigt, och

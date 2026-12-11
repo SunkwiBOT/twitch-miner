@@ -664,12 +664,14 @@ systemd oppretter `/var/lib/twitch-miner` for dataene og kjører serveren under 
 bruker, aldri som root. Åpne `http://<serverens adresse>:8080`; loggene ligger i
 `journalctl -u twitch-miner`.
 
-Denne filen oppdaterer seg ikke selv. Når oversikten viser en ny versjon, laster du ned
-den nye filen fra utgivelsen, erstatter den gamle og starter på nytt:
+Denne filen oppdaterer seg ikke selv. Når oversikten viser en ny versjon, gir den
+kommandoene for denne serveren: de laster ned filen for den versjonen,
+erstatter den gamle og starter på nytt:
 
 ```bash
-# ARM64: twitch-miner-server_<versjon>_linux_arm64
-sudo install -m 755 twitch-miner-server_<versjon>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <versjon>: den oversikten viser
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<versjon>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -685,14 +687,16 @@ Twitch godskriver **én Drops-kampanje** og **to kanaler for poeng** om gangen p
 Siden oktober 2026 kan en drop bare hentes når utgiverkontoen er koblet. Ukoblede kampanjer
 gir fortsatt fremgang, og oversikten viser lenken.
 
+Twitch har også bare én Drops-økt per konto, og sendingen hvis video ble lest sist, tar den. Derfor leser bare Drops-kanalen video; en poengkanal får bare Twitchs signal «minutt sett». Mens en kampanje mines, hoppes en poengkanal som strømmer kategorien til en annen kampanje eller et annet oppdrag kontoen fortsatt kan tjene (også en som er satt til side eller utelatt), i tillegg over til fordel for neste streamer på listen, og vises som satt på pause på Poeng-siden. Er ingen annen streamer direkte, ser kontoen heller ingen kanal for poeng enn å miste Drops-minuttene sine. Innstillingen **Hopp over sendinger med andre Drops** er på som standard; slått av ses disse kanalene for poeng likevel.
+
 Hvis Twitchs egen fremgang på den øverste kampanjen ikke beveger seg etter 30 minutter
 med reell titting, godskriver den ikke kampanjen: kontoen setter den til side, den neste
-kampanjen i rekkefølgen tar plassen, og den prøves automatisk på nytt 6 timer senere —
+kampanjen i rekkefølgen tar plassen, og den prøves automatisk på nytt 6 timer senere (1 time hvis kampanjen slutter innen 24 timer, og aldri etter at den er slutt) —
 tidligere hvis fremgang dukker opp igjen først, selv om den fornyede kampanjen fortsatt
 kan måtte vente bak den som mines. All fremgang nullstiller ventetiden, og dette gjelder
 for alle typer kampanjer (Drops, merker, oppdrag). Hvis Twitch i stedet godskriver en
 annen kampanje i samme kategori, og den kampanjen fullføres eller hentes, oppheves
-utsettelsen med én gang i stedet for å vente de fulle 6 timene. Omstart av appen eller serveren
+utsettelsen med én gang i stedet for å vente hele ventetiden. Omstart av appen eller serveren
 glemmer alle kampanjer som er satt til side: en fastlåst kampanje får rett og slett 30
 nye minutter.
 
@@ -712,8 +716,8 @@ valg.
 **Ser den virkelig på videoen?**\
 Nei, ingen video lastes ned. For Drops leser mineren hvert 15. sekund spillelisten til
 sendingen i laveste kvalitet og ber bare om headeren til hvert nytt segment. For poeng
-sender den Twitchs signal «minutt sett» hvert minutt. Hver kanal som ses på, viser hvor
-mange segmenter som er forespurt.
+sender den Twitchs signal «minutt sett» hvert minutt. Bare Drops-kanalen leser spillelisten,
+og den viser hvor mange segmenter som er forespurt.
 
 **Hvorfor høyst to kanaler?**\
 Det er Twitchs grense: Twitch godskriver bare to kanaler som ses samtidig per konto, og

@@ -678,11 +678,12 @@ utilisateur, jamais en root. Ouvrez `http://<adresse du serveur>:8080` ; les lo
 dans `journalctl -u twitch-miner`.
 
 Ce fichier ne se met pas à jour tout seul. Quand le tableau de bord annonce une nouvelle
-version, téléchargez le nouveau fichier depuis la version publiée, puis remplacez l'ancien
-et redémarrez :
+version, il donne les commandes pour ce serveur : elles téléchargent le fichier de cette
+version, remplacent l'ancien et redémarrent :
 
 ```bash
-# ARM64: twitch-miner-server_linux_arm64
+# ARM64: twitch-miner-server_linux_arm64; <version>: celle qu'affiche le tableau de bord
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<version>/twitch-miner-server_linux_x64
 sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
@@ -699,14 +700,16 @@ Twitch crédite **une campagne de Drops** et **deux chaînes pour les points** �
 compte. Depuis octobre 2026, un drop ne peut être réclamé que si le compte de l'éditeur est lié.
 Les campagnes non liées progressent quand même, et le tableau de bord affiche le lien.
 
+Twitch garde aussi une seule session de Drops par compte, et le stream dont la vidéo a été lue en dernier la prend. Seule la chaîne des Drops lit donc la vidéo ; une chaîne des points ne reçoit que le signal « minute regardée » de Twitch. Pendant qu'une campagne est minée, une chaîne des points qui diffuse la catégorie d'une autre campagne ou quête que le compte peut encore gagner (même mise de côté ou exclue) est aussi sautée pour le streamer suivant de la liste, et affichée en pause sur la page Points. Sans autre streamer en live, le compte ne regarde aucune chaîne pour les points plutôt que de perdre ses minutes de Drops. Le réglage **Éviter les streams avec d'autres Drops** est activé par défaut ; désactivé, ces chaînes sont regardées pour les points quand même.
+
 Si Twitch ne fait pas progresser la première campagne après 30 minutes de visionnage réel,
 il ne la compte pas : le compte la met de côté, la campagne suivante prend le créneau, et
-un nouvel essai a lieu automatiquement 6 heures plus tard — plus tôt si une progression
+un nouvel essai a lieu automatiquement 6 heures plus tard (1 heure plus tard si la campagne se termine dans les 24 heures, et jamais après sa fin) — plus tôt si une progression
 réapparaît avant, même si la campagne réessayée peut encore attendre derrière celle en
 cours de minage. Toute progression remet ce délai à zéro, et cela s'applique à chaque type
 de campagne (Drops, badges, quêtes). Si Twitch crédite une autre campagne de la même
 catégorie à sa place et qu'elle se termine ou est réclamée, la mise de côté est levée
-immédiatement au lieu d'attendre les 6 heures complètes. Redémarrer l'application ou le
+immédiatement au lieu d'attendre la fin du délai. Redémarrer l'application ou le
 serveur oublie toute
 mise de côté : une campagne bloquée repart simplement avec 30 minutes neuves.
 
@@ -727,7 +730,7 @@ juger.
 Non, aucune vidéo n'est téléchargée. Pour les Drops, le mineur lit toutes les 15 secondes
 la liste de lecture du stream, en plus basse qualité, et demande seulement l'en-tête de
 chaque nouveau segment. Pour les points, il envoie chaque minute le signal « minute
-regardée » de Twitch. Chaque chaîne regardée affiche le nombre de segments demandés.
+regardée » de Twitch. Seule la chaîne des Drops lit la liste de lecture, et elle affiche le nombre de segments demandés.
 
 **Pourquoi deux chaînes au plus ?**\
 C'est la limite de Twitch : il ne crédite que deux chaînes regardées en même temps par

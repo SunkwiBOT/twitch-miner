@@ -545,12 +545,14 @@ systemd, veriler için `/var/lib/twitch-miner` dizinini oluşturur ve sunucuyu k
 kullanıcısı altında çalıştırır, asla root olarak değil. `http://<sunucunun adresi>:8080`
 adresini açın; kayıtlar `journalctl -u twitch-miner` komutunda.
 
-Bu dosya kendini güncellemez. Panel yeni bir sürüm gösterdiğinde, yeni dosyayı yayından
-indirin, ardından eskisinin yerine koyup yeniden başlatın:
+Bu dosya kendini güncellemez. Panel yeni bir sürüm gösterdiğinde bu sunucu için komutları
+verir: bu komutlar o sürümün dosyasını indirir, eskisinin yerine koyar ve
+yeniden başlatır:
 
 ```bash
-# ARM64: twitch-miner-server_<sürüm>_linux_arm64
-sudo install -m 755 twitch-miner-server_<sürüm>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <sürüm>: panelin gösterdiği sürüm
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<sürüm>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -560,7 +562,9 @@ Her hesap 20 saniyede bir iki kanalını seçer: kuyruğunun başındaki kampany
 
 Twitch, hesap başına aynı anda **bir Drops kampanyası** ve **puanlar için iki kanal** sayar. Ekim 2026'dan beri bir drop yalnızca yayıncı hesabı bağlıysa alınabilir. Bağlı olmayan kampanyalar yine de ilerler ve panel bağlantıyı gösterir.
 
-Twitch, 30 dakika gerçek izleme sonrasında en üstteki kampanyanın kendi ilerlemesini hiç hareket ettirmediyse, o kampanyayı saymıyor demektir: hesap onu bir kenara bırakır, sıradaki kampanya onun yerini alır ve 6 saat sonra otomatik olarak yeniden denenir — ilerleme daha önce geri dönerse daha erken, ancak yeniden denenen kampanya yine de o sırada kazılan kampanyanın arkasında bekleyebilir. Herhangi bir ilerleme bu bekleme süresini sıfırlar ve bu, her kampanya türü için geçerlidir (Drops, rozetler, görevler). Twitch bunun yerine aynı kategorideki başka bir kampanyayı sayarsa ve o kampanya tamamlanır veya alınırsa, bir kenara bırakma tam 6 saat beklemek yerine hemen kaldırılır. Uygulamayı veya sunucuyu yeniden başlatmak her bir kenara bırakmayı unutturur: takılı kalan bir kampanya basitçe yeni bir 30 dakika alır.
+Twitch ayrıca hesap başına tek bir Drops oturumu tutar ve videosu en son okunan yayın bu oturumu alır. Bu yüzden videoyu yalnızca Drops kanalı okur; puan kanalı yalnızca Twitch'in “izlenen dakika” sinyalini alır. Bir kampanya kazılırken, hesabın hâlâ kazanabileceği başka bir kampanyanın veya görevin kategorisini yayınlayan bir puan kanalı (bir kenara bırakılmış ya da hariç tutulmuş olsa bile) listedeki bir sonraki yayıncı için ayrıca atlanır ve Puanlar sayfasında duraklatılmış olarak gösterilir. Canlı başka yayıncı yoksa hesap, Drops dakikalarını kaybetmek yerine puan için hiçbir kanal izlemez. **Başka Drops olan yayınları atla** ayarı varsayılan olarak açıktır; kapatıldığında bu kanallar yine de puan için izlenir.
+
+Twitch, 30 dakika gerçek izleme sonrasında en üstteki kampanyanın kendi ilerlemesini hiç hareket ettirmediyse, o kampanyayı saymıyor demektir: hesap onu bir kenara bırakır, sıradaki kampanya onun yerini alır ve 6 saat sonra (kampanya 24 saat içinde bitiyorsa 1 saat sonra, bitişinden sonra asla) otomatik olarak yeniden denenir — ilerleme daha önce geri dönerse daha erken, ancak yeniden denenen kampanya yine de o sırada kazılan kampanyanın arkasında bekleyebilir. Herhangi bir ilerleme bu bekleme süresini sıfırlar ve bu, her kampanya türü için geçerlidir (Drops, rozetler, görevler). Twitch bunun yerine aynı kategorideki başka bir kampanyayı sayarsa ve o kampanya tamamlanır veya alınırsa, bir kenara bırakma bekleme süresinin tamamını beklemek yerine hemen kaldırılır. Uygulamayı veya sunucuyu yeniden başlatmak her bir kenara bırakmayı unutturur: takılı kalan bir kampanya basitçe yeni bir 30 dakika alır.
 
 Kampanya listesi [Drops Alerts](https://dropsalerts.com) projesinden gelir (5 dakikada bir yenilenir), çünkü Twitch onu TV istemcisinden gizler.
 
@@ -572,7 +576,7 @@ Kampanya listesi [Drops Alerts](https://dropsalerts.com) projesinden gelir (5 da
 Kimse yasaklanmayacağını garanti edemez. Bu proje Twitch ile bağlantılı değildir ve bir hesabı otomatikleştirmek Twitch'in koşullarını veya bir kampanyanın kurallarını ihlal edebilir. Madenci hesap başına en fazla iki kanal izler, bu da Twitch'in sınırıdır, ve hiçbir video indirmez. Karar sizin.
 
 **Video gerçekten izleniyor mu?**\
-Hayır, hiçbir video indirilmez. Drops için madenci 15 saniyede bir yayının oynatma listesini en düşük kalitede okur ve yalnızca her yeni segmentin başlığını ister. Puanlar için her dakika Twitch'in “izlenen dakika” sinyalini gönderir. İzlenen her kanal kaç segment istendiğini gösterir.
+Hayır, hiçbir video indirilmez. Drops için madenci 15 saniyede bir yayının oynatma listesini en düşük kalitede okur ve yalnızca her yeni segmentin başlığını ister. Puanlar için her dakika Twitch'in “izlenen dakika” sinyalini gönderir. Oynatma listesini yalnızca Drops kanalı okur ve kaç segment istendiğini o gösterir.
 
 **Neden en fazla iki kanal?**\
 Twitch'in sınırı bu: hesap başına yalnızca aynı anda izlenen iki kanalı ve tek seferde yalnızca bir Drops kampanyasını sayar. **Drops ve puan** modunda bir kanal kampanyaya, diğeri yayıncılarınıza hizmet eder. **Hesap ayarları** içindeki “Tek kanal” ayarı daha az dikkat çeker.

@@ -190,6 +190,13 @@
     );
   };
 
+  const setSkipDropsStreams = (value: boolean): void => {
+    edits.set(
+      AccountField.SKIP_DROPS_STREAMS,
+      (settings) => (settings.points.skip_drops_streams = value),
+    );
+  };
+
   const setPredictionHistory = (value: boolean): void => {
     edits.set(
       AccountField.PREDICTION_HISTORY,
@@ -260,6 +267,13 @@
         checked={shown.subscriber_priority}
         disabled={false}
         onchange={setSubscriberPriority}
+      />
+      <Setting
+        title={t.points_skip_drops_streams()}
+        description={t.points_skip_drops_streams_hint()}
+        checked={shown.skip_drops_streams}
+        disabled={false}
+        onchange={setSkipDropsStreams}
       />
       <Setting
         title={t.account_points_prediction_history()}

@@ -107,6 +107,13 @@ impl SlotPurpose {
             _ => true,
         }
     }
+
+    // ! Twitch hands the account's single Drops session to the stream whose video was fetched
+    // last, while the minute-watched beacon alone earns points without taking it: only the
+    // Drops channel fetches video.
+    pub fn fetches_video(&self) -> bool {
+        matches!(self, Self::Drop { .. })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -717,7 +724,7 @@ fn streams_for(campaign: &Campaign, channel: &Channel) -> bool {
             || (!campaign.allowed_channels.is_empty() && channel.drops_enabled))
 }
 
-// ! Twitch's view, not the queue's: a campaign set aside, excluded or held by
+// ! Twitch's view, not the queue's: a Drops campaign or a quest set aside, excluded or held by
 // the miner still takes the session while one of its drops is open.
 fn takes_drops_session<'a>(
     campaigns: &'a [Campaign],
@@ -727,7 +734,6 @@ fn takes_drops_session<'a>(
 ) -> Option<&'a Campaign> {
     campaigns.iter().find(|campaign| {
         campaign.id != mined
-            && campaign.kind == CampaignKind::Drops
             && campaign.active_at(now)
             && streams_for(campaign, channel)
             && campaign
@@ -774,7 +780,7 @@ impl<'a> ChannelFit<'a> {
     }
 
     fn rank(&self, channel: &Channel) -> (bool, bool, bool) {
-        let preferred = self.settings.drops.streamers_first
+        let listed = self.settings.drops.streamers_first
             && credits_drops(channel, self.campaign)
             && self
                 .settings
@@ -785,7 +791,7 @@ impl<'a> ChannelFit<'a> {
         let subscriber = self.behind_subs && self.subscribed.contains(&channel.login.as_str());
         let marked = self.campaign.kind == CampaignKind::Quest || channel.drops_enabled;
 
-        (subscriber, preferred, marked)
+        (subscriber, listed, marked)
     }
 }
 
@@ -1117,10 +1123,14 @@ pub fn plan(
     }
 
     if settings.mode != Mode::Drops {
-        let mined = plan.slots.iter().find_map(|slot| match &slot.purpose {
-            SlotPurpose::Drop { campaign_id, .. } => Some(campaign_id.clone()),
-            SlotPurpose::Points { .. } => None,
-        });
+        let mined = plan
+            .slots
+            .iter()
+            .find_map(|slot| match &slot.purpose {
+                SlotPurpose::Drop { campaign_id, .. } => Some(campaign_id.clone()),
+                SlotPurpose::Points { .. } => None,
+            })
+            .filter(|_| settings.points.skip_drops_streams);
 
         for (channel, reason) in rank_streamers(settings, streamers, now) {
             if plan.slots.len() >= slots {

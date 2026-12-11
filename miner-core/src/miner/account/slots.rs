@@ -82,6 +82,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     self.slots[index].channel = wanted.channel.clone();
                     self.slots[index].channel.live &= live;
                     self.slots[index].purpose = wanted.purpose.clone();
+                    self.slots[index].follow_purpose();
 
                     if told {
                         if let SlotPurpose::Drop {
@@ -150,7 +151,10 @@ impl<T: TwitchApi> AccountMiner<T> {
 
             self.publish(event);
 
-            let playback = Some(Playback::new(&slot.channel.login));
+            let playback = slot
+                .purpose
+                .fetches_video()
+                .then(|| Playback::new(&slot.channel.login));
 
             self.slots.push(ActiveSlot {
                 channel: slot.channel,
@@ -542,7 +546,10 @@ impl<T: TwitchApi> AccountMiner<T> {
     pub(super) fn next_slot_at(&self) -> Option<tokio::time::Instant> {
         self.slots
             .iter()
-            .flat_map(|slot| [slot.next_beacon, slot.next_playback])
+            .flat_map(|slot| {
+                std::iter::once(slot.next_beacon)
+                    .chain(slot.playback.is_some().then_some(slot.next_playback))
+            })
             .min()
     }
 
@@ -974,13 +981,23 @@ pub(super) fn stop_reason(
                 WatchLost::describe,
             ),
         },
-        Some((id, _)) => format!(
-            "{} comes first",
-            campaigns
-                .iter()
-                .find(|c| &c.id == id)
-                .map_or(id.as_str(), |c| c.name.as_str())
+        // ! A watch the refresh confirmed lost stopped for that reason, whatever the
+        // plan watches instead.
+        Some((id, _)) => gone.map_or_else(
+            || {
+                format!(
+                    "{} comes first",
+                    campaigns
+                        .iter()
+                        .find(|c| &c.id == id)
+                        .map_or(id.as_str(), |c| c.name.as_str())
+                )
+            },
+            WatchLost::describe,
         ),
-        None => "no live channel offers the campaign".to_owned(),
+        None => gone.map_or_else(
+            || "no live channel offers the campaign".to_owned(),
+            WatchLost::describe,
+        ),
     }
 }

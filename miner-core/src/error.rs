@@ -53,8 +53,8 @@ pub enum Error {
     #[error("storage error: {0}")]
     Storage(String),
     #[error(
-        "the data folder was written by version {0} of the app, newer than this one: install the latest version from {page}",
-        page = crate::updates::LATEST_RELEASE_PAGE
+        "the data folder was written by version {0} of the app, newer than this one: install version {0} or a newer one from {page}",
+        page = crate::updates::RELEASES_PAGE
     )]
     NewerData(String),
     #[error("the vault is locked")]

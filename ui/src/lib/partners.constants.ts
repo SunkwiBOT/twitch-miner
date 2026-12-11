@@ -33,6 +33,7 @@ export const APP_ICON_URL = publicAsset("/app-icon.png");
 export const APP_LOGO_URL = publicAsset("/app-mark.svg");
 export const ISSUES_URL = `${REPO_URL}/issues/new`;
 export const LATEST_RELEASE_URL = `${REPO_URL}/releases/latest`;
+export const RELEASES_URL = `${REPO_URL}/releases`;
 export const DISCORD_URL = "https://discord.gg/support-bots-891685895781113886";
 export const DISCORD_NAME = "Discord";
 export const GITHUB_NAME = "GitHub";

@@ -682,12 +682,14 @@ systemd crea `/var/lib/twitch-miner` para los datos y ejecuta el servidor con su
 usuario, nunca como root. Abre `http://<dirección del servidor>:8080`; los registros
 están en `journalctl -u twitch-miner`.
 
-Este archivo no se actualiza solo. Cuando el panel muestre una versión nueva, descarga el
-archivo nuevo desde la versión, luego reemplaza el anterior y reinicia:
+Este archivo no se actualiza solo. Cuando el panel muestre una versión nueva, da los
+comandos para este servidor: descargan el archivo de esa versión,
+reemplazan el anterior y reinician:
 
 ```bash
-# ARM64: twitch-miner-server_<versión>_linux_arm64
-sudo install -m 755 twitch-miner-server_<versión>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <versión>: la que muestra el panel
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<versión>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -704,14 +706,16 @@ cuenta. Desde octubre de 2026, un drop solo se puede reclamar cuando la cuenta d
 está vinculada. Las campañas sin vincular siguen avanzando, y el panel muestra el enlace
 para vincularla.
 
+Twitch también mantiene una sola sesión de Drops por cuenta, y se la queda la transmisión cuyo video se leyó por última vez. Por eso solo el canal de los Drops lee video; un canal de puntos solo recibe la señal de “minuto visto” de Twitch. Mientras se mina una campaña, un canal de puntos que transmite la categoría de otra campaña o misión que la cuenta aún puede ganar (incluso una dejada de lado o excluida) también se salta por el siguiente streamer de la lista, y aparece en pausa en la página Puntos. Si no hay otro streamer en vivo, la cuenta no mira ningún canal para puntos antes que perder sus minutos de Drops. El ajuste **Saltar transmisiones con otros Drops** está activado por defecto; si lo desactivas, esos canales se miran para puntos igualmente.
+
 Si Twitch no hace avanzar la campaña principal después de 30 minutos de visionado real, no
 la está acreditando: la cuenta la deja de lado, la siguiente campaña en la cola toma el
-lugar, y se reintenta automáticamente 6 horas después — antes si reaparece progreso, aunque
+lugar, y se reintenta automáticamente 6 horas después (1 hora si la campaña termina dentro de las próximas 24 horas, y nunca después de su final) — antes si reaparece progreso, aunque
 la campaña reintentada todavía puede esperar detrás de la que se está minando. Cualquier
 progreso reinicia la espera, y esto aplica a todo tipo de campaña (Drops, insignias,
 misiones). Si Twitch acredita otra campaña de la misma categoría en su lugar y esa
 campaña termina o se reclama, el aplazamiento se levanta de inmediato en vez de esperar
-las 6 horas completas. Reiniciar la app o el servidor olvida todas las campañas dejadas de lado: una
+el plazo completo. Reiniciar la app o el servidor olvida todas las campañas dejadas de lado: una
 campaña atascada simplemente vuelve a tener 30 minutos nuevos.
 
 La lista de campañas viene del proyecto [Drops Alerts](https://dropsalerts.com) (se
@@ -730,7 +734,7 @@ dos canales por cuenta, el límite de Twitch, sin descargar ningún video. Tú d
 No, no se descarga ningún video. Para los Drops, el minero lee cada 15 segundos la lista
 de reproducción de la transmisión en la calidad más baja y solo pide el encabezado de cada
 segmento nuevo. Para los puntos, envía cada minuto la señal de “minuto visto” de Twitch.
-Cada canal mirado muestra cuántos segmentos se pidieron.
+Solo el canal de los Drops lee la lista de reproducción, y muestra cuántos segmentos se pidieron.
 
 **¿Por qué dos canales como máximo?**\
 Es el límite de Twitch: solo acredita dos canales mirados al mismo tiempo por cuenta, y

@@ -672,11 +672,12 @@ dedicato, mai come root. Apri `http://<indirizzo del server>:8080`; i log sono i
 `journalctl -u twitch-miner`.
 
 Questo file non si aggiorna da solo. Quando la dashboard segnala una nuova versione,
-scarica il nuovo file dalla release, poi sostituisci quello vecchio e riavvia:
+indica i comandi per questo server: scaricano il file di quella versione, sostituiscono quello vecchio e riavviano:
 
 ```bash
-# ARM64: twitch-miner-server_<versione>_linux_arm64
-sudo install -m 755 twitch-miner-server_<versione>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <versione>: quella mostrata dalla dashboard
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<versione>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -693,14 +694,16 @@ account. Da ottobre 2026, un drop si può riscattare solo se l'account editore �
 collegato. Le campagne non collegate avanzano comunque, e la dashboard mostra il link per
 collegarlo.
 
+Twitch tiene anche una sola sessione Drops per account, e la prende la live il cui video è stato letto per ultimo. Per questo solo il canale dei Drops legge il video; un canale dei punti riceve solo il segnale «minuto guardato» di Twitch. Mentre si mina una campagna, un canale dei punti che trasmette la categoria di un'altra campagna o missione che l'account può ancora ottenere (anche una accantonata o esclusa) viene inoltre saltato per lo streamer successivo della lista, e appare in pausa nella pagina Punti. Senza altri streamer in live, l'account non guarda nessun canale per i punti piuttosto che perdere i suoi minuti Drops. L'impostazione **Salta le live con altri Drops** è attiva di default; disattivata, questi canali vengono guardati comunque per i punti.
+
 Se il progresso di Twitch sulla prima campagna non si muove dopo 30 minuti di visione
 reale, non la sta accreditando: l'account la mette da parte, la campagna successiva in
-ordine prende il posto, e viene ritentata automaticamente 6 ore dopo — prima se nel
+ordine prende il posto, e viene ritentata automaticamente 6 ore dopo (1 ora dopo se la campagna termina entro 24 ore, e mai oltre la sua fine) — prima se nel
 frattempo riappare un progresso, anche se la campagna ritentata può ancora aspettare
 dietro quella in corso di mining. Qualsiasi progresso azzera l'attesa, e questo vale per
 ogni tipo di campagna (Drops, badge, missioni). Se Twitch accredita invece un'altra
 campagna della stessa categoria e quella si conclude o viene riscattata, l'accantonamento
-viene revocato subito, invece di attendere le 6 ore intere. Riavviare l'app o il server dimentica
+viene revocato subito, invece di attendere l'intera attesa. Riavviare l'app o il server dimentica
 ogni accantonamento: una campagna bloccata riparte semplicemente con 30 minuti nuovi.
 
 L'elenco delle campagne arriva dal progetto [Drops Alerts](https://dropsalerts.com)
@@ -718,8 +721,8 @@ canali per account, il limite di Twitch, senza scaricare alcun video. Sta a te d
 **Il video viene davvero guardato?**\
 No, nessun video viene scaricato. Per i Drops, ogni 15 secondi il miner legge la playlist
 della live alla qualità più bassa e chiede solo l'header di ogni nuovo segmento. Per i
-punti, invia ogni minuto il segnale «minuto guardato» di Twitch. Ogni canale guardato
-mostra quanti segmenti sono stati richiesti.
+punti, invia ogni minuto il segnale «minuto guardato» di Twitch. Solo il canale dei Drops
+legge la playlist, e mostra quanti segmenti sono stati richiesti.
 
 **Perché al massimo due canali?**\
 È il limite di Twitch: accredita solo due canali guardati contemporaneamente per account,

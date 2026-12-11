@@ -561,12 +561,13 @@ systemd membuat `/var/lib/twitch-miner` untuk data dan menjalankan server di baw
 user-nya sendiri, tidak pernah sebagai root. Buka `http://<alamat server>:8080`; log ada
 di `journalctl -u twitch-miner`.
 
-File ini tidak memperbarui dirinya sendiri. Saat dasbor menampilkan versi baru, unduh file
-baru dari rilis, lalu ganti yang lama dan mulai ulang:
+File ini tidak memperbarui dirinya sendiri. Saat dasbor menampilkan versi baru, dasbor
+memberikan perintah untuk server ini: perintah itu mengunduh file versi tersebut, mengganti yang lama, lalu memulai ulang:
 
 ```bash
-# ARM64: twitch-miner-server_<versi>_linux_arm64
-sudo install -m 755 twitch-miner-server_<versi>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <versi>: yang ditampilkan dasbor
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<versi>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -574,9 +575,11 @@ sudo systemctl restart twitch-miner
 
 Setiap 20 detik, tiap akun memilih dua channel-nya: channel live terbaik untuk kampanye teratas di antreannya, lalu streamer di daftar poinnya. Kampanye tanpa channel live dilewati demi kampanye berikutnya yang punya (“Tidak ada channel yang live” di antreannya); channel live dicek ulang setiap 90 detik, dan akun kembali ke kampanye itu begitu salah satu streamer-nya live.
 
-Jika Twitch tidak membuat kampanye teratas maju setelah 30 menit menonton sungguhan, berarti Twitch tidak menghitungnya: akun menyisihkannya, kampanye peringkat berikutnya mengambil slotnya, dan dicoba lagi secara otomatis 6 jam kemudian — lebih cepat jika progres muncul lebih dulu, meski kampanye yang dicoba ulang itu masih bisa menunggu di belakang kampanye yang sedang ditambang. Progres apa pun mengatur ulang waktu tunggu ini, dan ini berlaku untuk semua jenis kampanye (Drops, lencana, misi). Jika Twitch malah menghitung kampanye lain dari kategori yang sama dan kampanye itu selesai atau diklaim, penyisihan langsung dicabut, bukan menunggu 6 jam penuh. Memulai ulang aplikasi atau server melupakan semua kampanye yang disisihkan: kampanye yang macet akan langsung mendapat 30 menit baru.
+Jika Twitch tidak membuat kampanye teratas maju setelah 30 menit menonton sungguhan, berarti Twitch tidak menghitungnya: akun menyisihkannya, kampanye peringkat berikutnya mengambil slotnya, dan dicoba lagi secara otomatis 6 jam kemudian (1 jam kemudian jika kampanye berakhir dalam 24 jam, dan tidak pernah setelah kampanye berakhir) — lebih cepat jika progres muncul lebih dulu, meski kampanye yang dicoba ulang itu masih bisa menunggu di belakang kampanye yang sedang ditambang. Progres apa pun mengatur ulang waktu tunggu ini, dan ini berlaku untuk semua jenis kampanye (Drops, lencana, misi). Jika Twitch malah menghitung kampanye lain dari kategori yang sama dan kampanye itu selesai atau diklaim, penyisihan langsung dicabut, bukan menunggu waktu tunggu penuh. Memulai ulang aplikasi atau server melupakan semua kampanye yang disisihkan: kampanye yang macet akan langsung mendapat 30 menit baru.
 
 Twitch menghitung **satu kampanye Drops** dan **dua channel untuk poin** sekaligus per akun. Sejak Oktober 2026, drop hanya bisa diklaim jika akun penerbit sudah tertaut. Kampanye yang belum tertaut tetap berjalan, dan dasbor menampilkan tautan untuk menautkannya.
+
+Twitch juga hanya menyimpan satu sesi Drops per akun, dan sesi itu diambil oleh stream yang videonya terakhir dibaca. Karena itu hanya channel Drops yang membaca video; channel poin hanya menerima sinyal “menit ditonton” milik Twitch. Selama sebuah kampanye ditambang, channel poin yang menyiarkan kategori kampanye atau misi lain yang masih bisa didapat akun ini (bahkan yang disisihkan atau dikecualikan) juga dilewati demi streamer berikutnya di daftar, dan tampil dijeda di halaman Poin. Jika tidak ada streamer lain yang live, akun tidak menonton channel apa pun untuk poin daripada kehilangan menit Drops-nya. Pengaturan **Lewati stream dengan Drops lain** aktif secara bawaan; jika dimatikan, channel tersebut tetap ditonton untuk poin.
 
 Daftar kampanye berasal dari proyek [Drops Alerts](https://dropsalerts.com) (diperbarui setiap 5 menit), karena Twitch menyembunyikannya dari klien TV.
 
@@ -588,7 +591,7 @@ Daftar kampanye berasal dari proyek [Drops Alerts](https://dropsalerts.com) (dip
 Tidak ada yang bisa menjamin tidak. Proyek ini tidak berafiliasi dengan Twitch, dan mengotomatiskan akun bisa melanggar ketentuannya atau aturan kampanye. Penambang menonton paling banyak dua channel per akun, batas dari Twitch, tanpa mengunduh video apa pun. Keputusan ada di tangan Anda.
 
 **Apakah videonya benar-benar ditonton?**\
-Tidak, tidak ada video yang diunduh. Untuk Drops, setiap 15 detik penambang membaca playlist stream pada kualitas terendah dan hanya meminta header dari setiap segmen baru. Untuk poin, ia mengirim sinyal “menit ditonton” milik Twitch setiap menit. Setiap channel yang ditonton menampilkan berapa segmen yang sudah diminta.
+Tidak, tidak ada video yang diunduh. Untuk Drops, setiap 15 detik penambang membaca playlist stream pada kualitas terendah dan hanya meminta header dari setiap segmen baru. Untuk poin, ia mengirim sinyal “menit ditonton” milik Twitch setiap menit. Hanya channel Drops yang membaca playlist, dan channel itu menampilkan berapa segmen yang sudah diminta.
 
 **Kenapa paling banyak dua channel?**\
 Itu batas dari Twitch: Twitch hanya menghitung dua channel yang ditonton bersamaan per akun, dan hanya satu kampanye Drops dalam satu waktu. Di mode **Drops dan poin**, satu channel melayani kampanye dan yang lain melayani streamer Anda. Pengaturan “Satu channel”, di **Pengaturan akun**, lebih tidak mencolok.

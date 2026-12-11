@@ -665,11 +665,13 @@ systemd opretter `/var/lib/twitch-miner` til data og kører serveren under sin e
 bruger, aldrig som root. Åbn `http://<serverens adresse>:8080`; logfilerne findes i
 `journalctl -u twitch-miner`.
 
-Denne fil opdaterer ikke sig selv. Når oversigten viser en ny version, skal du hente den
-nye fil fra udgivelsen, erstatte den gamle og genstarte:
+Denne fil opdaterer ikke sig selv. Når oversigten viser en ny version, giver den
+kommandoerne til denne server: de henter filen for den version, erstatter
+den gamle og genstarter:
 
 ```bash
-# ARM64: twitch-miner-server_linux_arm64
+# ARM64: twitch-miner-server_linux_arm64; <version>: den, oversigten viser
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<version>/twitch-miner-server_linux_x64
 sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
@@ -686,14 +688,16 @@ Twitch krediterer **én Drops-kampagne** og **to kanaler til point** ad gangen p
 Siden oktober 2026 kan et drop kun hentes, når udgiverkontoen er tilknyttet. Kampagner uden
 tilknytning giver stadig fremskridt, og oversigten viser linket.
 
+Twitch har også kun én Drops-session pr. konto, og den stream, hvis video blev læst sidst, tager den. Derfor læser kun Drops-kanalen video; en pointkanal får kun Twitchs signal »minut set«. Mens en kampagne mines, springes en pointkanal, der streamer kategorien for en anden kampagne eller opgave, som kontoen stadig kan optjene (også en, der er sat til side eller udelukket), desuden over til fordel for den næste streamer på listen og vises som sat på pause på siden Point. Er ingen anden streamer live, ser kontoen ingen kanal for point i stedet for at miste sine Drops-minutter. Indstillingen **Spring streams med andre Drops over** er slået til som standard; slået fra ses disse kanaler alligevel for point.
+
 Hvis Twitchs egne fremskridt på den øverste kampagne ikke rykker sig efter 30 minutters
 reel seertid, krediterer det ikke kampagnen: kontoen sætter den til side, den næste
-kampagne i rækken overtager pladsen, og der forsøges automatisk igen 6 timer senere —
+kampagne i rækken overtager pladsen, og der forsøges automatisk igen 6 timer senere (1 time, hvis kampagnen slutter inden for 24 timer, og aldrig efter dens afslutning) —
 før, hvis fremskridt dukker op først, selvom den gentagne kampagne stadig kan vente bag
 den, der mines i øjeblikket. Ethvert fremskridt nulstiller ventetiden, og det gælder for
 alle slags kampagner (Drops, badges, opgaver). Hvis Twitch i stedet krediterer en anden
 kampagne i samme kategori, og den kampagne afsluttes eller hentes, ophæves udsættelsen
-med det samme i stedet for at vente de fulde 6 timer. Genstart af app eller server glemmer alle
+med det samme i stedet for at vente hele ventetiden. Genstart af app eller server glemmer alle
 kampagner sat til side: en fastlåst kampagne får simpelthen 30 friske minutter.
 
 Kampagnelisten kommer fra projektet [Drops Alerts](https://dropsalerts.com)
@@ -712,8 +716,8 @@ valg.
 **Ser den virkelig videoen?**\
 Nej, der downloades ingen video. For Drops læser mineren hvert 15. sekund streamens
 playliste i laveste kvalitet og beder kun om headeren for hvert nyt segment. For point
-sender den hvert minut Twitchs signal »minut set«. Hver kanal, der ses, viser, hvor mange
-segmenter der er anmodet om.
+sender den hvert minut Twitchs signal »minut set«. Kun Drops-kanalen læser playlisten, og den
+viser, hvor mange segmenter der er anmodet om.
 
 **Hvorfor højst to kanaler?**\
 Det er Twitchs grænse: Twitch krediterer kun to kanaler, der ses samtidig pr. konto, og

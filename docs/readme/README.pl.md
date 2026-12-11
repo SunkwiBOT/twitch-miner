@@ -661,12 +661,14 @@ systemd tworzy `/var/lib/twitch-miner` na dane i uruchamia serwer pod własnym,
 dedykowanym użytkownikiem, nigdy jako root. Otwórz `http://<adres serwera>:8080`; logi
 znajdziesz w `journalctl -u twitch-miner`.
 
-Ten plik nie aktualizuje się sam. Gdy panel pokaże nową wersję, pobierz nowy plik z
-wydania, zastąp nim stary i uruchom ponownie:
+Ten plik nie aktualizuje się sam. Gdy panel pokaże nową wersję, poda polecenia dla tego
+serwera: pobierają one plik tej wersji, zastępują nim stary i
+uruchamiają ponownie:
 
 ```bash
-# ARM64: twitch-miner-server_<wersja>_linux_arm64
-sudo install -m 755 twitch-miner-server_<wersja>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <wersja>: ta, którą pokazuje panel
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<wersja>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -682,14 +684,16 @@ Twitch zalicza na konto jednocześnie **jedną kampanię Drops** i **dwa kanały
 Od października 2026 r. drop można odebrać tylko wtedy, gdy konto wydawcy jest połączone.
 Niepołączone kampanie nadal robią postępy, a panel pokazuje link do połączenia.
 
+Twitch trzyma też tylko jedną sesję Drops na konto i przejmuje ją transmisja, której wideo zostało odczytane jako ostatnie. Dlatego wideo odczytuje tylko kanał Drops; kanał punktów dostaje tylko sygnał Twitcha „obejrzana minuta”. Gdy kopana jest kampania, kanał punktów, który transmituje kategorię innej kampanii lub zadania, które konto wciąż może zdobyć (nawet odłożonych lub wykluczonych), jest też pomijany na rzecz następnego streamera z listy i na stronie Punkty jest pokazany jako wstrzymany. Gdy żaden inny streamer nie nadaje na żywo, konto woli nie oglądać żadnego kanału dla punktów, niż stracić minuty Drops. Ustawienie **Pomijaj transmisje z innymi Drops** jest domyślnie włączone; po wyłączeniu te kanały i tak są oglądane dla punktów.
+
 Jeśli postęp Twitcha w najwyżej rankingowanej kampanii nie rusza po 30 minutach
 rzeczywistego oglądania, nie zalicza on tej kampanii: konto odkłada ją na bok, kolejna w
 rankingu kampania zajmuje jej miejsce, a ponowna próba następuje automatycznie 6 godzin
-później — wcześniej, jeśli postęp pojawi się ponownie, choć ponawiana kampania może nadal
+później (1 godzinę później, jeśli kampania kończy się w ciągu 24 godzin, i nigdy po jej końcu) — wcześniej, jeśli postęp pojawi się ponownie, choć ponawiana kampania może nadal
 czekać za tą, która jest aktualnie kopana. Każdy postęp resetuje odliczanie i dotyczy to
 każdego rodzaju kampanii (Drops, plakietki, zadania). Jeśli Twitch zamiast tego zaliczy
 inną kampanię z tej samej kategorii i ta kampania zostanie ukończona lub odebrana,
-odłożenie jest znoszone od razu, zamiast czekać pełne 6 godzin. Restart aplikacji lub serwera kasuje
+odłożenie jest znoszone od razu, zamiast czekać przez cały okres oczekiwania. Restart aplikacji lub serwera kasuje
 wszystkie odłożone kampanie: zablokowana kampania po prostu dostaje nowe 30 minut.
 
 Lista kampanii pochodzi z projektu [Drops Alerts](https://dropsalerts.com) (odświeżana
@@ -708,8 +712,8 @@ wideo. Decyzja należy do Ciebie.
 **Czy wideo jest naprawdę oglądane?**\
 Nie, żadne wideo nie jest pobierane. Dla Drops miner co 15 sekund odczytuje playlistę
 transmisji w najniższej jakości i pobiera tylko nagłówek każdego nowego segmentu. Dla
-punktów co minutę wysyła sygnał Twitcha „obejrzana minuta”. Przy każdym oglądanym kanale
-widać, ilu segmentów zażądano.
+punktów co minutę wysyła sygnał Twitcha „obejrzana minuta”. Playlistę odczytuje tylko kanał
+Drops i przy nim widać, ilu segmentów zażądano.
 
 **Dlaczego najwyżej dwa kanały?**\
 To limit Twitcha: zalicza on jednocześnie tylko dwa oglądane kanały na konto i tylko jedną

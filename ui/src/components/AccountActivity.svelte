@@ -72,9 +72,13 @@
             lastMinuteTime: strong(relativeTime(slot.last_beacon_at, ticker.now)),
           })}
         />
-      </span>{/if}{" · "}<span class="inline-block max-w-full">
-      <RichText text={t.slot_segments({ segmentCount: strong(number(slot.segments_requested)) })} />
-    </span>
+      </span>{/if}{#if slot.purpose.kind === SlotPurposeKind.DROP}{" · "}<span
+        class="inline-block max-w-full"
+      >
+        <RichText
+          text={t.slot_segments({ segmentCount: strong(number(slot.segments_requested)) })}
+        />
+      </span>{/if}
   </span>
 {/snippet}
 

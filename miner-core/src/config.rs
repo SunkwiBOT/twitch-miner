@@ -450,6 +450,9 @@ pub struct PointsSettings {
     pub streamers: Vec<StreamerSettings>,
     pub streak_priority: bool,
     pub subscriber_priority: bool,
+    // ! While a Drop is mined, leave out a points channel whose stream carries another campaign
+    // or quest the account can still earn, so it never competes for the Drops session.
+    pub skip_drops_streams: bool,
     // ! Every prediction this account sees, bet on or not, kept for its export
     // as long as `history_retention` keeps the journal.
     pub prediction_history: bool,
@@ -462,6 +465,7 @@ impl Default for PointsSettings {
             streamers: Vec::new(),
             streak_priority: true,
             subscriber_priority: true,
+            skip_drops_streams: true,
             prediction_history: false,
             streamer_defaults: StreamerSettings::default(),
         }
@@ -1163,6 +1167,7 @@ strict_input!(PointsSettingsInput => PointsSettings {
     streamers: StreamersInput,
     streak_priority: bool,
     subscriber_priority: bool,
+    skip_drops_streams: bool,
     prediction_history: bool,
     streamer_defaults: StreamerSettingsInput,
 });

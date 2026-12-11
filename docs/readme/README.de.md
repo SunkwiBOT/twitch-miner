@@ -688,11 +688,12 @@ eigenen Benutzer aus, niemals als root. Öffnen Sie `http://<Adresse des Servers
 die Logs liegen in `journalctl -u twitch-miner`.
 
 Diese Datei aktualisiert sich nicht selbst. Wenn das Dashboard eine neue Version zeigt,
-laden Sie die neue Datei aus dem Release herunter, ersetzen die alte und starten neu:
+gibt es die Befehle für diesen Server an; diese laden die Datei dieser Version herunter, ersetzen die alte und starten neu:
 
 ```bash
-# ARM64: twitch-miner-server_<Version>_linux_arm64
-sudo install -m 755 twitch-miner-server_<Version>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <Version>: die, die das Dashboard zeigt
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<Version>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -709,15 +710,17 @@ Punkte** an. Seit Oktober 2026 lässt sich ein Drop nur abholen, wenn das Heraus
 verknüpft ist. Nicht verknüpfte Kampagnen machen trotzdem Fortschritt, und das Dashboard
 zeigt den Link zum Verknüpfen.
 
+Twitch führt außerdem pro Konto nur eine Drops-Sitzung, und der Stream, dessen Video zuletzt gelesen wurde, übernimmt sie. Deshalb liest nur der Drops-Kanal Video; ein Punkte-Kanal bekommt nur das Twitch-Signal „Minute angesehen“. Während eine Kampagne gemint wird, wird ein Punkte-Kanal, der die Kategorie einer anderen Kampagne oder Aufgabe streamt, die das Konto noch verdienen kann (auch einer zurückgestellten oder ausgeschlossenen), zudem für den nächsten Streamer der Liste übersprungen und auf der Seite Punkte als pausiert angezeigt. Ist kein anderer Streamer live, schaut das Konto lieber keinen Kanal für Punkte, als seine Drops-Minuten zu verlieren. Die Einstellung **Streams mit anderen Drops überspringen** ist standardmäßig an; ausgeschaltet werden diese Kanäle trotzdem für Punkte geschaut.
+
 Wenn Twitchs eigener Fortschritt bei der obersten Kampagne nach 30 Minuten echter
 Wiedergabezeit nicht vorankommt, rechnet es sie nicht an: Das Konto stellt sie zurück,
 die nächstplatzierte Kampagne übernimmt den Platz, und ein erneuter Versuch erfolgt
-automatisch 6 Stunden später — früher, falls zuerst wieder Fortschritt auftaucht, auch
+automatisch 6 Stunden später (1 Stunde, wenn die Kampagne innerhalb von 24 Stunden endet, und nie nach ihrem Ende) — früher, falls zuerst wieder Fortschritt auftaucht, auch
 wenn die erneut versuchte Kampagne noch hinter der gerade geminten warten kann.
 Jeglicher Fortschritt setzt diese Wartezeit zurück, und das gilt für jede Kampagnenart
 (Drops, Abzeichen, Aufgaben). Wenn Twitch stattdessen eine andere Kampagne derselben
 Kategorie anrechnet und diese fertig ist oder abgeholt wird, wird die Zurückstellung
-sofort aufgehoben, statt die vollen 6 Stunden abzuwarten. Ein Neustart der App oder des
+sofort aufgehoben, statt die volle Wartezeit abzuwarten. Ein Neustart der App oder des
 Servers vergisst jede
 zurückgestellte Kampagne: Eine festhängende Kampagne erhält einfach wieder frische
 30 Minuten.
@@ -738,8 +741,8 @@ Twitch, ohne ein Video herunterzuladen. Die Entscheidung liegt bei Ihnen.
 **Wird das Video wirklich angeschaut?**\
 Nein, es wird kein Video heruntergeladen. Für Drops liest der Miner alle 15 Sekunden die
 Playlist des Streams in der niedrigsten Qualität und fragt von jedem neuen Segment nur den
-Header ab. Für Punkte sendet er jede Minute das Twitch-Signal „Minute angesehen“. Jeder
-geschaute Kanal zeigt an, wie viele Segmente abgefragt wurden.
+Header ab. Für Punkte sendet er jede Minute das Twitch-Signal „Minute angesehen“. Nur der
+Drops-Kanal liest die Playlist und zeigt an, wie viele Segmente abgefragt wurden.
 
 **Warum höchstens zwei Kanäle?**\
 Das ist das Limit von Twitch: Es rechnet pro Konto nur zwei gleichzeitig geschaute Kanäle

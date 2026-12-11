@@ -527,12 +527,14 @@ systemd tạo `/var/lib/twitch-miner` cho dữ liệu và chạy máy chủ dư�
 riêng của nó, không bao giờ chạy với root. Mở `http://<địa chỉ của máy chủ>:8080`; log
 nằm trong `journalctl -u twitch-miner`.
 
-Tệp này không tự cập nhật. Khi bảng điều khiển hiển thị phiên bản mới, hãy tải tệp mới
-từ bản phát hành, rồi thay thế tệp cũ và khởi động lại:
+Tệp này không tự cập nhật. Khi bảng điều khiển hiển thị phiên bản mới, nó đưa ra các lệnh
+cho máy chủ này: các lệnh tải tệp của phiên bản đó, thay thế tệp cũ và
+khởi động lại:
 
 ```bash
-# ARM64: twitch-miner-server_<phiên
-sudo install -m 755 twitch-miner-server_<phiên bản>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <phiên_bản>: phiên bản bảng điều khiển hiển thị
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<phiên_bản>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -542,7 +544,9 @@ Cứ mỗi 20 giây, mỗi tài khoản chọn hai kênh của mình: kênh đan
 
 Twitch chỉ tính **một chiến dịch Drops** và **hai kênh cho điểm** cùng lúc trên mỗi tài khoản. Từ tháng 10 năm 2026, một drop chỉ nhận được khi tài khoản nhà phát hành đã được liên kết. Các chiến dịch chưa liên kết vẫn tăng tiến độ, và bảng điều khiển hiển thị đường dẫn để liên kết.
 
-Nếu tiến độ của Twitch đối với chiến dịch đứng đầu không nhúc nhích sau 30 phút xem thực sự, nghĩa là nó không tính chiến dịch đó: tài khoản gạt chiến dịch đó sang một bên, chiến dịch xếp hạng kế tiếp chiếm chỗ, và việc thử lại diễn ra tự động 6 giờ sau — sớm hơn nếu tiến độ xuất hiện trở lại trước đó, dù chiến dịch được thử lại vẫn có thể phải chờ sau chiến dịch đang được đào. Bất kỳ tiến độ nào cũng đặt lại thời gian chờ, và điều này áp dụng cho mọi loại chiến dịch (Drops, huy hiệu, nhiệm vụ). Nếu Twitch tính một chiến dịch khác cùng thể loại thay vào đó, và chiến dịch đó hoàn tất hoặc được nhận, việc gạt sang một bên sẽ được gỡ ngay lập tức thay vì chờ đủ 6 giờ. Khởi động lại ứng dụng hoặc máy chủ sẽ quên mọi lần gạt sang một bên: một chiến dịch bị kẹt đơn giản sẽ có 30 phút mới.
+Twitch cũng chỉ giữ một phiên Drops cho mỗi tài khoản, và buổi phát có video được đọc gần nhất sẽ lấy phiên đó. Vì vậy chỉ kênh Drops đọc video; kênh điểm chỉ nhận tín hiệu “phút đã xem” của Twitch. Trong khi một chiến dịch đang được đào, kênh điểm đang phát danh mục của một chiến dịch hay nhiệm vụ khác mà tài khoản vẫn có thể nhận (kể cả chiến dịch bị gạt sang một bên hoặc bị loại trừ) cũng bị bỏ qua để chuyển sang streamer tiếp theo trong danh sách, và hiển thị là tạm dừng trên trang Điểm. Nếu không có streamer nào khác đang live, tài khoản sẽ không xem kênh nào để lấy điểm thay vì mất phút Drops của mình. Cài đặt **Bỏ qua buổi phát có Drops khác** bật theo mặc định; khi tắt, các kênh này vẫn được xem để lấy điểm.
+
+Nếu tiến độ của Twitch đối với chiến dịch đứng đầu không nhúc nhích sau 30 phút xem thực sự, nghĩa là nó không tính chiến dịch đó: tài khoản gạt chiến dịch đó sang một bên, chiến dịch xếp hạng kế tiếp chiếm chỗ, và việc thử lại diễn ra tự động 6 giờ sau (1 giờ sau nếu chiến dịch kết thúc trong vòng 24 giờ, và không bao giờ sau khi chiến dịch kết thúc) — sớm hơn nếu tiến độ xuất hiện trở lại trước đó, dù chiến dịch được thử lại vẫn có thể phải chờ sau chiến dịch đang được đào. Bất kỳ tiến độ nào cũng đặt lại thời gian chờ, và điều này áp dụng cho mọi loại chiến dịch (Drops, huy hiệu, nhiệm vụ). Nếu Twitch tính một chiến dịch khác cùng thể loại thay vào đó, và chiến dịch đó hoàn tất hoặc được nhận, việc gạt sang một bên sẽ được gỡ ngay lập tức thay vì chờ hết thời gian chờ. Khởi động lại ứng dụng hoặc máy chủ sẽ quên mọi lần gạt sang một bên: một chiến dịch bị kẹt đơn giản sẽ có 30 phút mới.
 
 Danh sách chiến dịch lấy từ dự án [Drops Alerts](https://dropsalerts.com) (làm mới mỗi 5 phút), vì Twitch ẩn danh sách này khỏi client TV.
 
@@ -554,7 +558,7 @@ Danh sách chiến dịch lấy từ dự án [Drops Alerts](https://dropsalerts
 Không ai có thể hứa là không. Dự án này không liên kết với Twitch, và tự động hóa một tài khoản có thể vi phạm điều khoản của Twitch hoặc quy tắc của một chiến dịch. Trình đào xem tối đa hai kênh cho mỗi tài khoản, đúng giới hạn của Twitch, mà không tải video nào. Quyết định là ở bạn.
 
 **Video có thật sự được xem không?**\
-Không, không có video nào được tải về. Với Drops, cứ mỗi 15 giây trình đào đọc danh sách phát của buổi phát ở chất lượng thấp nhất và chỉ yêu cầu phần header của mỗi phân đoạn mới. Với điểm, nó gửi tín hiệu “phút đã xem” của Twitch mỗi phút. Mỗi kênh đang xem đều hiển thị số phân đoạn đã yêu cầu.
+Không, không có video nào được tải về. Với Drops, cứ mỗi 15 giây trình đào đọc danh sách phát của buổi phát ở chất lượng thấp nhất và chỉ yêu cầu phần header của mỗi phân đoạn mới. Với điểm, nó gửi tín hiệu “phút đã xem” của Twitch mỗi phút. Chỉ kênh Drops đọc danh sách phát, và kênh đó hiển thị số phân đoạn đã yêu cầu.
 
 **Vì sao chỉ tối đa hai kênh?**\
 Đó là giới hạn của Twitch: Twitch chỉ tính hai kênh được xem cùng lúc trên mỗi tài khoản, và chỉ một chiến dịch Drops tại một thời điểm. Ở chế độ **Drops và điểm**, một kênh phục vụ chiến dịch và kênh kia phục vụ các streamer của bạn. Cài đặt “Một kênh”, trong **Cài đặt tài khoản**, kín đáo hơn.

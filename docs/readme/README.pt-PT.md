@@ -670,12 +670,14 @@ O systemd cria `/var/lib/twitch-miner` para os dados e corre o servidor com o se
 próprio utilizador, nunca como root. Abra `http://<endereço do servidor>:8080`; os
 registos ficam em `journalctl -u twitch-miner`.
 
-Este ficheiro não se atualiza sozinho. Quando o painel mostrar uma versão nova, transfira
-o ficheiro novo do lançamento, substitua o antigo e reinicie:
+Este ficheiro não se atualiza sozinho. Quando o painel mostrar uma versão nova, indica os
+comandos para este servidor: transferem o ficheiro dessa versão,
+substituem o antigo e reiniciam:
 
 ```bash
-# ARM64: twitch-miner-server_<versão>_linux_arm64
-sudo install -m 755 twitch-miner-server_<versão>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <versão>: a que o painel mostra
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<versão>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -692,14 +694,16 @@ conta. Desde outubro de 2026, um drop só pode ser reclamado se a conta da edito
 associada. As campanhas não associadas continuam a progredir, e o painel mostra a ligação
 para a associar.
 
+A Twitch também mantém uma única sessão de Drops por conta, e fica com ela o direto cujo vídeo foi lido em último lugar. Por isso só o canal dos Drops lê vídeo; um canal de pontos só recebe o sinal de «minuto visto» da Twitch. Enquanto uma campanha é minerada, um canal de pontos que transmite a categoria de outra campanha ou missão que a conta ainda pode ganhar (mesmo uma posta de parte ou excluída) também é saltado pelo streamer seguinte da lista, e aparece em pausa na página Pontos. Sem outro streamer em direto, a conta não vê nenhum canal para pontos em vez de perder os seus minutos de Drops. A definição **Saltar diretos com outros Drops** vem ativada por predefinição; desativada, esses canais são vistos para pontos na mesma.
+
 Se o progresso da Twitch na campanha de topo não avançar ao fim de 30 minutos de
 visionamento real, não a está a creditar: a conta põe-na de parte, a campanha seguinte na
-classificação ocupa o lugar, e uma nova tentativa acontece automaticamente 6 horas depois —
+classificação ocupa o lugar, e uma nova tentativa acontece automaticamente 6 horas depois (1 hora depois se a campanha terminar dentro de 24 horas, e nunca depois do seu fim) —
 antes, se o progresso reaparecer primeiro, ainda que a campanha retomada possa continuar à
 espera atrás da que está a ser minerada. Qualquer progresso reinicia a espera, e isto aplica-
 se a todo o tipo de campanha (Drops, emblemas, missões). Se a Twitch creditar outra
 campanha da mesma categoria em vez disso, e essa campanha terminar ou for resgatada, a
-espera é terminada de imediato, em vez de aguardar as 6 horas completas. Reiniciar a aplicação ou o servidor
+espera é terminada de imediato, em vez de aguardar o prazo completo. Reiniciar a aplicação ou o servidor
 esquece todas as campanhas postas de parte: uma campanha bloqueada recebe simplesmente mais
 30 minutos.
 
@@ -718,8 +722,8 @@ dois canais por conta, o limite da Twitch, sem transferir nenhum vídeo. A decis
 **O vídeo é mesmo visto?**\
 Não, nenhum vídeo é transferido. Para os Drops, o minerador lê a cada 15 segundos a lista
 de reprodução do direto na qualidade mais baixa e só pede o cabeçalho de cada novo
-segmento. Para os pontos, envia a cada minuto o sinal de «minuto visto» da Twitch. Cada
-canal visto mostra quantos segmentos foram pedidos.
+segmento. Para os pontos, envia a cada minuto o sinal de «minuto visto» da Twitch. Só o
+canal dos Drops lê a lista de reprodução, e mostra quantos segmentos foram pedidos.
 
 **Porquê dois canais no máximo?**\
 É o limite da Twitch: só credita dois canais vistos em simultâneo por conta, e uma única

@@ -18,6 +18,7 @@
   } from "../../lib/catalogue/campaign-progress.utils";
   import { ProgressState } from "../../lib/catalogue/progress.constants";
   import { setAsideLabel } from "../../lib/accounts/accounts.utils";
+  import { linkNotice } from "../../lib/accounts/campaign-states.utils";
   import { refreshWhenBack } from "../../lib/accounts/refresh.utils";
   import { campaignUrl } from "../../lib/links/twitch.utils";
   import { boxArt, number, shortDuration } from "../../lib/format.utils";
@@ -83,13 +84,18 @@
   const picked = $derived(accounts.filter((a) => selected.includes(a.id)));
   const linker = $derived(picked.at(0) ?? context);
 
+  const single = $derived(picked.length === 1 ? picked[0] : undefined);
+  const own = $derived(single && campaign ? campaignOf(single, campaign.id) : undefined);
+  // ! One account: its notice says why and carries the link button; several: each
+  // account's own state is in the list below, a notice could not say whose it is.
+  const notice = $derived(single && own ? linkNotice(single, own) : null);
+
   // ! One account: the rewards show its own progress; several: the campaign itself, each account's own below.
   const view = $derived.by((): CampaignType | null => {
     if (!campaign) {
       return null;
     }
 
-    const own = picked.length === 1 ? campaignOf(picked[0], campaign.id) : undefined;
     const shown = own ?? catalogueCampaign(campaign.id) ?? campaign;
 
     return {
@@ -284,10 +290,11 @@
               <span class="text-hint text-muted-foreground">{t.live_channels_empty()}</span>
             {/if}
           </div>
-          {#each picked as account (account.id)}
-            {@const own = campaignOf(account, view.id)}
-            {#if own}<LinkNotice {account} campaign={own} />{/if}
-          {/each}
+          {#if notice && single && own}<LinkNotice
+              account={single}
+              campaign={own}
+              text={notice}
+            />{/if}
           <div class="flex flex-wrap gap-2">
             {#if onDropsPage(view)}
               <ExternalButton
@@ -298,7 +305,7 @@
                 icon={IconName.TWITCH}
               />
             {/if}
-            {#if view.link_url && view.linked !== true}
+            {#if view.link_url && view.linked !== true && !notice}
               {@const link = view.link_url}
               <ExternalButton
                 url={link}

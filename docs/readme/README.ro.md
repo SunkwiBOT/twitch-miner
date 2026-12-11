@@ -667,12 +667,14 @@ systemd creează `/var/lib/twitch-miner` pentru date și rulează serverul sub p
 utilizator, niciodată ca root. Deschide `http://<adresa serverului>:8080`; logurile sunt
 în `journalctl -u twitch-miner`.
 
-Acest fișier nu se actualizează singur. Când panoul arată o versiune nouă, descarcă noul
-fișier din versiunea publicată, apoi înlocuiește-l pe cel vechi și repornește:
+Acest fișier nu se actualizează singur. Când panoul arată o versiune nouă, oferă comenzile
+pentru acest server: ele descarcă fișierul acelei versiuni, îl
+înlocuiesc pe cel vechi și repornesc:
 
 ```bash
-# ARM64: twitch-miner-server_<versiune>_linux_arm64
-sudo install -m 755 twitch-miner-server_<versiune>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <versiune>: cea afișată de panou
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<versiune>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -688,12 +690,14 @@ Twitch creditează simultan, per cont, **o singură campanie Drops** și **două
 puncte**. Din octombrie 2026, un drop poate fi revendicat doar dacă este conectat contul de
 editor. Campaniile neconectate progresează oricum, iar panoul afișează linkul de conectare.
 
+Twitch păstrează și o singură sesiune Drops per cont, iar o preia streamul al cărui video a fost citit ultimul. De aceea doar canalul de Drops citește video; un canal de puncte primește doar semnalul Twitch de „minut vizionat”. Cât timp o campanie este minată, un canal de puncte care transmite categoria altei campanii sau misiuni pe care contul o mai poate câștiga (chiar și una pusă deoparte sau exclusă) este și el sărit pentru următorul streamer din listă și apare în pauză pe pagina Puncte. Fără alt streamer live, contul nu urmărește niciun canal pentru puncte, în loc să-și piardă minutele Drops. Setarea **Sari peste streamurile cu alte Drops** este activată implicit; dezactivată, aceste canale sunt urmărite oricum pentru puncte.
+
 Dacă progresul Twitch pe campania de top nu avansează după 30 de minute de vizionare
 reală, înseamnă că nu o creditează: contul o pune deoparte, campania următoare în clasament
-preia locul, iar o nouă încercare are loc automat 6 ore mai târziu — mai devreme, dacă
+preia locul, iar o nouă încercare are loc automat 6 ore mai târziu (1 oră mai târziu dacă campania se încheie în următoarele 24 de ore, și niciodată după încheierea ei) — mai devreme, dacă
 progresul reapare înainte, deși campania reîncercată poate încă aștepta după cea care este
 minată în prezent. Orice progres resetează așteptarea, iar asta se aplică fiecărui tip de
-campanie (Drops, insigne, misiuni). Dacă Twitch creditează în schimb o altă campanie din aceeași categorie, iar aceasta se încheie sau este revendicată, amânarea este ridicată imediat, în loc să aștepte cele 6 ore complete. Repornirea aplicației sau a serverului uită toate
+campanie (Drops, insigne, misiuni). Dacă Twitch creditează în schimb o altă campanie din aceeași categorie, iar aceasta se încheie sau este revendicată, amânarea este ridicată imediat, în loc să aștepte întreaga perioadă de așteptare. Repornirea aplicației sau a serverului uită toate
 campaniile puse deoparte: o campanie blocată primește pur și simplu încă 30 de minute noi.
 
 Lista campaniilor vine de la proiectul [Drops Alerts](https://dropsalerts.com)
@@ -712,8 +716,8 @@ aparține.
 **Chiar se urmărește videoclipul?**\
 Nu, nu se descarcă niciun videoclip. Pentru Drops, la fiecare 15 secunde minerul citește
 playlistul streamului la cea mai mică calitate și cere doar antetul fiecărui segment nou.
-Pentru puncte, trimite în fiecare minut semnalul Twitch de „minut vizionat”. Fiecare canal
-urmărit arată câte segmente au fost cerute.
+Pentru puncte, trimite în fiecare minut semnalul Twitch de „minut vizionat”. Doar canalul
+de Drops citește playlistul și arată câte segmente au fost cerute.
 
 **De ce cel mult două canale?**\
 Aceasta e limita Twitch: creditează doar două canale urmărite în același timp per cont și

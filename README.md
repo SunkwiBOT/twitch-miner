@@ -658,11 +658,13 @@ systemd creates `/var/lib/twitch-miner` for the data and runs the server under i
 user, never as root. Open `http://<the server's address>:8080`; the logs are in
 `journalctl -u twitch-miner`.
 
-This file does not update itself. When the dashboard shows a new version, download the new
-file from the release, then replace the old one and restart:
+This file does not update itself. When the dashboard shows a new version, it gives the
+commands for this server: they download the file of that version, replace the
+old one and restart:
 
 ```bash
-# ARM64: twitch-miner-server_linux_arm64
+# ARM64: twitch-miner-server_linux_arm64; <version>: the one the dashboard shows
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<version>/twitch-miner-server_linux_x64
 sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
@@ -679,20 +681,23 @@ Twitch credits **one Drops campaign** and **two channels for points** at a time 
 account. Since October 2026, a drop can only be claimed when the publisher account is linked.
 Unlinked campaigns still make progress, and the dashboard shows the link.
 
-Twitch also keeps a single Drops session per account, and any watched channel can take it.
-While a campaign is mined, a points channel streaming the category of another campaign the
-account can still earn (even one it sets aside or excludes) is skipped for the next streamer
-of the list, and shown as “Paused” on the Points page. With no other streamer live, the
-account watches no channel for points rather than lose its Drops minutes.
+Twitch also keeps a single Drops session per account, and the stream whose video was read
+last takes it. So only the Drops channel reads video; a points channel only gets Twitch's
+“minute watched” signal. While a campaign is mined, a points channel streaming the category
+of another campaign or quest the account can still earn (even one it sets aside or excludes)
+is also skipped for the next streamer of the list, and shown as “Paused” on the Points page.
+With no other streamer live, the account watches no channel for points rather than lose its
+Drops minutes. The **Skip streams with other Drops** setting is on by default; turned off,
+these channels are watched for points anyway.
 
 If Twitch's own progress on the top campaign hasn't moved after 30 minutes of real
 watching, it is not crediting that campaign: the account sets it aside, the next-ranked
-campaign gets the slot, and it is retried automatically 6 hours later — sooner if progress
+campaign gets the slot, and it is retried automatically 6 hours later, or 1 hour later if the campaign ends within 24 hours (never after it ends) — sooner if progress
 reappears first, though the retried campaign may still wait behind whichever one is being
 mined. Any progress resets the wait, and it applies to every campaign kind (Drops, badges,
 quests). If Twitch credits another campaign of the same category instead and that one
-finishes or is claimed, the set-aside lifts right away instead of waiting out the full 6
-hours. Restarting the app or the server forgets every set-aside: a stuck campaign simply
+finishes or is claimed, the set-aside lifts right away instead of waiting out the
+full delay. Restarting the app or the server forgets every set-aside: a stuck campaign simply
 gets a fresh 30 minutes.
 
 The campaign list comes from the [Drops Alerts](https://dropsalerts.com) project
@@ -710,8 +715,8 @@ per account, Twitch's limit, without downloading any video. It's your call.
 **Is the video really watched?**\
 No, no video is downloaded. For Drops, every 15 seconds the miner reads the stream's
 playlist at the lowest quality and only requests the header of each new segment. For
-points, it sends Twitch's “minute watched” signal every minute. Each watched channel shows
-how many segments were requested.
+points, it sends Twitch's “minute watched” signal every minute. Only the Drops channel reads
+the playlist, and it shows how many segments were requested.
 
 **Why two channels at most?**\
 That is Twitch's limit: it only credits two channels watched at the same time per account,

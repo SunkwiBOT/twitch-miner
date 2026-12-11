@@ -8,7 +8,7 @@
   import { t } from "../../lib/i18n/i18n.svelte";
   import { ToastKind } from "../../lib/state/state.constants";
   import { toast } from "../../lib/state/toasts";
-  import { LATEST_RELEASE_URL } from "../../lib/partners.constants";
+  import { RELEASES_URL } from "../../lib/partners.constants";
   import CopyButton from "../ui/CopyButton.svelte";
   import ExternalButton from "../ui/ExternalButton.svelte";
   import FormField from "../ui/FormField.svelte";
@@ -42,8 +42,8 @@
     </p>
     {#if newerData}
       <ExternalButton
-        url={LATEST_RELEASE_URL}
-        label={t.startup_download_latest()}
+        url={RELEASES_URL}
+        label={t.startup_see_versions()}
         variant={ButtonVariant.PRIMARY}
         size={ButtonSize.MD}
         icon={IconName.IMPORT}

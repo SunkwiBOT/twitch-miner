@@ -11,7 +11,8 @@ pub fn latest_release_url() -> String {
     format!("{}{LATEST_RELEASE_PATH}", crate::REPOSITORY_URL)
 }
 
-pub const LATEST_RELEASE_PAGE: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases/latest");
+// ! Every version: a data folder a newer version wrote may need one past the latest release.
+pub const RELEASES_PAGE: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases");
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UpdateAnnouncement {

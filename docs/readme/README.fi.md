@@ -675,12 +675,14 @@ systemd luo kansion `/var/lib/twitch-miner` tietoja varten ja ajaa palvelinta om
 käyttäjällään, ei koskaan roottina. Avaa `http://<palvelimen osoite>:8080`; lokit löytyvät
 komennolla `journalctl -u twitch-miner`.
 
-Tämä tiedosto ei päivitä itseään. Kun hallintapaneeli näyttää uuden version, lataa uusi
-tiedosto julkaisusta, korvaa sillä vanha ja käynnistä uudelleen:
+Tämä tiedosto ei päivitä itseään. Kun hallintapaneeli näyttää uuden version, se antaa
+komennot tälle palvelimelle: ne lataavat sen version tiedoston, korvaavat
+vanhan ja käynnistävät uudelleen:
 
 ```bash
-# ARM64: twitch-miner-server_<versio>_linux_arm64
-sudo install -m 755 twitch-miner-server_<versio>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <versio>: hallintapaneelin näyttämä
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<versio>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -697,12 +699,14 @@ Twitch hyvittää tiliä kohden kerrallaan **yhden Drops-kampanjan** ja
 julkaisijatili on linkitetty. Linkittämättömät kampanjat edistyvät silti, ja hallintapaneeli
 näyttää linkin.
 
+Twitch pitää myös vain yhtä Drops-istuntoa tiliä kohden, ja sen vie lähetys, jonka videota luettiin viimeksi. Siksi vain Drops-kanava lukee videota; pistekanava saa vain Twitchin ”katsottu minuutti” -signaalin. Kun kampanjaa louhitaan, pistekanava, joka lähettää sellaisen toisen kampanjan tai tehtävän kategoriaa, jonka tili voi vielä ansaita (myös syrjään siirretyn tai poissuljetun), ohitetaan lisäksi listan seuraavan streamaajan hyväksi, ja se näkyy tauolla Pisteet-sivulla. Jos muita streamaajia ei ole livenä, tili jättää pistekanavan katsomatta mieluummin kuin menettää Drops-minuuttinsa. Asetus **Ohita lähetykset, joissa on muita Dropseja** on oletuksena päällä; pois päältä näitä kanavia katsotaan pisteiden vuoksi silti.
+
 Jos Twitch ei edistä ykköskampanjaa 30 minuutin aidon katselun jälkeen, se ei hyvitä sitä:
 tili siirtää kampanjan syrjään, seuraavaksi sijoittunut kampanja saa paikan, ja uusi yritys
-tapahtuu automaattisesti 6 tunnin kuluttua — aiemmin, jos edistystä ilmenee ensin, vaikka
+tapahtuu automaattisesti 6 tunnin kuluttua (1 tunnin kuluttua, jos kampanja päättyy 24 tunnin sisällä, eikä koskaan sen päättymisen jälkeen) — aiemmin, jos edistystä ilmenee ensin, vaikka
 uudelleen yritetty kampanja saattaa yhä odottaa parhaillaan louhittavan kampanjan takana.
 Mikä tahansa edistyminen nollaa odotuksen, ja tämä koskee jokaista kampanjatyyppiä (Drops,
-merkit, tehtävät). Jos Twitch hyvittää sen sijaan toisen saman kategorian kampanjan ja se valmistuu tai lunastetaan, syrjäänsiirto puretaan heti sen sijaan, että odotettaisiin koko 6 tuntia. Sovelluksen tai palvelimen uudelleenkäynnistys unohtaa kaikki syrjään
+merkit, tehtävät). Jos Twitch hyvittää sen sijaan toisen saman kategorian kampanjan ja se valmistuu tai lunastetaan, syrjäänsiirto puretaan heti sen sijaan, että odotettaisiin koko odotusaika. Sovelluksen tai palvelimen uudelleenkäynnistys unohtaa kaikki syrjään
 siirretyt kampanjat: jumissa oleva kampanja saa yksinkertaisesti uudet 30 minuuttia.
 
 Kampanjaluettelo tulee [Drops Alerts](https://dropsalerts.com) -projektista
@@ -722,7 +726,7 @@ sinun.
 Ei, videota ei ladata. Dropseja varten louhija lukee 15 sekunnin välein lähetyksen
 soittolistan heikoimmalla laadulla ja pyytää jokaisesta uudesta segmentistä vain
 otsakkeen. Pisteitä varten se lähettää joka minuutti Twitchin ”katsottu minuutti”
--signaalin. Jokainen katsottu kanava näyttää, kuinka monta segmenttiä on pyydetty.
+-signaalin. Vain Drops-kanava lukee soittolistan, ja se näyttää, kuinka monta segmenttiä on pyydetty.
 
 **Miksi enintään kaksi kanavaa?**\
 Se on Twitchin raja: Twitch hyvittää tiliä kohden vain kaksi samanaikaisesti katsottua

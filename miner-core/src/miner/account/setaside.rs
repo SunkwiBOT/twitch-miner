@@ -4,7 +4,9 @@ use chrono::{DateTime, Utc};
 
 use crate::domain::Campaign;
 
-use super::{PROGRESS_STALL_MINUTES, SET_ASIDE_RETRY};
+use super::{
+    PROGRESS_STALL_MINUTES, SET_ASIDE_ENDING_SOON, SET_ASIDE_RETRY, SET_ASIDE_RETRY_ENDING_SOON,
+};
 
 pub(super) type SetAside = HashMap<String, CampaignWatch>;
 
@@ -38,6 +40,7 @@ impl CampaignWatch {
         &mut self,
         drop_id: &str,
         current_minutes: u32,
+        ends_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> Option<DateTime<Utc>> {
         let fingerprint = Some((drop_id.to_owned(), current_minutes));
@@ -62,13 +65,30 @@ impl CampaignWatch {
             return None;
         }
 
-        let retry_at = now + SET_ASIDE_RETRY;
+        let retry_at = retry_time(ends_at, now)?;
 
         self.set_aside_until = Some(retry_at);
         self.minutes_without_progress = 0;
 
         Some(retry_at)
     }
+}
+
+// ! Never past the campaign's end; a campaign already over has nothing left to retry.
+pub(super) fn retry_time(ends_at: DateTime<Utc>, now: DateTime<Utc>) -> Option<DateTime<Utc>> {
+    let left = ends_at - now;
+
+    if left <= chrono::Duration::zero() {
+        return None;
+    }
+
+    let wait = if left <= SET_ASIDE_ENDING_SOON {
+        SET_ASIDE_RETRY_ENDING_SOON
+    } else {
+        SET_ASIDE_RETRY
+    };
+
+    Some((now + wait).min(ends_at))
 }
 
 pub(super) fn record_minute(set_aside: &mut SetAside, campaign_id: &str) {
@@ -133,6 +153,7 @@ pub(super) fn observe_all(
             let retry_at = set_aside.entry(campaign.id.clone()).or_default().observe(
                 &drop.id,
                 drop.current_minutes,
+                campaign.ends_at,
                 now,
             )?;
 

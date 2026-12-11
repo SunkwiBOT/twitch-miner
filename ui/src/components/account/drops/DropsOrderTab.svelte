@@ -215,10 +215,13 @@
               stacked={false}
             />
           </span>
-          {#if c && linkNotice(account, c)}
-            <span class={cn(RAISED_CLASSES, "mt-2 block")}>
-              <LinkNotice {account} campaign={c} />
-            </span>
+          {#if c}
+            {@const notice = linkNotice(account, c)}
+            {#if notice}
+              <span class={cn(RAISED_CLASSES, "mt-2 block")}>
+                <LinkNotice {account} campaign={c} text={notice} />
+              </span>
+            {/if}
           {/if}
         </span>
       {/snippet}

@@ -512,7 +512,8 @@ jobs:
         run: docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE@$DIGEST"
 
   # ! After a failed run start a NEW run: "Re-run failed jobs" would check out
-  # the withdrawn tag and fail.
+  # the withdrawn tag and fail. Past "Publish the complete release" a new run is
+  # refused (the version is published): the steps left are done by hand.
   withdraw:
     needs: [version, checks, publish, docker, finalize]
     # ! Only a run that created its own tag may remove it: a refused version must

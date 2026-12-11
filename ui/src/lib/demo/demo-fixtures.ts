@@ -215,6 +215,7 @@ export const defaultAccountSettings = ({
     streamers,
     streak_priority: true,
     subscriber_priority: true,
+    skip_drops_streams: true,
     prediction_history: false,
     streamer_defaults: streamerDefaults,
   },

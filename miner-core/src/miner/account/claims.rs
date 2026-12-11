@@ -1,30 +1,18 @@
 use super::*;
 
 impl<T: TwitchApi> AccountMiner<T> {
+    // ! A finished drop an unlinked game account holds back is told whether or
+    // not this account claims on its own: what the user has to do is link it.
     pub(super) async fn claim_available_drops(&mut self) {
+        self.tell_unlinked_drops();
+
         if !self.settings.drops.auto_claim {
             return;
         }
 
         self.claims.forget_stale_refusals(&self.campaigns);
-        self.claims.forget_stale_told_unlinked(&self.campaigns);
 
         let ignored_drops = &self.settings.drops.exclude_drop_ids;
-
-        // ! See `Campaign::claims_delivered`: told once per drop, not every tick,
-        // as a warning the user acts on.
-        let unlinked: Vec<(String, String, String)> = self
-            .campaigns
-            .values()
-            .filter(|c| !scheduler::claim_excluded(&self.settings, c) && !c.claims_delivered())
-            .flat_map(|c| {
-                c.drops
-                    .iter()
-                    .filter(|d| d.claimable() && !ignored_drops.contains(&d.id))
-                    .map(move |d| (c.id.clone(), d.id.clone(), d.name.clone()))
-            })
-            .collect();
-
         let claimable: Vec<(String, String, String, String, Option<String>)> = self
             .campaigns
             .values()
@@ -44,24 +32,6 @@ impl<T: TwitchApi> AccountMiner<T> {
                     })
             })
             .collect();
-
-        for (campaign_id, drop_id, drop_name) in unlinked {
-            if !self.claims.tell_unlinked(&drop_id) || self.told_unlinked_before(&drop_id) {
-                continue;
-            }
-
-            let event = self
-                .emit(
-                    EventKind::DropUnlinked,
-                    format!("{drop_name} is done: link the game account to claim it"),
-                )
-                .context(EventContext {
-                    drop_name: Some(drop_name),
-                    ..EventContext::drop(&campaign_id, &drop_id)
-                });
-
-            self.publish(event);
-        }
 
         for (campaign_id, campaign_name, drop_id, drop_name, instance) in claimable {
             let Some(instance) = instance else {
@@ -149,6 +119,43 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
                 Err(error) => self.handle_error(error).await,
             }
+        }
+    }
+
+    // ! See `Campaign::claims_delivered`: told once per drop, not every tick,
+    // as a warning the user acts on.
+    fn tell_unlinked_drops(&mut self) {
+        self.claims.forget_stale_told_unlinked(&self.campaigns);
+
+        let ignored_drops = &self.settings.drops.exclude_drop_ids;
+        let unlinked: Vec<(String, String, String)> = self
+            .campaigns
+            .values()
+            .filter(|c| !scheduler::claim_excluded(&self.settings, c) && !c.claims_delivered())
+            .flat_map(|c| {
+                c.drops
+                    .iter()
+                    .filter(|d| d.claimable() && !ignored_drops.contains(&d.id))
+                    .map(move |d| (c.id.clone(), d.id.clone(), d.name.clone()))
+            })
+            .collect();
+
+        for (campaign_id, drop_id, drop_name) in unlinked {
+            if !self.claims.tell_unlinked(&drop_id) || self.told_unlinked_before(&drop_id) {
+                continue;
+            }
+
+            let event = self
+                .emit(
+                    EventKind::DropUnlinked,
+                    format!("{drop_name} is done: link the publisher account to claim it"),
+                )
+                .context(EventContext {
+                    drop_name: Some(drop_name),
+                    ..EventContext::drop(&campaign_id, &drop_id)
+                });
+
+            self.publish(event);
         }
     }
 

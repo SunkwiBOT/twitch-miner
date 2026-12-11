@@ -47,16 +47,6 @@ export class BalanceTracker {
 
       return () => clearInterval(timer);
     });
-
-    $effect(() => {
-      if (!this.#focused || !polling()) {
-        return;
-      }
-
-      const timer = setInterval(() => void this.read(), SPAM_POLL_MS);
-
-      return () => clearInterval(timer);
-    });
   }
 
   loaded(balance: SpamBalanceType): void {

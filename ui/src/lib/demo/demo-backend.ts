@@ -702,7 +702,7 @@ const pointsSlotView = (account: DemoAccountType, slot: PointsSlotType): SlotVie
   purpose: { kind: "POINTS", reason: slot.reason },
   miner: MinerKind.POINTS,
   since: account.watchSince,
-  segments_requested: 1,
+  segments_requested: 0,
   points: {
     balance: (REAL_BALANCE[slot.channel.login] ?? 0) + account.stats.points_earned,
     enabled: true,

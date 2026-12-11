@@ -650,12 +650,13 @@ systemd vytvoří `/var/lib/twitch-miner` pro data a spustí server pod vlastní
 nikdy jako root. Otevřete `http://<adresa serveru>:8080`; protokoly jsou v
 `journalctl -u twitch-miner`.
 
-Tento soubor se sám neaktualizuje. Když panel zobrazí novou verzi, stáhněte nový soubor z
-vydání, pak nahraďte starý a restartujte:
+Tento soubor se sám neaktualizuje. Když panel zobrazí novou verzi, uvede příkazy pro tento
+server: stáhnou soubor této verze, nahradí starý a restartují:
 
 ```bash
-# ARM64: twitch-miner-server_<verze>_linux_arm64
-sudo install -m 755 twitch-miner-server_<verze>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <verze>: ta, kterou ukazuje panel
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<verze>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -671,13 +672,15 @@ Twitch na jeden účet současně započítává **jednu kampaň Drops** a **dva
 Od října 2026 lze drop vyzvednout, jen když je účet vydavatele propojený. Nepropojené kampaně
 přesto postupují a panel zobrazuje odkaz pro propojení.
 
+Twitch také drží na účet jedinou relaci Drops a bere si ji stream, jehož video bylo načteno naposledy. Video proto čte jen kanál Drops; kanál bodů dostává jen signál Twitche „sledovaná minuta“. Zatímco se těží kampaň, kanál bodů, který streamuje kategorii jiné kampaně nebo úkolu, které účet ještě může získat (i odložené nebo vyloučené), se navíc přeskočí pro dalšího streamera ze seznamu a na stránce Body se ukáže jako pozastavený. Když není živě žádný jiný streamer, účet raději nesleduje žádný kanál pro body, než aby přišel o minuty Drops. Nastavení **Přeskakovat streamy s jinými Drops** je ve výchozím stavu zapnuté; vypnuté nechá tyto kanály sledovat pro body i tak.
+
 Pokud se vlastní postup Twitche u první kampaně nehne ani po 30 minutách reálného
 sledování, Twitch ji nezapočítává: účet ji odloží stranou, její místo zaujme další
-kampaň v pořadí a automatický nový pokus proběhne o 6 hodin později — dříve, pokud se
+kampaň v pořadí a automatický nový pokus proběhne o 6 hodin později (o 1 hodinu, pokud kampaň končí do 24 hodin, a nikdy po jejím konci) — dříve, pokud se
 postup objeví znovu dřív, byť odložená kampaň může přesto čekat za tou, která se právě
 těží. Jakýkoli postup toto čekání vynuluje a platí to pro každý druh kampaně (Drops,
 odznaky, úkoly). Pokud Twitch místo toho započítá jinou kampaň ze stejné kategorie a ta
-skončí nebo je vyzvednuta, odložení se zruší okamžitě, místo aby čekalo celých 6 hodin.
+skončí nebo je vyzvednuta, odložení se zruší okamžitě, místo aby čekalo celou dobu.
 Restart aplikace nebo serveru zapomene všechny odložené kampaně:
 uvízlá kampaň prostě dostane nových 30 minut.
 
@@ -696,7 +699,7 @@ což je limit Twitche, a nestahuje žádné video. Rozhodnutí je na vás.
 **Sleduje se video doopravdy?**\
 Ne, žádné video se nestahuje. Pro Drops miner každých 15 sekund načte playlist streamu
 v nejnižší kvalitě a vyžádá si jen hlavičku každého nového segmentu. Pro body posílá každou
-minutu signál Twitche „sledovaná minuta“. U každého sledovaného kanálu je vidět, kolik
+minutu signál Twitche „sledovaná minuta“. Playlist čte jen kanál Drops a u něj je vidět, kolik
 segmentů si vyžádal.
 
 **Proč nejvýš dva kanály?**\

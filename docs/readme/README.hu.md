@@ -676,12 +676,14 @@ A systemd létrehozza a `/var/lib/twitch-miner` mappát az adatoknak, és saját
 alatt futtatja a szervert, soha nem rootként. Nyisd meg a `http://<szerver címe>:8080`
 címet; a naplók a `journalctl -u twitch-miner` paranccsal érhetők el.
 
-Ez a fájl nem frissíti magát. Amikor az irányítópult új verziót mutat, töltsd le az új
-fájlt a kiadásból, cseréld le a régit, és indítsd újra:
+Ez a fájl nem frissíti magát. Amikor az irányítópult új verziót mutat, megadja a
+parancsokat ehhez a szerverhez: ezek letöltik annak a verziónak a fájlját,
+lecserélik a régit, és újraindítanak:
 
 ```bash
-# ARM64: twitch-miner-server_<verzió>_linux_arm64
-sudo install -m 755 twitch-miner-server_<verzió>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <verzió>: amelyet az irányítópult mutat
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<verzió>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -698,12 +700,14 @@ jóvá. 2026 októbere óta egy drop csak akkor gyűjthető be, ha a kiadói fi�
 kapcsolva. A nem összekapcsolt kampányok így is haladnak, és az irányítópult mutatja az
 összekapcsolás linkjét.
 
+A Twitch fiókonként egyetlen Drops-munkamenetet is tart, és azt az adás kapja meg, amelynek a videóját utoljára olvasták. Ezért videót csak a Drops csatornája olvas; a pontok csatornája csak a Twitch „megnézett perc” jelzését kapja. Amíg egy kampány bányászása folyik, a pontok csatornáját, amely egy másik, a fiók által még megszerezhető kampány vagy küldetés kategóriáját közvetíti (akár félretett vagy kizárt kampányét is), szintén kihagyja a lista következő streameréért, és a Pontok oldalon szüneteltetettként jelenik meg. Ha nincs más élő streamer, a fiók inkább nem néz csatornát a pontokért, mint hogy elveszítse a Drops-perceit. A **Más Drops-szal futó adások kihagyása** beállítás alapból be van kapcsolva; kikapcsolva ezeket a csatornákat is nézi a pontokért.
+
 Ha a Twitch 30 perc valódi nézés után sem lépteti előre az első helyen álló kampányt, akkor
 nem írja jóvá: a fiók félreteszi, a sorban következő kampány veszi át a helyét, és
-automatikusan újrapróbálja 6 óra múlva — hamarabb, ha előbb halad valamennyit, bár az
+automatikusan újrapróbálja 6 óra múlva (1 óra múlva, ha a kampány 24 órán belül véget ér, de soha nem a vége után) — hamarabb, ha előbb halad valamennyit, bár az
 újrapróbált kampány még mindig várakozhat az éppen bányászott kampány mögött. Bármilyen
 előrehaladás nullázza a várakozást, és ez minden kampánytípusra vonatkozik (Drops, jelvények,
-küldetések). Ha a Twitch helyette egy másik, ugyanabba a kategóriába tartozó kampányt ír jóvá, és az befejeződik vagy be lesz gyűjtve, a félretétel azonnal feloldódik, ahelyett hogy a teljes 6 órát kivárná. Az alkalmazás vagy a szerver újraindítása elfelejti az összes félretett
+küldetések). Ha a Twitch helyette egy másik, ugyanabba a kategóriába tartozó kampányt ír jóvá, és az befejeződik vagy be lesz gyűjtve, a félretétel azonnal feloldódik, ahelyett hogy a teljes várakozási időt kivárná. Az alkalmazás vagy a szerver újraindítása elfelejti az összes félretett
 kampányt: egy beragadt kampány egyszerűen új 30 percet kap.
 
 A kampánylista a [Drops Alerts](https://dropsalerts.com) projektből jön (5 percenként
@@ -723,7 +727,7 @@ A döntés a tiéd.
 Nem, semmilyen videó nem töltődik le. A Drops esetében a bányász 15 másodpercenként
 beolvassa az adás lejátszási listáját a legalacsonyabb minőségben, és minden új szegmensnek
 csak a fejlécét kéri le. A pontokhoz percenként elküldi a Twitch „megnézett perc” jelzését.
-Minden nézett csatornánál látszik, hány szegmenst kért le.
+Csak a Drops csatornája olvassa a lejátszási listát, és nála látszik, hány szegmenst kért le.
 
 **Miért legfeljebb két csatorna?**\
 Ez a Twitch korlátja: fiókonként csak két egyszerre nézett csatornát ír jóvá, és egyszerre

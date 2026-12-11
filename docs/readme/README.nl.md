@@ -673,12 +673,13 @@ systemd maakt `/var/lib/twitch-miner` aan voor de data en draait de server onder
 eigen gebruiker, nooit als root. Open `http://<adres van de server>:8080`; de logs
 staan in `journalctl -u twitch-miner`.
 
-Dit bestand werkt zichzelf niet bij. Zodra het dashboard een nieuwe versie toont, download
-je het nieuwe bestand uit de release, vervang je het oude en start je opnieuw op:
+Dit bestand werkt zichzelf niet bij. Zodra het dashboard een nieuwe versie toont, geeft
+het de opdrachten voor deze server: die downloaden het bestand van die versie, vervangen het oude en starten opnieuw op:
 
 ```bash
-# ARM64: twitch-miner-server_<versie>_linux_arm64
-sudo install -m 755 twitch-miner-server_<versie>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64; <versie>: die het dashboard toont
+curl -LO https://github.com/SunkwiBOT/twitch-miner/releases/download/v<versie>/twitch-miner-server_linux_x64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo systemctl restart twitch-miner
 ```
 
@@ -694,13 +695,15 @@ Twitch telt per account **één Drops-campagne** en **twee kanalen voor punten**
 mee. Sinds oktober 2026 kan een drop alleen worden geclaimd als het uitgeversaccount gekoppeld
 is. Niet-gekoppelde campagnes maken toch voortgang, en het dashboard toont de koppellink.
 
+Twitch houdt ook maar één Drops-sessie per account bij, en de stream waarvan de video het laatst is gelezen, neemt die. Daarom leest alleen het Drops-kanaal video; een puntenkanaal krijgt alleen het Twitch-signaal “minuut bekeken”. Terwijl een campagne gemind wordt, wordt een puntenkanaal dat de categorie streamt van een andere campagne of missie die het account nog kan verdienen (ook een opzijgezette of uitgesloten) bovendien overgeslagen voor de volgende streamer van de lijst, en op de pagina Punten als gepauzeerd getoond. Is er geen andere streamer live, dan kijkt het account liever geen kanaal voor punten dan zijn Drops-minuten te verliezen. De instelling **Streams met andere Drops overslaan** staat standaard aan; uitgeschakeld worden deze kanalen toch voor punten bekeken.
+
 Als Twitchs eigen voortgang op de bovenste campagne na 30 minuten echt kijken niet
 beweegt, telt het die campagne niet mee: het account zet haar opzij, de volgende
 campagne in de rij krijgt de plek, en er wordt automatisch 6 uur later opnieuw
-geprobeerd — eerder als er intussen voortgang terugkomt, al kan de herprobeerde
+geprobeerd (1 uur later als de campagne binnen 24 uur eindigt, en nooit na het einde ervan) — eerder als er intussen voortgang terugkomt, al kan de herprobeerde
 campagne nog steeds moeten wachten achter degene die wordt gemined. Elke voortgang zet
 de wachttijd terug naar nul, en dit geldt voor elk type campagne (Drops, badges,
-missies). Als Twitch in plaats daarvan een andere campagne uit dezelfde categorie meetelt en die campagne wordt voltooid of opgehaald, wordt het opzijzetten meteen opgeheven in plaats van de volle 6 uur af te wachten. Het herstarten van de app of de server vergeet alle opzijgezette campagnes:
+missies). Als Twitch in plaats daarvan een andere campagne uit dezelfde categorie meetelt en die campagne wordt voltooid of opgehaald, wordt het opzijzetten meteen opgeheven in plaats van de volle wachttijd af te wachten. Het herstarten van de app of de server vergeet alle opzijgezette campagnes:
 een vastzittende campagne krijgt gewoon weer 30 nieuwe minuten.
 
 De campagnelijst komt van het project [Drops Alerts](https://dropsalerts.com) (elke
@@ -720,7 +723,7 @@ Twitch, zonder video te downloaden. De keuze is aan jou.
 Nee, er wordt geen video gedownload. Voor Drops leest de miner elke 15 seconden de
 afspeellijst van de stream in de laagste kwaliteit en vraagt hij van elk nieuw segment
 alleen de header op. Voor punten stuurt hij elke minuut het Twitch-signaal “minuut
-bekeken”. Elk bekeken kanaal toont hoeveel segmenten er zijn opgevraagd.
+bekeken”. Alleen het Drops-kanaal leest de afspeellijst, en het toont hoeveel segmenten er zijn opgevraagd.
 
 **Waarom hoogstens twee kanalen?**\
 Dat is de limiet van Twitch: per account telt het maar twee tegelijk bekeken kanalen mee,

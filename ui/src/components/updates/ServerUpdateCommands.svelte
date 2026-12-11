@@ -3,6 +3,7 @@
   import { t } from "../../lib/i18n/i18n.svelte";
   import { app } from "../../lib/state/app.svelte";
   import { IMAGE_UPDATE_COMMANDS } from "../../lib/updates/updates.constants";
+  import { availableVersion } from "../../lib/updates/updates.svelte";
   import { binaryUpdateCommands } from "../../lib/updates/updates.utils";
   import CopyButton from "../ui/CopyButton.svelte";
   import { ButtonSize } from "../ui/button.constants";
@@ -25,11 +26,12 @@
       }),
       [InstallKind.BINARY]: () => {
         const asset = app.snapshot?.binary_asset;
+        const version = availableVersion();
 
-        return asset
+        return asset && version
           ? {
               hint: t.updates_replace_binary(),
-              commands: binaryUpdateCommands(asset).join("\n"),
+              commands: binaryUpdateCommands(asset, version).join("\n"),
             }
           : null;
       },
