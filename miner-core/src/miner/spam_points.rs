@@ -1,9 +1,9 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::future::Future;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use chrono::Utc;
+use jiff::Timestamp;
 use tokio::sync::{broadcast, mpsc, watch, Notify};
 use tokio_util::sync::CancellationToken;
 
@@ -19,9 +19,10 @@ use crate::spam::{
 use crate::store::{AccountRecord, Store};
 use crate::twitch::rewards::RewardsContext;
 use crate::twitch::TwitchClient;
-use crate::util::locked;
+use miner_kit::sync::locked;
 
 const PROGRESS_BUFFER: usize = 256;
+const STARTED_IDS_KEPT: usize = 4096;
 
 pub(super) struct Burst {
     pub(super) account_id: String,
@@ -81,6 +82,9 @@ pub(super) struct SpamPoints {
     // ! One per account, not per task: a task restarted during a burst must
     // still know its spends, or the Journal counts them a second time.
     spends: Mutex<HashMap<String, BurstSpends>>,
+    // ! Every burst id that reached Twitch, oldest first: an order sent again
+    // after its end (its accepting answer lost) must not spend a second time.
+    started: Mutex<(HashSet<String>, VecDeque<String>)>,
 }
 
 impl SpamPoints {
@@ -100,6 +104,7 @@ impl SpamPoints {
             bursts: Mutex::new(HashMap::new()),
             progress,
             spends: Mutex::new(HashMap::new()),
+            started: Mutex::new((HashSet::new(), VecDeque::new())),
         }
     }
 
@@ -183,7 +188,7 @@ impl SpamPoints {
         let record = self.account_record(account_id)?;
 
         self.store
-            .add_spam_channel(&record.id, &login, Utc::now())?;
+            .add_spam_channel(&record.id, &login, Timestamp::now())?;
         self.changed.notify_waiters();
 
         Ok(())
@@ -248,7 +253,7 @@ impl SpamPoints {
             let snapshot = access.snapshot.borrow();
             let in_points = snapshot
                 .settings
-                .points
+                .channel_points
                 .streamers
                 .iter()
                 .any(|streamer| streamer.login == login);
@@ -262,7 +267,13 @@ impl SpamPoints {
         let store = self.store.clone();
         let (account_id, kept_login) = (account_id.to_owned(), login.to_owned());
         let (kept, changed) = tokio::task::spawn_blocking(move || {
-            store.record_spam_balance(&account_id, &kept_login, balance, Utc::now(), in_points)
+            store.record_spam_balance(
+                &account_id,
+                &kept_login,
+                balance,
+                Timestamp::now(),
+                in_points,
+            )
         })
         .await
         .map_err(|error| Error::Storage(error.to_string()))??;
@@ -301,6 +312,7 @@ impl SpamPoints {
             burst_id,
             reward_id,
             count,
+            cost,
             ..
         } = request;
         let record = self.account_record(&account_id)?;
@@ -317,6 +329,10 @@ impl SpamPoints {
 
             if bursts.contains_key(&burst_id) {
                 return Err(Error::InvalidRequest("burst id already running".to_owned()));
+            }
+
+            if locked(&self.started).0.contains(&burst_id) {
+                return Err(Error::InvalidRequest("burst id already used".to_owned()));
             }
 
             // ! A page that gave up waiting frees its button while the burst may
@@ -354,7 +370,14 @@ impl SpamPoints {
             .ok_or_else(|| Error::UnknownReward(reward_id.clone()))?;
         let balance = (login != record.login).then_some(read.balance);
 
-        spam::check_redeemable(&reward, count, text.is_some(), balance, Utc::now())?;
+        spam::check_redeemable(
+            &reward,
+            count,
+            cost,
+            text.is_some(),
+            balance,
+            Timestamp::now(),
+        )?;
 
         let (client, channel_id) = (access.client, read.channel_id);
         let line = BurstLine {
@@ -381,9 +404,25 @@ impl SpamPoints {
         let this = self.clone();
 
         entry.kept = true;
+        self.note_started(&burst_id);
         tokio::spawn(async move { this.run_burst(plan).await });
 
         Ok(burst_id)
+    }
+
+    pub(super) fn note_started(&self, burst_id: &str) {
+        let mut started = locked(&self.started);
+        let (ids, order) = &mut *started;
+
+        if ids.insert(burst_id.to_owned()) {
+            order.push_back(burst_id.to_owned());
+        }
+
+        while order.len() > STARTED_IDS_KEPT {
+            if let Some(oldest) = order.pop_front() {
+                ids.remove(&oldest);
+            }
+        }
     }
 
     pub(super) async fn run_burst(&self, plan: BurstPlan) {
@@ -500,7 +539,7 @@ async fn read_rewards(
 pub(super) fn spam_channels(account: &AccountSnapshot, rows: &[SpamRow]) -> Vec<SpamChannelEntry> {
     let points: Vec<PointsChannel> = account
         .settings
-        .points
+        .channel_points
         .streamers
         .iter()
         .map(|streamer| PointsChannel {
@@ -517,7 +556,7 @@ pub(super) fn spam_channels(account: &AccountSnapshot, rows: &[SpamRow]) -> Vec<
 }
 
 fn spam_login(login: &str) -> Result<String> {
-    crate::util::normalize_login(login).ok_or_else(|| Error::UnknownChannel(login.to_owned()))
+    crate::logins::normalize_login(login).ok_or_else(|| Error::UnknownChannel(login.to_owned()))
 }
 
 // ! A burst cancelled before its first request leaves no line: Twitch was
@@ -542,7 +581,7 @@ fn journal_line(
         return;
     }
 
-    if let Err(error) = store.mark_spam_used(&line.record.id, &line.login, Utc::now()) {
+    if let Err(error) = store.mark_spam_used(&line.record.id, &line.login, Timestamp::now()) {
         tracing::warn!(%error, "Spam Points use not kept");
     }
 }

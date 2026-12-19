@@ -1,10 +1,22 @@
 use std::collections::{HashMap, HashSet};
+use std::time::Duration;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
+use tokio::time::Instant;
 
 use crate::domain::{Campaign, CampaignKind};
 use crate::twitch::drops::Award;
 use crate::twitch::quests::{Quest, QuestStatus};
+
+// ! A claim that fails (an error, not a refusal) is sent again after a wait
+// that doubles at each failure in a row, never at every pass.
+const FAILED_CLAIM_RETRY: Duration = Duration::from_secs(2 * 60);
+const FAILED_CLAIM_RETRY_MAX: Duration = Duration::from_secs(60 * 60);
+
+struct FailedClaim {
+    failures: u32,
+    retry_at: Instant,
+}
 
 #[derive(Default)]
 pub(super) struct ClaimRegistry {
@@ -18,16 +30,94 @@ pub(super) struct ClaimRegistry {
     pub finished: HashSet<String>,
     // ! An unlinked campaign's drop never becomes `claimed`: told once, not every tick.
     told_unlinked: HashSet<String>,
+    // ! Set once Twitch refuses a claim on an integrity check this account
+    // cannot pass: every claim attempt is paused until it elapses,
+    // instead of retrying the same failing mutation every tick.
+    integrity_paused_until: Option<Timestamp>,
+    failed: HashMap<String, FailedClaim>,
 }
 
 impl ClaimRegistry {
+    pub fn claim_due(&self, drop_id: &str, now: Instant) -> bool {
+        self.failed
+            .get(drop_id)
+            .is_none_or(|failed| now >= failed.retry_at)
+    }
+
+    // ! Whether this failure starts a streak: only then is the inventory read
+    // at once, in case the claim got through and only its answer was lost.
+    pub fn claim_failed(&mut self, drop_id: &str, now: Instant) -> bool {
+        let failed = self
+            .failed
+            .entry(drop_id.to_owned())
+            .or_insert(FailedClaim {
+                failures: 0,
+                retry_at: now,
+            });
+
+        failed.failures = failed.failures.saturating_add(1);
+
+        let wait = FAILED_CLAIM_RETRY
+            .saturating_mul(1 << (failed.failures - 1).min(8))
+            .min(FAILED_CLAIM_RETRY_MAX);
+
+        failed.retry_at = now + wait;
+
+        failed.failures == 1
+    }
+
+    pub fn claim_answered(&mut self, drop_id: &str) {
+        self.failed.remove(drop_id);
+    }
+
+    // ! Drops and campaigns the account no longer reads are never asked about again.
+    pub fn forget_stale(&mut self, campaigns: &HashMap<String, Campaign>) {
+        let known = |drop_id: &String| {
+            campaigns
+                .values()
+                .any(|c| c.drops.iter().any(|d| &d.id == drop_id))
+        };
+
+        self.drops.retain(known);
+        self.finished
+            .retain(|campaign_id| campaigns.contains_key(campaign_id));
+    }
+
+    pub fn forget_stale_failures(&mut self, campaigns: &HashMap<String, Campaign>) {
+        self.failed.retain(|drop_id, _| {
+            campaigns
+                .values()
+                .any(|c| c.drops.iter().any(|d| &d.id == drop_id))
+        });
+    }
+
+    pub fn integrity_paused(&self, now: Timestamp) -> bool {
+        self.integrity_paused_until.is_some_and(|until| now < until)
+    }
+
+    // ! Returns whether this starts a new pause window (so the caller tells
+    // the operator once per window, not on every one of the drops it
+    // refused while already paused).
+    pub fn begin_integrity_pause(&mut self, now: Timestamp, backoff: jiff::SignedDuration) -> bool {
+        let already_paused = self.integrity_paused(now);
+
+        self.integrity_paused_until = now
+            .checked_add(backoff)
+            .ok()
+            .or(self.integrity_paused_until);
+
+        !already_paused
+    }
+
     pub fn note_claimed(
         &mut self,
         drop_id: &str,
         quest_grant: Option<u32>,
         periods_done: Option<u32>,
-        now: DateTime<Utc>,
+        now: Timestamp,
     ) {
+        self.failed.remove(drop_id);
+
         if let Some(grant) = quest_grant {
             self.windows.insert(drop_id.to_owned(), grant);
         } else if let Some(done) = periods_done {

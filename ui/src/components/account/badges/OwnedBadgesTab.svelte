@@ -10,6 +10,13 @@
   import EmptyState from "../../ui/EmptyState.svelte";
   import Panel from "../../ui/Panel.svelte";
   import SearchField from "../../ui/SearchField.svelte";
+  import Filter from "../../ui/Filter.svelte";
+  import VirtualList from "../../ui/VirtualList.svelte";
+  import { ListSize } from "../../ui/virtual-list.constants";
+
+  // ! The tiles' grid, and a row of it before it is measured.
+  const OWNED_BADGE_GRID = { min: 250, gap: 10 };
+  const OWNED_BADGE_ROW_ESTIMATE_PX = 76;
 
   type OwnedBadgesTabPropsType = {
     account: AccountSnapshotType;
@@ -39,21 +46,29 @@
   {#if owned.length === 0}
     <EmptyState text={t.account_badges_empty_owned()} />
   {:else}
-    <div class="w-full max-w-96">
+    <Filter search={true}>
       <SearchField
         placeholder={t.account_badges_search_placeholder()}
         aria-label={t.account_badges_search_placeholder()}
         bind:value={query}
         busy={false}
       />
-    </div>
+    </Filter>
     {#if shown.length === 0}
       <EmptyState text={t.badges_empty()} />
     {:else}
-      <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-2.5">
-        {#each shown as badge (badge.key)}
+      <!-- ! The only module of its tab: every tile, only the rows near the view drawn. -->
+      <VirtualList
+        items={shown}
+        key={(badge) => badge.key}
+        grid={OWNED_BADGE_GRID}
+        estimate={OWNED_BADGE_ROW_ESTIMATE_PX}
+        size={ListSize.WHOLE}
+        role="list"
+      >
+        {#snippet item(badge)}
           {@const known = badge.badge}
-          <li class="grid">
+          <div class="grid" role="listitem">
             <BadgeTile
               image={badge.image}
               title={badge.title}
@@ -61,9 +76,9 @@
               tooltip={true}
               onclick={known ? () => onopen(known) : undefined}
             />
-          </li>
-        {/each}
-      </ul>
+          </div>
+        {/snippet}
+      </VirtualList>
     {/if}
   {/if}
 </Panel>

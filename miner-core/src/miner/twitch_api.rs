@@ -1,12 +1,14 @@
 use std::collections::HashMap;
 use std::net::IpAddr;
 
+use jiff::Timestamp;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use url::Url;
 
-use crate::domain::{BadgeRef, Channel, Game, TrackLane, WatchStreak};
+use crate::domain::{BadgeRef, Category, Channel, TrackLane, WatchStreak};
 use crate::error::Result;
+use crate::spam::SpamReward;
 use crate::twitch::auth::{self, TokenSet, Validation};
 use crate::twitch::channels::BatchRead;
 use crate::twitch::chat::Chat;
@@ -15,6 +17,7 @@ use crate::twitch::playback::Playback;
 use crate::twitch::points::{Goal, PointsContext};
 use crate::twitch::pubsub::{PubSub, PubSubEvent};
 use crate::twitch::quests::QuestsRead;
+use crate::twitch::rewards::RewardsContext;
 use crate::twitch::spade;
 use crate::twitch::TwitchClient;
 
@@ -35,7 +38,11 @@ pub(crate) trait TwitchApi {
 
     async fn select_lane(&self, lane: &TrackLane) -> Result<Option<String>>;
 
-    async fn game_directory(&self, game: &Game, drops_enabled: bool) -> Result<Vec<Channel>>;
+    async fn category_directory(
+        &self,
+        category: &Category,
+        drops_enabled: bool,
+    ) -> Result<Vec<Channel>>;
 
     async fn channels(&self, logins: &[String]) -> Result<BatchRead>;
 
@@ -43,6 +50,11 @@ pub(crate) trait TwitchApi {
 
     async fn available_drops(&self, channel_ids: &[String])
         -> Result<HashMap<String, Vec<String>>>;
+
+    async fn channel_bans(
+        &self,
+        channel_ids: &[String],
+    ) -> Result<HashMap<String, Option<Timestamp>>>;
 
     async fn points_context(&self, login: &str) -> Result<Option<PointsContext>>;
 
@@ -61,6 +73,10 @@ pub(crate) trait TwitchApi {
     async fn goal_contributions(&self, login: &str) -> Result<HashMap<String, i64>>;
 
     async fn contribute_goal(&self, channel_id: &str, goal_id: &str, amount: i64) -> Result<()>;
+
+    async fn custom_rewards(&self, login: &str) -> Result<Option<RewardsContext>>;
+
+    async fn redeem_reward(&self, channel_id: &str, reward: &SpamReward) -> Result<Option<String>>;
 
     async fn resolve_beacon(&self, login: &str) -> Result<Url>;
 
@@ -122,8 +138,12 @@ impl TwitchApi for TwitchClient {
         TwitchClient::select_lane(self, lane).await
     }
 
-    async fn game_directory(&self, game: &Game, drops_enabled: bool) -> Result<Vec<Channel>> {
-        TwitchClient::game_directory(self, game, drops_enabled).await
+    async fn category_directory(
+        &self,
+        category: &Category,
+        drops_enabled: bool,
+    ) -> Result<Vec<Channel>> {
+        TwitchClient::category_directory(self, category, drops_enabled).await
     }
 
     async fn channels(&self, logins: &[String]) -> Result<BatchRead> {
@@ -139,6 +159,13 @@ impl TwitchApi for TwitchClient {
         channel_ids: &[String],
     ) -> Result<HashMap<String, Vec<String>>> {
         TwitchClient::available_drops(self, channel_ids).await
+    }
+
+    async fn channel_bans(
+        &self,
+        channel_ids: &[String],
+    ) -> Result<HashMap<String, Option<Timestamp>>> {
+        TwitchClient::channel_bans(self, channel_ids).await
     }
 
     async fn points_context(&self, login: &str) -> Result<Option<PointsContext>> {
@@ -175,6 +202,14 @@ impl TwitchApi for TwitchClient {
 
     async fn contribute_goal(&self, channel_id: &str, goal_id: &str, amount: i64) -> Result<()> {
         TwitchClient::contribute_goal(self, channel_id, goal_id, amount).await
+    }
+
+    async fn custom_rewards(&self, login: &str) -> Result<Option<RewardsContext>> {
+        TwitchClient::custom_rewards(self, login).await
+    }
+
+    async fn redeem_reward(&self, channel_id: &str, reward: &SpamReward) -> Result<Option<String>> {
+        TwitchClient::redeem_reward(self, channel_id, reward, None, || true).await
     }
 
     async fn resolve_beacon(&self, login: &str) -> Result<Url> {

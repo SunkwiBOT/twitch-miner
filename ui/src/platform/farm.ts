@@ -1,0 +1,188 @@
+import type {
+  FarmMasterViewType,
+  FarmRowViewType,
+  PinnedChoiceType,
+} from "../lib/accounts/farm.utils";
+import type { AccountSnapshotType } from "../lib/bindings/AccountSnapshotType";
+import type { CategoryEntryType } from "../lib/bindings/CategoryEntryType";
+import { SlotsMode } from "../lib/bindings/SlotsMode";
+import type { AccountSettingsType } from "../lib/bindings/AccountSettingsType";
+import { FarmRowKind } from "../lib/bindings/FarmRowKind";
+import { MinerKind } from "../lib/bindings/MinerKind";
+import { t } from "../lib/i18n/i18n.svelte";
+import { number } from "../lib/format.utils";
+import { IconName } from "../lib/icons.constants";
+import { app } from "../lib/state/app.svelte";
+import { navigateTab } from "../lib/state/router";
+import { AccountDropsTab, ACCOUNT_DROPS_TAB_PARAM } from "../lib/state/routes.constants";
+import { Page } from "../lib/state/state.constants";
+import { showSpotlight } from "../lib/spotlight.svelte";
+import { steamLinksOf, steamOwnedGames } from "../lib/steam.utils";
+import { strong } from "../lib/text.utils";
+import { maxWatchedChannelsParams } from "../lib/accounts/slots.utils";
+
+// ! The games of the account's linked Steam accounts, a priority category among them marked owned.
+export const PLATFORM_STEAM_OWNED = (account: AccountSnapshotType): CategoryEntryType[] =>
+  app.snapshot ? steamOwnedGames(app.snapshot, account.settings.steam_links) : [];
+
+const PINNED_CAMPAIGNS: PinnedChoiceType = {
+  all: () => t.farm_pinned_all_campaigns(),
+  only: () => t.farm_pinned_only_campaigns(),
+  onlyHint: () => t.farm_pinned_only_campaigns_hint(),
+};
+
+const PINNED_BADGES: PinnedChoiceType = {
+  all: () => t.farm_pinned_all_badges(),
+  only: () => t.farm_pinned_only_badges(),
+  onlyHint: () => t.farm_pinned_only_badges_hint(),
+};
+
+// ! « Copy settings from another account », Drops & badges side: what it farms, its
+// exclusions and the Steam accounts it takes the games of.
+export const copyFarmSettings = (
+  settings: AccountSettingsType,
+  copied: AccountSettingsType,
+): void => {
+  settings.farm = structuredClone(copied.farm);
+  settings.drops = structuredClone(copied.drops);
+  settings.badges = structuredClone(copied.badges);
+  settings.exclusions = structuredClone(copied.exclusions);
+  settings.steam_links = [...copied.steam_links];
+};
+
+export const PLATFORM_FARM_MASTERS: readonly FarmMasterViewType[] = [
+  {
+    key: "drops",
+    miner: MinerKind.DROPS,
+    label: () => t.farm_master_drops(),
+    hint: () => t.farm_master_drops_hint(),
+  },
+  {
+    key: "badges",
+    miner: MinerKind.BADGES,
+    label: () => t.farm_master_badges(),
+    hint: () => t.farm_master_badges_hint(),
+  },
+];
+
+export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
+  [FarmRowKind.PRIORITY_CATEGORIES]: {
+    icon: IconName.STAR,
+    label: () => t.farm_row_priority_categories(),
+    hint: () => t.farm_row_priority_categories_hint(),
+    detail: (account) =>
+      t.farm_priority_count({
+        count: strong(number(account.settings.farm.priority_categories.length)),
+      }),
+    beta: false,
+    pinned: null,
+    // ! Any campaign of a listed category, drops-only, badges-only or both: stopped only once
+    // both masters are off.
+    master: ["drops", "badges"],
+    goto: {
+      label: () => t.drops_tab_priorities_exclusions(),
+      open: (account) => {
+        navigateTab(
+          Page.ACCOUNT_DROPS,
+          ACCOUNT_DROPS_TAB_PARAM,
+          AccountDropsTab.PRIORITIES_EXCLUSIONS,
+          account.id,
+        );
+        void showSpotlight(["[data-priority-categories]"]);
+      },
+    },
+  },
+  [FarmRowKind.STEAM_GAMES]: {
+    icon: IconName.STEAM,
+    label: () => t.farm_row_steam_games(),
+    hint: () => t.farm_row_steam_games_hint(),
+    beta: false,
+    pinned: null,
+    // ! An owned game's category, drops-only, badges-only or both: stopped only once both masters
+    // are off.
+    master: ["drops", "badges"],
+    // ! Off while the account takes the games of no Steam account; its choice sits under it.
+    unavailable: (account) =>
+      app.snapshot && steamLinksOf(app.snapshot, account.settings.steam_links).length > 0
+        ? null
+        : t.steam_games_no_link(),
+  },
+  [FarmRowKind.SUBSCRIBER_ONLY]: {
+    icon: IconName.VERIFIED,
+    label: () => t.farm_row_subscriber_only(),
+    hint: () => t.farm_row_subscriber_only_hint(),
+    beta: false,
+    pinned: null,
+    master: "drops",
+  },
+  [FarmRowKind.BADGES]: {
+    icon: IconName.AWARD,
+    label: () => t.farm_row_badges(),
+    hint: () => t.farm_row_badges_hint(),
+    beta: true,
+    pinned: PINNED_BADGES,
+    master: "badges",
+  },
+  [FarmRowKind.IN_GAME_ITEMS]: {
+    icon: IconName.PACKAGE,
+    label: () => t.farm_row_in_game_items(),
+    hint: () => t.farm_row_in_game_items_hint(),
+    beta: false,
+    pinned: null,
+    master: "drops",
+  },
+  [FarmRowKind.EMOTES]: {
+    icon: IconName.SMILE_PLUS,
+    label: () => t.farm_row_emotes(),
+    hint: () => t.farm_row_emotes_hint(),
+    beta: false,
+    pinned: null,
+    master: "drops",
+  },
+  [FarmRowKind.LINKED]: {
+    icon: IconName.LINK,
+    label: () => t.farm_row_linked(),
+    hint: () => t.farm_row_linked_hint(),
+    beta: false,
+    pinned: PINNED_CAMPAIGNS,
+    master: "drops",
+  },
+  [FarmRowKind.UNLINKED]: {
+    icon: IconName.GIFT,
+    label: () => t.farm_row_unlinked(),
+    hint: () => t.farm_row_unlinked_hint(),
+    beta: false,
+    pinned: PINNED_CAMPAIGNS,
+    master: "drops",
+  },
+};
+
+// ! The three watch-slot options, in the order the cards show them.
+export const PLATFORM_SLOTS_MODES = [
+  {
+    value: SlotsMode.TWO_POINTS_CHANNELS,
+    title: () => t.slots_mode_two_points_title(),
+    description: () => t.slots_mode_two_points_hint(maxWatchedChannelsParams()),
+    summary: () => t.slots_summary_two_points(maxWatchedChannelsParams()),
+  },
+  {
+    value: SlotsMode.ONE_POINTS_CHANNEL,
+    title: () => t.slots_mode_one_point_title(),
+    description: () => t.slots_mode_one_point_hint(),
+    // ! The campaign's own channel takes one of the credited places, the rest go to points.
+    summary: () => {
+      const watched = maxWatchedChannelsParams();
+
+      return t.slots_summary_one_point({
+        ...watched,
+        formattedPointsChannels: strong(watched.maxWatchedChannels - 1),
+      });
+    },
+  },
+  {
+    value: SlotsMode.SINGLE_CHANNEL,
+    title: () => t.slots_mode_single_title(),
+    description: () => t.slots_mode_single_hint(),
+    summary: () => t.slots_summary_single(),
+  },
+];

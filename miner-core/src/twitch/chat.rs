@@ -13,7 +13,7 @@ use super::socket::{
 use super::{TwitchClient, CHAT_URL};
 use crate::error::{Error, Result};
 use crate::requests::RequestKind;
-use crate::util::sleep_until_some;
+use miner_kit::sync::sleep_until_some;
 
 pub const MAX_CHANNELS: usize = 100;
 // ! Twitch limits joins to 20 every 10 seconds for a normal account.

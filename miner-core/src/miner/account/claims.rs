@@ -1,26 +1,63 @@
 use super::*;
 
+// ! The `status` of the journal line telling a claim Twitch accepted but
+// never delivered (`claim_unconfirmed`).
+const UNCONFIRMED_CLAIM: &str = "NOT_IN_INVENTORY";
+// ! How long auto-claim pauses on this account once Twitch refuses a claim
+// over an integrity check it cannot pass: a `web`-type token never
+// passes this check, so retrying every tick only burns a failing mutation
+// every 20 s forever.
+const INTEGRITY_BACKOFF: jiff::SignedDuration = jiff::SignedDuration::from_hours(6);
+
+pub(super) struct UncheckedClaim {
+    campaign_id: String,
+    campaign_name: String,
+    drop_id: String,
+    drop_name: String,
+    sent_at: Timestamp,
+    // ! Twitch answered `Claimed`: missing from the inventory, it was accepted and not delivered.
+    // A claim whose answer was lost may never have reached Twitch: missing, it is only tried again.
+    accepted: bool,
+}
+
+// ! What the inventory says of a claim Twitch accepted.
+enum Delivery {
+    Reached,
+    Missing,
+    Unread,
+}
+
 impl<T: TwitchApi> AccountMiner<T> {
     // ! A finished drop an unlinked game account holds back is told whether or
     // not this account claims on its own: what the user has to do is link it.
     pub(super) async fn claim_available_drops(&mut self) {
         self.tell_unlinked_drops();
 
-        if !self.settings.drops.auto_claim {
+        if !self.settings.drops.auto_claim || self.claims.integrity_paused(Timestamp::now()) {
             return;
         }
 
         self.claims.forget_stale_refusals(&self.campaigns);
+        self.claims.forget_stale_failures(&self.campaigns);
 
-        let ignored_drops = &self.settings.drops.exclude_drop_ids;
+        let now = tokio::time::Instant::now();
+        let settings = &self.settings;
+        let ignored_drops = &settings.ignored_drop_ids();
+        let unchecked = &self.unchecked_claims;
+        let registry = &self.claims;
         let claimable: Vec<(String, String, String, String, Option<String>)> = self
             .campaigns
             .values()
-            .filter(|c| !scheduler::claim_excluded(&self.settings, c) && c.claims_delivered())
+            .filter(|c| c.claims_delivered())
             .flat_map(|c| {
                 c.drops
                     .iter()
-                    .filter(|d| d.claimable() && !ignored_drops.contains(&d.id))
+                    .filter(|d| {
+                        d.claimable()
+                            && scheduler::auto_claims(settings, c, d, ignored_drops)
+                            && !unchecked.iter().any(|claim| claim.drop_id == d.id)
+                            && registry.claim_due(&d.id, now)
+                    })
                     .map(move |d| {
                         (
                             c.id.clone(),
@@ -42,7 +79,17 @@ impl<T: TwitchApi> AccountMiner<T> {
                 continue;
             };
 
-            match self.client.claim_drop(&instance).await {
+            // ! Measured on Twitch's own clock, like the award times it is
+            // compared against below: a locally drifting clock never shaves
+            // off the inventory's confirmation tolerance.
+            let sent_at = self.context.clock.corrected_now();
+            let answer = self.client.claim_drop(&instance).await;
+
+            if answer.is_ok() {
+                self.claims.claim_answered(&drop_id);
+            }
+
+            match answer {
                 Ok(ClaimOutcome::AlreadyClaimed) => {
                     self.record_claim(&campaign_id, &drop_id, false);
 
@@ -52,6 +99,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                             format!("{drop_name} was already claimed on Twitch"),
                         )
                         .context(EventContext {
+                            notice: Some(Notice::DropAlreadyClaimed),
                             drop_name: Some(drop_name),
                             ..EventContext::drop(&campaign_id, &drop_id)
                         });
@@ -59,8 +107,40 @@ impl<T: TwitchApi> AccountMiner<T> {
                     self.publish(event);
                 }
                 Ok(ClaimOutcome::Claimed) => {
-                    self.record_claim(&campaign_id, &drop_id, true);
-                    self.tell_claimed(&campaign_id, &campaign_name, &drop_id, &drop_name);
+                    match self.claim_confirmed(&campaign_id, &drop_id, sent_at).await {
+                        Ok(Delivery::Reached) => {
+                            self.record_claim(&campaign_id, &drop_id, true);
+                            self.tell_claimed(&campaign_id, &campaign_name, &drop_id, &drop_name);
+                        }
+                        Ok(Delivery::Missing) => {
+                            self.claim_unconfirmed(&campaign_id, &drop_id, &drop_name)
+                        }
+                        Ok(Delivery::Unread) => self.check_later(UncheckedClaim {
+                            campaign_id,
+                            campaign_name,
+                            drop_id,
+                            drop_name,
+                            sent_at,
+                            accepted: true,
+                        }),
+                        // ! Twitch already confirmed the claim mutation itself
+                        // (`Claimed`): a session lost right after, before the
+                        // inventory read that would have confirmed delivery,
+                        // still resolves through a later one instead of
+                        // losing the claim in `handle_error`.
+                        Err(Error::Unauthorized) => {
+                            self.check_later(UncheckedClaim {
+                                campaign_id,
+                                campaign_name,
+                                drop_id,
+                                drop_name,
+                                sent_at,
+                                accepted: true,
+                            });
+                            self.handle_error(Error::Unauthorized).await;
+                        }
+                        Err(error) => self.handle_error(error).await,
+                    }
                 }
                 Ok(ClaimOutcome::Refused(status)) if self.quest_group(&drop_id).is_some() => {
                     let grant = self.quest_group(&drop_id).map_or(0, |g| g.grant_count);
@@ -100,7 +180,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                                 ),
                             )
                             .context(EventContext {
+                                notice: Some(Notice::ClaimNeedsLink),
                                 status: Some(status.to_string()),
+                                drop_name: Some(drop_name.clone()),
                                 ..EventContext::campaign(&campaign_id)
                             });
 
@@ -117,7 +199,61 @@ impl<T: TwitchApi> AccountMiner<T> {
                         drop.instance_id = None;
                     }
                 }
-                Err(error) => self.handle_error(error).await,
+                Err(error) if error.code() == ErrorCode::IntegrityCheckFailed => {
+                    if let Some(drop) = self
+                        .campaigns
+                        .get_mut(&campaign_id)
+                        .and_then(|c| c.drops.iter_mut().find(|d| d.id == drop_id))
+                    {
+                        drop.instance_id = None;
+                    }
+
+                    if self
+                        .claims
+                        .begin_integrity_pause(Timestamp::now(), INTEGRITY_BACKOFF)
+                    {
+                        let event = self
+                            .emit(
+                                EventKind::Error,
+                                "Twitch refused a claim over an integrity check this account cannot pass: sign in again with the device code to claim drops",
+                            )
+                            .context(EventContext {
+                                drop_name: Some(drop_name.clone()),
+                                error_code: Some(ErrorCode::IntegrityCheckFailed),
+                                ..EventContext::drop(&campaign_id, &drop_id)
+                            });
+
+                        self.publish(event);
+                    }
+                }
+                Err(error) => {
+                    // ! The mutation itself may have reached Twitch despite
+                    // losing the answer (a network drop during its own
+                    // retries): remembered here, so a later inventory read
+                    // still resolves it as this app's own claim instead of
+                    // retrying it (and reading a subsequent "already claimed"
+                    // as one made elsewhere). The regular inventory read
+                    // settles the next failures of a streak.
+                    let first = self
+                        .claims
+                        .claim_failed(&drop_id, tokio::time::Instant::now());
+                    let claim = UncheckedClaim {
+                        campaign_id,
+                        campaign_name,
+                        drop_id,
+                        drop_name,
+                        sent_at,
+                        accepted: false,
+                    };
+
+                    if first {
+                        self.check_later(claim);
+                    } else {
+                        self.hold_unchecked(claim);
+                    }
+
+                    self.handle_error(error).await;
+                }
             }
         }
     }
@@ -127,15 +263,18 @@ impl<T: TwitchApi> AccountMiner<T> {
     fn tell_unlinked_drops(&mut self) {
         self.claims.forget_stale_told_unlinked(&self.campaigns);
 
-        let ignored_drops = &self.settings.drops.exclude_drop_ids;
+        let settings = &self.settings;
+        let ignored_drops = &settings.ignored_drop_ids();
         let unlinked: Vec<(String, String, String)> = self
             .campaigns
             .values()
-            .filter(|c| !scheduler::claim_excluded(&self.settings, c) && !c.claims_delivered())
+            .filter(|c| !c.claims_delivered())
             .flat_map(|c| {
                 c.drops
                     .iter()
-                    .filter(|d| d.claimable() && !ignored_drops.contains(&d.id))
+                    .filter(|d| {
+                        d.claimable() && scheduler::auto_claims(settings, c, d, ignored_drops)
+                    })
                     .map(move |d| (c.id.clone(), d.id.clone(), d.name.clone()))
             })
             .collect();
@@ -145,6 +284,16 @@ impl<T: TwitchApi> AccountMiner<T> {
                 continue;
             }
 
+            let campaign = self.campaigns.get(&campaign_id);
+            let site = SiteEventDetail::ActionNeeded {
+                action: ActionEvent {
+                    reason: ActionReason::AccountLinkRequired,
+                    campaign_id: Some(campaign_id.clone()),
+                    campaign_name: campaign.map(|campaign| campaign.name.clone()),
+                    drop_name: Some(drop_name.clone()),
+                    url: campaign.and_then(|campaign| campaign.link_url.clone()),
+                },
+            };
             let event = self
                 .emit(
                     EventKind::DropUnlinked,
@@ -153,7 +302,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .context(EventContext {
                     drop_name: Some(drop_name),
                     ..EventContext::drop(&campaign_id, &drop_id)
-                });
+                })
+                .site(site);
 
             self.publish(event);
         }
@@ -168,6 +318,148 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                 false
             })
+    }
+
+    // ! `claimDropRewards` answers ELIGIBLE_FOR_ALL even when the reward never
+    // reaches the account (a publisher account Twitch does not see as linked):
+    // only the inventory read right after says whether it did. A repeated
+    // reward or a quest group is settled by its own period or window
+    // bookkeeping instead. An inventory that cannot be read now settles
+    // nothing: the next one that can does.
+    async fn claim_confirmed(
+        &mut self,
+        campaign_id: &str,
+        drop_id: &str,
+        sent_at: Timestamp,
+    ) -> Result<Delivery> {
+        let Some(drop) = self
+            .campaigns
+            .get(campaign_id)
+            .and_then(|campaign| campaign.drops.iter().find(|drop| drop.id == drop_id))
+            .filter(|drop| drop.repeat.is_none() && self.quest_group(drop_id).is_none())
+            .cloned()
+        else {
+            return Ok(Delivery::Reached);
+        };
+
+        // ! Twitch's own inventory can lag a few seconds behind a claim it
+        // just accepted: two more reads, spaced apart, before giving up on
+        // it.
+        const RETRY_WAITS: [std::time::Duration; 2] = [
+            std::time::Duration::from_secs(3),
+            std::time::Duration::from_secs(5),
+        ];
+        let mut waits = RETRY_WAITS.iter();
+
+        loop {
+            match self.client.inventory().await {
+                Ok(inventory) if inventory::claim_reached(&inventory, &drop, sent_at) => {
+                    return Ok(Delivery::Reached);
+                }
+                Ok(_) => {
+                    let Some(&wait) = waits.next() else {
+                        return Ok(Delivery::Missing);
+                    };
+
+                    tokio::time::sleep(wait).await;
+                }
+                Err(Error::Unauthorized) => return Err(Error::Unauthorized),
+                Err(error) => {
+                    tracing::debug!(account = %self.login, drop = %drop.name, %error, "claim not checked against the inventory");
+
+                    return Ok(Delivery::Unread);
+                }
+            }
+        }
+    }
+
+    // ! Neither counted nor told nor claimed again until an inventory read
+    // says whether it arrived, asked for at the next tick.
+    fn check_later(&mut self, claim: UncheckedClaim) {
+        self.inventory_at = None;
+        self.hold_unchecked(claim);
+    }
+
+    fn hold_unchecked(&mut self, claim: UncheckedClaim) {
+        if let Some(drop) = self
+            .campaigns
+            .get_mut(&claim.campaign_id)
+            .and_then(|c| c.drops.iter_mut().find(|d| d.id == claim.drop_id))
+        {
+            drop.instance_id = None;
+        }
+
+        self.unchecked_claims.push(claim);
+    }
+
+    // ! With the inventory read that settles them, before its merge.
+    pub(super) fn checked_claims(
+        &mut self,
+        inventory: &crate::twitch::drops::Inventory,
+    ) -> Vec<(UncheckedClaim, bool)> {
+        let campaigns = &self.campaigns;
+
+        std::mem::take(&mut self.unchecked_claims)
+            .into_iter()
+            .map(|claim| {
+                let reached = campaigns
+                    .get(&claim.campaign_id)
+                    .and_then(|c| c.drops.iter().find(|d| d.id == claim.drop_id))
+                    .is_some_and(|drop| inventory::claim_reached(inventory, drop, claim.sent_at));
+
+                (claim, reached)
+            })
+            .collect()
+    }
+
+    pub(super) fn settle_checked_claims(&mut self, checked: Vec<(UncheckedClaim, bool)>) {
+        for (claim, reached) in checked {
+            if reached {
+                self.record_claim(&claim.campaign_id, &claim.drop_id, true);
+                self.tell_claimed(
+                    &claim.campaign_id,
+                    &claim.campaign_name,
+                    &claim.drop_id,
+                    &claim.drop_name,
+                );
+            } else if claim.accepted {
+                self.claim_unconfirmed(&claim.campaign_id, &claim.drop_id, &claim.drop_name);
+            } else {
+                tracing::debug!(account = %self.login, drop = %claim.drop_name, "a claim whose answer was lost never reached the inventory, claimed again");
+            }
+        }
+    }
+
+    // ! Told once like a refusal, and tried again at the next inventory read:
+    // the claim goes through once the link is made.
+    fn claim_unconfirmed(&mut self, campaign_id: &str, drop_id: &str, drop_name: &str) {
+        let linked = self.campaigns.get(campaign_id).and_then(|c| c.linked);
+
+        if self.claims.refuse(drop_id, linked) {
+            let event = self
+                .emit(
+                    EventKind::Error,
+                    format!(
+                        "Twitch accepted the claim of {drop_name}, but it is not in the account's inventory: link the publisher account"
+                    ),
+                )
+                .context(EventContext {
+                    notice: Some(Notice::ClaimNotInInventory),
+                    status: Some(UNCONFIRMED_CLAIM.to_owned()),
+                    drop_name: Some(drop_name.to_owned()),
+                    ..EventContext::drop(campaign_id, drop_id)
+                });
+
+            self.publish(event);
+        }
+
+        if let Some(drop) = self
+            .campaigns
+            .get_mut(campaign_id)
+            .and_then(|c| c.drops.iter_mut().find(|d| d.id == drop_id))
+        {
+            drop.instance_id = None;
+        }
     }
 
     // ! "Already claimed" on a repeated Drops reward names a period Twitch counted already: its next inventory says which.
@@ -212,6 +504,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         drop_name: &str,
     ) {
         self.stats.drops_claimed += 1;
+        self.share_claim(campaign_id, drop_id, drop_name);
 
         let required = self
             .campaigns
@@ -233,19 +526,29 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) fn tell_finished(&mut self, campaign_id: &str, campaign_name: &str) {
-        let now = Utc::now();
+        let now = Timestamp::now();
         let finished = self
             .campaigns
             .get(campaign_id)
-            .is_some_and(|c| c.finished(now, &self.settings.drops.exclude_drop_ids));
+            .filter(|c| c.finished(now, &self.settings.ignored_drop_ids()))
+            .map(|c| SiteEventDetail::CampaignFinished {
+                campaign: CampaignEvent {
+                    id: c.id.clone(),
+                    name: c.name.clone(),
+                    game_name: Some(c.category.name.clone()),
+                    drops_claimed: u32::try_from(c.drops.iter().filter(|d| d.claimed).count())
+                        .unwrap_or(u32::MAX),
+                },
+            });
 
-        if finished && self.claims.finish(campaign_id) {
+        if let Some(site) = finished.filter(|_| self.claims.finish(campaign_id)) {
             let event = self
                 .emit(
                     EventKind::CampaignFinished,
                     format!("Finished {campaign_name}"),
                 )
-                .context(EventContext::campaign(campaign_id));
+                .context(EventContext::campaign(campaign_id))
+                .site(site);
 
             self.publish(event);
             self.channels_at = None;
@@ -282,6 +585,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                 })
         });
 
+        let sent_at = self.context.clock.corrected_now();
+
         match self.client.claim_drop(instance).await {
             Ok(outcome @ (ClaimOutcome::Claimed | ClaimOutcome::AlreadyClaimed)) => {
                 let fresh = outcome == ClaimOutcome::Claimed;
@@ -290,6 +595,37 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                 match target {
                     Some((campaign_id, campaign_name, drop_id, drop_name)) => {
+                        if fresh {
+                            match self.claim_confirmed(&campaign_id, &drop_id, sent_at).await {
+                                Ok(Delivery::Reached) => {}
+                                Ok(Delivery::Missing) => {
+                                    self.claim_unconfirmed(&campaign_id, &drop_id, &drop_name);
+                                    self.push_snapshot();
+
+                                    return Err(Error::ClaimRefused(UNCONFIRMED_CLAIM.to_owned()));
+                                }
+                                Ok(Delivery::Unread) => {
+                                    self.check_later(UncheckedClaim {
+                                        campaign_id,
+                                        campaign_name,
+                                        drop_id,
+                                        drop_name,
+                                        sent_at,
+                                        accepted: true,
+                                    });
+                                    self.push_snapshot();
+
+                                    return Ok(());
+                                }
+                                Err(error) => {
+                                    self.session_refused().await;
+                                    self.push_snapshot();
+
+                                    return Err(error);
+                                }
+                            }
+                        }
+
                         self.record_claim(&campaign_id, &drop_id, fresh);
 
                         if fresh {
@@ -307,10 +643,22 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
             }
             Ok(ClaimOutcome::Refused(status)) => {
-                let event = self.emit(
-                    EventKind::Error,
-                    format!("Twitch refused the claim ({status})"),
-                );
+                let context = match target {
+                    Some((campaign_id, _, drop_id, drop_name)) => EventContext {
+                        drop_name: Some(drop_name),
+                        ..EventContext::drop(campaign_id, drop_id)
+                    },
+                    None => EventContext::default(),
+                };
+                let event = self
+                    .emit(
+                        EventKind::Error,
+                        format!("Twitch refused the claim ({status})"),
+                    )
+                    .context(EventContext {
+                        status: Some(status.clone()),
+                        ..context
+                    });
 
                 self.publish(event);
                 self.push_snapshot();
@@ -334,23 +682,17 @@ impl<T: TwitchApi> AccountMiner<T> {
         Ok(())
     }
 
-    pub(super) async fn claim_bonus(&mut self, channel_id: &str, claim_id: &str) {
-        let login = match self.streamer_login(channel_id) {
-            Some(login) => {
-                let allowed = self
-                    .settings
-                    .points
-                    .streamers
-                    .iter()
-                    .any(|s| s.login == login && s.claim_bonus);
-
-                if !allowed {
-                    return;
-                }
-
-                login
-            }
-            None => match self.drops_points_channel(channel_id) {
+    // ! `points` is what Twitch announced the chest gives, when it said.
+    pub(super) async fn claim_bonus(
+        &mut self,
+        channel_id: &str,
+        claim_id: &str,
+        points: Option<i64>,
+    ) {
+        let login = match self.watch_settings(channel_id) {
+            Some(watch) if watch.claim_bonus => watch.login,
+            Some(_) => return,
+            None => match self.bonus_chest_channel(channel_id) {
                 Some(channel) => channel.login.clone(),
                 None => return,
             },
@@ -375,12 +717,12 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                 let name = self.channel_name(&login);
 
-                if let Some(points) = self.streamer_points.get_mut(&login) {
+                if let Some(state) = self.streamer_points.get_mut(&login) {
                     if let Some(balance) = balance {
-                        points.balance = balance;
+                        state.balance = balance;
                     }
 
-                    points.last_bonus_at = Some(Utc::now());
+                    state.last_bonus_at = Some(Timestamp::now());
                 }
 
                 let event = self
@@ -390,6 +732,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     )
                     .context(EventContext {
                         balance,
+                        chest_points: points,
                         ..EventContext::channel(&login)
                     });
 
@@ -416,5 +759,17 @@ impl<T: TwitchApi> AccountMiner<T> {
             .values()
             .find(|channel| channel.id == channel_id)
             .map(|channel| channel.login.clone())
+    }
+
+    // ! Any channel the account follows in its list, watches, or watched this session.
+    pub(super) fn channel_login(&self, channel_id: &str) -> Option<String> {
+        self.streamer_login(channel_id)
+            .or_else(|| {
+                self.slots
+                    .iter()
+                    .find(|slot| slot.channel.id == channel_id)
+                    .map(|slot| slot.channel.login.clone())
+            })
+            .or_else(|| self.watched_logins.get(channel_id).cloned())
     }
 }

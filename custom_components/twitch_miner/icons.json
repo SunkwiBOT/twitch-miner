@@ -1,0 +1,86 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "problem": {
+        "default": "mdi:alert-circle-outline"
+      }
+    },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
+      }
+    },
+    "sensor": {
+      "status": {
+        "default": "mdi:pickaxe",
+        "state": {
+          "starting": "mdi:timer-sand",
+          "idle": "mdi:sleep",
+          "paused": "mdi:pause-circle-outline",
+          "signed_out": "mdi:account-alert-outline"
+        }
+      },
+      "watched_channel": {
+        "default": "mdi:television-play"
+      },
+      "category": {
+        "default": "mdi:shape-outline"
+      },
+      "points": {
+        "default": "mdi:circle-multiple-outline"
+      },
+      "channel_points": {
+        "default": "mdi:circle-multiple-outline"
+      },
+      "drop_campaign": {
+        "default": "mdi:gift-outline"
+      },
+      "drop_progress": {
+        "default": "mdi:progress-clock"
+      },
+      "next_drop": {
+        "default": "mdi:gift-open-outline"
+      },
+      "drops_claimed_today": {
+        "default": "mdi:gift"
+      },
+      "claimable_drops": {
+        "default": "mdi:hand-extended-outline"
+      },
+      "drops_needing_link": {
+        "default": "mdi:link-off"
+      },
+      "watch_streak": {
+        "default": "mdi:fire"
+      },
+      "live_transport": {
+        "default": "mdi:transit-connection-variant"
+      },
+      "active_accounts": {
+        "default": "mdi:account-multiple-check"
+      }
+    },
+    "switch": {
+      "mining": {
+        "default": "mdi:pickaxe",
+        "state": {
+          "off": "mdi:pause-circle-outline"
+        }
+      }
+    }
+  },
+  "services": {
+    "pause_account": {
+      "service": "mdi:pause"
+    },
+    "resume_account": {
+      "service": "mdi:play"
+    },
+    "refresh_account": {
+      "service": "mdi:refresh"
+    },
+    "claim_drop": {
+      "service": "mdi:gift-open"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+pause_account:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: twitch_miner
+            model: Twitch account
+    duration:
+      selector:
+        duration:
+
+resume_account:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: twitch_miner
+            model: Twitch account
+
+refresh_account:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: twitch_miner
+            model: Twitch account
+
+claim_drop:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+          filter:
+            integration: twitch_miner
+            model: Twitch account
+    drop_id:
+      selector:
+        text:

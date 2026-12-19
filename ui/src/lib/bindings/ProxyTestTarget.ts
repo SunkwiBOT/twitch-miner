@@ -2,5 +2,5 @@
 
 export enum ProxyTestTarget {
   TWITCH = "TWITCH",
-  DROPS_ALERTS = "DROPS_ALERTS",
+  ACCOUNT = "ACCOUNT",
 }

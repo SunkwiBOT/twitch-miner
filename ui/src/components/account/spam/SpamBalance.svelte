@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { cn } from "$lib/utils";
   import { number } from "../../../lib/format.utils";
   import { t } from "../../../lib/i18n/i18n.svelte";
   import {
@@ -28,8 +27,6 @@
     switch (tracking) {
       case BalanceTracking.LIVE:
         return t.spam_balance_changed({ updatedTime: strong(changedAgo(changedAt, now)) });
-      case BalanceTracking.PAUSED:
-        return t.spam_balance_paused();
       case BalanceTracking.FAILING:
         return t.spam_balance_failing();
     }
@@ -54,11 +51,7 @@
         type="button"
         class="inline-flex cursor-help items-center gap-1.5 text-xs text-muted-foreground"
       >
-        <Icon
-          name={BALANCE_ICONS[tracking]}
-          size={12}
-          class={cn("shrink-0", BALANCE_ICON_CLASSES[tracking])}
-        />
+        <Icon name={BALANCE_ICONS[tracking]} size={12} class={BALANCE_ICON_CLASSES[tracking]} />
         <RichText text={status} />
       </button>
     {/snippet}

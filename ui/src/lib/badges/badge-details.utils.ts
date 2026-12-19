@@ -1,6 +1,7 @@
+import { campaignIgnored, ignoredRewardIds } from "../accounts/exclusions.utils";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import type { BadgeRequirementType } from "../bindings/BadgeRequirementType";
-import type { GameType } from "../bindings/GameType";
+import type { CategoryType } from "../bindings/CategoryType";
 import type { BadgeRefType } from "../bindings/BadgeRefType";
 import { BenefitKind } from "../bindings/BenefitKind";
 import type { CampaignType } from "../bindings/CampaignType";
@@ -12,13 +13,9 @@ import { QuestStatus } from "../bindings/QuestStatus";
 import type { QuestType } from "../bindings/QuestType";
 import type { RepeatType } from "../bindings/RepeatType";
 import type { TimedDropType } from "../bindings/TimedDropType";
-import {
-  dropDone,
-  evolutionBlocked,
-  periodTotals,
-  subsMissing,
-  type PeriodsType,
-} from "../catalogue/campaign.utils";
+import { evolutionBlocked, periodTotals, type PeriodsType } from "../catalogue/campaign.utils";
+import { uniqueBy } from "../compare.utils";
+import { dropDone, dropNeedsSub } from "../../platform/drops";
 import { campaignOf, catalogueCampaign } from "../catalogue/catalogue.svelte";
 import { ProgressState, type AccountProgressType } from "../catalogue/progress.constants";
 import { badgeKey, badgeNeedsSub, questSubsOnly } from "./badges.utils";
@@ -67,7 +64,7 @@ const watchedProgress = (
   item: WatchedType,
 ): BadgeProgressType => {
   const totals = periodTotals(item.periods);
-  const drops = account.settings.drops;
+  const exclusions = account.settings.exclusions;
   const queued = account.queue.find((q) => q.campaign_id === campaignId);
   const entry = {
     account,
@@ -92,10 +89,7 @@ const watchedProgress = (
     item.reachable && !evolutionBlocked(item.evolution, account.settings.badges.evolutions);
 
   const state = (): ProgressState => {
-    if (
-      drops.exclude_campaign_ids.includes(campaignId) ||
-      drops.exclude_drop_ids.includes(item.id)
-    ) {
+    if (campaignIgnored(exclusions, campaignId) || ignoredRewardIds(exclusions).includes(item.id)) {
       return ProgressState.IGNORED;
     }
 
@@ -160,7 +154,8 @@ export const badgeProgress = (
         ? group.grant_count >= group.repeat.times
         : group.status === QuestStatus.CLAIMED,
       subs: questSubsOnly(group),
-      reachable: quest.sitewide && group.status !== QuestStatus.UNKNOWN,
+      reachable:
+        quest.sitewide && group.status !== QuestStatus.UNKNOWN && group.chest_held !== false,
       started: group.current_minutes > 0 || group.grant_count > 0,
       evolution: group.evolution,
     });
@@ -184,8 +179,8 @@ export const badgeProgress = (
     },
     claimable: drop.instance_id !== undefined && !drop.claimed,
     done: drop.badge_owned || dropDone(drop),
-    subs: subsMissing(drop),
-    reachable: true,
+    subs: dropNeedsSub(drop),
+    reachable: drop.chest_held !== false,
     started: drop.current_minutes > 0 || drop.periods_done > 0,
     evolution: drop.evolution,
   });
@@ -217,28 +212,35 @@ export const badgeChannels = (
   requirement: BadgeRequirementType,
   campaign: CampaignType | null | undefined,
 ): string[] =>
-  campaign && campaign.allowed_channels.length > requirement.channels.length
-    ? campaign.allowed_channels.map((channel) => channel.login)
-    : requirement.channels;
+  uniqueBy(
+    campaign && campaign.allowed_channels.length > requirement.channels.length
+      ? campaign.allowed_channels.map((channel) => channel.login)
+      : requirement.channels,
+    (login) => login,
+  );
 
 // ! The badge's own category leads; a requirement listing none still names its game.
-export const badgeCategories = (requirement: BadgeRequirementType): GameType[] => {
-  const main = requirement.game_name
-    ? (requirement.categories.find((category) => category.name === requirement.game_name) ?? {
-        id: requirement.game_id ?? "",
-        name: requirement.game_name,
+export const badgeCategories = (requirement: BadgeRequirementType): CategoryType[] => {
+  const main = requirement.category_name
+    ? (requirement.categories.find((category) => category.name === requirement.category_name) ?? {
+        id: requirement.category_id ?? "",
+        name: requirement.category_name,
       })
     : undefined;
   const others = requirement.categories.filter((category) => category !== main);
 
-  return main ? [main, ...others] : others;
+  return uniqueBy(main ? [main, ...others] : others, (category) => category.name);
 };
 
+// ! Every drop of a collection can give the same chest: each badge it may hold shows once.
 export const chestBadges = (campaign: CampaignType | null): BadgeRefType[] =>
-  (campaign?.drops ?? [])
-    .flatMap((drop) => drop.benefits)
-    .filter((benefit) => benefit.chest_size && benefit.badges.length > 1)
-    .flatMap((benefit) => benefit.badges);
+  uniqueBy(
+    (campaign?.drops ?? [])
+      .flatMap((drop) => drop.benefits)
+      .filter((benefit) => benefit.chest_size && benefit.badges.length > 1)
+      .flatMap((benefit) => benefit.badges),
+    (badge) => badgeKey(badge.set_id, badge.version),
+  );
 
 // ! The badge list names the badge an evolution comes from; until it does, an account's quest may still flag the evolution.
 export const badgeEvolution = (

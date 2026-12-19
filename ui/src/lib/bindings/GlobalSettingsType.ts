@@ -4,16 +4,18 @@ import type { ClockFormat } from "./ClockFormat";
 import type { CloseAction } from "./CloseAction";
 import type { DateFormat } from "./DateFormat";
 import type { HistoryRetention } from "./HistoryRetention";
+import type { LocalApiSettingsType } from "./LocalApiSettingsType";
 import type { NotificationSettingsType } from "./NotificationSettingsType";
 import type { QuietWindowSettingsType } from "./QuietWindowSettingsType";
 import type { SpamPointsSettingsType } from "./SpamPointsSettingsType";
+import type { SteamSettingsType } from "./SteamSettingsType";
 import type { Theme } from "./Theme";
 import type { UpdateInterval } from "./UpdateInterval";
 
 export type GlobalSettingsType = {
   language: string;
   default_proxy: string;
-  dropsalerts_proxy: string;
+  account_proxy: string;
   notifications: NotificationSettingsType;
   close_action: CloseAction;
   start_minimized: boolean;
@@ -26,4 +28,6 @@ export type GlobalSettingsType = {
   history_retention: HistoryRetention;
   spam_points: SpamPointsSettingsType;
   quiet_window: QuietWindowSettingsType;
+  steam: SteamSettingsType;
+  local_api: LocalApiSettingsType;
 };

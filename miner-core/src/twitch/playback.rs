@@ -12,8 +12,8 @@ use url::Url;
 use super::operations::Operation;
 use super::{TwitchClient, USHER_URL};
 use crate::error::{Error, NetworkErrorKind, Result};
-use crate::http::{read_bounded, trusted_host};
 use crate::requests::{host_target, url_target, RequestKind};
+use miner_kit::http::{read_bounded, trusted_host};
 
 pub const POLL_INTERVAL: Duration = Duration::from_secs(15);
 const POLL_TIMEOUT: Duration = Duration::from_secs(25);
@@ -153,7 +153,7 @@ impl Playback {
 }
 
 fn trusted(url: &Url) -> bool {
-    trusted_host(url, &HOSTS)
+    trusted_host(url, "https", &HOSTS)
 }
 
 async fn fetch(client: &TwitchClient, method: Method, url: Url) -> Result<String> {

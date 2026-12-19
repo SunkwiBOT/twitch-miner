@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::{json, Value};
 
 use super::operations::Operation;
 use super::{gql_error, text, values, TwitchClient};
 use crate::domain::WatchStreak;
 use crate::error::{Error, Result};
-use crate::util::random_hex;
+use miner_kit::ids::random_hex;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PointsContext {
@@ -241,17 +241,23 @@ fn subscribed(multipliers: &Value) -> bool {
     })
 }
 
+// ! The streak is the value of the last milestone reached, a number sent as
+// text (`"16"`, `"0"` without a streak); `missedStreams` comes as null when
+// none is missed, so its count or its list are both read.
 fn parse_streak(milestone: &Value) -> WatchStreak {
     WatchStreak {
-        count: milestone["currentStreak"]
-            .as_u64()
-            .or_else(|| milestone["streakCount"].as_u64())
-            .unwrap_or(0) as u32,
-        missed_streams: milestone["missedStreams"]
-            .as_array()
-            .map(|a| a.len() as u32)
-            .or_else(|| milestone["missedStreamsCount"].as_u64().map(|v| v as u32))
+        count: text(&milestone["watchStreakMilestone"]["value"])
+            .and_then(|value| value.parse().ok())
             .unwrap_or(0),
-        expires_at: text(&milestone["expiresAt"]).and_then(|v| v.parse::<DateTime<Utc>>().ok()),
+        missed_streams: milestone["missedStreams"]
+            .as_u64()
+            .map(|count| u32::try_from(count).unwrap_or(u32::MAX))
+            .or_else(|| {
+                milestone["missedStreams"]
+                    .as_array()
+                    .map(|a| a.len() as u32)
+            })
+            .unwrap_or(0),
+        expires_at: text(&milestone["expiresAt"]).and_then(|v| v.parse::<Timestamp>().ok()),
     }
 }

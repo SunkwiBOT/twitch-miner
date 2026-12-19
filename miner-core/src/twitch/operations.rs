@@ -33,6 +33,8 @@ pub enum Operation {
     QuestTracks,
     TrackSelections,
     SetTrackSelection,
+    EarnedChests,
+    ChannelBans,
 }
 
 // ! Twitch has no persisted query of ours for these: the TV client may send
@@ -42,8 +44,12 @@ const QUESTS_QUERY: &str = "query Quests { rewardCampaignsAvailableToUser { id n
 const QUEST_PROGRESS_QUERY: &str = "query QuestProgress { currentUser { selectedBadge { setID version title imageURL } inventory { viewerRewardDropCampaignsInProgress { id rewardGroups { id name track lane progressCriteria { repeatableConfig { repeatableTimes resetIntervalSeconds } } self { status currentMinutesWatched currentSubs grantCount nextEligibleAt currentWindow { expiresAt } } rewards { id dropDetail { badge { setID version title imageURL } } } } } completedRewardCampaigns { id } } } }";
 
 // ! Every lane of a campaign's tracks, the groups not started included: the progress names only
-// the groups the account has begun.
-const QUEST_TRACKS_QUERY: &str = "query QuestTracks($id: ID!) { dropsCampaign(id: $id) { id rewardGroups { id track lane progressCriteria { repeatableConfig { repeatableTimes resetIntervalSeconds } } } } }";
+// the groups the account has begun. A reward's `POOL` kind names a chest.
+const QUEST_TRACKS_QUERY: &str = "query QuestTracks($id: ID!) { dropsCampaign(id: $id) { id rewardGroups { id track lane progressCriteria { repeatableConfig { repeatableTimes resetIntervalSeconds } } rewards { id distributionType } } } }";
+
+// ! The site's own `BadgeCollectionEarnedRewards`: a chest the account holds unopened is listed
+// with its `pool`. Twitch sends every reward, past the 100 asked.
+const EARNED_CHESTS_QUERY: &str = "query EarnedChests { currentUser { id inventory { earnedDropRewards(first: 100) { edges { node { item { id pool { id } } } } } } } }";
 
 const TRACK_SELECTIONS_QUERY: &str =
     "query TrackSelections($tracks: [ID!]!) { trackSelections(tracks: $tracks) { track lane } }";
@@ -53,6 +59,10 @@ const SET_TRACK_SELECTION_MUTATION: &str = "mutation SetTrackSelection($input: S
 const OWNED_BADGES_QUERY: &str = "query OwnedBadges($login: String!) { channelViewer(userLogin: $login, channelLogin: $login) { earnedBadges { setID version title imageURL } } }";
 
 const SELECT_BADGE_MUTATION: &str = "mutation SelectBadge($input: SelectGlobalBadgeInput!) { selectGlobalBadge(input: $input) { user { selectedBadge { setID version title imageURL } } } }";
+
+// ! The signed-in account's own ban or timeout in each channel (`self` is
+// the viewer's relation to that user): `banStatus` is null when none holds.
+const CHANNEL_BANS_QUERY: &str = "query ChannelBans($ids: [ID!]) { users(ids: $ids) { id self { banStatus { isPermanent expiresAt } } } }";
 
 impl Operation {
     pub fn name(self) -> &'static str {
@@ -85,6 +95,8 @@ impl Operation {
             Self::QuestTracks => "QuestTracks",
             Self::TrackSelections => "TrackSelections",
             Self::SetTrackSelection => "SetTrackSelection",
+            Self::EarnedChests => "EarnedChests",
+            Self::ChannelBans => "ChannelBans",
         }
     }
 
@@ -97,6 +109,8 @@ impl Operation {
             Self::QuestTracks => Some(QUEST_TRACKS_QUERY),
             Self::TrackSelections => Some(TRACK_SELECTIONS_QUERY),
             Self::SetTrackSelection => Some(SET_TRACK_SELECTION_MUTATION),
+            Self::EarnedChests => Some(EARNED_CHESTS_QUERY),
+            Self::ChannelBans => Some(CHANNEL_BANS_QUERY),
             _ => None,
         }
     }
@@ -154,7 +168,9 @@ impl Operation {
             | Self::SelectBadge
             | Self::QuestTracks
             | Self::TrackSelections
-            | Self::SetTrackSelection => "",
+            | Self::SetTrackSelection
+            | Self::EarnedChests
+            | Self::ChannelBans => "",
         }
     }
 

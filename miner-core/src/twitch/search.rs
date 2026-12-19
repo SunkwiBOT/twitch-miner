@@ -2,13 +2,13 @@ use serde_json::{json, Value};
 
 use super::operations::Operation;
 use super::{text, values, TwitchHttp};
-use crate::domain::{Channel, SearchChannel, SearchGame};
+use crate::domain::{Channel, SearchCategory, SearchChannel};
 use crate::error::Result;
 
 pub async fn suggestions(
     http: &TwitchHttp,
     fragment: &str,
-) -> Result<(Vec<SearchGame>, Vec<SearchChannel>)> {
+) -> Result<(Vec<SearchCategory>, Vec<SearchChannel>)> {
     let answer = http
         .post_gql(
             None,
@@ -16,7 +16,7 @@ pub async fn suggestions(
             Operation::SearchSuggestions.name(),
             None,
             &Operation::SearchSuggestions.request(json!({
-                "requestID": crate::util::random_hex(16),
+                "requestID": miner_kit::ids::random_hex(16),
                 "queryFragment": fragment,
                 "withOfflineChannelContent": true,
             })),
@@ -26,8 +26,8 @@ pub async fn suggestions(
     Ok(parse(&answer.checked(Operation::SearchSuggestions)?))
 }
 
-pub(crate) fn parse(body: &Value) -> (Vec<SearchGame>, Vec<SearchChannel>) {
-    let mut games = Vec::new();
+pub(crate) fn parse(body: &Value) -> (Vec<SearchCategory>, Vec<SearchChannel>) {
+    let mut categories = Vec::new();
     let mut channels = Vec::new();
 
     for edge in values(&body["data"]["searchSuggestions"]["edges"]) {
@@ -43,7 +43,7 @@ pub(crate) fn parse(body: &Value) -> (Vec<SearchGame>, Vec<SearchChannel>) {
                     continue;
                 };
 
-                games.push(SearchGame {
+                categories.push(SearchCategory {
                     id,
                     name,
                     slug: text(&content["game"]["slug"]),
@@ -68,7 +68,7 @@ pub(crate) fn parse(body: &Value) -> (Vec<SearchGame>, Vec<SearchChannel>) {
         }
     }
 
-    (games, channels)
+    (categories, channels)
 }
 
 // ! Twitch's suggestions can leave out the channel whose exact login was typed

@@ -1,7 +1,6 @@
-// Maps the catalogue a host page handed the demo (`demo-catalogue.ts`, its own cached copy, no
-// browser call of this module's own) into the campaigns and badges actually running right now.
-// Used only in demo mode. On any failure (missing data, unexpected shape) the caller falls back
-// to fictional data.
+// ! Maps the demo's catalogue (`demo-catalogue.ts`: a host page's cached copy, else the committed
+// fixture of real campaigns) into the campaigns, badges and reward campaigns it shows. Used only
+// in demo mode. A host's answer of an unexpected shape throws: the caller keeps what it had.
 import { BadgeSource } from "../bindings/BadgeSource";
 import type { BenefitType } from "../bindings/BenefitType";
 import { BenefitKind } from "../bindings/BenefitKind";
@@ -10,9 +9,14 @@ import { CampaignKind } from "../bindings/CampaignKind";
 import { CampaignStatus } from "../bindings/CampaignStatus";
 import type { ChannelRefType } from "../bindings/ChannelRefType";
 import type { ChannelType } from "../bindings/ChannelType";
+import type { CategoryType } from "../bindings/CategoryType";
 import type { GlobalBadgeType } from "../bindings/GlobalBadgeType";
+import type { QuestGroupType } from "../bindings/QuestGroupType";
+import { QuestStatus } from "../bindings/QuestStatus";
+import type { QuestType } from "../bindings/QuestType";
 import type { TimedDropType } from "../bindings/TimedDropType";
-import { readDemoCatalogue } from "./demo-catalogue";
+import { SITE } from "../partners.constants";
+import type { DemoCatalogueType } from "./demo-catalogue";
 
 type RawBenefitType = {
   id: string;
@@ -36,7 +40,7 @@ type RawTimeBasedDropType = {
 
 type RawChannelRefType = { id: string; name: string; displayName?: string | null };
 
-// The game's channels currently live and drops-enabled right now (distinct from `allow.channels`,
+// ! The game's channels currently live and drops-enabled right now (distinct from `allow.channels`,
 // the drop's own eligibility whitelist, usually empty for a sitewide campaign): mapped both into
 // `CampaignType.live_channels` for display and, separately, to pick a plausible real streamer for
 // the demo's own mining account.
@@ -107,6 +111,18 @@ type RawTwitchBadgeType = {
 };
 
 type RawTwitchBadgesResponseType = { badges: RawTwitchBadgeType[] };
+
+// ! An entry's page by its path on the app's own site: the committed fixture keeps the path alone
+// (`demo-fixture.mjs`), and a host page's copy names the same page whatever host it was read from.
+const sitePage = (webUrl: string | undefined): string | undefined => {
+  if (!webUrl) {
+    return undefined;
+  }
+
+  const { pathname, search, hash } = new URL(webUrl, SITE.url);
+
+  return new URL(`${pathname}${search}${hash}`, SITE.url).href;
+};
 
 const statusOf = (startsAt: string, endsAt: string, now: number): CampaignStatus => {
   if (now < Date.parse(startsAt)) {
@@ -187,18 +203,25 @@ const mapReward = (
       id: reward.id,
       name: reward.name,
       kind: CampaignKind.DROPS,
-      game: gameType,
+      category: gameType,
       categories: [gameType],
       sitewide: channels.length === 0,
       status: statusOf(reward.startAt, reward.endAt, now),
       image_url: reward.imageURL,
-      web_url: reward.webUrl,
+      web_url: sitePage(reward.webUrl),
       starts_at: reward.startAt,
       ends_at: reward.endAt,
       allowed_channels: channels.map(mapChannel),
       live_channels: (reward.liveChannels ?? []).map(mapLiveChannelFull),
       live_channels_read_at: reward.liveChannelsReadAt ?? undefined,
       drops: reward.timeBasedDrops.map(mapDrop),
+      needs_link: (() => {
+        const benefits = reward.timeBasedDrops.flatMap((drop) => drop.benefitEdges);
+        return (
+          benefits.length === 0 ||
+          benefits.some((edge) => edge.benefit.distributionType !== "BADGE")
+        );
+      })(),
       in_inventory: false,
     },
     liveChannels: (reward.liveChannels ?? []).map(mapLiveChannel),
@@ -210,8 +233,8 @@ export type LiveCampaignsType = {
   liveChannelsByCampaignId: Map<string, ChannelRefType[]>;
 };
 
-export const fetchLiveCampaigns = async (now: number): Promise<LiveCampaignsType> => {
-  const data = (await readDemoCatalogue())?.drops as RawTwitchDropsResponseType | undefined;
+export const liveCampaigns = (catalogue: DemoCatalogueType, now: number): LiveCampaignsType => {
+  const data = catalogue.drops as RawTwitchDropsResponseType | undefined;
 
   if (!data) {
     throw new Error("no live catalogue");
@@ -246,7 +269,7 @@ const mapBadge = (badge: RawTwitchBadgeType): GlobalBadgeType => ({
   description: badge.description,
   image_url: badge.imageUrl2x || badge.imageUrl1x,
   click_url: badge.clickUrl ?? undefined,
-  web_url: badge.webUrl,
+  web_url: sitePage(badge.webUrl),
   first_seen_at: badge.firstSeenAt ?? undefined,
   requirement: badge.requirement
     ? {
@@ -257,8 +280,8 @@ const mapBadge = (badge: RawTwitchBadgeType): GlobalBadgeType => ({
         watch_time_only: badge.requirement.watchTimeOnly,
         required_minutes: badge.requirement.requiredMinutes,
         required_subs: badge.requirement.requiredSubs,
-        game_id: badge.requirement.gameId ?? undefined,
-        game_name: badge.requirement.gameName,
+        category_id: badge.requirement.gameId ?? undefined,
+        category_name: badge.requirement.gameName,
         channels: badge.requirement.channels,
         channel_count: badge.requirement.channelCount,
         live_channels: (badge.requirement.liveChannels ?? []).map(mapLiveChannelFull),
@@ -290,8 +313,8 @@ const mapBadge = (badge: RawTwitchBadgeType): GlobalBadgeType => ({
     : undefined,
 });
 
-export const fetchLiveBadges = async (): Promise<GlobalBadgeType[]> => {
-  const data = (await readDemoCatalogue())?.badges as RawTwitchBadgesResponseType | undefined;
+export const liveBadges = (catalogue: DemoCatalogueType): GlobalBadgeType[] => {
+  const data = catalogue.badges as RawTwitchBadgesResponseType | undefined;
 
   if (!data || data.badges.length === 0) {
     throw new Error("no live badge");
@@ -299,3 +322,89 @@ export const fetchLiveBadges = async (): Promise<GlobalBadgeType[]> => {
 
   return data.badges.map(mapBadge);
 };
+
+type RawRewardCategoryType = { id: string; displayName: string; slug?: string };
+
+type RawQuestRewardType = {
+  id: string;
+  name: string;
+  thumbnailImage?: { image1xURL?: string } | null;
+};
+
+type RawQuestGroupType = {
+  id: string;
+  categories?: RawRewardCategoryType[];
+  rewards?: RawQuestRewardType[];
+  repeat?: { everyHours: number | null; times: number } | null;
+  unlockRequirements: {
+    minuteWatchedGoal: number;
+    subsGoal: number;
+    turboSubsGoal: number;
+    eventTriggerGoal: number;
+  };
+};
+
+type RawRewardCampaignType = {
+  id: string;
+  name: string;
+  brand: string;
+  startsAt: string;
+  endsAt: string;
+  image?: { image1xURL?: string } | null;
+  summary?: string;
+  aboutURL?: string;
+  externalURL?: string;
+  isSitewide: boolean;
+  game?: RawRewardCategoryType | null;
+  rewardGroups: RawQuestGroupType[];
+};
+
+type RawTwitchRewardsResponseType = { campaigns: RawRewardCampaignType[] };
+
+const mapCategory = (category: RawRewardCategoryType): CategoryType => ({
+  id: category.id,
+  name: category.displayName,
+  slug: category.slug,
+});
+
+// ! The core's `parse_quests`, for an account that has not started any of them yet.
+const mapQuest = (campaign: RawRewardCampaignType): QuestType => ({
+  id: campaign.id,
+  name: campaign.name,
+  brand: campaign.brand,
+  starts_at: campaign.startsAt,
+  ends_at: campaign.endsAt,
+  image_url: campaign.image?.image1xURL,
+  summary: campaign.summary ?? "",
+  about_url: campaign.aboutURL || campaign.externalURL || undefined,
+  sitewide: campaign.isSitewide,
+  category: campaign.game ? mapCategory(campaign.game) : undefined,
+  groups: campaign.rewardGroups.map((group): QuestGroupType => ({
+    id: group.id,
+    name: "",
+    required_minutes: group.unlockRequirements.minuteWatchedGoal,
+    required_subs:
+      group.unlockRequirements.subsGoal +
+      group.unlockRequirements.turboSubsGoal +
+      group.unlockRequirements.eventTriggerGoal,
+    current_subs: 0,
+    categories: (group.categories ?? []).map(mapCategory),
+    rewards: (group.rewards ?? []).map((reward) => ({
+      id: reward.id,
+      name: reward.name,
+      image_url: reward.thumbnailImage?.image1xURL,
+      badges: [],
+    })),
+    status: QuestStatus.NOT_STARTED,
+    current_minutes: 0,
+    grant_count: 0,
+    repeat: group.repeat
+      ? { times: group.repeat.times, every_hours: group.repeat.everyHours ?? undefined }
+      : undefined,
+    after_all: false,
+  })),
+  completed: false,
+});
+
+export const liveQuests = (catalogue: DemoCatalogueType): QuestType[] =>
+  ((catalogue.rewards as RawTwitchRewardsResponseType | undefined)?.campaigns ?? []).map(mapQuest);

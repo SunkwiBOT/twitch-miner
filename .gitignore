@@ -9,5 +9,6 @@
 *.log
 .env
 .DS_Store
-/temp/
 /tests/
+__pycache__/
+/temp

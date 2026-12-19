@@ -1,20 +1,24 @@
+import { AccountState } from "../bindings/AccountState";
 import { AccountStatus } from "../bindings/AccountStatus";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
-import { Mode } from "../bindings/Mode";
 import { PointsReason } from "../bindings/PointsReason";
 import { QueueBlock } from "../bindings/QueueBlock";
 import type { QueueItemType } from "../bindings/QueueItemType";
 import { QueueReason } from "../bindings/QueueReason";
+import { FarmRowKind } from "../bindings/FarmRowKind";
+import type { FarmRowViewType } from "./farm.utils";
+import { PLATFORM_FARM_ROWS } from "../../platform/farm";
 import { describeCode } from "../errors/errors.utils";
 import { formatClock, formatDate, formatShortDateTime, relativeTime } from "../time/time.utils";
 import { IconName } from "../icons.constants";
 import { t } from "../i18n/i18n.svelte";
 import { strong } from "../text.utils";
-import { BadgeTone } from "../tones.constants";
-import { AccountState, PauseScope } from "./account-state.constants";
+import { BadgeMeaning } from "../badge-meanings.constants";
+import { PauseScope } from "./account-state.constants";
 import { scheduledPause } from "./account-state.utils";
 import { PROXY_CREDENTIALS_MASK } from "./accounts.constants";
 import { MinerKind } from "../bindings/MinerKind";
+import { farmSwitches, farmsNothing } from "./farm-switches";
 import { MINING_BADGE_HINTS, MINING_BADGE_TEXTS } from "../events/labels.utils";
 
 const STATUS_LABELS: Record<AccountStatus, () => string> = {
@@ -23,12 +27,6 @@ const STATUS_LABELS: Record<AccountStatus, () => string> = {
   [AccountStatus.IDLE]: () => t.status_idle(),
   [AccountStatus.PAUSED]: () => t.status_paused(),
   [AccountStatus.LOGIN_REQUIRED]: () => t.status_login_required(),
-};
-
-export const MODE_LABELS: Record<Mode, () => string> = {
-  [Mode.AUTO]: () => t.mode_auto_title(),
-  [Mode.DROPS]: () => t.mode_drops_title(),
-  [Mode.POINTS]: () => t.mode_points_title(),
 };
 
 const STATUS_HINTS: Record<AccountStatus, (() => string) | null> = {
@@ -40,10 +38,25 @@ const STATUS_HINTS: Record<AccountStatus, (() => string) | null> = {
 };
 
 // ! A mining account names what it mines, in its Mining badges' words; with no channel watched yet, it is still looking.
-export const activeMiners = (account: AccountSnapshotType): MinerKind[] =>
-  account.status === AccountStatus.MINING
-    ? Object.values(MinerKind).filter((kind) => account.slots.some((slot) => slot.miner === kind))
-    : [];
+// What a master switch turns off never reads as farmed, even while a slot still holds it in the
+// moment the miner takes to follow the switch.
+export const activeMiners = (account: AccountSnapshotType): MinerKind[] => {
+  if (account.status !== AccountStatus.MINING) {
+    return [];
+  }
+
+  const off = farmSwitches()
+    .filter((farmSwitch) => !farmSwitch.on(account.settings))
+    .map((farmSwitch) => farmSwitch.miner);
+
+  return Object.values(MinerKind).filter(
+    (kind) => !off.includes(kind) && account.slots.some((slot) => slot.miner === kind),
+  );
+};
+
+// ! Every switch off, a running account watches nothing on purpose: it never reads as looking for a channel.
+const idleOnPurpose = (account: AccountSnapshotType): boolean =>
+  account.status === AccountStatus.MINING && farmsNothing(account.settings);
 
 // ! A pause for a while names its end; one until resumed is the switch alone.
 const pausedUntil = (account: AccountSnapshotType, now: number): string | null =>
@@ -56,16 +69,24 @@ export const accountStateLabel = (
   state: AccountState,
   now: number,
 ): string => {
-  if (state === AccountState.PROBLEM && account.status !== AccountStatus.LOGIN_REQUIRED) {
-    return t.status_problem();
+  if (account.status !== AccountStatus.LOGIN_REQUIRED) {
+    if (state === AccountState.ERROR) {
+      return t.status_error();
+    }
+
+    if (state === AccountState.WARNING) {
+      return t.status_warning();
+    }
   }
 
   if (state !== AccountState.PAUSED) {
     const miners = activeMiners(account);
 
-    return miners.length > 0
-      ? miners.map((kind) => MINING_BADGE_TEXTS[kind]()).join(" · ")
-      : STATUS_LABELS[account.status]();
+    if (miners.length > 0) {
+      return miners.map((kind) => MINING_BADGE_TEXTS[kind]()).join(" · ");
+    }
+
+    return idleOnPurpose(account) ? t.overview_nothing_title() : STATUS_LABELS[account.status]();
   }
 
   const until = pausedUntil(account, now);
@@ -87,7 +108,7 @@ export const accountStateHint = (
   account: AccountSnapshotType,
   state: AccountState,
   now: number,
-): string | undefined => {
+): string | string[] | undefined => {
   if (account.problem && account.status !== AccountStatus.LOGIN_REQUIRED) {
     return describeCode(account.problem);
   }
@@ -95,8 +116,16 @@ export const accountStateHint = (
   if (state !== AccountState.PAUSED) {
     const miners = activeMiners(account);
 
-    return miners.length > 0
-      ? miners.map((kind) => MINING_BADGE_HINTS[kind]()).join(" · ")
+    if (miners.length > 0) {
+      return miners.map((kind) => MINING_BADGE_HINTS[kind]());
+    }
+
+    return idleOnPurpose(account)
+      ? t.overview_farm_nothing({
+          drops: strong(t.farm_master_drops()),
+          badges: strong(t.farm_master_badges()),
+          points: strong(t.farm_master_points()),
+        })
       : STATUS_HINTS[account.status]?.();
   }
 
@@ -115,32 +144,47 @@ export const RESUME_LABELS: Record<PauseScope, () => string> = {
   [PauseScope.ALL]: () => t.pause_resume_all_label(),
 };
 
-export const POINTS_REASON_LABELS: Record<PointsReason, () => string> = {
-  [PointsReason.STREAK_BONUS]: () => t.points_reason_streak_bonus(),
-  [PointsReason.STREAK_AT_RISK]: () => t.points_reason_streak_at_risk(),
-  [PointsReason.SUBSCRIBED]: () => t.points_reason_subscribed(),
-  [PointsReason.LIST_ORDER]: () => t.points_reason_list_order(),
+// ! DropsAlerts' support is told by the one « Support » badge (`SupportBadge`), every other reason
+// by its own label.
+export type LabelledPointsReasonType = Exclude<PointsReason, PointsReason.SUPPORT>;
+
+export const POINTS_REASON_LABELS: Record<LabelledPointsReasonType, () => string> = {
+  [PointsReason.STREAK_BONUS]: () => t.channel_points_reason_streak_bonus(),
+  [PointsReason.STREAK_AT_RISK]: () => t.channel_points_reason_streak_at_risk(),
+  [PointsReason.SUBSCRIBED]: () => t.channel_points_reason_subscribed(),
+  [PointsReason.LIST_ORDER]: () => t.channel_points_reason_list_order(),
+  [PointsReason.MILESTONE_REACHED]: () => t.channel_points_reason_milestone_reached(),
+  [PointsReason.FOLLOWED]: () => t.channel_points_reason_followed(),
 };
 
-export const POINTS_REASON_HINTS: Record<PointsReason, () => string> = {
-  [PointsReason.STREAK_BONUS]: () => t.points_reason_streak_bonus_hint(),
-  [PointsReason.STREAK_AT_RISK]: () => t.points_reason_streak_at_risk_hint(),
-  [PointsReason.SUBSCRIBED]: () => t.points_reason_subscribed_hint(),
-  [PointsReason.LIST_ORDER]: () => t.points_reason_list_order_hint(),
+export const isLabelledReason = (reason: PointsReason): reason is LabelledPointsReasonType =>
+  Object.hasOwn(POINTS_REASON_LABELS, reason);
+
+export const POINTS_REASON_HINTS: Record<LabelledPointsReasonType, () => string> = {
+  [PointsReason.STREAK_BONUS]: () => t.channel_points_reason_streak_bonus_hint(),
+  [PointsReason.STREAK_AT_RISK]: () => t.channel_points_reason_streak_at_risk_hint(),
+  [PointsReason.SUBSCRIBED]: () => t.channel_points_reason_subscribed_hint(),
+  [PointsReason.LIST_ORDER]: () => t.channel_points_reason_list_order_hint(),
+  [PointsReason.MILESTONE_REACHED]: () => t.channel_points_reason_milestone_reached_hint(),
+  [PointsReason.FOLLOWED]: () => t.channel_points_reason_followed_hint(),
 };
 
-export const POINTS_REASON_ICONS: Record<PointsReason, IconName> = {
+export const POINTS_REASON_ICONS: Record<LabelledPointsReasonType, IconName> = {
   [PointsReason.STREAK_BONUS]: IconName.WATCH_STREAK,
   [PointsReason.STREAK_AT_RISK]: IconName.WATCH_STREAK,
   [PointsReason.SUBSCRIBED]: IconName.STAR,
   [PointsReason.LIST_ORDER]: IconName.LIST_ORDERED,
+  [PointsReason.MILESTONE_REACHED]: IconName.TARGET,
+  [PointsReason.FOLLOWED]: IconName.USERS,
 };
 
-export const POINTS_REASON_TONES: Record<PointsReason, BadgeTone> = {
-  [PointsReason.STREAK_BONUS]: BadgeTone.NEUTRAL,
-  [PointsReason.STREAK_AT_RISK]: BadgeTone.WARNING,
-  [PointsReason.SUBSCRIBED]: BadgeTone.SUBSCRIBED,
-  [PointsReason.LIST_ORDER]: BadgeTone.NEUTRAL,
+export const POINTS_REASON_MEANINGS: Record<LabelledPointsReasonType, BadgeMeaning> = {
+  [PointsReason.STREAK_BONUS]: BadgeMeaning.LABEL,
+  [PointsReason.STREAK_AT_RISK]: BadgeMeaning.ATTENTION,
+  [PointsReason.SUBSCRIBED]: BadgeMeaning.PREMIUM,
+  [PointsReason.LIST_ORDER]: BadgeMeaning.LABEL,
+  [PointsReason.MILESTONE_REACHED]: BadgeMeaning.LABEL,
+  [PointsReason.FOLLOWED]: BadgeMeaning.LABEL,
 };
 
 export const cleanLogin = (value: string): string => {
@@ -173,38 +217,48 @@ export const splitEntries = (value: string): string[] =>
     .map((entry) => entry.trim())
     .filter(Boolean);
 
+// ! Every reason but `ORDERED` is the farm row that took the campaign: one text per row.
+const byRow = <T>(pick: (row: FarmRowViewType) => T): Record<FarmRowKind, T> =>
+  Object.fromEntries(
+    Object.values(FarmRowKind).map((kind) => [kind, pick(PLATFORM_FARM_ROWS[kind])]),
+  ) as Record<FarmRowKind, T>;
+
 export const QUEUE_REASON_LABELS: Record<QueueReason, () => string> = {
   [QueueReason.ORDERED]: () => t.queue_reason_pinned(),
-  [QueueReason.PRIORITY]: () => t.dashboard_queue_reason_priority(),
-  [QueueReason.BADGE]: () => t.queue_reason_badge_campaign(),
-  [QueueReason.ENDING_SOON]: () => t.dashboard_queue_reason_ending_soon(),
-  [QueueReason.LOWEST_REMAINING]: () => t.dashboard_queue_reason_lowest_remaining(),
+  ...byRow((row) => row.label),
 };
 
 export const QUEUE_REASON_HINTS: Record<QueueReason, () => string> = {
   [QueueReason.ORDERED]: () => t.badge_hint_reason_ordered(),
-  [QueueReason.PRIORITY]: () => t.badge_hint_reason_priority(),
-  [QueueReason.BADGE]: () => t.badge_hint_reason_badge(),
-  [QueueReason.ENDING_SOON]: () => t.badge_hint_reason_ending_soon(),
-  [QueueReason.LOWEST_REMAINING]: () => t.badge_hint_reason_lowest_remaining(),
+  ...byRow((row) => row.hint),
 };
 
 export const QUEUE_REASON_ICONS: Record<QueueReason, IconName> = {
-  [QueueReason.ORDERED]: IconName.PIN,
-  [QueueReason.PRIORITY]: IconName.FLAG,
-  [QueueReason.BADGE]: IconName.AWARD,
-  [QueueReason.ENDING_SOON]: IconName.TIMER,
-  [QueueReason.LOWEST_REMAINING]: IconName.TARGET,
+  [QueueReason.ORDERED]: IconName.GRIP,
+  ...byRow((row) => row.icon),
 };
 
 export const setAsideLabel = (until: string | null | undefined, now: number): string =>
   until ? t.dashboard_queue_blocked_set_aside({ retryTime: strong(relativeTime(until, now)) }) : "";
+
+// ! `SlotsMode::SingleChannel` hysteresis: the « Why? » of whichever side keeps the
+// channel first names the minutes left on it.
+export const queueMiningHint = (item: QueueItemType): string =>
+  item.single_channel_finish_in !== undefined
+    ? t.queue_hint_single_channel_finishing({ minutes: strong(item.single_channel_finish_in) })
+    : t.badge_hint_queue_mining();
+
+const streakBonusFinishingHint = (item: QueueItemType): string =>
+  item.streak_bonus_finish_in !== undefined
+    ? t.queue_hint_single_channel_streak_bonus({ minutes: strong(item.streak_bonus_finish_in) })
+    : "";
 
 const QUEUE_BLOCK_LABELS: Record<QueueBlock, (item: QueueItemType, now: number) => string> = {
   [QueueBlock.NO_LIVE_CHANNEL]: () => t.dashboard_queue_blocked_no_live_channel(),
   [QueueBlock.ONE_CAMPAIGN_AT_A_TIME]: () => t.dashboard_queue_blocked_one_campaign_at_a_time(),
   [QueueBlock.SET_ASIDE]: (item, now) => setAsideLabel(item.set_aside_until, now),
   [QueueBlock.DROPS_HELD]: () => t.dashboard_queue_blocked_drops_held(),
+  [QueueBlock.SINGLE_POINTS_PRIORITY]: () => t.dashboard_queue_blocked_single_points_priority(),
 };
 
 export const queueBlockLabel = (item: QueueItemType, now: number): string =>
@@ -216,6 +270,8 @@ const QUEUE_BLOCK_HINTS: Record<QueueBlock, (item: QueueItemType, now: number) =
   [QueueBlock.SET_ASIDE]: (item) =>
     t.queue_hint_blocked_set_aside({ minutes: strong(item.set_aside_stall_minutes ?? 0) }),
   [QueueBlock.DROPS_HELD]: () => t.badge_hint_blocked_drops_held(),
+  [QueueBlock.SINGLE_POINTS_PRIORITY]: (item) =>
+    streakBonusFinishingHint(item) || t.badge_hint_blocked_single_points_priority(),
 };
 
 export const queueBlockHint = (item: QueueItemType, now: number): string =>

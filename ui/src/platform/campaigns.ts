@@ -1,0 +1,44 @@
+import type { CampaignProgressType } from "../lib/bindings/CampaignProgressType";
+import { CampaignKind } from "../lib/bindings/CampaignKind";
+import type { CampaignType } from "../lib/bindings/CampaignType";
+import type { CategoryEntryType } from "../lib/bindings/CategoryEntryType";
+import type { DropStateType } from "../lib/bindings/DropStateType";
+import type { TimedDropType } from "../lib/bindings/TimedDropType";
+import { sitewideQuest } from "../lib/catalogue/campaign.utils";
+
+const IMAGE_PLACEHOLDER = "/CAMPAIGN/default.png";
+
+// ! The campaign's own picture (`DropCampaign.imageURL`); Twitch's placeholder counts as none.
+export const campaignOwnImage = (campaign: CampaignType): string | undefined =>
+  campaign.image_url?.endsWith(IMAGE_PLACEHOLDER) ? undefined : campaign.image_url;
+
+// ! The page where Twitch links the game account a campaign asks for.
+export const campaignLinkUrl = (campaign: CampaignType): string | undefined => campaign.link_url;
+
+export const campaignProgress = (
+  base: CampaignType,
+  progress: CampaignProgressType,
+): Partial<CampaignType> => ({ link_url: progress.link_url ?? base.link_url });
+
+export const dropProgress = (state: DropStateType): Partial<TimedDropType> => ({
+  badge_owned: state.badge_owned,
+  current_subs: state.current_subs,
+  periods_done: state.periods_done,
+  next_period_at: state.next_period_at,
+});
+
+// ! A sitewide quest spans every category: no one game to exclude. A game without an id still matches by name.
+export const campaignGame = (campaign: CampaignType): CategoryEntryType | null =>
+  sitewideQuest(campaign)
+    ? null
+    : {
+        id: campaign.category.id || undefined,
+        name: campaign.category.name,
+        box_art_url: campaign.category.box_art_url,
+      };
+
+export const campaignNeedsLink = (campaign: CampaignType): boolean => campaign.needs_link;
+
+// ! A quest has no link standing (`Campaign::link_standing`), whatever its drops ask.
+export const campaignLinkRanked = (campaign: CampaignType): boolean =>
+  campaign.kind !== CampaignKind.QUEST && campaign.needs_link;

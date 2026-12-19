@@ -1,6 +1,10 @@
-use crate::events::{BetResult, EventKind, MinerEvent, PauseReason};
+use crate::api::{BeaconHost, ForwardedHeader};
+use crate::config::FarmRowKind;
+use crate::error::ErrorCode;
+use crate::events::{EventContext, EventKind, MinerEvent, Notice, PauseReason};
 use crate::scheduler::PointsReason;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
+use miner_kit::predictions::{BetResult, Skip};
 
 pub(crate) enum Text {
     Plain(&'static str),
@@ -37,6 +41,36 @@ fn known(tag: &str) -> Option<&'static str> {
         .iter()
         .map(|(known, _)| *known)
         .find(|known| known.eq_ignore_ascii_case(tag))
+}
+
+// ! A browser's own `Accept-Language`, in its order of preference: the
+// language of a page the server renders itself, before the dashboard loads.
+pub fn from_accept_language(value: &str) -> &'static str {
+    value
+        .split(',')
+        .filter_map(|part| part.split(';').next())
+        .map(str::trim)
+        .find_map(matched)
+        .unwrap_or(FALLBACK)
+}
+
+// ! The server's admission refusals, the only ones a browser can meet while
+// opening the dashboard itself: no page asset loads past the same refusal,
+// so the server renders this text in a page of its own.
+pub fn refusal_text(language: &str, code: ErrorCode) -> Option<String> {
+    let key = match code {
+        ErrorCode::HttpsRequired => "error_https_required",
+        ErrorCode::ForwardedForRequired => "error_forwarded_for_required",
+        ErrorCode::ProxyNotLocal => "error_proxy_not_local",
+        ErrorCode::HostNotAllowed => "error_host_not_allowed",
+        _ => return None,
+    };
+
+    Some(text(
+        language,
+        key,
+        &[("forwardedForHeader", ForwardedHeader::For.name())],
+    ))
 }
 
 fn matched(candidate: &str) -> Option<&'static str> {
@@ -124,8 +158,8 @@ fn plural_category(language: &str, count: i64) -> &'static str {
 
 // ! Mirrors the dashboard's own relative-time rule (minutes under an hour,
 // then hours, then days), from the same `time_in_*` keys.
-fn relative_in(language: &str, until: DateTime<Utc>, now: DateTime<Utc>) -> String {
-    let seconds = (until - now).num_seconds().max(0);
+fn relative_in(language: &str, until: Timestamp, now: Timestamp) -> String {
+    let seconds = until.duration_since(now).as_secs().max(0);
     let minutes = (seconds as f64 / 60.0).round() as i64;
 
     if minutes < 60 {
@@ -263,11 +297,11 @@ pub fn kind_label(language: &str, kind: EventKind) -> String {
         EventKind::CampaignFinished => "event_kind_campaign_finished",
         EventKind::CampaignSetAside => "event_kind_campaign_set_aside",
         EventKind::CampaignRetried => "event_kind_campaign_retried",
-        EventKind::DropUnlinked => "event_kind_drop_unlinked",
         EventKind::PointsEarned => "event_kind_points_earned",
         EventKind::PointsSpent => "event_kind_points_spent",
         EventKind::BonusClaimed => "event_kind_bonus_claimed",
         EventKind::PredictionPlaced => "event_kind_prediction_placed",
+        EventKind::PredictionSkipped => "event_kind_prediction_skipped",
         EventKind::PredictionResult => "event_kind_prediction_result",
         EventKind::StreamOnline => "event_kind_stream_online",
         EventKind::StreamOffline => "event_kind_stream_offline",
@@ -283,9 +317,32 @@ pub fn kind_label(language: &str, kind: EventKind) -> String {
         EventKind::RewardRedeemed => "event_kind_reward_redeemed",
         EventKind::Paused => "event_kind_paused",
         EventKind::Resumed => "event_kind_resumed",
+        EventKind::MilestoneReached => "event_kind_milestone_reached",
+        EventKind::OwnedCampaignUnfinishable => "event_kind_owned_unfinishable",
+        EventKind::DropUnlinked => "event_kind_drop_unlinked",
+        EventKind::CampaignUnlinked => "event_kind_campaign_unlinked",
+        EventKind::SupportRedeemed => "event_kind_support_redeemed",
+        EventKind::SupportRedeemRefused => "event_kind_support_redeem_refused",
+        EventKind::SteamLinkGone => "event_kind_steam_link_gone",
     };
 
     text(language, key, &[])
+}
+
+// ! A `CampaignUnlinked`'s sentences, its Journal line's then its notice's, by the row that makes
+// the campaign the user's own.
+fn campaign_unlinked_keys(row: Option<FarmRowKind>) -> Option<(&'static str, &'static str)> {
+    match row? {
+        FarmRowKind::PriorityCategories => Some((
+            "ev_campaign_unlinked_priority_game",
+            "ev_notice_campaign_unlinked_priority",
+        )),
+        FarmRowKind::SteamGames => Some((
+            "ev_campaign_unlinked_steam_game",
+            "ev_notice_campaign_unlinked_steam",
+        )),
+        _ => None,
+    }
 }
 
 fn watch_points_key(reason: PointsReason) -> &'static str {
@@ -294,6 +351,41 @@ fn watch_points_key(reason: PointsReason) -> &'static str {
         PointsReason::StreakAtRisk => "ev_watch_points_streak_at_risk",
         PointsReason::Subscribed => "ev_watch_points_subscribed",
         PointsReason::ListOrder => "ev_watch_points_list_order",
+        PointsReason::MilestoneReached => "ev_watch_points_milestone_reached",
+        PointsReason::Followed => "ev_watch_points_followed",
+        PointsReason::Support => "ev_watch_points_support",
+    }
+}
+
+fn no_bet_reason(language: &str, skip: Skip, context: &EventContext) -> Option<String> {
+    let count = |value: i64| number(language, value);
+    let say = |key: &str, args: &[(&str, &str)]| Some(text(language, key, args));
+    let minimum = context.required.map(|minimum| count(i64::from(minimum)));
+
+    match skip {
+        Skip::PredictionsOff => say("ev_no_bet_predictions_off", &[]),
+        Skip::Paused => say("ev_no_bet_paused", &[]),
+        Skip::NotEnoughPoints => say(
+            "ev_no_bet_not_enough_points",
+            &[
+                ("balance", &count(context.balance?)),
+                ("minimum", &minimum?),
+            ],
+        ),
+        Skip::TooFewBettors => say(
+            "ev_no_bet_too_few_bettors",
+            &[
+                ("bettors", &count(i64::from(context.count?))),
+                ("minimum", &minimum?),
+            ],
+        ),
+        Skip::NoOutcome => say("ev_no_bet_no_outcome", &[]),
+        Skip::Filtered => say("ev_no_bet_filtered", &[]),
+        Skip::StakeTooSmall => say("ev_no_bet_stake_too_small", &[("minimum", &minimum?)]),
+        Skip::ClosedBeforeBetTime => say("ev_no_bet_closed_before_bet_time", &[]),
+        Skip::BetRefused => say("ev_no_bet_bet_refused", &[]),
+        Skip::BetFailed => None,
+        Skip::Excluded => say("ev_no_bet_excluded", &[]),
     }
 }
 
@@ -403,6 +495,11 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             ),
             _ => None,
         },
+        EventKind::PredictionSkipped => match (channel, context.skip) {
+            (Some(channel), Some(skip)) => no_bet_reason(language, skip, context)
+                .and_then(|reason| say("ev_no_bet", &[("channel", channel), ("reason", &reason)])),
+            _ => None,
+        },
         EventKind::PredictionResult => match context.bet_result {
             Some(BetResult::Win) => {
                 let won = context.points_won.unwrap_or_default();
@@ -449,6 +546,41 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
         EventKind::StreakRecovered => {
             channel.and_then(|channel| say("ev_streak_recovered", &[("channel", channel)]))
         }
+        EventKind::OwnedCampaignUnfinishable => match (campaign, context.category.as_deref()) {
+            (Some(campaign), Some(game)) => say(
+                "ev_owned_unfinishable_game",
+                &[("campaign", campaign), ("game", game)],
+            ),
+            _ => None,
+        },
+        EventKind::DropUnlinked => match (drop, campaign) {
+            (Some(drop), Some(campaign)) => say(
+                "ev_drop_unlinked",
+                &[("drop", drop), ("campaign", campaign)],
+            ),
+            _ => None,
+        },
+        EventKind::CampaignUnlinked => match (
+            campaign,
+            context.category.as_deref(),
+            campaign_unlinked_keys(context.farm_row),
+        ) {
+            (Some(campaign), Some(game), Some((key, _))) => {
+                say(key, &[("campaign", campaign), ("game", game)])
+            }
+            _ => None,
+        },
+        EventKind::MilestoneReached => match (channel, context.points, context.count) {
+            (Some(channel), Some(points), _) => say(
+                "ev_milestone_points",
+                &[("channel", channel), ("points", &count(points))],
+            ),
+            (Some(channel), None, Some(streak)) => say(
+                "ev_milestone_streak",
+                &[("channel", channel), ("streak", &count(i64::from(streak)))],
+            ),
+            _ => None,
+        },
         EventKind::GoalContributed => match (channel, context.points) {
             (Some(channel), Some(points)) => say(
                 "ev_goal_contributed",
@@ -461,6 +593,41 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             ),
             _ => None,
         },
+        EventKind::SupportRedeemed => context.points.and_then(|points| {
+            say(
+                "ev_support_redeemed",
+                &[
+                    ("points", &count(points)),
+                    ("count", &points.to_string()),
+                    (
+                        "reward",
+                        context.reward_title.as_deref().unwrap_or_default(),
+                    ),
+                ],
+            )
+        }),
+        EventKind::SupportRedeemRefused => say(
+            "ev_support_redeem_refused",
+            &[
+                (
+                    "reward",
+                    context.reward_title.as_deref().unwrap_or_default(),
+                ),
+                (
+                    "code",
+                    context
+                        .refusals
+                        .as_ref()
+                        .and_then(|codes| codes.first())
+                        .map(String::as_str)
+                        .unwrap_or_default(),
+                ),
+            ],
+        ),
+        EventKind::SteamLinkGone => context
+            .steam_account
+            .as_deref()
+            .and_then(|steam| say("ev_steam_link_gone", &[("steam", steam)])),
         EventKind::ChatMention => match (channel, context.chatter.as_deref()) {
             (Some(channel), Some(chatter)) => say(
                 "ev_chat_mention",
@@ -468,11 +635,30 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             ),
             _ => None,
         },
-        EventKind::Error => match (drop, context.status.as_deref(), &context.drop_id) {
-            (Some(drop), Some(status), Some(_)) => {
-                say("ev_claim_refused", &[("drop", drop), ("status", status)])
+        EventKind::Error => match (context.notice, context.error_code) {
+            (Some(notice), _) => notice_sentence(language, notice, event),
+            (None, Some(ErrorCode::BeaconBlocked)) => say(
+                "error_beacon_blocked",
+                &[
+                    ("beaconHost", BeaconHost::Spade.name()),
+                    ("beaconScienceHost", BeaconHost::SpadeScience.name()),
+                    ("beaconScienceEdgeHost", BeaconHost::ScienceEdge.name()),
+                ],
+            ),
+            (None, Some(ErrorCode::BeaconUnreachable)) => say(
+                "error_beacon_unreachable",
+                &[("beaconHost", BeaconHost::Spade.name())],
+            ),
+            (None, Some(ErrorCode::VideoUnavailable)) => say("error_video_unavailable", &[]),
+            (None, Some(ErrorCode::IntegrityCheckFailed)) => {
+                say("error_integrity_check_failed", &[])
             }
-            _ => None,
+            _ => match (drop, context.status.as_deref(), &context.drop_id) {
+                (Some(drop), Some(status), Some(_)) => {
+                    say("ev_claim_refused", &[("drop", drop), ("status", status)])
+                }
+                _ => None,
+            },
         },
         EventKind::CampaignSetAside => {
             match (campaign, context.required, context.set_aside_until) {
@@ -490,15 +676,9 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
         EventKind::CampaignRetried => {
             campaign.and_then(|campaign| say("ev_campaign_retried", &[("campaign", campaign)]))
         }
-        EventKind::DropUnlinked => match (drop, campaign) {
-            (Some(drop), Some(campaign)) => say(
-                "ev_drop_unlinked",
-                &[("drop", drop), ("campaign", campaign)],
-            ),
-            _ => None,
-        },
         EventKind::Paused => match (context.pause_reason, context.pause_until) {
             (Some(PauseReason::QuietWindow), _) => say("ev_paused_quiet_window", &[]),
+            (Some(PauseReason::UnreadableProxy), _) => say("ev_paused_unreadable_proxy", &[]),
             (_, Some(until)) => say(
                 "ev_paused_scheduled",
                 &[("resumeTime", &relative_in(language, until, event.at))],
@@ -506,8 +686,306 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             _ => say("ev_paused", &[]),
         },
         EventKind::Resumed => say("ev_resumed", &[]),
-        EventKind::Info | EventKind::RewardRedeemed => None,
+        EventKind::Info => context
+            .notice
+            .and_then(|notice| notice_sentence(language, notice, event)),
+        EventKind::RewardRedeemed => None,
     };
 
     sentence.unwrap_or_else(|| event.title.clone())
+}
+
+// ! None when the event lacks what its sentence names: the event's own title is told instead.
+fn notice_sentence(language: &str, notice: Notice, event: &MinerEvent) -> Option<String> {
+    let context = &event.context;
+    let channel = context
+        .channel_name
+        .as_deref()
+        .or(context.channel.as_deref())
+        .filter(|name| !name.is_empty());
+    let drop = context.drop_name.as_deref();
+    let count = |value: i64| number(language, value);
+    let say = |key: &str, args: &[(&str, &str)]| Some(text(language, key, args));
+
+    match notice {
+        Notice::SessionValidAgain => say("ev_session_valid_again", &[]),
+        Notice::SessionRenewed => say("ev_session_renewed", &[]),
+        Notice::LiveUpdatesFallback => context.required.and_then(|minutes| {
+            say(
+                "ev_live_updates_fallback",
+                &[("minutes", &count(i64::from(minutes)))],
+            )
+        }),
+        Notice::LiveUpdatesBack => say("ev_live_updates_back", &[]),
+        Notice::ChannelBanned => {
+            channel.and_then(|channel| say("ev_channel_banned", &[("channel", channel)]))
+        }
+        Notice::ChannelTimedOut => match (channel, context.required) {
+            (Some(channel), Some(minutes)) => say(
+                "ev_channel_timed_out",
+                &[
+                    ("channel", channel),
+                    ("minutes", &count(i64::from(minutes))),
+                ],
+            ),
+            _ => None,
+        },
+        Notice::GoalResumed => match (channel, context.balance, context.points) {
+            (Some(channel), Some(balance), Some(goal)) => say(
+                "ev_goal_resumed",
+                &[
+                    ("channel", channel),
+                    ("balance", &count(balance)),
+                    ("goal", &count(goal)),
+                ],
+            ),
+            _ => None,
+        },
+        Notice::DropAlreadyClaimed => {
+            drop.and_then(|drop| say("ev_drop_already_claimed", &[("drop", drop)]))
+        }
+        Notice::ClaimNeedsLink => match (drop, context.status.as_deref()) {
+            (Some(drop), Some(status)) => {
+                say("ev_claim_needs_link", &[("drop", drop), ("status", status)])
+            }
+            _ => None,
+        },
+        Notice::ClaimNotInInventory => {
+            drop.and_then(|drop| say("ev_claim_not_in_inventory", &[("drop", drop)]))
+        }
+        Notice::BetFailed => {
+            channel.and_then(|channel| say("ev_bet_failed", &[("channel", channel)]))
+        }
+        Notice::RevokeUnconfirmed => say(
+            "ev_revoke_unconfirmed",
+            &[("login", event.account_login.as_str())],
+        ),
+        Notice::DropsWatchedElsewhere => {
+            channel.and_then(|channel| say("ev_drops_watched_elsewhere", &[("channel", channel)]))
+        }
+        Notice::DropsWatchedElsewhereEnded => say("ev_drops_watched_elsewhere_ended", &[]),
+        Notice::ClockSkew => context
+            .required
+            .and_then(|minutes| say("ev_clock_skew", &[("minutes", &count(i64::from(minutes)))])),
+    }
+}
+
+// ! An event as its notification tells it, in the words of its toast (`ev_notice_*`): one
+// sentence led by the account it is about. `channel` stands for the channel's name where the
+// line links it itself. None when the event lacks what its sentence names.
+pub fn notice_text(language: &str, event: &MinerEvent, channel: Option<&str>) -> Option<String> {
+    let context = &event.context;
+    let account = context
+        .account_name
+        .as_deref()
+        .filter(|name| !name.is_empty())
+        .unwrap_or(event.account_login.as_str());
+    let channel = channel.or_else(|| {
+        context
+            .channel_name
+            .as_deref()
+            .or(context.channel.as_deref())
+            .filter(|name| !name.is_empty())
+    });
+    let drop = context.drop_name.as_deref();
+    let campaign = context.campaign_name.as_deref();
+    let game = context.category.as_deref().filter(|game| !game.is_empty());
+    let count = |value: i64| number(language, value);
+    let points = |value: i64| {
+        text(
+            language,
+            "ev_points_amount",
+            &[("points", &count(value)), ("count", &value.to_string())],
+        )
+    };
+    let say = |key: &str, args: &[(&str, &str)]| {
+        let mut all = vec![("account", account)];
+
+        all.extend_from_slice(args);
+
+        Some(text(language, key, &all))
+    };
+
+    match event.kind {
+        EventKind::DropClaimed => match (drop, campaign, game) {
+            (Some(drop), Some(campaign), Some(game)) => say(
+                "ev_notice_drop_claimed",
+                &[("drop", drop), ("campaign", campaign), ("game", game)],
+            ),
+            (Some(drop), Some(campaign), None) => say(
+                "ev_notice_drop_claimed_no_game",
+                &[("drop", drop), ("campaign", campaign)],
+            ),
+            _ => None,
+        },
+        EventKind::CampaignFinished => campaign
+            .and_then(|campaign| say("ev_notice_campaign_finished", &[("campaign", campaign)])),
+        EventKind::DropProgress => match (drop, context.current, context.required) {
+            (Some(drop), Some(current), Some(required)) => say(
+                "ev_notice_drop_progress",
+                &[
+                    ("drop", drop),
+                    ("current", &count(i64::from(current))),
+                    ("required", &count(i64::from(required))),
+                ],
+            ),
+            _ => None,
+        },
+        EventKind::CampaignSetAside => {
+            match (campaign, context.required, context.set_aside_until) {
+                (Some(campaign), Some(minutes), Some(until)) => say(
+                    "ev_notice_campaign_set_aside",
+                    &[
+                        ("campaign", campaign),
+                        ("minutes", &count(i64::from(minutes))),
+                        ("retryTime", &relative_in(language, until, event.at)),
+                    ],
+                ),
+                _ => None,
+            }
+        }
+        EventKind::CampaignRetried => campaign
+            .and_then(|campaign| say("ev_notice_campaign_retried", &[("campaign", campaign)])),
+        EventKind::DropUnlinked => match (drop, campaign) {
+            (Some(drop), Some(campaign)) => say(
+                "ev_notice_drop_unlinked",
+                &[("drop", drop), ("campaign", campaign)],
+            ),
+            _ => None,
+        },
+        EventKind::OwnedCampaignUnfinishable => campaign
+            .and_then(|campaign| say("ev_notice_owned_unfinishable", &[("campaign", campaign)])),
+        EventKind::CampaignUnlinked => match (campaign, campaign_unlinked_keys(context.farm_row)) {
+            (Some(campaign), Some((_, key))) => say(key, &[("campaign", campaign)]),
+            _ => None,
+        },
+        EventKind::BonusClaimed => match (channel, context.chest_points) {
+            (Some(channel), Some(gained)) => say(
+                "ev_notice_bonus",
+                &[("channel", channel), ("points", &points(gained))],
+            ),
+            _ => None,
+        },
+        EventKind::PredictionPlaced => match (channel, context.points) {
+            (Some(channel), Some(staked)) => say(
+                "ev_notice_bet_placed",
+                &[
+                    ("channel", channel),
+                    ("points", &points(staked)),
+                    ("outcome", context.outcome.as_deref().unwrap_or_default()),
+                ],
+            ),
+            _ => None,
+        },
+        EventKind::PredictionResult => match (channel, context.bet_result) {
+            (Some(channel), Some(BetResult::Win)) => say(
+                "ev_notice_bet_won",
+                &[
+                    ("channel", channel),
+                    ("points", &points(context.points_won.unwrap_or_default())),
+                ],
+            ),
+            (Some(channel), Some(BetResult::Lose)) => say(
+                "ev_notice_bet_lost",
+                &[
+                    ("channel", channel),
+                    ("points", &points(context.staked.unwrap_or_default())),
+                ],
+            ),
+            (Some(channel), Some(BetResult::Refund)) => {
+                say("ev_notice_bet_refund", &[("channel", channel)])
+            }
+            _ => None,
+        },
+        EventKind::StreamOnline => {
+            channel.and_then(|channel| say("ev_notice_online", &[("channel", channel)]))
+        }
+        EventKind::StreamOffline => {
+            channel.and_then(|channel| say("ev_notice_offline", &[("channel", channel)]))
+        }
+        EventKind::RaidJoined => {
+            channel.and_then(|channel| say("ev_notice_raid", &[("channel", channel)]))
+        }
+        EventKind::MomentClaimed => {
+            channel.and_then(|channel| say("ev_notice_moment", &[("channel", channel)]))
+        }
+        EventKind::ChatMention => match (channel, context.chatter.as_deref()) {
+            (Some(channel), Some(chatter)) => say(
+                "ev_notice_chat_mention",
+                &[("channel", channel), ("chatter", chatter)],
+            ),
+            _ => None,
+        },
+        EventKind::SessionExpired => say("ev_notice_session_expired", &[]),
+        EventKind::LoginCompleted => say("ev_notice_login", &[]),
+        EventKind::Error => {
+            let message = event_text(language, event);
+
+            say(
+                "ev_notice_error",
+                &[("message", message.trim_end_matches(['.', '。']))],
+            )
+        }
+        EventKind::UpdateAvailable => context
+            .version
+            .as_deref()
+            .and_then(|version| say("ev_notice_update_available", &[("version", version)])),
+        EventKind::VersionUpdated => match (
+            context.version.as_deref(),
+            context.previous_version.as_deref(),
+        ) {
+            (Some(version), Some(previous)) => say(
+                "ev_notice_version_updated",
+                &[("version", version), ("previous", previous)],
+            ),
+            _ => None,
+        },
+        EventKind::MilestoneReached => match (channel, context.points, context.count) {
+            (Some(channel), Some(reached), _) => say(
+                "ev_notice_milestone_points",
+                &[("channel", channel), ("points", &points(reached))],
+            ),
+            (Some(channel), None, Some(streak)) => say(
+                "ev_notice_milestone_streak",
+                &[("channel", channel), ("streak", &count(i64::from(streak)))],
+            ),
+            _ => None,
+        },
+        EventKind::SupportRedeemed => match (context.reward_title.as_deref(), context.points) {
+            (Some(reward), Some(spent)) => say(
+                "ev_notice_support_redeemed",
+                &[("reward", reward), ("points", &points(spent))],
+            ),
+            _ => None,
+        },
+        EventKind::SupportRedeemRefused => context.reward_title.as_deref().and_then(|reward| {
+            say(
+                "ev_notice_support_refused",
+                &[
+                    ("reward", reward),
+                    (
+                        "code",
+                        context
+                            .refusals
+                            .as_ref()
+                            .and_then(|codes| codes.first())
+                            .map(String::as_str)
+                            .unwrap_or_default(),
+                    ),
+                ],
+            )
+        }),
+        EventKind::WatchStarted
+        | EventKind::WatchStopped
+        | EventKind::PointsEarned
+        | EventKind::PointsSpent
+        | EventKind::PredictionSkipped
+        | EventKind::StreakRecovered
+        | EventKind::GoalContributed
+        | EventKind::RewardRedeemed
+        | EventKind::Info
+        | EventKind::Paused
+        | EventKind::Resumed
+        | EventKind::SteamLinkGone => None,
+    }
 }

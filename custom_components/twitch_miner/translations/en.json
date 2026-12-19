@@ -1,0 +1,254 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Twitch Miner",
+        "description": "Create a token in the miner's dashboard, under **App settings › Security & proxy › Local API**. The **Read only** preset is enough for the sensors and the events; pick **Control** to also pause, resume and refresh accounts and claim Drops from Home Assistant.\n\nAlready running the Twitch Miner app on this Home Assistant? It offers itself as \"Discovered\" (**Settings › Devices & services**) once started, with no address or token to type by hand.",
+        "data": {
+          "url": "Miner address",
+          "api_token": "Local API token"
+        },
+        "data_description": {
+          "url": "The address the miner's dashboard answers at, such as `http://192.168.1.20:8080`.",
+          "api_token": "Starts with `mkt_`; it is shown only once, when created."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to the miner again",
+        "description": "The miner at {url} refused the token: it was revoked, it expired, or it does not allow this Home Assistant's address. Create a new one under **App settings › Security & proxy › Local API**.",
+        "data": {
+          "api_token": "Local API token"
+        },
+        "data_description": {
+          "api_token": "Starts with `mkt_`; it is shown only once, when created."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the miner's address or token",
+        "data": {
+          "url": "Miner address",
+          "api_token": "Local API token"
+        },
+        "data_description": {
+          "url": "The address the miner's dashboard answers at, such as `http://192.168.1.20:8080`.",
+          "api_token": "Starts with `mkt_`; it is shown only once, when created."
+        }
+      },
+      "hassio_confirm": {
+        "title": "Twitch Miner discovered",
+        "description": "Home Assistant found a Twitch Miner app on this system, at {url}. It already created a read-only token for Home Assistant: add it to see its accounts here. For the Farming switch and the actions, create a Control token in Twitch Miner's App settings › Security & proxy › Local API instead, then reconfigure this integration."
+      }
+    },
+    "error": {
+      "invalid_url": "Enter an address starting with http:// or https://.",
+      "cannot_connect": "The miner did not answer at this address.",
+      "invalid_auth": "The miner refused the token: unknown, revoked, expired, or not allowed from this address.",
+      "missing_permission": "The token lacks the accounts:read permission: create one with the Read only or Control preset.",
+      "host_not_allowed": "The miner refused the Home Assistant address: add it to MINER_ALLOWED_HOSTS.",
+      "not_twitch_miner": "This address does not answer as a Twitch Miner.",
+      "kick_miner": "This is a Kick Miner: add it with the Kick Miner integration.",
+      "local_api_disabled": "The miner's local API is turned off: turn it on in Twitch Miner's App settings › Security & proxy › Local API."
+    },
+    "abort": {
+      "already_configured": "This miner is already set up.",
+      "reauth_successful": "The new token works.",
+      "reconfigure_successful": "The miner's address and token are saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Twitch Miner options",
+        "data": {
+          "accounts": "Accounts",
+          "channel_points": "Channel points sensors per account"
+        },
+        "data_description": {
+          "accounts": "The accounts shown in Home Assistant. Accounts added to the miner later are shown until you leave them out here.",
+          "channel_points": "A sensor for each of the channels where the account holds the most points (0 for the total alone)."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "The miner must be reachable to change these options."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      }
+    },
+    "event": {
+      "events": {
+        "name": "Events"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "starting": "Starting",
+          "mining": "Farming",
+          "idle": "Idle",
+          "paused": "Paused",
+          "signed_out": "Signed out"
+        }
+      },
+      "watched_channel": {
+        "name": "Watched channel"
+      },
+      "category": {
+        "name": "Category"
+      },
+      "points": {
+        "name": "Channel points"
+      },
+      "channel_points": {
+        "name": "{channel} points"
+      },
+      "drop_campaign": {
+        "name": "Drop campaign"
+      },
+      "drop_progress": {
+        "name": "Drop progress"
+      },
+      "next_drop": {
+        "name": "Next Drop campaign"
+      },
+      "drops_claimed_today": {
+        "name": "Drops claimed today"
+      },
+      "claimable_drops": {
+        "name": "Drops to claim"
+      },
+      "drops_needing_link": {
+        "name": "Drops waiting for a linked account"
+      },
+      "watch_streak": {
+        "name": "Longest watch streak"
+      },
+      "live_transport": {
+        "name": "Live updates",
+        "state": {
+          "hermes": "Hermes",
+          "pubsub": "PubSub"
+        }
+      },
+      "active_accounts": {
+        "name": "Farming accounts"
+      }
+    },
+    "switch": {
+      "mining": {
+        "name": "Farming"
+      }
+    },
+    "update": {
+      "update": {
+        "name": "Update"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "drop_claimed": "A Drop was claimed",
+      "badge_earned": "A badge was earned",
+      "bonus_claimed": "A bonus chest was claimed",
+      "raid_joined": "A raid was joined",
+      "prediction_won": "A prediction was won",
+      "prediction_lost": "A prediction was lost",
+      "signed_out": "The account was signed out",
+      "integrity_refused": "Twitch refused a claim over its integrity check"
+    }
+  },
+  "issues": {
+    "read_only_token": {
+      "title": "The Twitch Miner token is read-only",
+      "description": "This token only reads Twitch Miner: the Farming switch, the Refresh button and the pause/resume/refresh/claim actions stay hidden. Create a token with the Control preset in Twitch Miner's App settings › Security & proxy › Local API, then use Settings › Devices & services › Twitch Miner › Reconfigure to switch to it."
+    },
+    "login_required": {
+      "title": "{account} needs to sign in again on Twitch",
+      "description": "Twitch signed {account} out of Twitch Miner. Open Twitch Miner and sign the account back in. This clears itself once the account farms again."
+    },
+    "local_api_disabled": {
+      "title": "Local API turned off in App settings",
+      "description": "Twitch Miner's local API is off, so it refuses every token, Home Assistant's included. In Twitch Miner, turn on App settings › Security & proxy › Local API › Local API. This clears itself once the miner answers again."
+    }
+  },
+  "exceptions": {
+    "missing_permission": {
+      "message": "The miner's token lacks the {permission} permission: create one with the Control preset."
+    },
+    "invalid_auth": {
+      "message": "The miner refused the token."
+    },
+    "command_failed": {
+      "message": "The miner could not do it: {error}."
+    },
+    "not_an_account": {
+      "message": "Device {device_id} is not an account of a loaded Twitch Miner."
+    },
+    "nothing_to_claim": {
+      "message": "{account} has no Drop waiting to be claimed."
+    },
+    "local_api_disabled": {
+      "message": "Local API turned off in App settings"
+    }
+  },
+  "services": {
+    "pause_account": {
+      "name": "Pause accounts",
+      "description": "Pauses farming on Twitch accounts, until resumed or for a while.",
+      "fields": {
+        "device_id": {
+          "name": "Accounts",
+          "description": "The Twitch accounts to pause."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long to pause; without it, until resumed."
+        }
+      }
+    },
+    "resume_account": {
+      "name": "Resume accounts",
+      "description": "Resumes farming on paused Twitch accounts.",
+      "fields": {
+        "device_id": {
+          "name": "Accounts",
+          "description": "The Twitch accounts to resume."
+        }
+      }
+    },
+    "refresh_account": {
+      "name": "Refresh accounts",
+      "description": "Reads the accounts' channels, points and Drops from Twitch again.",
+      "fields": {
+        "device_id": {
+          "name": "Accounts",
+          "description": "The Twitch accounts to refresh."
+        }
+      }
+    },
+    "claim_drop": {
+      "name": "Claim Drops",
+      "description": "Claims the Drops waiting for a claim on Twitch accounts.",
+      "fields": {
+        "device_id": {
+          "name": "Accounts",
+          "description": "The Twitch accounts to claim for."
+        },
+        "drop_id": {
+          "name": "Drop",
+          "description": "Only this Drop (an id listed by the Drops to claim sensor); without it, every waiting Drop."
+        }
+      }
+    }
+  }
+}

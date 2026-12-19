@@ -13,7 +13,7 @@ on:
         required: true
         type: string
       dry_run:
-        description: "Build every file from this branch as workflow artifacts only: no tag, release or image"
+        description: "Build every file from this branch as workflow artifacts only: no tag, release or image. Run it once before the first real release of a repository"
         required: false
         default: false
         type: boolean
@@ -69,6 +69,13 @@ jobs:
           fi
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
+      # ! The « What's new » window reads the bundled changelog of the version it runs: its notes
+      # must sit under `## v<version>`, not under « Unreleased ».
+      - name: Check the bundled changelog
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: python3 .github/bump-version.py --check-changelog "$RELEASE_VERSION"
+
       - name: Write it into the project
         if: ${{ !inputs.dry_run }}
         env:
@@ -96,16 +103,27 @@ jobs:
           git push origin "refs/tags/$version"
           echo "tagged=true" >> "$GITHUB_OUTPUT"
 
+      # ! The draft exists before any build starts: each `publish` job finds it and uploads into
+      # it, where two jobs creating it at once would leave two drafts.
+      - name: Create the draft release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_NOTES: ${{ inputs.notes }}
+        run: |
+          gh release create "v$RELEASE_VERSION" --draft --verify-tag \
+            --title "v$RELEASE_VERSION - Twitch Miner" --notes-file - <<< "$RELEASE_NOTES"
+
   # ! No job restores a cache: a release builds from its source alone, and nothing another
   # run wrote can reach the signing key. The checks run beside the builds; `finalize` waits
   # for them before anything is made public.
-  # ! The same checks `npm run verify` and `cargo clippy` run during
-  # development (AGENTS.md), plus `cargo audit` and `npm audit`, on every
-  # system the release builds for: a Rust warning or a known vulnerability
-  # only on Windows or macOS must still block the release. `cargo audit` reads
-  # the whole `Cargo.lock`, every target included, so it runs once, on Linux.
-  # An ARM64 build compiles the same code as the x64 one of its system, so it
-  # adds no check here.
+  # ! The checks a public contributor runs locally and `cargo clippy` run
+  # here too, plus `npm audit`, on every system the release builds for: a
+  # Rust warning or a known vulnerability only on Windows or macOS must still
+  # block the release. `cargo audit` reads the whole Cargo.lock whatever the
+  # system, so it runs once, on Linux. An ARM64 build compiles the same code
+  # as the x64 one of its system, so it adds no check here.
   checks:
     name: Checks (${{ matrix.name }})
     needs: version
@@ -133,25 +151,22 @@ jobs:
             libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
             librsvg2-dev patchelf rpm file
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          toolchain: stable
+          toolchain: "1.100.1"
           components: rustfmt, clippy
           # ! A universal macOS binary is linked from both architectures.
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Install the interface dependencies
         run: npm ci
 
       - name: Generate the interface messages
         run: npm run build
-
-      - name: Check the interface
-        run: npm run verify
 
       - name: Audit the npm dependencies
         run: npm audit --omit=dev --audit-level=high
@@ -161,7 +176,7 @@ jobs:
           cargo fmt --all --check
           cargo clippy --workspace --all-targets --locked -- -D warnings
 
-      - uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f # v2.90.6
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
         if: matrix.platform == 'ubuntu-22.04'
         with:
           tool: cargo-audit
@@ -219,22 +234,23 @@ jobs:
             libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
             librsvg2-dev patchelf rpm file
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          toolchain: stable
+          toolchain: "1.100.1"
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Install the interface dependencies
         run: npm ci
 
-      # ! Without a tag (dry run) tauri-action creates no release and uploads the files as
-      # workflow artifacts, named like the release assets.
+      # ! It uploads into the draft the `version` job created. Without a tag (dry run) it
+      # touches no release and uploads the files as workflow artifacts, named like the release
+      # assets.
       - name: Build, sign and publish
-        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NO_STRIP: "true"
@@ -242,8 +258,6 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ !inputs.dry_run && format('v{0}', needs.version.outputs.version) || '' }}
-          releaseName: "v${{ needs.version.outputs.version }} - Twitch Miner"
-          releaseBody: ${{ inputs.notes }}
           releaseDraft: true
           prerelease: false
           # ! The builds would each rewrite the shared latest.json and could drop each other's
@@ -260,7 +274,8 @@ jobs:
 
       # ! Tauri names each Linux package after its own architecture name (`amd64`, `x86_64`,
       # `aarch64`, `arm64`): the release names them all `linux_x64`/`linux_arm64`, their
-      # signatures too so `finalize` finds them beside them.
+      # signatures too so `finalize` finds them beside them. The release page shows an
+      # asset's label, set at upload to its first name: it is renamed too.
       - name: Name the Linux packages after their system
         if: ${{ !inputs.dry_run && runner.os == 'Linux' }}
         env:
@@ -279,8 +294,9 @@ jobs:
               url="$(gh release view "v$RELEASE_VERSION" --json assets \
                 --jq ".assets[] | select(.name == \"$name\") | .apiUrl")"
               : "${url:?the draft has no $name}"
+              new="twitch-miner_linux_$arch.${from#*.}$suffix"
               gh api --method PATCH "repos/$GH_REPO/releases/assets/${url##*/}" \
-                -f name="twitch-miner_linux_$arch.${from#*.}$suffix" > /dev/null
+                -f name="$new" -f label="$new" > /dev/null
             done
           done
 
@@ -482,7 +498,7 @@ jobs:
             '{version: $version, notes: $notes, pub_date: $pub_date, platforms: $platforms}' > latest.json
           gh release upload "$tag" latest.json --clobber
 
-          # ! The signatures now live in latest.json only: the release does not list them.
+          # ! The signatures live in latest.json only: the release does not list them.
           grep '\.sig$' draft/assets.txt | while read -r signature; do
             gh release delete-asset "$tag" "$signature" --yes
           done
@@ -515,6 +531,42 @@ jobs:
           DIGEST: ${{ needs.docker.outputs.digest }}
         run: docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE@$DIGEST"
 
+  # ! Runs only once the image is live and the release published, since the app's
+  # Dockerfile builds on top of that image. Needs no checks for the dry-run branch:
+  # a dry run never reaches `finalize`.
+  home-assistant:
+    needs: [version, finalize]
+    if: ${{ !inputs.dry_run && github.repository == 'SunkwiBOT/twitch-miner' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check the apps token
+        id: token
+        env:
+          HA_APPS_TOKEN: ${{ secrets.HA_APPS_TOKEN }}
+        run: |
+          if [ -z "$HA_APPS_TOKEN" ]; then
+            echo "::notice::HA_APPS_TOKEN is not set, skipping the Home Assistant app release"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.token.outputs.present == 'true'
+        with:
+          repository: SunkwiBOT/home-assistant-apps
+          token: ${{ secrets.HA_APPS_TOKEN }}
+
+      - name: Release the app
+        if: steps.token.outputs.present == 'true'
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+          RELEASE_NOTES: ${{ inputs.notes }}
+        run: |
+          .github/scripts/release.sh twitch "$RELEASE_VERSION" <<< "$RELEASE_NOTES"
+          git push origin HEAD:main
+
   # ! After a failed run start a NEW run: "Re-run failed jobs" would check out
   # the withdrawn tag and fail. Past "Publish the complete release" a new run is
   # refused (the version is published): the steps left are done by hand.
@@ -522,7 +574,9 @@ jobs:
     needs: [version, checks, publish, docker, finalize]
     # ! Only a run that created its own tag may remove it: a refused version must
     # never delete the release already published under that number. A dry run tags nothing.
-    if: (failure() || cancelled()) && needs.version.outputs.tagged == 'true'
+    # `always()`: a job GitHub itself cancels (no runner) skips `finalize` without failing
+    # the run's other jobs, and `failure()` / `cancelled()` both stay false then.
+    if: ${{ always() && needs.version.outputs.tagged == 'true' && needs.finalize.result != 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

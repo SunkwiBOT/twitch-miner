@@ -1,4 +1,4 @@
-import { fetchBadges } from "../api/client";
+import { fetchBadges } from "../../platform/client";
 import type { GlobalBadgeType } from "../bindings/GlobalBadgeType";
 import { HIDDEN_BADGE_SETS } from "./badges.constants";
 
@@ -23,7 +23,7 @@ export const loadBadges = async (revision: string | undefined): Promise<void> =>
     if (asked === key) {
       badgeList.badges = badges.filter((badge) => !HIDDEN_BADGE_SETS.has(badge.set_id));
     }
-  } catch (e: any) {
+  } catch (e: unknown) {
     if (asked === key) {
       asked = null;
     }

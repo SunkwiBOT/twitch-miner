@@ -3,7 +3,7 @@
 export type DropProgressViewType = {
   campaign_id: string;
   campaign_name: string;
-  game: string;
+  category: string;
   drop_id: string;
   drop_name: string;
   current_minutes: number;

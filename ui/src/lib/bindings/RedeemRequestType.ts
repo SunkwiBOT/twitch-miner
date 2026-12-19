@@ -6,5 +6,6 @@ export type RedeemRequestType = {
   burst_id: string;
   reward_id: string;
   count: number;
+  cost: number;
   text?: string;
 };

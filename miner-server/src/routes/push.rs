@@ -1,12 +1,11 @@
 use super::*;
 
-// ! A client that stops reading would otherwise hold its push channel, and
-// the end of its session, open.
-const SEND_TIMEOUT: Duration = Duration::from_secs(10);
-// ! A proxy closes a silent websocket (nginx after 60 s), and a connection
-// that died halfway would otherwise stay open: a ping left unanswered ends it.
-const PING_INTERVAL: Duration = Duration::from_secs(30);
-const INCOMING_MESSAGE_MAX_BYTES: usize = 4 * 1024;
+use miner_core::events::MinerEvent;
+use miner_core::notifications;
+use miner_core::spam::BurstProgress;
+use miner_kit::notifications::{BrowserNotice, Recent};
+use miner_kit::server::push::{self, PushSource, Pushed};
+use tokio::sync::broadcast::{self, error::RecvError};
 
 // ! Only for a page of this same dashboard: a websocket skips the browser's
 // CORS checks, so another site could otherwise read the snapshot (webhook
@@ -15,127 +14,90 @@ pub(super) async fn events(
     State(state): State<Shared>,
     Extension(lease): Extension<SessionLease>,
     headers: HeaderMap,
-    upgrade: WebSocketUpgrade,
+    gate::Socket(upgrade): gate::Socket,
 ) -> Response {
     if !state.access.allows_origin(&headers) {
         return Failure::from(ErrorCode::Unauthorized).into_response();
     }
 
-    upgrade
-        .max_message_size(INCOMING_MESSAGE_MAX_BYTES)
-        .max_frame_size(INCOMING_MESSAGE_MAX_BYTES)
-        .on_upgrade(move |socket| stream_events(state, socket, lease))
-}
-
-async fn send_message(socket: &mut WebSocket, message: Message) -> bool {
-    matches!(
-        tokio::time::timeout(SEND_TIMEOUT, socket.send(message)).await,
-        Ok(Ok(()))
-    )
-}
-
-async fn send(socket: &mut WebSocket, message: &ServerMessage) -> bool {
-    let Ok(text) = serde_json::to_string(message) else {
-        return false;
+    let source = LiveMessages {
+        manager: state.manager.clone(),
+        events: state.manager.subscribe(),
+        bursts: state.manager.subscribe_bursts(),
+        held: None,
+        notice: None,
+        told: notifications::told_lately(),
     };
 
-    send_message(socket, Message::Text(text.into())).await
+    push::limit(upgrade)
+        .on_upgrade(move |socket| push::stream(state.snapshots.clone(), socket, lease, source))
 }
 
-async fn send_snapshot(socket: &mut WebSocket, text: Option<Utf8Bytes>) -> bool {
-    match text {
-        Some(text) => send_message(socket, Message::Text(text)).await,
-        None => true,
+// ! While the app password locks the vault, the page reads only the reduced
+// snapshot, as in the desktop window: no journal event or burst goes out.
+struct LiveMessages {
+    manager: Arc<Manager>,
+    events: broadcast::Receiver<MinerEvent>,
+    bursts: broadcast::Receiver<BurstProgress>,
+    // ! An event received but not pushed yet: kept across a cancelled call.
+    held: Option<MinerEvent>,
+    // ! The browser notification of the event just pushed, pushed next.
+    notice: Option<BrowserNotice>,
+    told: Recent,
+}
+
+impl LiveMessages {
+    // ! The event, and its browser notification kept for the next call when « Browser
+    // notifications » wants it.
+    async fn event(&mut self, event: MinerEvent) -> Pushed<ServerMessage> {
+        self.held = Some(event);
+
+        let settings = self.manager.global_settings().await;
+        let Some(event) = self.held.take() else {
+            return Pushed::Skipped;
+        };
+
+        if notifications::browser_wanted(&settings.notifications, &event)
+            && notifications::told_once(&mut self.told, &event)
+        {
+            self.notice = Some(notifications::browser_notice(
+                event.clone(),
+                settings.notification_language(),
+            ));
+        }
+
+        Pushed::Message(ServerMessage::Event {
+            event: Box::new(event),
+        })
     }
 }
 
-async fn stream_events(state: Shared, mut socket: WebSocket, lease: SessionLease) {
-    let mut receiver = state.manager.subscribe();
-    let mut bursts = state.manager.subscribe_bursts();
-    let mut snapshots = state.snapshots.subscribe();
+impl PushSource for LiveMessages {
+    type Message = ServerMessage;
 
-    state.snapshots.publish().await;
+    async fn next(&mut self) -> Pushed<ServerMessage> {
+        let pushed = if let Some(notice) = self.notice.take() {
+            Pushed::Message(ServerMessage::Notice { notice })
+        } else if let Some(event) = self.held.take() {
+            self.event(event).await
+        } else {
+            let received = tokio::select! {
+                event = self.events.recv() => Ok(event),
+                progress = self.bursts.recv() => Err(progress),
+            };
 
-    let first = snapshots.borrow_and_update().clone();
-
-    if !send_snapshot(&mut socket, first).await {
-        return;
-    }
-
-    let session_ended = lease.ended();
-    tokio::pin!(session_ended);
-
-    let mut ping =
-        tokio::time::interval_at(tokio::time::Instant::now() + PING_INTERVAL, PING_INTERVAL);
-    let mut answered = true;
-
-    ping.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
-
-    // ! Biased: once the session ends, not one more message goes out.
-    loop {
-        tokio::select! {
-            biased;
-
-            _ = &mut session_ended => {
-                // ! A header lease ends on its own short deadline, by design:
-                // a normal close (not `SessionEnded`) lets the UI's own retry
-                // reconnect it through the proxy, which re-admits the header,
-                // instead of showing a sign-in screen for nothing.
-                let close = if lease.renewable() {
-                    CloseFrame {
-                        code: axum::extract::ws::close_code::NORMAL,
-                        reason: Utf8Bytes::default(),
-                    }
-                } else {
-                    CloseFrame {
-                        code: SocketClose::SessionEnded.code(),
-                        reason: SocketClose::SessionEnded.reason().into(),
-                    }
-                };
-                send_message(&mut socket, Message::Close(Some(close))).await;
-
-                return;
+            match received {
+                Ok(Ok(event)) => self.event(event).await,
+                Ok(Err(RecvError::Lagged(_))) => Pushed::Stale,
+                Err(Ok(progress)) => Pushed::Message(ServerMessage::Burst { progress }),
+                Err(Err(RecvError::Lagged(_))) => Pushed::Skipped,
+                Ok(Err(RecvError::Closed)) | Err(Err(RecvError::Closed)) => Pushed::Closed,
             }
-            published = snapshots.changed() => {
-                if published.is_err() {
-                    return;
-                }
+        };
 
-                let text = snapshots.borrow_and_update().clone();
-
-                if !send_snapshot(&mut socket, text).await {
-                    return;
-                }
-            }
-            event = receiver.recv() => match event {
-                Ok(event) => {
-                    if !send(&mut socket, &ServerMessage::Event { event: Box::new(event) }).await {
-                        return;
-                    }
-                }
-                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => state.snapshots.mark_stale(),
-                Err(_) => return,
-            },
-            progress = bursts.recv() => match progress {
-                Ok(progress) => {
-                    if !send(&mut socket, &ServerMessage::Burst { progress }).await {
-                        return;
-                    }
-                }
-                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
-                Err(_) => return,
-            },
-            _ = ping.tick() => {
-                if !answered || !send_message(&mut socket, Message::Ping(Default::default())).await {
-                    return;
-                }
-
-                answered = false;
-            }
-            incoming = socket.recv() => match incoming {
-                Some(Ok(Message::Close(_))) | None | Some(Err(_)) => return,
-                Some(Ok(_)) => answered = true,
-            }
+        match pushed {
+            Pushed::Message(_) if !self.manager.vault_status().await.unlocked => Pushed::Skipped,
+            pushed => pushed,
         }
     }
 }

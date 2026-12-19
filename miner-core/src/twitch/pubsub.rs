@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use futures_util::StreamExt;
+use jiff::Timestamp;
 use serde_json::{json, Value};
 use tokio::sync::{mpsc, watch};
 use tokio::task::JoinSet;
@@ -14,10 +14,11 @@ use super::socket::{
 };
 use super::transport::ShardSession;
 use super::{saturated, text, TwitchClient, PUBSUB_URL};
-use crate::domain::{PredictionEvent, PredictionOutcome};
 use crate::error::{Error, Result};
 use crate::requests::RequestKind;
-use crate::util::{random_hex, sleep_until_some};
+use miner_kit::ids::random_hex;
+use miner_kit::predictions::{PredictionEvent, PredictionOutcome};
+use miner_kit::sync::sleep_until_some;
 
 // ! Twitch PubSub takes at most 50 topics per socket. Hermes states no limit, but any shard may
 // fall back to PubSub, so every socket keeps to PubSub's cap.
@@ -73,6 +74,7 @@ pub enum PubSubEvent {
     ClaimAvailable {
         channel_id: String,
         claim_id: String,
+        points: Option<i64>,
     },
     Raid {
         channel_id: String,
@@ -89,16 +91,19 @@ pub enum PubSubEvent {
         event_id: String,
         outcome_id: String,
         points: i64,
+        channel_id: Option<String>,
     },
     PredictionResult {
         event_id: String,
         result: String,
         points_won: i64,
+        channel_id: Option<String>,
     },
     DropProgress {
         drop_id: String,
         current_minutes: u32,
         required_minutes: u32,
+        channel_id: Option<String>,
     },
     DropClaim {
         drop_id: String,
@@ -522,6 +527,7 @@ pub(super) fn parse_event(topic: &str, message: &str) -> Option<PubSubEvent> {
             "claim-available" => Some(PubSubEvent::ClaimAvailable {
                 channel_id: text(&body["claim"]["channel_id"])?,
                 claim_id: text(&body["claim"]["id"])?,
+                points: body["claim"]["point_gain"]["total_points"].as_i64(),
             }),
             _ => None,
         },
@@ -565,11 +571,13 @@ pub(super) fn parse_event(topic: &str, message: &str) -> Option<PubSubEvent> {
                     event_id: text(&prediction["event_id"])?,
                     outcome_id: text(&prediction["outcome_id"])?,
                     points: prediction["points"].as_i64().unwrap_or(0),
+                    channel_id: text(&prediction["channel_id"]),
                 }),
                 "prediction-result" => Some(PubSubEvent::PredictionResult {
                     event_id: text(&prediction["event_id"])?,
                     result: text(&prediction["result"]["type"]).unwrap_or_default(),
                     points_won: prediction["result"]["points_won"].as_i64().unwrap_or(0),
+                    channel_id: text(&prediction["channel_id"]),
                 }),
                 _ => None,
             }
@@ -579,6 +587,7 @@ pub(super) fn parse_event(topic: &str, message: &str) -> Option<PubSubEvent> {
                 drop_id: text(&body["drop_id"])?,
                 current_minutes: saturated(body["current_progress_min"].as_u64().unwrap_or(0)),
                 required_minutes: saturated(body["required_progress_min"].as_u64().unwrap_or(0)),
+                channel_id: text(&body["channel_id"]),
             }),
             "drop-claim" => Some(PubSubEvent::DropClaim {
                 drop_id: text(&body["drop_id"])?,
@@ -620,13 +629,13 @@ fn parse_prediction(event: &Value, channel_id: &str) -> Option<PredictionEvent> 
             })
         })
         .collect();
-    let time = |key: &str| text(&event[key]).and_then(|v| v.parse::<DateTime<Utc>>().ok());
+    let time = |key: &str| text(&event[key]).and_then(|v| v.parse::<Timestamp>().ok());
     let mut prediction = PredictionEvent {
         id: text(&event["id"])?,
         channel_id: text(&event["channel_id"]).unwrap_or_else(|| channel_id.to_owned()),
         title: text(&event["title"]).unwrap_or_default(),
         status: text(&event["status"]).unwrap_or_default(),
-        created_at: time("created_at").unwrap_or_else(Utc::now),
+        created_at: time("created_at").unwrap_or_else(Timestamp::now),
         window_seconds: event["prediction_window_seconds"]
             .as_i64()
             .unwrap_or(0)

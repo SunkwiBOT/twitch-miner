@@ -3,15 +3,6 @@ use tauri_plugin_dialog::DialogExt;
 
 pub(crate) type Answer<T> = Result<T, ApiError>;
 
-// ! Locked, the window may only unlock, lock again or cancel a sign-in: it holds
-// no settings worth saving (see `locked_snapshot`) and must not remove an account
-// without the password.
-pub(super) const LOCKED_COMMANDS: [CommandName; 3] = [
-    CommandName::Unlock,
-    CommandName::Lock,
-    CommandName::CancelLogin,
-];
-
 // ! Strict lock: while the app password is not typed, nothing the window asks
 // for reads the accounts, their history or the log, changes the system or
 // installs an update.
@@ -23,69 +14,16 @@ pub(crate) async fn unlocked(state: &AppState) -> Answer<()> {
     }
 }
 
-// ! A lock between the two reads leaves the full snapshot with a locked vault:
-// it is reduced too.
-pub(super) async fn visible_snapshot(manager: &Manager) -> Answer<Snapshot> {
-    if manager.vault_status().await.unlocked {
-        let snapshot = manager.snapshot().await?;
-
-        if snapshot.vault.unlocked {
-            return Ok(snapshot);
-        }
-    }
-
-    Ok(locked_snapshot(manager).await)
-}
-
-// ! Only what the lock screen needs: no account, event, campaign, proxy or
-// notification secret.
-async fn locked_snapshot(manager: &Manager) -> Snapshot {
-    let settings = manager.global_settings().await;
-    let vault = manager.vault_status().await;
-
-    Snapshot {
-        version: miner_core::VERSION.to_owned(),
-        install_kind: miner_core::api::InstallKind::Desktop,
-        binary_asset: None,
-        build: None,
-        update_available: None,
-        update_checked_at: None,
-        star_prompt: false,
-        accounts: Vec::new(),
-        catalog: CatalogView::default(),
-        badges: BadgeCatalogView::default(),
-        quiet_window_active: false,
-        history_retention_days: None,
-        settings: GlobalSettings {
-            language: settings.language,
-            theme: settings.theme,
-            time_zone: settings.time_zone,
-            date_format: settings.date_format,
-            clock_format: settings.clock_format,
-            ..GlobalSettings::default()
-        },
-        vault: VaultStatus {
-            unlocked: false,
-            ..vault
-        },
-        recent_events: Vec::new(),
-        login: None,
-        import: None,
-        limits: miner_core::api::CoreLimits::CURRENT,
-        import_default_patch: AccountSettingsPatch::defaults(),
-    }
-}
-
 #[tauri::command]
 pub(super) async fn snapshot(state: tauri::State<'_, AppState>) -> Answer<SnapshotResponse> {
     Ok(SnapshotResponse {
-        snapshot: visible_snapshot(&state.manager).await?,
+        snapshot: state.manager.visible_snapshot().await?,
     })
 }
 
 #[tauri::command]
 pub(super) async fn command(state: tauri::State<'_, AppState>, command: Command) -> Answer<()> {
-    if !LOCKED_COMMANDS.contains(&command.name()) {
+    if !command.allowed_while_locked() {
         unlocked(&state).await?;
     }
 
@@ -98,6 +36,17 @@ pub(super) async fn start_login(state: tauri::State<'_, AppState>) -> Answer<Log
 
     Ok(LoginFlowResponse {
         login: state.manager.start_login().await?,
+    })
+}
+
+#[tauri::command]
+pub(super) async fn start_account_sign_in(
+    state: tauri::State<'_, AppState>,
+) -> Answer<miner_core::api::AccountSignInResponse> {
+    unlocked(&state).await?;
+
+    Ok(miner_core::api::AccountSignInResponse {
+        sign_in: state.manager.start_account_sign_in().await?,
     })
 }
 
@@ -233,6 +182,18 @@ pub(super) async fn test_notification(
 }
 
 #[tauri::command]
+pub(super) async fn preview_notifications(
+    state: tauri::State<'_, AppState>,
+    request: NotificationPreviewRequest,
+) -> Answer<NotificationPreviewResponse> {
+    unlocked(&state).await?;
+
+    Ok(NotificationPreviewResponse {
+        previews: state.manager.preview_notifications(&request),
+    })
+}
+
+#[tauri::command]
 pub(super) async fn test_proxy(
     state: tauri::State<'_, AppState>,
     url: String,
@@ -244,23 +205,13 @@ pub(super) async fn test_proxy(
 }
 
 #[tauri::command]
-pub(super) async fn history_export(
-    state: tauri::State<'_, AppState>,
-    query: HistoryExportQuery,
-) -> Answer<HistoryExportResponse> {
-    unlocked(&state).await?;
-
-    Ok(state.manager.history_export(&query)?)
-}
-
-#[tauri::command]
 pub(super) async fn predictions_export(
     state: tauri::State<'_, AppState>,
     query: PredictionExportQuery,
 ) -> Answer<PredictionExportResponse> {
     unlocked(&state).await?;
 
-    Ok(state.manager.predictions_export(&query)?)
+    Ok(state.manager.predictions_export(&query).await?)
 }
 
 #[tauri::command]
@@ -270,7 +221,7 @@ pub(super) async fn history(
 ) -> Answer<HistoryResponse> {
     unlocked(&state).await?;
 
-    Ok(state.manager.history_page(&query)?)
+    Ok(state.manager.history_page(&query).await?)
 }
 
 #[tauri::command]
@@ -310,10 +261,202 @@ pub(super) async fn badges(state: tauri::State<'_, AppState>) -> Answer<BadgesRe
 }
 
 #[tauri::command]
+pub(super) async fn steam_library(
+    state: tauri::State<'_, AppState>,
+) -> Answer<miner_core::api::SteamLibraryResponse> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.steam_library())
+}
+
+#[tauri::command]
 pub(super) async fn catalog(state: tauri::State<'_, AppState>) -> Answer<CatalogResponse> {
     unlocked(&state).await?;
 
     Ok(state.manager.catalog_list().await)
+}
+
+#[tauri::command]
+pub(super) async fn local_api_tokens(
+    state: tauri::State<'_, AppState>,
+) -> Answer<LocalApiTokensResponse> {
+    unlocked(&state).await?;
+
+    Ok(LocalApiTokensResponse {
+        tokens: state.manager.local_api_tokens()?,
+    })
+}
+
+#[tauri::command]
+pub(super) async fn create_local_api_token(
+    state: tauri::State<'_, AppState>,
+    request: CreateLocalApiTokenRequest,
+) -> Answer<CreateLocalApiTokenResponse> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.create_local_api_token(request)?)
+}
+
+#[tauri::command]
+pub(super) async fn revoke_local_api_token(
+    state: tauri::State<'_, AppState>,
+    id: String,
+) -> Answer<()> {
+    unlocked(&state).await?;
+
+    state.manager.revoke_local_api_token(&id)?;
+
+    Ok(())
+}
+
+#[tauri::command]
+pub(super) async fn local_api_webhooks(
+    state: tauri::State<'_, AppState>,
+) -> Answer<WebhooksResponse> {
+    unlocked(&state).await?;
+
+    Ok(WebhooksResponse {
+        webhooks: state.manager.local_api_webhooks()?,
+    })
+}
+
+#[tauri::command]
+pub(super) async fn create_webhook(
+    state: tauri::State<'_, AppState>,
+    request: CreateWebhookRequest,
+) -> Answer<CreateWebhookResponse> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.create_webhook(request).await?)
+}
+
+#[tauri::command]
+pub(super) async fn update_webhook(
+    state: tauri::State<'_, AppState>,
+    request: UpdateWebhookRequest,
+) -> Answer<()> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.update_webhook(request)?)
+}
+
+#[tauri::command]
+pub(super) async fn delete_webhook(state: tauri::State<'_, AppState>, id: String) -> Answer<()> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.delete_webhook(&id)?)
+}
+
+#[tauri::command]
+pub(super) async fn regenerate_webhook_secret(
+    state: tauri::State<'_, AppState>,
+    id: String,
+) -> Answer<RegenerateWebhookSecretResponse> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.regenerate_webhook_secret(&id).await?)
+}
+
+#[tauri::command]
+pub(super) async fn test_webhook(
+    state: tauri::State<'_, AppState>,
+    id: String,
+) -> Answer<WebhookDelivery> {
+    unlocked(&state).await?;
+
+    state
+        .webhooks
+        .test(&id)
+        .await
+        .ok_or_else(|| ApiError::new(ErrorCode::NotFound))
+}
+
+#[tauri::command]
+pub(super) async fn webhook_deliveries(
+    state: tauri::State<'_, AppState>,
+    id: String,
+) -> Answer<WebhookDeliveriesResponse> {
+    unlocked(&state).await?;
+
+    Ok(WebhookDeliveriesResponse {
+        deliveries: state.webhooks.log.deliveries(&id),
+    })
+}
+
+#[tauri::command]
+pub(super) async fn remote_access_status(
+    state: tauri::State<'_, AppState>,
+) -> Answer<RemoteAccessStatus> {
+    unlocked(&state).await?;
+
+    Ok(state.remote_access.status())
+}
+
+#[tauri::command]
+pub(super) async fn remote_access_start(
+    state: tauri::State<'_, AppState>,
+    method: RemoteAccessMethod,
+    password: String,
+) -> Answer<RemoteAccessStatus> {
+    unlocked(&state).await?;
+
+    Ok(state.remote_access.start(method, password).await)
+}
+
+#[tauri::command]
+pub(super) async fn remote_access_stop(
+    state: tauri::State<'_, AppState>,
+) -> Answer<RemoteAccessStatus> {
+    unlocked(&state).await?;
+    state.remote_access.stop().await;
+
+    Ok(state.remote_access.status())
+}
+
+#[tauri::command]
+pub(super) async fn local_api_server_status(
+    state: tauri::State<'_, AppState>,
+) -> Answer<LocalApiServerStatus> {
+    unlocked(&state).await?;
+
+    Ok(state.local_api_server.status())
+}
+
+// ! Saved only once the port listens: a port another program holds is
+// refused and changes nothing.
+#[tauri::command]
+pub(super) async fn local_api_server_start(
+    state: tauri::State<'_, AppState>,
+    port: u16,
+    reach: LocalApiReach,
+) -> Answer<LocalApiServerStatus> {
+    unlocked(&state).await?;
+
+    let status = state.local_api_server.start(port, reach).await;
+
+    if status.running {
+        state
+            .manager
+            .set_local_api(LocalApiSettings {
+                enabled: true,
+                port,
+                reach,
+            })
+            .await?;
+    }
+
+    Ok(status)
+}
+
+#[tauri::command]
+pub(super) async fn local_api_server_stop(
+    state: tauri::State<'_, AppState>,
+) -> Answer<LocalApiServerStatus> {
+    unlocked(&state).await?;
+    state.local_api_server.stop().await;
+    state.manager.set_local_api_enabled(false).await?;
+
+    Ok(state.local_api_server.status())
 }
 
 #[tauri::command]
@@ -327,16 +470,6 @@ pub(super) async fn logs(
 }
 
 #[tauri::command]
-pub(super) async fn logs_report(
-    state: tauri::State<'_, AppState>,
-    query: LogsQuery,
-) -> Answer<LogsReportResponse> {
-    unlocked(&state).await?;
-
-    Ok(state.manager.logs_report(&query).await)
-}
-
-#[tauri::command]
 pub(super) async fn requests(
     state: tauri::State<'_, AppState>,
     query: RequestsQuery,
@@ -347,13 +480,8 @@ pub(super) async fn requests(
 }
 
 #[tauri::command]
-pub(super) async fn requests_report(
-    state: tauri::State<'_, AppState>,
-    query: RequestsQuery,
-) -> Answer<LogsReportResponse> {
-    unlocked(&state).await?;
-
-    Ok(state.manager.requests_report(query).await?)
+pub(super) fn set_window_shown(app: AppHandle, shown: bool) {
+    window_shown(&app, shown);
 }
 
 #[tauri::command]
@@ -378,7 +506,7 @@ pub(super) async fn close_window(
             window_shown(&app, false);
         }
     } else {
-        lifecycle::quit(app).await;
+        miner_kit::desktop::quit::<AppState, _>(app).await;
     }
 
     Ok(())
@@ -387,12 +515,7 @@ pub(super) async fn close_window(
 #[tauri::command]
 pub(super) fn app_info(folder: tauri::State<'_, DataFolder>) -> AppInfoResponse {
     AppInfoResponse {
-        app: AppInfo {
-            name: miner_core::APP_NAME.to_owned(),
-            version: miner_core::VERSION.to_owned(),
-            platform: std::env::consts::OS.to_owned(),
-            data_dir: folder.path.to_string_lossy().into_owned(),
-        },
+        app: AppInfo::new(&folder.path, &logs_dir(&folder.path)),
     }
 }
 
@@ -403,13 +526,14 @@ pub(super) fn startup_problem(folder: tauri::State<'_, DataFolder>) -> StartupPr
             code: error.code(),
             detail: miner_core::logs::redact(&error.to_string()).into_owned(),
             data_dir: folder.path.to_string_lossy().into_owned(),
+            version: miner_core::VERSION.to_owned(),
         }),
     }
 }
 
 #[tauri::command]
 pub(super) async fn quit(app: AppHandle) {
-    lifecycle::quit(app).await;
+    miner_kit::desktop::quit::<AppState, _>(app).await;
 }
 
 fn open_directory(app: &AppHandle, dir: &Path) -> Answer<()> {
@@ -429,7 +553,7 @@ pub(super) async fn open_logs_directory(
 ) -> Answer<()> {
     unlocked(&state).await?;
 
-    open_directory(&app, &folder.path.join("logs"))
+    open_directory(&app, &logs_dir(&folder.path))
 }
 
 #[tauri::command]
@@ -440,19 +564,37 @@ pub(super) fn open_data_directory(
     open_directory(&app, &folder.path)
 }
 
-// ! No `ts-rs` binding: hand-mirrored as `ExportCsvResultType` in `ui/src/lib/api/tauri.ts`.
-#[derive(serde::Serialize)]
-pub(super) struct ExportCsvResult {
-    path: String,
-    counts: Vec<miner_core::api::CategoryCount>,
-    truncated: bool,
+// ! Which of the Journal's two views an export holds: the window builds the file from what it
+// shows, the app only saves it. Hand-mirrored as `JournalExportView` in the kit's
+// `journal.constants.ts`.
+#[derive(Debug, Clone, Copy, serde::Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub(super) enum JournalExportView {
+    Events,
+    Technical,
 }
 
 // ! Opens the dialog and writes the file itself, from the query: the webview
 // never names a path or the content, so it needs no `dialog:allow-save`
 // capability. `None` means the user closed the dialog. The content is written
-// as-is (a CSV already carries its UTF-8 BOM).
-fn save_export(
+// as-is (a CSV already carries its UTF-8 BOM). Off the async workers: the
+// dialog stays open as long as the user leaves it, and the accounts keep
+// running meanwhile.
+async fn save_export(
+    app: AppHandle,
+    name: &'static str,
+    extension: &'static str,
+    content: String,
+) -> Answer<Option<String>> {
+    tokio::task::spawn_blocking(move || save_export_blocking(&app, name, extension, &content))
+        .await
+        .map_err(|error| {
+            tracing::warn!("the export dialog stopped: {error}");
+            ApiError::new(ErrorCode::StorageError)
+        })?
+}
+
+fn save_export_blocking(
     app: &AppHandle,
     name: &str,
     extension: &str,
@@ -460,7 +602,7 @@ fn save_export(
 ) -> Answer<Option<String>> {
     let filename = format!(
         "{name}-{}.{extension}",
-        chrono::Utc::now().format("%Y-%m-%d")
+        jiff::Timestamp::now().strftime("%Y-%m-%d")
     );
     let Some(path) = app
         .dialog()
@@ -486,22 +628,34 @@ fn save_export(
 }
 
 #[tauri::command]
-pub(super) async fn export_csv_file(
+pub(super) async fn save_journal_file(
     app: AppHandle,
     state: tauri::State<'_, AppState>,
-    query: HistoryExportQuery,
-) -> Answer<Option<ExportCsvResult>> {
+    view: JournalExportView,
+    format: miner_kit::predictions::history::ExportFormat,
+    content: String,
+) -> Answer<Option<String>> {
     unlocked(&state).await?;
 
-    let response = state.manager.history_export(&query)?;
+    let name = match view {
+        JournalExportView::Events => "journal",
+        JournalExportView::Technical => "technical-logs",
+    };
 
-    Ok(
-        save_export(&app, "claimed-drops", "csv", &response.csv)?.map(|path| ExportCsvResult {
-            path,
-            counts: response.counts,
-            truncated: response.truncated,
-        }),
-    )
+    save_export(app, name, format.extension(), content).await
+}
+
+// ! The accounts' settings file the dashboard built (`settingsFile` in the kit's
+// `ui/src/lib/accounts/settings-file.ts`): the app only saves it where the user picks.
+#[tauri::command]
+pub(super) async fn save_account_settings_file(
+    app: AppHandle,
+    state: tauri::State<'_, AppState>,
+    content: String,
+) -> Answer<Option<String>> {
+    unlocked(&state).await?;
+
+    save_export(app, "account-settings", "json", content).await
 }
 
 // ! No `ts-rs` binding: hand-mirrored as `ExportPredictionsResultType` in `ui/src/lib/api/tauri.ts`.
@@ -520,14 +674,15 @@ pub(super) async fn export_predictions_file(
 ) -> Answer<Option<ExportPredictionsResult>> {
     unlocked(&state).await?;
 
-    let response = state.manager.predictions_export(&query)?;
+    let response = state.manager.predictions_export(&query).await?;
 
     Ok(save_export(
-        &app,
+        app,
         "predictions",
         query.format.extension(),
-        &response.content,
-    )?
+        response.content,
+    )
+    .await?
     .map(|path| ExportPredictionsResult {
         path,
         predictions: response.predictions,

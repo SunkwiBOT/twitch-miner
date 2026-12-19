@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use std::fmt;
 use std::marker::PhantomData;
 
@@ -6,13 +6,13 @@ use serde::de::{self, IntoDeserializer, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
-use super::NotificationTarget;
 use crate::config::AccountSettingsPatch;
 use crate::error::Error;
 use crate::events::{EventCategory, EventKind};
-use crate::logs::LogLevel;
 use crate::requests::RequestKind;
 use crate::spam::{valid_burst_id, BURST_MAX, REDEEM_TEXT_MAX_CHARS, REWARD_ID_MAX_CHARS};
+use miner_kit::logs::LogLevel;
+use miner_kit::predictions::ExportFormat;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
@@ -156,14 +156,14 @@ pub struct HistoryStatsQuery {
     )]
     #[ts(optional)]
     pub account_ids: Option<Vec<String>>,
-    pub since: DateTime<Utc>,
-    pub until: DateTime<Utc>,
+    pub since: Timestamp,
+    pub until: Timestamp,
     // ! Ascending local-midnight instants for the period, in the caller's
     // own zone; clamped server-side to `since`/`until`. Sent as a comma
     // list like the optional fields above, but never missing, hence
     // `listed_required` instead of `listed` and no `Option` wrapper.
     #[serde(deserialize_with = "listed_required")]
-    pub day_boundaries: Vec<DateTime<Utc>>,
+    pub day_boundaries: Vec<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -172,8 +172,16 @@ pub struct HistoryStatsQuery {
 pub struct HistoryCurveQuery {
     pub account_id: String,
     pub channel: String,
-    pub since: DateTime<Utc>,
-    pub until: DateTime<Utc>,
+    pub since: Timestamp,
+    pub until: Timestamp,
+}
+
+// ! One of the log files `LogFilesResponse` lists, by its name alone: never a path.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(rename = "LogFileQueryType")]
+pub struct LogFileQuery {
+    pub name: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -266,6 +274,9 @@ pub struct RedeemRequest {
     pub burst_id: String,
     pub reward_id: String,
     pub count: u32,
+    // ! The unit price the user agreed to: a reward that costs more by the
+    // time the burst starts spends nothing.
+    pub cost: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub text: Option<String>,
@@ -280,6 +291,7 @@ impl std::fmt::Debug for RedeemRequest {
             .field("burst_id", &self.burst_id)
             .field("reward_id", &self.reward_id)
             .field("count", &self.count)
+            .field("cost", &self.cost)
             .finish_non_exhaustive()
     }
 }
@@ -320,14 +332,14 @@ impl RedeemRequest {
 }
 
 // ! What a proxy test reaches: Twitch for the accounts' proxies,
-// dropsalerts.com for the catalogue's own.
+// twitch-alerts.com for the catalogue's own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[ts(repr(enum = name))]
 pub enum ProxyTestTarget {
     #[default]
     Twitch,
-    DropsAlerts,
+    Account,
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -384,39 +396,6 @@ impl std::fmt::Debug for ImportTokensRequest {
     }
 }
 
-#[derive(Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(
-    tag = "target",
-    rename_all = "SCREAMING_SNAKE_CASE",
-    deny_unknown_fields
-)]
-#[ts(rename = "NotificationTestRequestType")]
-pub enum NotificationTestRequest {
-    Discord { webhook_url: String },
-    Telegram { bot_token: String, chat_id: String },
-    Webhook { url: String, authorization: String },
-}
-
-impl NotificationTestRequest {
-    pub fn target(&self) -> NotificationTarget {
-        match self {
-            Self::Discord { .. } => NotificationTarget::Discord,
-            Self::Telegram { .. } => NotificationTarget::Telegram,
-            Self::Webhook { .. } => NotificationTarget::Webhook,
-        }
-    }
-}
-
-// ! A webhook URL, a bot token or a chat id stays out of `{:?}`: the same
-// redaction rule as every other secret in the interface.
-impl std::fmt::Debug for NotificationTestRequest {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("NotificationTestRequest")
-            .field("target", &self.target())
-            .finish_non_exhaustive()
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 #[ts(rename = "HistoryExportQueryType")]
@@ -428,23 +407,6 @@ pub struct HistoryExportQuery {
     )]
     #[ts(optional)]
     pub account_ids: Option<Vec<String>>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[ts(repr(enum = name))]
-pub enum ExportFormat {
-    Csv,
-    Json,
-}
-
-impl ExportFormat {
-    pub fn extension(self) -> &'static str {
-        match self {
-            Self::Csv => "csv",
-            Self::Json => "json",
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -467,9 +429,9 @@ pub struct PredictionExportQuery {
     pub channels: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub since: Option<DateTime<Utc>>,
+    pub since: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub until: Option<DateTime<Utc>>,
+    pub until: Option<Timestamp>,
     pub format: ExportFormat,
 }

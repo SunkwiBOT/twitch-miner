@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 use std::future::Future;
+use std::sync::Mutex;
 use std::time::Duration;
 
 use futures_util::SinkExt;
@@ -12,11 +13,39 @@ use tokio_util::sync::CancellationToken;
 use super::TwitchClient;
 use crate::error::{Error, NetworkErrorKind, Result};
 use crate::requests::{address_target, RequestKind, SocketEvent};
-use crate::util::sleep_until_some;
+use miner_kit::pace::spread_retry;
+use miner_kit::sync::{locked, sleep_until_some};
 
 pub const WARN_AFTER_TRIES: u32 = 3;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
-const STEADY_AFTER: Duration = Duration::from_secs(60);
+pub const STEADY_AFTER: Duration = Duration::from_secs(60);
+// ! How long one warning about sockets that cannot reconnect stands for all of them.
+const STILL_DOWN_GAP: Duration = Duration::from_secs(10 * 60);
+
+static STILL_DOWN: LogOnce = LogOnce::new();
+
+// ! Every socket of every account loses its connection together when the network does: the
+// log hears of it once per gap, not once per socket.
+pub struct LogOnce(Mutex<Option<Instant>>);
+
+impl LogOnce {
+    pub const fn new() -> Self {
+        Self(Mutex::new(None))
+    }
+
+    pub fn due(&self, gap: Duration) -> bool {
+        let mut last = locked(&self.0);
+        let now = Instant::now();
+
+        if last.is_some_and(|at| now < at + gap) {
+            return false;
+        }
+
+        *last = Some(now);
+
+        true
+    }
+}
 
 pub type Socket = reqwest_websocket::WebSocket;
 
@@ -49,9 +78,9 @@ pub trait SocketSession {
 
     fn refused(&mut self, client: &TwitchClient) -> impl Future<Output = Duration> + Send;
 
-    // ! Told every failed attempt with the failures before it; `true` when the session moved to
-    // another transport, which then starts without the backoff.
-    fn failed(&mut self, _error: &Error, _failures: u32) -> impl Future<Output = bool> + Send {
+    // ! Told every failed attempt; `true` when the session moved to another transport, which
+    // then starts without waiting.
+    fn failed(&mut self, _error: &Error) -> impl Future<Output = bool> + Send {
         std::future::ready(false)
     }
 }
@@ -119,7 +148,7 @@ pub async fn keep_open(
 
                 if failures == 0 {
                     tracing::info!(account = %client.login, %error, "{} connection dropped; reconnecting", place.label);
-                } else if failures == WARN_AFTER_TRIES {
+                } else if failures == WARN_AFTER_TRIES && STILL_DOWN.due(STILL_DOWN_GAP) {
                     tracing::warn!(
                         account = %client.login,
                         tries = failures,
@@ -131,16 +160,14 @@ pub async fn keep_open(
 
                 let switched = tokio::select! { biased;
                     _ = cancel.cancelled() => return,
-                    switched = session.failed(&error, failures) => switched,
+                    switched = session.failed(&error) => switched,
                 };
 
                 if switched {
-                    failures = 0;
-
                     continue;
                 }
 
-                let delay = Duration::from_secs(1 << failures.min(6));
+                let delay = spread_retry(Duration::from_secs(1 << failures.min(6)));
 
                 failures = failures.saturating_add(1);
 

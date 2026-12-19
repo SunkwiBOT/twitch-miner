@@ -4,10 +4,12 @@ import type { DropProgressViewType } from "./DropProgressViewType";
 import type { MinerKind } from "./MinerKind";
 import type { PointsStateType } from "./PointsStateType";
 import type { SlotPurposeType } from "./SlotPurposeType";
+import type { WatchSignals } from "./WatchSignals";
 
 export type SlotViewType = {
   channel: ChannelType;
   purpose: SlotPurposeType;
+  signals: WatchSignals;
   miner: MinerKind;
   since: string;
   last_beacon_at?: string;

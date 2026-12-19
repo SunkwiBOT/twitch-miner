@@ -4,14 +4,14 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Prueba la demo</a></h3>
+<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Prueba la demo</a></h3>
 
 <p align="center">
-  <strong>Mina Drops, insignias y puntos de canal de Twitch en tantas cuentas como quieras, sin navegador y sin ninguna pestaña de Twitch abierta.</strong>
+  <strong>Farmea Drops, insignias y puntos de canal de Twitch en tantas cuentas como quieras, sin navegador y sin ninguna pestaña de Twitch abierta.</strong>
 </p>
 
 <p align="center">
-  Una aplicación de escritorio para Linux, Windows y macOS, o una imagen de Docker con el mismo panel web, para ejecutarla en un servidor doméstico o en una Raspberry Pi. Cada cuenta usa unos 3 MB de memoria y casi nada de CPU.
+  Una app de escritorio para Linux, Windows y macOS, o una imagen de Docker con el mismo panel web, para ejecutarla en un servidor doméstico o en una Raspberry Pi. Cada cuenta usa unos 3 MB de memoria y casi nada de CPU.
 </p>
 
 <p align="center">
@@ -25,11 +25,10 @@
 
 <p align="center">
   <a href="#download"><strong>Descargar</strong></a> •
-  <a href="https://dropsalerts.com/twitch-miner/demo">Prueba la demo</a> •
+  <a href="https://twitch-alerts.com/twitch-miner/demo">Prueba la demo</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://dropsalerts.com">Drops Alerts</a> •
-  <a href="https://twitch.sunkwi.com">Twitch Alerts 🔔</a> •
-  <a href="https://kick.sunkwi.com">Kick Alerts 🔔</a> •
+  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Informar de un error</a>
 </p>
 
@@ -117,9 +116,9 @@ Luego ve a **Ajustes del Sistema › Privacidad y seguridad** y haz clic en
 **Abrir igualmente**.
 
 Las actualizaciones están firmadas. La app busca una versión nueva al arrancar y luego cada
-hora (puedes cambiar la frecuencia en **Ajustes › Acerca de**). Nunca instala una por su
+hora (puedes cambiar la frecuencia en **Ajustes de la app › Actualización › Acerca de**). Nunca instala una por su
 cuenta: la instalas tú con un clic, desde el mensaje que aparece o desde
-**Ajustes › Acerca de**.
+**Ajustes de la app › Actualización › Acerca de**.
 
 Los datos se guardan en la carpeta de datos del usuario:
 
@@ -129,155 +128,215 @@ Los datos se guardan en la carpeta de datos del usuario:
 
 ## <a name="features"></a>Funciones
 
-### Cuentas y streamers
+### Cuentas y canales
 
-- **Tantas cuentas como quieras en una sola app.** Cada cuenta mina de forma independiente, en su
-  propio modo: **Drops y puntos** (un canal para la mejor campaña y el otro para tus
-  streamers), **Solo Drops** o **Solo puntos**.
+- **Tantas cuentas como quieras en una sola app.** Cada cuenta farmea de forma independiente, lo que sus interruptores dejan activado: «Farmear Drops» y «Farmear insignias» en su página Drops e insignias, «Farmear puntos de canal» arriba de su página Puntos de canal; con los tres desactivados, no farmea nada y sigue conectada. Con «1 campaña + 2 canales de puntos»,
+  la opción por defecto de «Canales vistos a la vez», un Drop farmeado fuera de tus 2 mejores
+  canales tiene su vídeo para él solo, y esos 2 canales ganan puntos de canal a la vez: 3 directos
+  en lugar de 2.
+  La página **Resumen** de cada cuenta muestra lo que ve ahora, lo que viene después y por qué, con
+  un «¿Por qué?» para cada campaña y cada canal.
 
-  <img src="../media/es-ES/accounts-mining.avif" alt="Varias cuentas minando a la vez, en la página Inicio">
+  <img src="../media/es-ES/accounts-mining.avif" alt="Varias cuentas farmeando a la vez, en la página Inicio">
 
 - **Un asistente para cada cuenta nueva.** Tras iniciar sesión, parte de los ajustes por
-  defecto o de los de otra cuenta. Elige el modo, las campañas y los streamers y, al
-  final, «Empezar a minar» o «Guardar y empezar más tarde».
+  defecto o de los de otra cuenta. Elige lo que farmea, las campañas y los canales y, al
+  final, «Empezar a farmear» o «Guardar y empezar más tarde».
 
   <img src="../media/es-ES/account-setup.avif" alt="El asistente de configuración de una cuenta nueva, paso a paso">
 
-- **Un cambio aplicado a otras cuentas con un clic.** Después de cambiar algo en una
-  cuenta, el mensaje de confirmación ofrece «Aplicar a otras cuentas». El cambio se repite
-  en las cuentas que marques, que conservan el resto de sus ajustes.
+- **Un cambio aplicado a otras cuentas con un clic.** Después de cambiar cómo farmea una
+  cuenta (un interruptor, una opción, las opciones de un canal, la lista de farmeo), el mensaje
+  de confirmación ofrece «Aplicar a otras cuentas». Solo ese cambio se repite en las cuentas que
+  marques, que conservan el resto de sus ajustes; una cuenta que ya lo tiene muestra «Nada que
+  cambiar en esta cuenta».
 
   <img src="../media/es-ES/apply-to-accounts.avif" alt="Un cambio repetido en otras cuentas con «Aplicar a otras cuentas»">
 
-- **Añadir un streamer.** Empieza al momento con las opciones por defecto: las de la app
-  o las que hayas elegido para esta cuenta. Ajústalas en el acto si hace falta: cofres de
+- **Añadir un canal.** En la página **Puntos de canal** de una cuenta, un canal empieza al momento
+  con las opciones por defecto de la app. Ajústalas en el acto si hace falta: cofres de
   bonificación, raids, momentos, racha de visualización, chat, predicciones.
 
-  <img src="../media/es-ES/streamer-add.avif" alt="Un streamer añadido mediante la búsqueda de Twitch y, después, sus opciones">
+  <img src="../media/es-ES/streamer-add.avif" alt="Un canal añadido mediante la búsqueda de Twitch y, después, sus opciones">
 
-- **Editar un streamer.** «Editar» abre sus opciones: cofres de bonificación, raids,
+- **Editar un canal.** «Editar» abre sus opciones: cofres de bonificación, raids,
   momentos, racha de visualización, chat, predicciones… Un interruptor lo activa o lo
   desactiva sin quitarlo de la lista.
 
-  <img src="../media/es-ES/streamer-edit.avif" alt="Las opciones de un streamer, abiertas desde su fila">
+  <img src="../media/es-ES/streamer-edit.avif" alt="Las opciones de un canal, abiertas desde su fila">
 
-- **Editar varios streamers a la vez.** Márcalos y pulsa «Editar los N streamers
-  seleccionados». Solo se aplican las opciones que cambies. Una opción que difiere entre
+- **Editar varios canales a la vez.** Márcalos y pulsa «Editar (N)».
+  Solo se aplican las opciones que cambies. Una opción que difiere entre
   ellos aparece como «Mixto», y su interruptor se convierte en dos botones, «Sí» y «No».
-  Luego la app te propone convertirlas en las opciones por defecto para nuevos streamers.
 
-  <img src="../media/es-ES/streamers-group-edit.avif" alt="Edición de varios streamers, con opciones «Mixto»">
+  <img src="../media/es-ES/streamers-group-edit.avif" alt="Edición de varios canales, con opciones «Mixto»">
 
-- **Importar streamers.** Pega una lista (hasta 500 nombres) o reutiliza la de otra cuenta
+- **Importar canales.** Pega una lista (hasta 500 nombres) o reutiliza la de otra cuenta
   o los canales que sigue la cuenta. La lista se comprueba para añadir solo canales que
   existen.
-  Las actualizaciones en directo cubren 46 streamers por cuenta: los siguientes de la lista
+  Las actualizaciones en directo cubren 46 canales por cuenta: los siguientes de la lista
   no reciben raids, momentos ni predicciones.
 
-  <img src="../media/es-ES/streamers-import.avif" alt="Importación de streamers: una lista pegada, otra cuenta, los canales seguidos">
+  <img src="../media/es-ES/streamers-import.avif" alt="Importación de canales: una lista pegada, otra cuenta, los canales seguidos">
 
-- **Spam Points.** Canjea una recompensa personalizada de un canal varias veces seguidas.
-  Elige un canal de tu lista de Puntos, o cualquier canal que encuentres con la búsqueda de
+- **Orden de visualización.** Junto a la lista de canales, el **Orden de visualización** decide qué
+  canales en directo van primero: una racha de visualización en peligro o su bonificación, los
+  canales suscritos y, después, el orden de tu lista. Arrastra una regla o desactívala; el cambio
+  se guarda al instante.
+
+- **Objetivos.** Asigna a un canal un objetivo de puntos de canal o una duración de racha de
+  visualización, y elige qué pasa al alcanzarlo: dejar de verlo, verlo solo si ningún otro canal
+  está en directo, verlo después de los demás o no cambiar nada; «Avisarme» envía una sola
+  notificación. El objetivo sigue en la lista, marcado como «Alcanzado», y el canal se vuelve a
+  farmear solo en cuanto su saldo baja de nuevo por debajo del objetivo.
+
+- **Apoyar a DropsAlerts.** DropsAlerts, el canal de noticias de Drops 24/7 del equipo de los bots
+  Twitch Alerts, Kick Alerts y Tickets, está al final de tu lista de canales, desactivado hasta que lo
+  actives. Una vez activado, solo ocupa una plaza de puntos de canal que no usa nada más, después de tus
+  canales seguidos. Sus puntos de canal desbloquean gratis días de pase premium para los tres bots, en hasta 3 servidores que elijas. Al quitarlo, se pide
+  confirmación: para desactivarlo sin quitarlo, usa su interruptor.
+
+- **Canales seguidos en plazas libres.** Desactivado por defecto: con
+  «Ver un canal seguido en una plaza que ningún canal de la lista ocupa», una regla del
+  **Orden de visualización**, una plaza que ningún canal de tu lista ocupa ve un canal en directo
+  que la cuenta sigue en Twitch. Un solo conjunto de opciones (cofres de bonificación, raids,
+  momentos), en **Canales seguidos** dentro de la sección **Puntos de canal** de los ajustes de
+  la cuenta, se aplica a todos.
+
+- **Spam de puntos de canal.** Canjea una recompensa personalizada de un canal varias veces seguidas.
+  Elige un canal de tu lista, o cualquier canal que encuentres con la búsqueda de
   Twitch: sus recompensas aparecen con el saldo de la cuenta, actualizado en tiempo real.
   Ajusta la cantidad (hasta 25, sin superar el saldo) y pulsa «Canjear». El resultado se
   muestra al terminar la ráfaga, y cada ráfaga tiene su línea en el Diario.
 
-  <img src="../media/es-ES/spam-points.avif" alt="Spam Points: un canal elegido, 10 × una recompensa con mensaje canjeada, los canjes llegan al chat de Twitch del canal y, después, la línea del Diario">
+  <img src="../media/es-ES/spam-points.avif" alt="Spam de puntos de canal: un canal elegido, 10 × una recompensa con mensaje canjeada, los canjes llegan al chat de Twitch del canal y, después, la línea del Diario">
 
-### Drops
+### Drops & insignias
 
-- **Todas las campañas de Drops en curso.** Cada campaña tiene su ficha: recompensas,
-  vinculación de la cuenta del editor, «Minar primero». La lista viene del proyecto
-  [Drops Alerts](https://dropsalerts.com) y se actualiza cada 5 minutos.
+- **Todas las campañas de Drops e insignias en curso.** La página **Drops & insignias** muestra
+  todas las campañas en forma de calendario o de tarjetas, Drops o insignias, con búsqueda y
+  filtros. Cada campaña tiene su ficha: recompensas, vinculación de la cuenta del editor, su
+  puesto en cada cuenta. La lista viene del proyecto
+  [Twitch Alerts](https://twitch-alerts.com) y se actualiza cada 2 minutos cuando inicias sesión
+  en twitch-alerts.com; si no, tan a menudo como su API pública lo permite a un lector anónimo
+  (hoy, cada 15 minutos). La página y los avisos indican cuál de los dos casos se aplica.
 
-  <img src="../media/es-ES/drops-catalogue.avif" alt="El Catálogo en forma de calendario, la búsqueda y la ficha de una campaña">
+  <img src="../media/es-ES/drops-catalogue.avif" alt="La página Drops e insignias en forma de calendario, la búsqueda y la ficha de una campaña">
 
-- **Tu orden de minado.** Arrastra las campañas al orden que quieras. Las nuevas encuentran
-  su sitio solas: primero tus categorías prioritarias y después las que terminan antes o a las
-  que les quedan menos minutos. Excluye categorías, palabras, una campaña o una sola
-  recompensa, y omite las campañas que no pueden terminar a tiempo. «Minar primero», en la
-  ficha de una campaña, la pone en cabeza.
+- **Qué farmear, en orden.** En la página **Drops & insignias** de cada cuenta, la lista de farmeo
+  indica qué va primero, fila por fila: categorías prioritarias, juegos de Steam que tienes,
+  requiere suscripción, insignias y misiones de Twitch, objetos del juego, emotes, categorías
+  vinculadas, categorías no vinculadas. Arrastra las filas a tu orden, desactiva alguna o deja
+  solo tus campañas o insignias fijadas en una fila. Las campañas que colocas a mano se quedan
+  arriba; después, dentro de una fila, va primero la que termina antes o a la que le quedan menos
+  minutos. «Farmear Drops» y «Farmear insignias» desactivan cada lado de golpe, y una campaña que
+  da ambos conserva el lado que sigue activado. Cada cambio se guarda al momento, con «Aplicar a
+  otras cuentas».
 
-  <img src="../media/es-ES/drops-order.avif" alt="El orden de minado, las categorías prioritarias y las exclusiones">
+  <img src="../media/es-ES/drops-order.avif" alt="La lista de farmeo, sus filas y la cola al lado">
 
-- **Inventario y «Reclamar todo».** La página Inventario clasifica las recompensas en
-  «Por reclamar», «En curso» y «Reclamadas». Reclámalas una a una, todas a la vez, o
-  activa «Reclamar drops automáticamente».
+- **Exclusiones, por lado.** Ignora una campaña, un Drop o una insignia, excluye una categoría o
+  una palabra, y elige para cada una los lados que detiene: Drops, insignias, puntos de canal.
+  Excluida de los puntos de canal, una categoría o una palabra en el título de un directo hace
+  que la cuenta se salte ese canal y pase al siguiente de tu lista. Cada campaña descartada
+  indica por qué y por qué exclusión.
+
+- **Tus juegos de Steam primero.** Vincula una o varias cuentas de Steam en twitch-alerts.com
+  (varias por cuenta del sitio) y elige, en la fila «Juegos de Steam que tienes», cuáles cuentan
+  para cada cuenta. Si tu perfil es privado, introduce en su lugar tu propia clave de Steam Web
+  API y tu SteamID64. La clave nunca sale de Twitch Miner, salvo hacia Steam. Cada biblioteca se
+  vuelve a leer cada 6 h; una notificación te avisa cuando una campaña de un juego que tienes ya
+  no puede completarse antes de que termine.
+
+- **Inventario y «Reclamar todo».** La página **Inventario de Twitch** de cada cuenta clasifica
+  las recompensas en «Por reclamar», «En espera de la vinculación de la cuenta del editor» y
+  «Reclamadas». Reclámalas una a una, todas a la vez, o activa «Reclamar Drops automáticamente».
   Después de «Vincular la cuenta del editor», la cuenta se vuelve a leer en cuanto vuelves
   a la app, así que la vinculación aparece al momento.
 
   <img src="../media/es-ES/drops-inventory.avif" alt="El inventario y el botón «Reclamar todo»">
 
-- **«Mis streamers primero para los Drops y las insignias».** En la campaña actual, un streamer de tu
-  lista cuyo directo cuenta para esa campaña pasa por delante de los demás canales. El
-  mismo canal hace avanzar el drop y te da sus puntos del canal. Activado por defecto.
+- **«Ver los Drops & insignias en mis canales de puntos de canal».** En la campaña actual, un
+  canal de tu lista cuyo directo cuenta para esa campaña pasa por delante de los demás canales.
+  El mismo canal hace avanzar el Drop y te da sus puntos de canal. Activado por defecto.
 
-  <img src="../media/es-ES/drops-streamers-first.avif" alt="Un streamer de la lista, visto para los Drops y por sus puntos">
+  <img src="../media/es-ES/drops-streamers-first.avif" alt="Un canal de la lista, visto para los Drops y por sus puntos de canal">
 
-- **Prioridad de recompensas.** Cuando dos campañas tienen el mismo rango, el minero elige
-  primero la que tiene recompensas del tipo que prefieres (insignia, emote, objeto del
-  juego). Nunca pasa por encima de tu orden de minería.
-
-- **Insignias (beta).** La página Insignias muestra todas las insignias globales del chat
-  de Twitch y cómo conseguirlas. Cada cuenta tiene su propia página Insignias: las
-  insignias en curso con su progreso, las que aún puede conseguir y las que tiene. El
-  minero va a por las insignias de las campañas de Drops y las misiones de Twitch, y se
-  salta las que la cuenta ya tiene. Una insignia que hay que ver cada día se vuelve a
-  minar cada día hasta el último («20 min al día, 3 días»), y cuenta un canal de
-  cualquiera de las categorías de la campaña. Un cofre da «1 insignia al azar entre N».
-  Una insignia que requiere una suscripción se mina cuando te has suscrito o has regalado
-  una suscripción durante la campaña, en un canal de la categoría, y Twitch la cuenta. Una
-  suscripción ya en curso, una suscripción con Prime o una renovación no cuentan. No se
-  mina nada antes de que empiece su campaña. En «Qué minar, en orden», arrastra las
-  categorías prioritarias, las insignias y las demás campañas de Drops al orden que
-  quieras, o desactiva alguno. Una misión de Twitch solo se mina en un canal donde Twitch
-  la ofrece en su panel de Drops. Una evolución (Pichu → Pikachu) se mina en cuanto la
-  cuenta tiene la insignia de la que evoluciona: el minero se pone él mismo esa insignia
-  justo antes y no vuelve a poner la anterior; «Minar las evoluciones de insignias», en
-  los ajustes de insignias de la cuenta, lo desactiva. Un clic en una insignia abre sus
-  detalles: el requisito completo, todas las categorías y los canales, la colección, la
+- **Insignias (beta).** La página **Drops & insignias** muestra todas las insignias globales del
+  chat de Twitch y cómo conseguirlas, y la pestaña **Colección de insignias** de cada cuenta
+  muestra las insignias en curso, las que aún puede conseguir y las que tiene. Twitch Miner va a
+  por las insignias de las campañas de Drops y las misiones de Twitch, y se salta las que la
+  cuenta ya tiene. Una insignia que hay que ver cada día se vuelve a farmear cada día hasta el
+  último («20 min al día, 3 días»), y cuenta un canal de cualquiera de las categorías de la
+  campaña. Un cofre da «1 insignia al azar entre N». Una insignia que requiere una suscripción se
+  farmea cuando te has suscrito o has regalado una suscripción durante la campaña, en un canal de
+  la categoría, y Twitch la cuenta. Una suscripción ya en curso, una suscripción con Prime o una
+  renovación no cuentan. No se farmea nada antes de que empiece su campaña. Una misión de Twitch
+  solo se farmea en un canal donde Twitch la ofrece en su panel de Drops. La visualización que
+  abre una Poké Ball solo se farmea en una cuenta que tiene esa Poké Ball (dada por una
+  suscripción, por ejemplo): Twitch no la otorga a ninguna otra. Una evolución (Pichu y luego
+  Pikachu) se farmea en cuanto la cuenta tiene la insignia de la que evoluciona: Twitch Miner se
+  pone él mismo esa insignia justo antes y no vuelve a poner la anterior; «Farmear las
+  evoluciones de insignias», en los ajustes de la cuenta, lo desactiva. Un clic en una insignia
+  abre sus detalles: el requisito completo, todas las categorías y los canales, la colección, la
   evolución y el progreso de cada cuenta. Esta función está en beta.
 
-  <img src="../media/es-ES/badges.avif" alt="La página Insignias, las insignias de una cuenta y luego «Qué minar, en orden» con Insignias arrastradas al primer puesto">
-
+  <img src="../media/es-ES/badges.avif" alt="Las insignias de la página Drops e insignias, la colección de insignias de una cuenta y luego su lista de farmeo">
 ### Seguimiento
 
-- **Un diario de todo, y cada solicitud.** El Diario guarda cada evento: drops, puntos
-  ganados y gastados, cofres, apuestas, raids, directos que empiezan… Fíltralo por cuenta,
-  por pestaña (Drops, Insignias, Puntos, Otros) y por tipo. **Registros técnicos › Solicitudes**
-  muestra cada solicitud enviada a Twitch y a otros servicios, con su resultado y su
-  duración. Los registros y las solicitudes no contienen ningún token ni secreto:
-  «Copiar para un informe de error» los copia, listos para pegarlos en un informe de error
+- **Un diario de todo, y cada solicitud.** El Diario tiene dos pestañas. **Actividad**
+  guarda cada evento: Drops, puntos de canal ganados y gastados, cofres, apuestas, raids,
+  directos que empiezan… Fíltralo por cuenta, nivel, tipo de farmeo (Drops, Insignias, Puntos
+  de canal, Otros) y tipo, con cada línea en tu idioma. **Registros técnicos** añade los
+  registros de la app y cada solicitud enviada a Twitch y a
+  otros servicios, con su resultado y su duración. Nada de ello contiene tokens ni secretos:
+  «Copiar» copia lo que muestra la lista, listo para pegarlo en un informe de error
   en [GitHub](https://github.com/SunkwiBOT/twitch-miner/issues) o
   [Discord](https://discord.gg/support-bots-891685895781113886).
 
-  <img src="../media/es-ES/journal-requests.avif" alt="El Diario filtrado y, después, Registros técnicos › Solicitudes">
+  <img src="../media/es-ES/journal-requests.avif" alt="La pestaña Registros técnicos del Diario, filtrada">
 
-- **Una página de Estadísticas.** Puntos ganados, drops reclamados, tiempo visto y
-  predicciones ganadas en 7, 30 o 90 días, con el streamer o la categoría principal
-  detrás de cada cifra. Una curva de puntos por streamer muestra el saldo a lo largo del
-  tiempo, con marcadores para rachas, raids, momentos y predicciones, y un tooltip en
+- **Una página de Estadísticas.** Puntos de canal ganados, Drops reclamados, tiempo de
+  visualización y predicciones ganadas en 7, 30 o 90 días, con el canal o la categoría
+  principal detrás de cada cifra. Una curva por canal muestra el saldo a lo largo del
+  tiempo, con marcadores para rachas, raids, momentos y predicciones, y una descripción emergente en
   cada uno.
 
-  <img src="../media/es-ES/stats.avif" alt="Los mosaicos de Estadísticas en 30 días, y luego la curva de puntos de un streamer con un marcador">
+  <img src="../media/es-ES/stats.avif" alt="Los mosaicos de Estadísticas en 30 días, y luego la curva de puntos de un canal con un marcador">
 
 - **Pausa y una pausa diaria.** Un botón de pausa, para una cuenta o para todas: pausa
   hasta que reanudes, o durante 30 minutos, 1 hora, 4 horas, hasta mañana a las 09:00, o
   hasta una fecha y hora personalizadas; mientras está en pausa, el mismo botón dice
   «Reanudar». Una insignia muestra la hora a la que termina una pausa temporizada, y cada
   cuenta en la barra lateral muestra su estado: en marcha, en pausa o con un problema que
-  revisar. Una pausa diaria detiene la minería de todas las cuentas cada día entre dos
-  horas, en la zona horaria elegida, y la reanuda al terminar, con su propia insignia en
+  revisar. Una pausa diaria detiene el farmeo de todas las cuentas cada día entre dos
+  horas, en la zona horaria elegida, y lo reanuda al terminar, con su propia insignia en
   la barra superior.
-- **Exportación CSV y recuentos por categoría.** El Diario exporta los drops reclamados
-  como un archivo CSV (fecha, cuenta, categoría, campaña, drop, minutos), filtrados por
-  cuenta, y un diálogo lista cuántos drops se reclamaron en cada categoría. La aplicación
-  de escritorio guarda el archivo con un diálogo de guardado; el panel web lo descarga.
+- **Exportaciones.** Cada pestaña del Diario exporta las entradas que muestra, con sus filtros
+  aplicados: CSV, una fila por entrada, o JSON, los mismos campos con los ids y los datos en
+  bruto. La app de escritorio guarda el archivo con un diálogo de guardado; el panel web lo
+  descarga. La página Estadísticas muestra los Drops reclamados por categoría.
 - **Historial de predicciones.** Cada predicción vista, con o sin apuesta, con los puntos,
   participantes y cuotas de cada lado en el momento de apostar y al cierre, exportada en CSV
   o JSON desde la página Estadísticas. Desactivado por defecto; se activa por cuenta en la
-  pestaña Puntos.
+  sección **Puntos de canal** de sus ajustes.
 
+- **Tu cuenta de twitch-alerts.com (opcional).** Inicia sesión desde el banner o **Ajustes de la app ›
+  Twitch Alerts › Cuenta de Twitch Alerts**: un único inicio de sesión, con un código o un código QR, el mismo que desde cualquier
+  otra parte de la app. Aporta el catálogo cada 2 minutos, las campañas de los juegos de tus bibliotecas
+  de Steam, tus estadísticas consultables a distancia en twitch-alerts.com, el estado en directo de Twitch Miner
+  en tu móvil, tu PC y la extensión, y notificaciones en tu móvil, tu PC y la extensión a través de
+  Twitch Alerts; el inicio de sesión las enumera. Hasta entonces, un banner de una línea en la parte superior de la app
+  lo ofrece, y vuelve a aparecer si twitch-alerts.com te pide que inicies sesión de nuevo. Con la sesión cerrada o
+  con twitch-alerts.com fuera de
+  alcance, la app sigue farmeando con el catálogo público. Activa **Enviar las estadísticas a Twitch Alerts** en los
+  ajustes de cada cuenta que quieras seguir en
+  [twitch-alerts.com](https://twitch-alerts.com): sus estadísticas de minutos vistos, puntos
+  ganados y Drops reclamados, hora a hora, para consultarlas a distancia y pronto para un resumen de
+  tu año, y cada 15 minutos lo que farmea (el canal y la campaña de Drops, el
+  progreso del Drop, el canal que se ve para los puntos de canal). Desactivado por defecto; «Gestionar mis datos en twitch-alerts.com» abre la página donde se eliminan las estadísticas ya enviadas. **Ajustes de la app › Notificaciones › Enviar a través de Twitch Alerts** elige los
+  eventos que Twitch Alerts convierte en notificaciones: una insignia obtenida, una campaña terminada, una
+  cuenta que te necesita, una gran ganancia de puntos de canal, una predicción iniciada, terminada, ganada o perdida.
 ### En el escritorio o en un servidor
 
 - **La misma interfaz en todas partes.** La app de escritorio (Linux, Windows, macOS) y la
@@ -285,15 +344,22 @@ Los datos se guardan en la carpeta de datos del usuario:
   Raspberry Pi, sin pantalla ni navegador en esa máquina: el panel se abre en cualquier
   navegador.
   En el móvil, el panel se adapta a la pantalla y, por HTTPS, se instala como una app.
-- **Ligero.** Unos 3 MB de memoria por cuenta, casi nada de CPU y una imagen de
-  Docker de unos 12 MB.
+- **Ligero.** Unos 3 MB de memoria por cuenta, casi nada de CPU y una imagen de Docker pequeña.
+- **API local y acceso remoto.** Scripts y otras apps leen y controlan Twitch Miner con sus
+  propios tokens (permisos, caducidad, direcciones permitidas) y reciben sus eventos
+  como webhooks firmados o un flujo en directo: consulta
+  [`docs/LOCAL-API.md`](../LOCAL-API.md). En el ordenador, la API local responde en un puerto
+  propio, que se configura en **Ajustes de la app › Seguridad & proxy › API local** (de 1024 a 65535),
+  accesible solo desde este ordenador o desde la red local; en un servidor, en la
+  dirección del panel. **Ajustes de la app › Seguridad & proxy › Acceso remoto** abre el
+  panel en tu móvil a través de Cloudflare Quick Tunnel o Tailscale, con un código QR.
 
 ### Seguridad y actualizaciones
 
 - **Tus sesiones, protegidas.** Sin contraseña de Twitch: inicias sesión en
   `twitch.tv/activate`, desde tu navegador. Las sesiones se guardan cifradas en el disco
   y puedes revocarlas en tus [ajustes de Twitch](https://www.twitch.tv/settings/connections).
-  En el escritorio, una contraseña de la app opcional la bloquea: no se mina nada hasta
+  En el escritorio, una contraseña de la app opcional la bloquea: no se farmea nada hasta
   que se escribe. Con Docker, el panel tiene su propia contraseña, se bloquea solo tras
   unos minutos sin actividad y funciona por HTTPS detrás de un proxy. Cinco contraseñas
   incorrectas seguidas bloquean la dirección IP durante 30 segundos.
@@ -303,10 +369,10 @@ Los datos se guardan en la carpeta de datos del usuario:
 - **Actualizaciones firmadas, nunca automáticas.** En la barra superior aparece una
   insignia «Actualización» con el número de versión, y una notificación de escritorio
   también te avisa, activada de forma predeterminada (un interruptor en
-  **Ajustes › Notificaciones** la desactiva; en el navegador, haz clic en «Permitir»
+  **Ajustes de la app › Notificaciones** la desactiva; en el navegador, haz clic en «Permitir»
   cuando te lo pida). «Instalar y reiniciar» primero te pide confirmación; luego la app
   instala la versión y se reinicia. Si tiene contraseña de la app, se reinicia bloqueada:
-  vuelve a escribirla para seguir minando. Solo se instala una versión firmada por el
+  vuelve a escribirla para seguir farmeando. Solo se instala una versión firmada por el
   proyecto. El panel de Docker y el binario de systemd también te avisan, con los
   comandos que hay que ejecutar.
 
@@ -314,16 +380,23 @@ Los datos se guardan en la carpeta de datos del usuario:
 
 ### Y además
 
-- Como otros mineros: cofres de bonificación, raids, momentos, metas de la comunidad,
+- Como otras herramientas de farmeo: cofres de bonificación, raids, momentos, metas de la comunidad,
   predicciones (estrategias, momento de la apuesta, condiciones), rachas de visualización
-  y canales suscritos primero, presencia en el chat (desactivable), opciones por defecto
-  para nuevos streamers, notificaciones de Discord, Telegram y webhook con imágenes y un
-  botón «Probar» para cada una (en el servidor, su idioma se elige en **Ajustes ›
-  Notificaciones**), proxy global o por cuenta, y un
-  proxy solo para dropsalerts.com (el catálogo de campañas e insignias) cuando ese sitio
-  está bloqueado donde estás, sin cambiar el tráfico de Twitch de tus cuentas.
+  y canales suscritos primero, presencia en el chat (desactivable), notificaciones de
+  Discord, Telegram y webhook con imágenes y un botón «Probar» para cada una, en su propio
+  idioma, activables o desactivables por cuenta, enviadas en Discord con el nombre y la
+  foto de cada cuenta, en formato completo, compacto o con tu propio mensaje por evento
+  (redactado con botones de formato, enlaces y variables, a partir de uno predefinido en
+  el idioma de las notificaciones), progreso de los Drops en los hitos que elijas y una
+  vista previa en directo de cada mensaje tal como lo muestran Discord y Telegram, usando
+  tus cuentas por turnos; proxy global o por cuenta, y un proxy para todo el tráfico con
+  twitch-alerts.com (los catálogos de campañas e insignias, el inicio de sesión, las
+  estadísticas y el estado en directo) cuando twitch-alerts.com está bloqueado donde
+  estás, sin cambiar el tráfico de Twitch de tus cuentas.
 - 29 idiomas, temas oscuro y claro, notificaciones de escritorio, icono en la bandeja,
-  inicio con el sistema.
+  inicio con el sistema. En un servidor, **Notificaciones del navegador** muestra los
+  eventos elegidos en el navegador mientras el panel está abierto, algo que los navegadores
+  solo permiten por HTTPS (un proxy inverso) o en localhost.
 
   <img src="../media/es-ES/basics.avif" alt="Idiomas, temas claro y oscuro, una notificación de escritorio y el icono de la bandeja">
 
@@ -332,7 +405,6 @@ Los datos se guardan en la carpeta de datos del usuario:
 > [!WARNING]
 > Este proyecto no está afiliado a Twitch. Automatizar una cuenta puede incumplir las
 > condiciones de Twitch o las reglas de una campaña.
-
 ## Contenido
 
 - [Comparación](#comparison)
@@ -348,36 +420,36 @@ Los datos se guardan en la carpeta de datos del usuario:
 
 Así queda [Twitch Miner](https://github.com/SunkwiBOT/twitch-miner)
 frente a [Twitch Channel Points Miner v2](https://github.com/rdavydov/Twitch-Channel-Points-Miner-v2)
-(puntos del canal) y [TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner) (Drops).
+(puntos de canal) y [TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner) (Drops).
 Comprobado en su código y sus README en noviembre de 2026.
 
 | | Este proyecto | Channel Points Miner v2 | TwitchDropsMiner |
 |---|:---:|:---:|:---:|
-| Campañas de Drops: las encuentra, las mina y las reclama | ✅ | ❌ ¹ | ✅ |
-| Insignias de Twitch: la lista de todas las insignias, las de cada cuenta, Drops de insignias y misiones de Twitch minados en tu orden (beta) | ✅ | ❌ | en parte ² |
-| Puntos del canal: cofres, raids, momentos, predicciones | ✅ | ✅ | ❌ |
-| Spam Points: una recompensa personalizada de un canal canjeada varias veces seguidas | ✅ | ❌ | ❌ |
-| Drops y puntos del canal a la vez en una misma cuenta | ✅ | en parte ¹ | ❌ |
+| Campañas de Drops: las encuentra, las farmea y las reclama | ✅ | ❌ ¹ | ✅ |
+| Insignias de Twitch: la lista de todas las insignias, las de cada cuenta, Drops de insignias y misiones de Twitch farmeados en tu orden (beta) | ✅ | ❌ | en parte ² |
+| Puntos de canal: cofres, raids, momentos, predicciones | ✅ | ✅ | ❌ |
+| Spam de puntos de canal: una recompensa personalizada de un canal canjeada varias veces seguidas | ✅ | ❌ | ❌ |
+| Drops y puntos de canal a la vez en una misma cuenta | ✅ | en parte ¹ | ❌ |
 | Tantas cuentas como quieras en una sola app | ✅ | ❌ ³ | ❌ |
 | Cambiar los ajustes de varias cuentas a la vez | ✅ | ❌ | ❌ |
 | Interfaz gráfica | ✅ escritorio y web ⁴ | ❌ ⁵ | ✅ escritorio |
 | Panel web para un servidor doméstico (Docker), con contraseña y accesible por HTTPS | ✅ | ❌ ⁵ | ❌ |
-| Sesiones cifradas en el disco, contraseña de la app opcional | ✅ | ❌ | ❌ |
+| Sesiones cifradas en disco, contraseña opcional para la app | ✅ | ❌ | ❌ |
 | Interfaz en 29 idiomas | ✅ | ❌ | en parte ⁶ |
 | Actualizaciones firmadas desde la propia app (escritorio) | ✅ | ❌ | ❌ |
 | Asistente de configuración para cada cuenta nueva | ✅ | ❌ ⁵ | ❌ |
-| Streamers añadidos y editados en la interfaz, de uno en uno o varios a la vez | ✅ | ❌ ⁵ | — |
-| Streamers importados por búsqueda, una lista, otra cuenta o los canales seguidos | ✅ | en parte ⁷ | — |
+| Canales añadidos y editados en la interfaz, de uno en uno o varios a la vez | ✅ | ❌ ⁵ | — |
+| Canales importados por búsqueda, una lista, otra cuenta o los canales seguidos | ✅ | en parte ⁷ | — |
 | Notificaciones de Discord, Telegram y webhook con imágenes | ✅ | en parte ⁸ | ❌ |
 | Calendario de todas las campañas de Drops, con búsqueda | ✅ | ❌ | en parte ⁹ |
-| Orden de minado por campaña, palabras excluidas, campaña o recompensa ignorada | ✅ | ❌ | ❌ ¹⁰ |
-| Los streamers de tu lista, vistos primero para los Drops de una campaña | ✅ | en parte ¹¹ | ❌ |
+| Lista de farmeo por tipo de recompensa, campañas colocadas a mano, exclusiones separadas para Drops, insignias y puntos de canal | ✅ | ❌ | ❌ ¹⁰ |
+| Los canales de tu lista, vistos primero para los Drops de una campaña | ✅ | en parte ¹¹ | ❌ |
 | Diario de eventos filtrable y lista de cada solicitud, en la interfaz | ✅ | ❌ ⁵ | ❌ |
 | Unos 3 MB de memoria por cuenta (servidor Docker) | ✅ | — ¹² | — ¹² |
 
-¹ Solo ve los streamers de su lista: hace avanzar los Drops de sus directos y los reclama,
+¹ Solo ve los canales de su lista: hace avanzar los Drops de sus directos y los reclama,
 sin elegir campaña.\
-² Una opción para minar u omitir las campañas de Drops cuyas recompensas son insignias o
+² Una opción para farmear u omitir las campañas de Drops cuyas recompensas son insignias o
 emotes; sin misiones de Twitch ni lista de insignias.\
 ³ Un proceso por cuenta.\
 ⁴ En tu PC como app de escritorio, y/o en un servidor (VPS, NAS, Raspberry Pi) con Docker,
@@ -390,10 +462,9 @@ archivo de registro.\
 tiene.\
 ⁹ Una lista de campañas con filtros, sin calendario ni búsqueda.\
 ¹⁰ Tiene categorías prioritarias y categorías excluidas, elegidas por el nombre de la categoría.\
-¹¹ Por defecto, primero ve los streamers de su lista cuyo directo tiene Drops (su
+¹¹ Por defecto, primero ve los canales de su lista cuyo directo tiene Drops (su
 prioridad `DROPS`), pero nunca otro canal.\
 ¹² No medido.
-
 ## <a name="docker"></a>Docker
 
 El servidor muestra el mismo panel en un navegador. La imagen es
@@ -431,11 +502,13 @@ contraseña.
 |---|---|---|
 | `MINER_PASSWORD` | ninguno | Contraseña del panel, obligatoria: sin ella, el servidor se niega a arrancar. De 12 caracteres o más (si es más corta, aparece una advertencia al arrancar). El valor de ejemplo `change-me` se rechaza. |
 | `MINER_PASSWORD_FILE` | ninguno | Lee `MINER_PASSWORD` desde un archivo, por ejemplo un secreto de Docker. Una u otra, no las dos. |
-| `MINER_PUBLIC_URL` | ninguno | Solo detrás de un proxy inverso HTTPS (Caddy, nginx, Traefik, Cloudflare Tunnel…): la dirección `https://` del panel, sin ruta, como `https://miner.example.com`. El proxy debe reenviar `X-Forwarded-Proto`, `X-Forwarded-For` y los websockets, algo que los proxies habituales hacen por defecto, y el puerto del contenedor no debe ser accesible directamente. Así, el panel rechaza todo lo que no llegue por el proxy en HTTPS y bloquea una dirección durante 30 segundos tras 5 contraseñas incorrectas. El proxy debe ejecutarse en la misma máquina o en su red local: una conexión desde una dirección pública se rechaza. |
+| `MINER_PUBLIC_URL` | ninguno | Solo detrás de un proxy inverso HTTPS (Caddy, nginx, Traefik, Cloudflare Tunnel…): la dirección `https://` del panel, sin ruta, como `https://miner.example.com`. El proxy debe reenviar `X-Forwarded-Proto`, `X-Forwarded-For` y los websockets, algo que los proxies habituales hacen por defecto, y el puerto del contenedor no debe ser accesible directamente. Así, el panel rechaza todo lo que no llegue por el proxy en HTTPS y bloquea una dirección durante 30 segundos tras 5 contraseñas incorrectas. El proxy debe ejecutarse en la misma máquina o en su red local: una conexión desde una dirección pública se rechaza. El webhook de notificaciones solo llega entonces a una dirección de la red local (Home Assistant, n8n…) con **Permitir direcciones de la red local** activado, debajo del webhook en **Ajustes de la app › Notificaciones**. |
 | `MINER_TRUSTED_HOPS` | `1` | Solo con `MINER_PUBLIC_URL`: cuántos proxies añaden una entrada a `X-Forwarded-For`, de 1 a 10. `2` con dos proxies, uno detrás de otro, como Cloudflare delante de Traefik. |
-| `MINER_PROXY_NETWORKS` | ninguno | Solo con `MINER_PUBLIC_URL`: las redes desde las que se conecta el proxy, separadas por comas, espacios o saltos de línea: una sola dirección o una red como `192.168.1.0/24` o `2001:db8:1::/64`. Una vez definida, el proxy solo se acepta desde la dirección de loopback y estas redes, ya no desde toda la red local privada. Un valor vacío, un `/0` o una red con bits de host activados detienen el arranque solo si `MINER_AUTH_HEADER` también está definido; sin ella, se aceptan con un aviso. |
-| `MINER_AUTH_HEADER` | ninguno | Forward auth / SSO: el nombre de una cabecera que el proxy establece con el usuario que ha iniciado sesión: `Remote-User` para Authelia, `X-authentik-username` para Authentik, `X-Auth-Request-User` para oauth2-proxy (con `--set-xauthrequest`). Una solicitud admitida a través del proxy — desde una dirección en `MINER_PROXY_NETWORKS`, con una `Host` que coincide con `MINER_PUBLIC_URL` — con un valor no vacío en esa cabecera inicia sesión sin `MINER_PASSWORD`. Necesita `MINER_PUBLIC_URL` y una `MINER_PROXY_NETWORKS` explícita; el loopback por sí solo nunca basta para esto. Rechaza una cabecera que el propio proxy, un navegador o un cliente ya escribe (`X-Forwarded-*`, `Host`, `Cookie`, `Authorization`, `X-Real-IP`, `Forwarded`, `Via`, `User-Agent`, `Accept*`, `Sec-Fetch-*`, `Cache-Control`, `CF-Connecting-IP`, `Priority`, `Connection`, `Origin`, `Referer`, `X-Request-Id`, `Content-Type`…). |
-| `MINER_AUTH_USERS` | ninguno | Solo con `MINER_AUTH_HEADER`: los valores de la cabecera a los que se les permite iniciar sesión, separados por comas, espacios o saltos de línea, como `MINER_PROXY_NETWORKS`. La comparación distingue mayúsculas de minúsculas. Un valor definido pero que no nombra ninguno es rechazado, como una `MINER_PROXY_NETWORKS` vacía con la cabecera definida. Sin ella, inicia sesión cualquier valor que establezca el proxy — cada usuario de SSO que ha iniciado sesión es administrador — y el servidor advierte de ello al arrancar; con ella, el servidor registra el recuento analizado al arrancar. |
+| `MINER_PROXY_NETWORKS` | ninguno | Con `MINER_PUBLIC_URL` o `MINER_AUTH_HEADER`: las redes desde las que se conecta el proxy, separadas por comas, espacios o saltos de línea: una sola dirección o una red como `192.168.1.0/24` o `2001:db8:1::/64`. Una vez definida, el proxy solo se acepta desde la dirección de loopback y estas redes, ya no desde toda la red local privada. Un valor vacío, un `/0` o una red con bits de host activados detienen el arranque solo si `MINER_AUTH_HEADER` también está definido; sin ella, se aceptan con un aviso. |
+| `MINER_AUTH_HEADER` | ninguno | Forward auth / SSO: el nombre de una cabecera que el proxy establece con el usuario que ha iniciado sesión: `Remote-User` para Authelia, `X-authentik-username` para Authentik, `X-Auth-Request-User` para oauth2-proxy (con `--set-xauthrequest`). Una solicitud admitida a través del proxy (desde una dirección en `MINER_PROXY_NETWORKS`, con un `Host` que coincide con `MINER_PUBLIC_URL`) con una línea no vacía en esa cabecera inicia sesión sin `MINER_PASSWORD`. Sin `MINER_PUBLIC_URL` (un proxy en la red local, como la app proxy de Home Assistant), solo una conexión cuya propia dirección esté en `MINER_PROXY_NETWORKS` puede llevarla, nunca a través de `X-Forwarded-For`, y cualquier otro visitante conserva la página de contraseña. Necesita una `MINER_PROXY_NETWORKS` explícita; el loopback por sí solo nunca basta para esto. Rechaza una cabecera que el propio proxy, un navegador o un cliente ya escribe (`X-Forwarded-*`, `Host`, `Cookie`, `Authorization`, `X-Real-IP`, `Forwarded`, `Via`, `User-Agent`, `Accept*`, `Sec-Fetch-*`, `Cache-Control`, `CF-Connecting-IP`, `Priority`, `Connection`, `Origin`, `Referer`, `X-Request-Id`, `Content-Type`…). |
+| `MINER_AUTH_USERS` | ninguno | Solo con `MINER_AUTH_HEADER`: los valores de la cabecera a los que se les permite iniciar sesión, separados por comas, espacios o saltos de línea, como `MINER_PROXY_NETWORKS`. La comparación distingue mayúsculas de minúsculas. Un valor definido pero que no nombra ninguno es rechazado, como una `MINER_PROXY_NETWORKS` vacía con la cabecera definida. Sin ella, inicia sesión cualquier valor que establezca el proxy (cada usuario de SSO que ha iniciado sesión es administrador), y el servidor advierte de ello al arrancar; con ella, el servidor registra el recuento analizado al arrancar. |
+| `MINER_ALLOWED_HOSTS` | ninguno | Sin `MINER_PUBLIC_URL`: los nombres de host con los que se abre el panel, separados por comas, espacios o saltos de línea, sin el puerto, como `miner.example.com`. Una dirección IP, `localhost`, un nombre sin punto (`nas`) y un nombre que acaba en `.local`, `.home.arpa` o `.internal` se aceptan siempre; cualquier otro nombre se rechaza si no está en esta lista, para que una página de otro sitio no pueda llegar al panel a través de tu navegador (DNS rebinding). |
+| `MINER_FRAME_ANCESTORS` | ninguno | Las páginas que pueden mostrar el panel en un marco, además de su propia dirección: solo orígenes (un esquema, un host y un puerto opcional), separados por comas, espacios o saltos de línea, como `http://homeassistant.local:8123`. Para una tarjeta «Webpage» de Home Assistant, consulta [abajo](#home-assistant-webpage-card). Una vez definida, la cabecera `X-Frame-Options` ya no se envía, porque no puede nombrar otro sitio. Un valor que no sea un origen detiene el arranque. |
 | `MINER_VAULT_PASSPHRASE` | ninguno | Solo para una carpeta de datos copiada de la app de escritorio con una contraseña de la app: la desbloquea al arrancar. Un servidor creado desde cero nunca la necesita. |
 | `MINER_VAULT_PASSPHRASE_FILE` | ninguno | Lee `MINER_VAULT_PASSPHRASE` desde un archivo. Una u otra, no las dos. |
 | `DATA_DIR` | `/data` en la imagen; si no, `data` en el directorio de trabajo | Base de datos, archivo de clave y registros. |
@@ -446,6 +519,8 @@ contraseña.
 El servidor lee y comprueba las variables una sola vez, al arrancar. Un valor no válido
 detiene el servidor con un mensaje, en lugar de recurrir en silencio a un valor
 alternativo.
+
+Una contraseña que falta o una de ejemplo (que empieza por `change-me`) también lo detiene. Qué se rechazó, qué configurar y dónde están en las primeras líneas de su registro (`docker compose logs miner`, el registro del contenedor en un NAS, la pestaña **Log** de la app de Home Assistant, `journalctl -u twitch-miner` sin Docker), y se escriben de nuevo en cada reinicio que intente el contenedor o el servicio.
 
 Detrás de un proxy inverso, define `MINER_PUBLIC_URL`: sin ella, la primera solicitud que
 llega a través de un proxy escribe un aviso en los registros, porque los intentos de
@@ -460,31 +535,31 @@ error real en lugar de la página de Cloudflare.
 _Disponible a partir de la v1.16.0._
 
 Con un único inicio de sesión delante de varias apps autoalojadas (Authelia, Authentik,
-oauth2-proxy…), `MINER_AUTH_HEADER` evita la contraseña propia del dashboard: el inicio
+oauth2-proxy…), `MINER_AUTH_HEADER` evita la contraseña propia del panel: el inicio
 de sesión del proxy basta. Define también `MINER_AUTH_USERS` con los valores permitidos,
 o cualquier usuario de SSO iniciará sesión como administrador. El router de abajo envía
-cualquier solicitud por `forwardAuth`, así que un navegador que visite el dashboard
-siempre necesita el SSO activo; otros dos routers lo evitan para `MINER_PASSWORD`,
-vaciando la cabecera ellos mismos en lugar de quitar `forwardAuth` — ampliar cualquiera
+cualquier solicitud por `forwardAuth`, así que un navegador que visite el panel
+siempre necesita haber iniciado sesión antes en el SSO; otros dos routers lo evitan para `MINER_PASSWORD`,
+vaciando la cabecera ellos mismos en lugar de quitar `forwardAuth`, ya que ampliar cualquiera
 de las dos reglas dejaría pasar también una cabecera falsificada por el cliente. Uno
 solo actúa en `POST` y `DELETE` sobre `/api/auth`, el inicio y el cierre de sesión por
 contraseña, para un script que quiera una cookie de sesión de la forma habitual; el otro
 coincide con cualquier solicitud que lleve una cabecera `Authorization: Bearer`, en
-cualquier ruta — así un script que envíe `MINER_PASSWORD` de ese modo también llega a
+cualquier ruta. Así, un script que envíe `MINER_PASSWORD` de ese modo también llega a
 `/api/snapshot` y a todo lo demás (ver Scripts más abajo).
 
-El proxy debe mantener el `Host` original de la solicitud sin cambiarlo camino al miner,
+El proxy debe mantener el `Host` original de la solicitud sin cambiarlo de camino a Twitch Miner,
 o `MINER_PUBLIC_URL` nunca coincide y la cabecera se ignora en silencio, con un aviso en
 los registros la primera vez: nginx necesita `proxy_set_header Host $host;`, Apache
 necesita `ProxyPreserveHost On`. Traefik y Caddy lo mantienen sin cambios por defecto,
 nada que añadir para ninguno.
 
 Ninguno de estos productos elimina una cabecera que el propio cliente envió: cada ruta
-del proxy al miner necesita su propia regla que la sobrescriba (el `forwardAuth` de
+del proxy a Twitch Miner necesita su propia regla que la sobrescriba (el `forwardAuth` de
 Traefik solo elimina las cabeceras listadas en `authResponseHeaders`, y reenvía sin
-cambios cualquier otra cabecera del cliente). Ejecuta el proxy y el miner solos en una
-red propia, con una dirección estática para el proxy, y nunca publiques el puerto del
-miner: cualquier otra cosa que lo alcance — otro contenedor, un proceso del host —
+cambios cualquier otra cabecera del cliente). Ejecuta el proxy y Twitch Miner solos en una
+red propia, con una dirección estática para el proxy, y nunca publiques el puerto de
+Twitch Miner: cualquier otra cosa que lo alcance (otro contenedor, un proceso del host)
 podría establecer la cabecera por su cuenta.
 
 Authelia detrás de Traefik, los dos solos en `miner-net`, reenviando el usuario que ha
@@ -535,12 +610,13 @@ services:
     labels:
       traefik.http.routers.miner.rule: "Host(`miner.example.com`)"
       traefik.http.routers.miner.middlewares: "authelia@docker" # repítelo en cada router hacia el miner
-      # para scripts, con MINER_PASSWORD: evita Authelia, nunca el vaciado de la cabecera
+      # solo el inicio/cierre de sesión por contraseña, para scripts con MINER_PASSWORD:
+      # evita Authelia, nunca el vaciado de la cabecera; una regla más amplia también lo haría
       traefik.http.routers.miner-api.rule: "Host(`miner.example.com`) && Path(`/api/auth`) && (Method(`POST`) || Method(`DELETE`))"
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
       # cualquier solicitud con MINER_PASSWORD como bearer token: evita Authelia en
       # cualquier ruta, no solo /api/auth, así un GET /api/snapshot de un script
-      # también funciona — tampoco nunca el vaciado de la cabecera
+      # también funciona; tampoco evita nunca el vaciado de la cabecera
       traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
       traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
@@ -548,11 +624,18 @@ volumes:
   miner-data:
 ```
 
+En la red local, sin `MINER_PUBLIC_URL`, la cabecera también funciona: el panel solo
+lo lee de una conexión cuya propia dirección esté en `MINER_PROXY_NETWORKS`, y cualquier
+otro dispositivo conserva la página de contraseña. La app proxy de Home
+Assistant usa esto con `MINER_AUTH_HEADER=X-Home-Assistant-User`, `MINER_PROXY_NETWORKS`
+definida solo con la dirección de Home Assistant (como `192.168.1.5/32`) y
+`MINER_AUTH_USERS` definida con los nombres de usuario de Home Assistant permitidos.
+
 #### Scripts
 
-Un script nunca tiene su propia sesión de SSO, así que dale en su lugar la propia
-contraseña del miner, enviada como bearer token en cada llamada — no solo en
-`/api/auth` — para que también llegue a rutas como `/api/snapshot`, que
+Un script nunca tiene su propia sesión de SSO, así que, en su lugar, indícale la propia
+contraseña de Twitch Miner, enviada como bearer token en cada llamada (no solo en
+`/api/auth`), para que también llegue a rutas como `/api/snapshot`, que
 `forwardAuth` bloquearía de otro modo:
 
 ```bash
@@ -562,32 +645,32 @@ curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/sn
 Cuenta como un inicio de sesión por formulario y está limitado del mismo modo: cinco
 bearer tokens incorrectos seguidos bloquean esa dirección durante 30 segundos. Un
 proxy montado desde cero, no uno de los cinco ejemplos de abajo, necesita su propia
-regla para esta excepción — consulta el `README.md` de cada ejemplo.
+regla para esta excepción: consulta el `README.md` de cada ejemplo.
 
 #### Reforzar otro proxy
 
-Ninguno de estos productos elimina por sí solo una copia del encabezado enviada por el
-cliente: añada la línea de eliminación siguiente antes de la directiva que lo define a
-partir de la respuesta del SSO, en cada ruta hacia el miner, incluida la de los scripts.
+Ninguno de estos productos elimina por sí solo una copia de la cabecera enviada por el
+cliente: añade la línea de eliminación siguiente antes de la directiva que la define a
+partir de la respuesta del SSO, en cada ruta hacia el minero, incluida la de los scripts.
 Traefik, Caddy, nginx, Apache y HAProxy se comprobaron cada uno contra una instancia
-real que termina TLS, con un encabezado falsificado, uno duplicado y una variante de
-mayúsculas o guion bajo; Cloudflare Tunnel y Tailscale Serve provienen de su propia
-documentación y código fuente, no probados de forma independiente aquí.
+real que termina TLS, con una cabecera falsificada, una duplicada y una variante de
+mayúsculas o guion bajo; lo de Cloudflare Tunnel y Tailscale Serve procede de su propia
+documentación y código fuente, sin pruebas independientes aquí.
 
-- **nginx**: `auth_request` solo valida, nunca toca los encabezados por sí mismo — una
+- **nginx**: `auth_request` solo valida, nunca toca las cabeceras por sí mismo. Una
   configuración que lo llama pero nunca define `Remote-User` reenvía la línea del
-  cliente tal cual (probado: un `Remote-User: admin` falsificado llegó al miner
-  literalmente sin las dos líneas siguientes). Añada siempre
+  cliente tal cual (comprobado: un `Remote-User: admin` falsificado llegó a Twitch Miner
+  literalmente sin las dos líneas siguientes). Añade siempre
   `auth_request_set $auth_user $upstream_http_remote_user;` y luego
-  `proxy_set_header Remote-User $auth_user;`, que lo sobrescribe — nunca opcional.
+  `proxy_set_header Remote-User $auth_user;`, que lo sobrescribe (nunca opcional).
   También `proxy_set_header Host $host;`, o `$http_host` si `MINER_PUBLIC_URL` indica
-  un puerto no estándar (`$host` quita el puerto, y entonces el encabezado nunca se
-  confía en silencio). nginx también descarta cualquier encabezado cuyo nombre tenga
+  un puerto no estándar (`$host` quita el puerto, y entonces la cabecera nunca se
+  considera de confianza, sin ningún aviso). nginx también descarta cualquier cabecera cuyo nombre tenga
   un guion bajo, salvo que `underscores_in_headers on;` esté activado; por eso
   `MINER_AUTH_HEADER` rechaza uno así.
 - **Caddy**: `forward_auth` con `copy_headers Remote-User` ya sobrescribe por sí solo
-  una copia del cliente, probado, no hace falta nada más. `request_header
-  -Remote-User` justo antes es defensa en profundidad adicional inofensiva, no un
+  la copia del propio cliente (comprobado); no hace falta nada más. `request_header
+  -Remote-User` justo antes es una capa adicional inofensiva de defensa en profundidad, no un
   requisito, a diferencia de Traefik, donde un segundo router que omite
   `forwardAuth` por completo sí necesita el vaciado explícito.
 - **Apache**: `RequestHeader unset Remote-User` incondicionalmente, luego
@@ -595,21 +678,21 @@ documentación y código fuente, no probados de forma independiente aquí.
   y `ProxyPreserveHost On` por el mismo requisito de `Host` de arriba.
 - **HAProxy**: `http-request del-header Remote-User` incondicionalmente, luego
   `http-request set-header Remote-User alice if <acl-de-sesion-valida>`. HAProxy
-  tampoco toca `X-Forwarded-For` por sí solo: añada
+  tampoco toca `X-Forwarded-For` por sí solo: añade
   `http-request set-header X-Forwarded-For %[src]`, o un valor falsificado llega al
-  miner sin cambios.
-- **Cloudflare Tunnel**: deje `httpHostHeader` sin definir (por defecto ya reenvía el
-  `Host` público que pidió el cliente); es un túnel, no un proxy que limpia encabezados,
-  combínelo con uno de los proxies de arriba para `MINER_AUTH_HEADER` en lugar de
+  minero sin cambios.
+- **Cloudflare Tunnel**: deja `httpHostHeader` sin definir (por defecto ya reenvía el
+  `Host` público que pidió el cliente); es un túnel, no un proxy que limpia cabeceras,
+  así que combínalo con uno de los proxies de arriba para `MINER_AUTH_HEADER` en lugar de
   confiar solo en él.
 - **Tailscale Serve**: `Tailscale-User-Login`. `tailscaled` ya elimina cualquier copia
-  enviada por el cliente antes de añadir la suya, nada que eliminar usted mismo; lo que
+  enviada por el cliente antes de añadir la suya, así que no tienes nada que eliminar; lo que
   importa es que solo `tailscale serve`, nunca una conexión directa, pueda llegar al
-  miner: enlácelo a `127.0.0.1` y deje que solo Serve haga de puente.
+  minero: vincúlalo a `127.0.0.1` y deja que solo Serve haga de puente.
 
-Sea cual sea el proxy elegido, pruébelo una vez antes de confiar en él: con el SSO
-desconectado, haga un `curl` directo a la dirección del propio miner (sin pasar por el
-proxy, desde la máquina o el contenedor donde corre) con el encabezado puesto a mano,
+Sea cual sea el proxy que uses, pruébalo una vez antes de confiar en él: con la sesión
+del SSO cerrada, haz un `curl` directo a la dirección del propio Twitch Miner (sin pasar por el
+proxy, desde la máquina o el contenedor donde se ejecuta) con la cabecera puesta a mano,
 como `curl -H "Remote-User: mallory" http://127.0.0.1:8080/api/snapshot`; debe responder
 `401`, nunca el snapshot.
 
@@ -617,24 +700,81 @@ Ejemplos de Compose probados, listos para copiar y pegar, para cinco configuraci
 
 | Proxy | Ejemplo | Qué muestra |
 |---|---|---|
-| Traefik + Authelia | [`docs/reverse-proxy/traefik-authelia/`](docs/reverse-proxy/traefik-authelia/) | Una pila completa de inicio de sesión único: Authelia real, backend de archivos, forward-auth a través de Traefik. |
-| Caddy | [`docs/reverse-proxy/caddy/`](docs/reverse-proxy/caddy/) | `forward_auth` + `copy_headers`, la configuración más corta de las cinco. |
-| nginx | [`docs/reverse-proxy/nginx/`](docs/reverse-proxy/nginx/) | `auth_request`, con la línea de sobrescritura que se omite fácilmente por error — y qué ocurre si lo hace. |
-| Apache httpd | [`docs/reverse-proxy/apache/`](docs/reverse-proxy/apache/) | Sin forward-auth integrado, así que un pequeño proxy consciente de SSO se sitúa entre Apache y el miner. |
-| HAProxy | [`docs/reverse-proxy/haproxy/`](docs/reverse-proxy/haproxy/) | Mismo patrón que Apache, con `http-request del-header` eliminando la propia copia del cliente. |
+| Traefik + Authelia | [`docs/reverse-proxy/traefik-authelia/`](../reverse-proxy/traefik-authelia/) | Una pila completa de inicio de sesión único: Authelia real, backend de archivos, forward-auth a través de Traefik. |
+| Caddy | [`docs/reverse-proxy/caddy/`](../reverse-proxy/caddy/) | `forward_auth` + `copy_headers`, la configuración más corta de las cinco. |
+| nginx | [`docs/reverse-proxy/nginx/`](../reverse-proxy/nginx/) | `auth_request`, con la línea de sobrescritura que es fácil omitir por error, y qué ocurre si la omites. |
+| Apache httpd | [`docs/reverse-proxy/apache/`](../reverse-proxy/apache/) | Sin forward-auth integrado, así que, en su lugar, un pequeño proxy compatible con SSO se sitúa entre Apache y Twitch Miner. |
+| HAProxy | [`docs/reverse-proxy/haproxy/`](../reverse-proxy/haproxy/) | Mismo patrón que Apache, con `http-request del-header` eliminando la propia copia del cliente. |
+### NAS y Home Assistant
+
+En un NAS Synology, QNAP, Unraid, TrueNAS Scale u OpenMediaVault: consulta
+[`docs/nas/`](../nas/) para ver una guía por plataforma. Con Home Assistant: consulta la
+[app de Home Assistant](https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner)
+que se muestra dentro de Home Assistant mediante ingress.
+
+<p align="center">
+  <img src="../media/en/home-assistant.avif" alt="La entrada de la barra lateral en Home Assistant y, a continuación, el panel de Twitch Miner">
+</p>
+
+#### <a name="home-assistant-integration"></a>Integración de Home Assistant
+
+La integración **Twitch Miner**, incluida en este repositorio en cada versión, pone
+cada cuenta en Home Assistant: su estado, el canal y la categoría vistos, los puntos de
+canal, la campaña de Drops actual y la siguiente con su progreso, los Drops reclamados
+hoy y las rachas de visualización, una entidad de actualización para Twitch Miner, eventos
+como un Drop o una insignia reclamados, un cofre de bonificación, un raid, una predicción ganada o
+perdida o una cuenta con la sesión cerrada para tus automatizaciones, y acciones para pausar,
+reanudar, actualizar y reclamar. Lee la [API local](../LOCAL-API.md) de Twitch Miner con un
+token y sigue su flujo de eventos en directo, se ejecute donde se ejecute Twitch Miner (incluida la
+app). Añade `https://github.com/SunkwiBOT/twitch-miner` como repositorio
+personalizado de tipo **Integration** en el Marketplace de Home Assistant (o HACS),
+luego consulta [`docs/HOME-ASSISTANT.md`](../HOME-ASSISTANT.md).
+
+#### <a name="home-assistant-webpage-card"></a>Tarjeta «Webpage» de Home Assistant
+
+La app no necesita nada para esto: su entrada en la barra lateral ya muestra el
+panel mediante ingress. Para un minero que se ejecuta en otro lugar (Docker, un NAS, el
+servidor systemd), una tarjeta «Webpage» en un panel de Home Assistant también puede
+mostrarlo:
+
+- La tarjeta es un iframe dibujado por tu navegador, no por Home Assistant: el propio
+  navegador debe poder llegar a la dirección de Twitch Miner (`http://192.168.1.20:8080`). Un
+  nombre distinto de una dirección IP, `localhost` o un nombre local va en
+  `MINER_ALLOWED_HOSTS`.
+- Define `MINER_FRAME_ANCESTORS` con la dirección de Home Assistant tal como la muestra
+  el navegador, como `http://homeassistant.local:8123` (lista cada dirección en la que
+  abres Home Assistant). Sin esto, el navegador se niega a mostrar el panel dentro de la
+  tarjeta.
+- Un Home Assistant abierto por `https://` no puede mostrar un minero en `http://`: los
+  navegadores bloquean ese contenido mixto. Sirve Twitch Miner también por HTTPS (un proxy
+  inverso con `MINER_PUBLIC_URL`, y luego esa dirección `https://` en la tarjeta), o abre
+  Home Assistant por `http://` en tu red.
+- No a través de Home Assistant Cloud (Nabu Casa): su dirección remota solo reenvía el
+  propio Home Assistant, así que la dirección del minero en la tarjeta no es accesible
+  desde fuera de tu red. En ese caso, usa la app «Twitch Miner Proxy», que muestra un
+  minero de otra máquina mediante ingress.
+- Para iniciar sesión desde la tarjeta, Home Assistant y Twitch Miner tienen que estar en el
+  mismo sitio (mismo nombre de host o IP, mismo esquema): por diseño, un navegador nunca
+  conserva una cookie de sesión que pidió una página de otro sitio dentro de un
+  marco. Con Twitch Miner por HTTPS (ver arriba) y `MINER_FRAME_ANCESTORS` definida, el panel relaja
+  su cookie lo justo para funcionar también entre sitios; por HTTP simple no puede,
+  definas lo que definas, y la tarjeta solo vuelve a mostrar la página de
+  inicio de sesión, sin más explicación que un aviso emergente que añade el panel. Pon Twitch Miner y Home Assistant en el mismo host (o al menos con el
+  mismo esquema y nombre) para iniciar sesión desde la tarjeta, o usa en su lugar el
+  panel de ingress de la app «Twitch Miner Proxy», que nunca sale del propio sitio de Home Assistant.
 
 ### <a name="systemd"></a>Sin Docker (systemd)
 
 En un servidor Linux sin Docker, la versión también incluye el servidor como un único
-archivo, con el panel dentro: `twitch-miner-server_<versión>_linux_x64` o
-`twitch-miner-server_<versión>_linux_arm64`. Es el mismo programa que ejecuta la imagen
+archivo, con el panel dentro: `twitch-miner-server_linux_x64` o
+`twitch-miner-server_linux_arm64`. Es el mismo programa que ejecuta la imagen
 de Docker, enlazado estáticamente: no hay nada más que instalar, salvo los certificados
 CA del sistema que lee para HTTPS (la imagen de Docker los copia por el mismo motivo).
 Toma las mismas variables.
 
 ```bash
-# ARM64: twitch-miner-server_<versión>_linux_arm64
-sudo install -m 755 twitch-miner-server_<versión>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo install -m 600 /dev/null /etc/twitch-miner.env
 ```
 
@@ -688,30 +828,54 @@ sudo systemctl restart twitch-miner
 ## <a name="how-it-works"></a>Cómo funciona
 
 Cada 20 segundos, cada cuenta elige sus dos canales: el mejor canal en directo para la
-primera campaña de su cola y, después, los streamers de su lista de puntos. Una campaña
-sin canal en directo se omite en favor de la siguiente que tenga uno («Ningún canal en
-directo» en su cola); los canales en directo se vuelven a comprobar cada 90 segundos, y la
-cuenta vuelve a ella en cuanto uno de sus streamers se pone en directo.
+primera campaña de su cola y, después, los canales de su lista de puntos de canal, en su orden
+de visualización. Una campaña sin canal en directo se omite en favor de la siguiente que tenga
+uno («Ningún canal en directo» en su cola); los canales en directo se vuelven a comprobar cada
+90 segundos, y la cuenta vuelve a ella en cuanto uno de sus canales se pone en directo.
 
-Twitch acredita **una campaña de Drops** y **dos canales para puntos** a la vez por
-cuenta. Desde octubre de 2026, un drop solo se puede reclamar si la cuenta del editor está
-vinculada. Las campañas sin vincular siguen avanzando, y el panel muestra el enlace para
-vincularla.
+Twitch acredita **una campaña de Drops** y **dos canales para puntos de canal** a la vez por
+cuenta. Desde octubre de 2026, un Drop solo se puede reclamar si la cuenta del editor está vinculada. Por defecto, Twitch Miner no farmea una campaña sin vincular; el panel
+muestra el enlace para activarla en cuanto vincules la cuenta.
 
-Twitch también mantiene una sola sesión de Drops por cuenta, y se la queda el directo cuyo vídeo se leyó el último. Por eso solo el canal de los Drops lee vídeo; un canal de puntos solo recibe la señal de «minuto visto» de Twitch. Mientras se mina una campaña, un canal de puntos que emite la categoría de otra campaña o misión que la cuenta aún puede ganar (incluso una dejada de lado o excluida) también se salta por el siguiente streamer de la lista, y aparece en pausa en la página Puntos. Si no hay otro streamer en directo, la cuenta no ve ningún canal para puntos antes que perder sus minutos de Drops. El ajuste **Saltar directos con otros Drops** está activado por defecto; si lo desactivas, esos canales se ven para puntos igualmente.
+Los puntos de canal vienen de la baliza de minutos vistos, dos canales a la vez; los minutos
+de un Drop también vienen solo del vídeo, y Twitch mueve la única sesión de Drops de la cuenta
+a cualquier directo visto que cargue vídeo para una campaña propia (el Recap de todo el sitio
+en Just Chatting, por ejemplo). Así que mientras se farmea un Drop, solo el canal del Drop
+carga vídeo: los canales de puntos de canal reciben solo la baliza, sean cuales sean los
+ajustes. Con **1 campaña + 2 canales de puntos** (la opción por defecto, en la sección
+**Canales vistos a la vez** de los ajustes de la cuenta), un Drop farmeado en
+un canal que no está entre tus 2 mejores canales recibe solo el vídeo, sin baliza, y esos 2
+canales la baliza: 3 directos, ambos canales a su ritmo completo y el Drop al suyo. Cuando el
+canal del Drop es uno de tus 2 mejores canales, conserva ambos y la cuenta ve un canal más
+para los puntos de canal, como con **1 campaña + 1 canal de puntos**; una misión de Twitch también conserva ambos en
+su canal. Twitch nunca dice cuándo deja de acreditar un directo, así que Twitch Miner vigila
+lo que acredita: un canal sin puntos de canal durante 15 minutos, o un Drop que gana menos de
+70 minutos por cada 100 vistos, devuelve la cuenta a 2 directos hasta que uno de sus directos
+vistos termine o empiece una nueva emisión. El Diario y la página de la cuenta indican el
+motivo. La página de inicio y la página de la cuenta muestran el papel de cada directo: puntos
+de canal o «Solo vídeo, para el Drop».
 
-Si Twitch no hace avanzar la campaña principal tras 30 minutos de visionado real, no la está
-acreditando: la cuenta la deja de lado, la siguiente campaña de la cola ocupa su lugar, y se
-reintenta automáticamente 6 horas después (1 hora si la campaña termina dentro de las próximas 24 horas, y nunca después de su final) — antes si la progresión reaparece primero, aunque
-la campaña reintentada puede seguir esperando detrás de la que se está minando. Cualquier
+Twitch también acredita los minutos de una campaña a cualquier directo visto que cargue su
+vídeo, así que un canal que emite una campaña que la cuenta ignora o excluye se salta, incluso
+cuando no se farmea ninguna campaña: verlo farmearía la campaña excluida. Una
+exclusión con su lado **Puntos de canal** activado también salta un canal que emite su
+categoría, o cuyo título en directo contiene su palabra como palabra completa; el canal
+conserva su lugar y vuelve en cuanto cambia su directo. Esto vale para todos los canales: los
+de la lista, los canales seguidos y DropsAlerts por igual.
+
+Si el progreso que indica Twitch en la primera campaña no avanza tras 30 minutos de visualización real, no la está
+acreditando: la cuenta la aplaza, la siguiente campaña de la cola ocupa su lugar, y se
+reintenta automáticamente 6 horas después (1 hora si la campaña termina dentro de las próximas 24 horas, y nunca después de su final), o antes si la progresión reaparece primero, aunque
+la campaña reintentada puede seguir esperando detrás de la que se está farmeando. Cualquier
 progreso reinicia la espera, y esto se aplica a todo tipo de campaña (Drops, insignias,
 misiones). Si Twitch acredita otra campaña de la misma categoría en su lugar y esa
 campaña termina o se reclama, el aplazamiento se levanta de inmediato en vez de esperar
-el plazo completo. Reiniciar la aplicación o el servidor olvida todas las campañas dejadas de lado:
-una campaña bloqueada simplemente empieza de nuevo con 30 minutos.
+el plazo completo. Al reiniciar la app o el servidor se olvidan todos los aplazamientos:
+una campaña atascada simplemente vuelve a tener 30 minutos.
 
-La lista de campañas viene del proyecto [Drops Alerts](https://dropsalerts.com)
-(se actualiza cada 5 minutos), porque Twitch la oculta al cliente de TV.
+La lista de campañas viene del proyecto [Twitch Alerts](https://twitch-alerts.com)
+(se actualiza cada 2 minutos con sesión iniciada y, si no, al ritmo anónimo de la API
+pública), porque Twitch la oculta al cliente de TV.
 
 ## <a name="faq"></a>Preguntas frecuentes
 
@@ -719,52 +883,57 @@ La lista de campañas viene del proyecto [Drops Alerts](https://dropsalerts.com)
 
 **¿Me pueden banear la cuenta?**\
 Nadie puede garantizar que no. Este proyecto no está afiliado a Twitch, y automatizar una
-cuenta puede incumplir sus condiciones o las reglas de una campaña. El minero ve como
+cuenta puede incumplir sus condiciones o las reglas de una campaña. Twitch Miner ve como
 mucho dos canales por cuenta, el límite de Twitch, sin descargar ningún vídeo. Tú decides.
 
 **¿De verdad se ve el vídeo?**\
-No, no se descarga ningún vídeo. Para los Drops, el minero lee cada 15 segundos la lista de
+No, no se descarga ningún vídeo. Para los Drops, Twitch Miner lee cada 15 segundos la lista de
 reproducción del directo en la calidad más baja y solo pide la cabecera de cada segmento
-nuevo. Para los puntos, envía cada minuto la señal de «minuto visto» de Twitch. Solo el canal
-de los Drops lee la lista de reproducción, y muestra cuántos segmentos se han pedido.
+nuevo. Para los puntos de canal, envía cada minuto la baliza de minutos vistos de Twitch. Cada canal
+visto muestra cuántos segmentos se han pedido.
 
 **¿Por qué dos canales como máximo?**\
 Es el límite de Twitch: solo acredita dos canales vistos a la vez por cuenta, y una sola
-campaña de Drops a la vez. En el modo **Drops y puntos**, un canal sirve a la campaña y el
-otro a tus streamers. El ajuste «Un canal», en **Ajustes de la cuenta**, es más discreto.
+campaña de Drops a la vez. Durante una campaña, un canal la sirve y el otro a tus canales,
+o 2 de ellos junto a su vídeo con «1 campaña + 2 canales de puntos». «Un único canal», en
+«Canales vistos a la vez» de los ajustes de la cuenta, es más discreto.
 
 ### Drops
 
-**Una campaña no se mina, o un drop no avanza.**\
-Abre la página **Drops** de la cuenta. En «Orden de minado», cada campaña en espera indica
-por qué: «Ningún canal en directo» o «En espera (una campaña a la vez)». «Twitch no lo
-cuenta — próximo intento …» significa que 30 minutos de visionado real no han traído
-progreso por parte de Twitch: la campaña se deja de lado y se reintenta automáticamente en
-el tiempo indicado, o antes si la progresión reaparece primero. Una campaña que no aparece
-en esa lista se ha descartado: por «Qué minar, en orden», por el ajuste «Qué campañas»,
-por una regla de la pestaña **Exclusiones**, porque no puede terminar a tiempo o porque
+**Una campaña no se farmea, o un Drop no avanza.**\
+Abre la página **Drops & insignias** de la cuenta. En la cola, cada campaña en espera indica
+por qué: «Ningún canal en directo» o «En espera (una campaña a la vez)». «Twitch no lo cuenta: próximo intento …» significa que 30 minutos de visualización real no han traído
+progreso por parte de Twitch: la campaña se aplaza y se reintenta automáticamente en
+el tiempo indicado, o antes si el progreso reaparece primero. Una campaña que no aparece
+en la cola se ha descartado (abre el grupo **Bloqueadas** de la pestaña **Campañas**, donde «¿Por qué?» indica qué ajuste la frena): una fila de
+«Qué farmear, en orden» desactivada o que solo conserva las campañas fijadas, «Farmear Drops» o «Farmear
+insignias» desactivado, una exclusión (y en qué lado), porque no puede terminar a tiempo o porque
 todas las recompensas que le quedan requieren una suscripción. Una recompensa que requiere
 una suscripción espera a que te suscribas o regales una suscripción durante la campaña, en
 un canal de la categoría (una suscripción ya en curso, una suscripción con Prime o una
 renovación no cuentan), una insignia que hay que ver cada día espera al día siguiente, no
-se mina nada antes de que empiece su campaña, y un drop que va después de otro espera a
-que el primero termine. En el modo **Solo puntos**, el minero no elige ninguna campaña.
-«Minar primero», en la ficha de una campaña, la pone en cabeza; una campaña ignorada puede
-volver con «Volver a minar», en la pestaña **Exclusiones**. La pestaña **Campañas**
-muestra los mismos motivos en el grupo **Bloqueadas**.
+se farmea nada antes de que empiece su campaña, y un Drop que va después de otro espera a
+que el primero termine. Con «Farmear Drops» y «Farmear insignias» desactivados, Twitch Miner no elige ninguna campaña.
+Colocar una campaña a mano, desde su ficha o desde la cola, la pone por encima de todas las filas;
+una campaña ignorada vuelve desde la pestaña **Exclusiones**.
+En la ficha de una campaña o en la cola, «Ignorar» ofrece dos opciones: «Ignorar esta campaña» omite
+solo esa campaña, así que la siguiente campaña de la categoría se sigue farmeando, mientras que
+«Excluir la categoría» omite todas sus campañas, incluidas las futuras. Cada exclusión tiene sus
+lados: Drops, insignias, puntos de canal; al desactivar el último, se elimina.
 
 **¿Tengo que vincular la cuenta del editor?**\
-Para reclamar, sí: desde octubre de 2026, Twitch solo deja reclamar un drop si la cuenta
-del editor está vinculada. Por defecto, una campaña sin vincular sigue avanzando y la
-reclamación espera a la vinculación. La insignia «No vinculada» lo indica, y «Vincular la
-cuenta del editor», en la ficha de la campaña, abre la página de vinculación. Para minar
-solo las categorías vinculadas, elige «Solo categorías con la cuenta del editor vinculada».
-
+Para reclamar, sí: desde octubre de 2026, Twitch solo deja reclamar un Drop si la cuenta
+del editor está vinculada. Por defecto, Twitch Miner no farmea una campaña sin vincular;
+en cuanto vincules la cuenta, activa su fila en «Qué farmear, en orden». Si un Drop
+igualmente llega a la insignia «No vinculada», la reclamación espera a la vinculación, y
+«Vincular la cuenta del editor», en la ficha de la campaña, abre la página de vinculación.
+Para farmear
+solo las categorías vinculadas, desactiva la fila «Categorías no vinculadas» de «Qué farmear, en orden».
 ### Instalación y datos
 
 **¿App de escritorio o Docker?**\
-La app de escritorio mina mientras tu PC está encendido, con su icono en la bandeja, una
-contraseña opcional y actualizaciones con un clic. Docker mina día y noche en una máquina
+La app de escritorio farmea mientras tu PC está encendido, con su icono en la bandeja, una
+contraseña opcional y actualizaciones con un clic. Docker farmea día y noche en una máquina
 siempre encendida (VPS, NAS, Raspberry Pi); lo abres en un navegador, protegido por
 `MINER_PASSWORD`. La interfaz es la misma.
 
@@ -772,18 +941,42 @@ siempre encendida (VPS, NAS, Raspberry Pi); lo abres en un navegador, protegido 
 En la carpeta de datos: `~/.local/share/twitch-miner` en Linux,
 `%APPDATA%\twitch-miner` en Windows,
 `~/Library/Application Support/twitch-miner` en macOS, y el volumen `/data`
-con Docker. En el escritorio, **Ajustes › Escritorio** la abre con un clic. Contiene
+con Docker. En el escritorio, **Ajustes de la app › General** la abre con un clic. Contiene
 `miner.db` (cuentas, ajustes, diario), `master.key` (la clave de las sesiones, cuando no
-hay contraseña de la app) y los registros.
+hay contraseña de la app), `settings.key` (sella los proxies y las credenciales de las
+notificaciones), `local-api.key` (genera el hash de los tokens de la API local: sin él,
+todos los tokens dejan de ser válidos), los registros y `backups/`, las copias guardadas
+antes de una actualización importante. Haz una copia de seguridad de toda la carpeta, no
+solo de `miner.db`: sin sus archivos de clave, los valores sellados que contiene no se
+pueden volver a leer nunca, ni con esta app ni con ninguna otra copia de ella.
+En Windows, al desinstalar la app se conserva esta carpeta: marca **Eliminar los datos de
+aplicación** en el desinstalador para borrarla también, `backups/` incluido.
 
 **¿Cómo actualizo?**\
 La app de escritorio busca una versión nueva al arrancar y luego cada hora (puedes
-cambiarlo en **Ajustes › Acerca de**), y puede avisarte cuando encuentre una. Haz clic en
+cambiarlo en **Ajustes de la app › Actualización**), y puede avisarte cuando encuentre una. Haz clic en
 la insignia «Actualización» y después en «Instalar y reiniciar». Con Docker, el panel te
 avisa: ejecuta `docker compose pull` y luego `docker compose up -d`. Sin Docker, el panel
 te avisa igual: consulta [Sin Docker](#systemd) para reemplazar el archivo y reiniciar el
 servicio. La app muestra los cambios de cada versión desde la tuya, de la más reciente a
 la más antigua; las notas de cada versión también están en su publicación de GitHub.
+
+**¿Qué cambia para un servidor actualizado de 1.x a 2.0?**\
+Dos ajustes del servidor son más estrictos. Una `MINER_PASSWORD` que empieza por `change-me`, como todos los valores de ejemplo de la documentación (`change-me-12-characters-minimum` incluido), ahora detiene el arranque: pon la tuya, de 12 caracteres o más, antes de actualizar. Sin `MINER_PUBLIC_URL`, el panel responde en una dirección IP, `localhost`, un nombre sin punto o un nombre que termina en `.local`, `.home.arpa`, `.internal`: cualquier otro nombre con el que lo abras (`nas.lan`, `*.ts.net`, un nombre de DNS dinámico) va en `MINER_ALLOWED_HOSTS`; si no, el panel responde con una página que lo indica.
+
+**He vuelto a una versión anterior y rechaza la carpeta de datos.**\
+La primera vez que una versión con un nuevo número principal (2.0 tras 1.x) abre la carpeta
+de datos, primero guarda una copia de ella, la base de datos y los archivos de clave, en
+`backups/<versión anterior>-<fecha>` dentro de ella, y su registro indica dónde. Para volver
+atrás: cierra la app, borra `miner.db-wal` y `miner.db-shm` de la carpeta de datos si están
+ahí, copia los archivos de `backups/<versión anterior>-<fecha>` sobre los de la carpeta de
+datos y vuelve a iniciar la versión anterior. Con Docker: `docker compose down`, luego
+`docker run --rm -v <volumen>:/data busybox sh -c 'rm -f /data/miner.db-wal /data/miner.db-shm && cp /data/backups/1.18.2-*/* /data/'`,
+luego pon `image: ghcr.io/sunkwibot/twitch-miner:1.18.2` y `docker compose up -d`. La copia
+contiene la carpeta tal como la dejó la versión anterior: lo que hayas hecho con la versión
+nueva (cuentas añadidas, ajustes cambiados, diario) no está en ella.
+La copia guarda los datos de esa versión sin cifrar, por eso se elimina sola pasados 30
+días.
 
 **He olvidado la contraseña de la app.**\
 No se puede recuperar: es lo que cifra tus sesiones de Twitch. Cierra la app, borra la
@@ -791,41 +984,39 @@ carpeta de datos y vuelve a añadir tus cuentas; tendrás que configurar de nuev
 ajustes. Con Docker, la contraseña del panel se cambia en `MINER_PASSWORD` y luego
 `docker compose up -d`.
 
-### Puntos y predicciones
+### Puntos de canal y predicciones
 
-**¿Cuántos puntos por hora?**\
-Depende de Twitch y de cada canal. El minero gana lo que Twitch da a un espectador: los
-puntos por tiempo de visualización, los cofres de bonificación (más o menos uno cada 15
-minutos) y el bono de racha de visualización. Una suscripción multiplica los puntos, de
-×1,2 a ×2 según el nivel, y con «Canales suscritos primero», activado por defecto, esos
-canales van antes que el resto de tu lista. La página Inicio muestra los puntos ganados, y
-el Diario, cada ganancia.
+**¿Cuántos puntos de canal por hora?**\
+Depende de Twitch y de cada canal. Twitch Miner gana lo que Twitch da a un espectador: los
+puntos de canal por tiempo de visualización, los cofres de bonificación (más o menos uno cada 15
+minutos) y la bonificación de racha de visualización. Una suscripción los multiplica, de
+×1,2 a ×2 según el nivel, y la regla «Canales suscritos primero» del orden de visualización,
+activada por defecto, pone esos canales antes que el resto de tu lista. La página Inicio muestra
+los puntos de canal ganados, y el Diario, cada ganancia.
 
 **¿Son arriesgadas las apuestas?**\
-Sí, se pueden perder puntos. Las predicciones están desactivadas por defecto, streamer por
-streamer. Tú eliges la estrategia, cuándo apostar, la apuesta (5 % del saldo por defecto,
-50 000 puntos como máximo), un saldo mínimo y, si quieres, una condición, como una cuota
+Sí, se pueden perder puntos de canal. Las predicciones están desactivadas por defecto, canal por
+canal. Tú eliges la estrategia, cuándo apostar, la apuesta (5 % del saldo por defecto,
+50.000 puntos como máximo), un saldo mínimo y, si quieres, una condición, como una cuota
 de al menos 1,5. Mantén una apuesta pequeña.
 Una apuesta de menos de 10 puntos nunca se hace.
 
-**No se está viendo un streamer.**\
-Solo se ven los streamers activados y en directo, y solo en un canal libre: en el modo
-**Drops y puntos**, uno de los dos sirve a la campaña actual; en el modo **Solo Drops**, no
-se ve ningún streamer; una cuenta en pausa no ve nada. Los huecos se asignan en este
-orden, que aparece como insignia en cada canal visto: «Racha en riesgo», «Bono de racha»,
-«Suscrito» y, por último, «Orden de la lista». Sube el streamer en la lista, o desactiva
-«Rachas de visualización primero» y «Canales suscritos primero».
-
+**No se está viendo un canal.**\
+Solo se ven los canales activados y en directo, y solo en una plaza libre: durante una campaña, uno de los dos la sirve, salvo que
+«1 campaña + 2 canales de puntos» dé al Drop un tercer directo propio, y «Un único canal» ve un
+solo canal a la vez; con «Farmear puntos de canal» desactivado, no se ve ningún canal por sus puntos de canal; una cuenta en pausa
+no ve nada. Las plazas siguen el **Orden de visualización**, que aparece como insignia en cada
+canal visto: una racha de visualización en riesgo o su bonificación, «Suscrito», «Orden de la
+lista», un canal cuyo objetivo se ha alcanzado cuando su objetivo así lo indica, «Canal seguido»
+cuando esa opción está activada y, por último, la insignia «Apoyo» de DropsAlerts. Sube el canal en la
+lista, o arrastra o desactiva una regla del orden de visualización.
 ## <a name="related-projects"></a>Proyectos relacionados
 
 Otros proyectos del mismo autor:
 
-- [**Drops Alerts**](https://dropsalerts.com): una API pública y gratuita con todas
-  las campañas de Drops y de recompensas de Twitch en curso, actualizada cada minuto. Esta
-  app saca de ella su catálogo de campañas.
-- [**Twitch Alerts 🔔**](https://twitch.sunkwi.com): un bot de Discord que anuncia en tu
+- [**Twitch Alerts 🔔**](https://twitch-alerts.com): un bot de Discord que anuncia en tu
   servidor los directos de Twitch y las campañas de Drops.
-- [**Kick Alerts 🔔**](https://kick.sunkwi.com): un bot de Discord que anuncia en tu
+- [**Kick Alerts 🔔**](https://kick-alerts.com): un bot de Discord que anuncia en tu
   servidor los directos de Kick y las campañas de Drops.
 
 ## <a name="security"></a>Seguridad
@@ -833,6 +1024,11 @@ Otros proyectos del mismo autor:
 - Los tokens se sellan con AES-256-GCM. La clave es o bien un archivo `master.key`
   aleatorio junto a la base de datos (por defecto, sin hacer nada), o bien una clave
   derivada de la contraseña de la app con Argon2id.
+- Los proxies y las credenciales de las notificaciones (webhook de Discord, bot de
+  Telegram, dirección y `Authorization` del webhook) también se sellan, con un archivo
+  `settings.key` aleatorio junto a la base de datos, nunca con la contraseña de la app,
+  por lo que siguen disponibles con la app bloqueada. Una copia de `miner.db` no los
+  revela; una copia de toda la carpeta, sí.
 - La carpeta de datos y la de registros son privadas (`0700`): solo el usuario que ejecuta
   el minero puede abrirlas.
 - El panel HTTP comprueba la contraseña en tiempo constante y usa cookies HttpOnly y
@@ -849,12 +1045,23 @@ Otros proyectos del mismo autor:
   adivinar se vuelve lento y nadie se queda bloqueado.
 - Fuera de tu red, pon el panel detrás de un proxy inverso HTTPS con
   `MINER_PUBLIC_URL` (consulta [Docker](#docker)).
-- El minero solo se comunica con `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
-  `dropsalerts.com` y los destinos de notificación que configures. La app
-  (escritorio y Docker) busca versiones nuevas y sus notas en `github.com` y
-  `api.github.com`, y la app de escritorio las
-  descarga de las releases de GitHub del proyecto. Están firmadas: solo se instala la
-  versión que se muestra.
+- Twitch Miner solo se comunica con `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
+  `twitch-alerts.com`, los destinos de notificación que configures y Steam: `api.steampowered.com`
+  con tu propia clave de Steam Web API, y las imágenes de tus juegos y cuentas de Steam desde
+  `media.steampowered.com` y `steamstatic.com`. Con la sesión iniciada
+  en twitch-alerts.com, envía cada 15 minutos la versión, el sistema y el tiempo activo de la
+  app, y el nombre y el id de Twitch de cada cuenta con su estado de sincronización; de
+  una cuenta con **Enviar las estadísticas a Twitch Alerts** activado, también sus
+  minutos vistos, Drops reclamados y puntos de canal ganados por hora, y el canal y
+  la campaña que farmea para Drops, el progreso del Drop y el canal que ve para los puntos
+  de canal. La respuesta de twitch-alerts.com puede indicar a la
+  app que una de tus cuentas también la está notificando ahora mismo otra instalación conectada
+  a la misma cuenta de twitch-alerts.com (nunca cuál, solo cuándo se vio por última vez): se
+  muestra como aviso en la página de esa cuenta, para que sepas que debes detener una de las
+  dos. La app (escritorio y Docker) busca versiones nuevas y sus notas en
+  `github.com` y `api.github.com`, y la app de escritorio las descarga de las releases de
+  GitHub del proyecto. Están firmadas: solo se instala la versión que se muestra. Lo que
+  twitch-alerts.com hace con estos datos: [su política de privacidad](https://twitch-alerts.com/privacy#miner).
 
 ## <a name="build"></a>Compilar desde el código fuente
 
@@ -873,7 +1080,6 @@ Comprobaciones del código:
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
-npm run verify         # prettier, oxlint (con tipos), svelte-check y la comprobación de i18n de inlang
 ```
 
 Los tipos TypeScript de la interfaz se generan a partir de los tipos de Rust con

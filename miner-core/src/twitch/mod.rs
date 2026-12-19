@@ -16,10 +16,11 @@ mod socket;
 pub mod spade;
 mod transport;
 
+use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 
 use reqwest::header::{
     HeaderMap, HeaderValue, ACCEPT, ACCEPT_LANGUAGE, AUTHORIZATION, ORIGIN, REFERER,
@@ -30,9 +31,10 @@ use tokio::sync::{RwLock, Semaphore};
 use zeroize::Zeroizing;
 
 use crate::config::ProxyScheme;
-use crate::error::{Error, NetworkErrorKind, Result};
+use crate::error::{Error, NetworkErrorKind, Result, INTEGRITY_CHECK_FAILED};
 use crate::requests::{address_target, RequestKind, RequestLog};
 use identity::AccountIdentity;
+use miner_kit::pace::spread_retry;
 use operations::Operation;
 
 pub const GQL_URL: &str = "https://gql.twitch.tv/gql";
@@ -60,12 +62,15 @@ pub struct TwitchHttp {
     pub proxied: bool,
     pub requests: RequestLog,
     concurrent: Semaphore,
+    // ! Shared with every other account sending through this same egress
+    // (direct, or this same proxy): a 429 on any of them pauses them all.
+    limiter: Arc<miner_kit::http::EgressLimiter>,
 }
 
 impl TwitchHttp {
     pub fn new(device_id: String, proxy: Option<&str>, requests: RequestLog) -> Result<Self> {
-        let proxy = proxy.map(str::trim).filter(|p| !p.is_empty());
-        let proxy = proxy.map(parse_proxy).transpose()?;
+        let proxy_address = proxy.map(str::trim).filter(|p| !p.is_empty());
+        let proxy = proxy_address.map(parse_proxy).transpose()?;
         let build = |http1_only: bool| {
             let mut headers = HeaderMap::new();
 
@@ -101,6 +106,7 @@ impl TwitchHttp {
             proxied: proxy.is_some(),
             requests,
             concurrent: Semaphore::new(MAX_CONCURRENT),
+            limiter: miner_kit::http::limiter_for(proxy_address),
         })
     }
 
@@ -145,8 +151,9 @@ impl TwitchHttp {
             .await
     }
 
-    // ! `leaving` runs once the request has its slot: from there it may reach
-    // Twitch, before that it never left. `false` keeps it from leaving at all.
+    // ! `leaving` runs once the request has its slot and the egress is clear:
+    // from there it may reach Twitch, before that it never left. `false`
+    // keeps it from leaving at all.
     pub async fn post_gql_leaving(
         &self,
         account_id: Option<&str>,
@@ -158,6 +165,15 @@ impl TwitchHttp {
     ) -> Result<GqlAnswer> {
         let _permit = self.permit().await;
 
+        // ! Every account on this egress shares one pause: one of them
+        // already hitting a 429 holds this request back too, instead of it
+        // going out blind into the same limit. A long pause answers like a
+        // 429 at once, so the account's loop keeps its beacons and video
+        // going (they do not go through GQL) and asks again next pass.
+        let Ok(admitted) = self.limiter.admit().await else {
+            return Err(Error::Status(StatusCode::TOO_MANY_REQUESTS));
+        };
+
         if !leaving() {
             return Err(Error::InvalidRequest("held back before it left".to_owned()));
         }
@@ -165,6 +181,7 @@ impl TwitchHttp {
         let pending = self
             .requests
             .start(RequestKind::Gql, operation)
+            .method(&Method::POST)
             .account(account_id);
         let mut request = self.request(Method::POST, GQL_URL, identity).json(body);
 
@@ -184,11 +201,35 @@ impl TwitchHttp {
         };
         let status = response.status();
 
+        // ! Twitch's own clock, measured on every answer whatever its status:
+        // comparisons against a time Twitch itself stamped use this, not a
+        // silently drifting local one.
+        if let Some(date) = response
+            .headers()
+            .get(reqwest::header::DATE)
+            .and_then(|value| value.to_str().ok())
+        {
+            miner_kit::clock::shared().observe_date_header(date);
+        }
+
+        if status == StatusCode::TOO_MANY_REQUESTS {
+            let retry_after = response
+                .headers()
+                .get(reqwest::header::RETRY_AFTER)
+                .and_then(|value| value.to_str().ok())
+                .and_then(|value| value.trim().parse().ok())
+                .map(Duration::from_secs);
+
+            self.limiter.pause(retry_after);
+        }
+
         if !status.is_success() {
             pending.answered(status);
 
             return Err(Error::Status(status));
         }
+
+        self.limiter.on_success(admitted);
 
         match response.json::<Value>().await {
             Ok(answer) => {
@@ -311,40 +352,60 @@ impl TwitchClient {
 
     async fn send_gql(&self, operation: Operation, body: &Value) -> Result<(Value, bool)> {
         let token = self.token.read().await.clone();
-        let mut attempt = 1;
 
-        loop {
-            // ! One permit per attempt, given back before the pause: an account
-            // backing off must not sit on the slots the others share.
-            let sent = self
-                .http
-                .post_gql(
-                    Some(&self.user_id),
-                    &self.identity,
-                    operation.name(),
-                    Some(&token),
-                    body,
-                )
-                .await;
-            let retried = match sent {
-                Ok(answer) => match answer.checked(operation) {
-                    Err(error) if busy(&error) => error,
-                    answer => return answer.map(|answer| (answer, attempt > 1)),
-                },
-                Err(Error::Status(status)) => match status_outcome(status) {
-                    StatusOutcome::Retry(error) => error,
-                    StatusOutcome::Fail(error) => return Err(error),
-                },
-                Err(error) => error,
-            };
+        // ! One permit per attempt, given back before the pause: an account
+        // backing off must not sit on the slots the others share.
+        gql_retried(operation, &self.http.limiter, || {
+            self.http.post_gql(
+                Some(&self.user_id),
+                &self.identity,
+                operation.name(),
+                Some(&token),
+                body,
+            )
+        })
+        .await
+    }
+}
 
-            if attempt == GQL_ATTEMPTS {
-                return Err(retried);
+async fn gql_retried<F: Future<Output = Result<GqlAnswer>>>(
+    operation: Operation,
+    limiter: &miner_kit::http::EgressLimiter,
+    mut send: impl FnMut() -> F,
+) -> Result<(Value, bool)> {
+    let mut attempt = 1;
+    let mut forbidden = false;
+
+    loop {
+        let retried = match send().await {
+            Ok(answer) => match answer.checked(operation) {
+                Err(error) if busy(&error) => error,
+                answer => return answer.map(|answer| (answer, attempt > 1)),
+            },
+            // ! A 403 twice in a row is no passing hiccup: likely a rate limit in disguise,
+            // so every account on this egress waits with this one.
+            Err(Error::Status(StatusCode::FORBIDDEN)) if forbidden => {
+                limiter.pause(None);
+
+                return Err(Error::Status(StatusCode::FORBIDDEN));
             }
+            Err(Error::Status(status)) => match status_outcome(status) {
+                StatusOutcome::Retry(error) => {
+                    forbidden = status == StatusCode::FORBIDDEN;
 
-            tokio::time::sleep(GQL_BACKOFF * attempt).await;
-            attempt += 1;
+                    error
+                }
+                StatusOutcome::Fail(error) => return Err(error),
+            },
+            Err(error) => error,
+        };
+
+        if attempt == GQL_ATTEMPTS {
+            return Err(retried);
         }
+
+        tokio::time::sleep(spread_retry(GQL_BACKOFF * attempt)).await;
+        attempt += 1;
     }
 }
 
@@ -396,7 +457,7 @@ fn item_refusal(item: &Value) -> Option<&'static str> {
         }
 
         if message.contains("integrity") {
-            return Some("integrity check failed");
+            return Some(INTEGRITY_CHECK_FAILED);
         }
 
         SERVICE_ERRORS
@@ -490,7 +551,7 @@ pub fn trim_and_validate_proxy(proxy: &str) -> Result<String> {
 }
 
 pub async fn test_proxy(proxy: &str, requests: RequestLog) -> Result<Duration> {
-    let http = TwitchHttp::new(crate::util::random_device_id(), Some(proxy), requests)?;
+    let http = TwitchHttp::new(miner_kit::ids::random_device_id(), Some(proxy), requests)?;
     let address = format!("{OAUTH_URL}/validate");
     let started = std::time::Instant::now();
     let response = http
@@ -523,7 +584,7 @@ pub fn text(value: &Value) -> Option<String> {
     value.as_str().filter(|v| !v.is_empty()).map(str::to_owned)
 }
 
-pub fn parse_time(value: &Value) -> Option<DateTime<Utc>> {
+pub fn parse_time(value: &Value) -> Option<Timestamp> {
     text(value)?.parse().ok()
 }
 

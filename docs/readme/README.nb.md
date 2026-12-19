@@ -4,14 +4,14 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Prøv demoen</a></h3>
+<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Prøv demoen</a></h3>
 
 <p align="center">
-  <strong>Miner Twitch Drops, merker og kanalpoeng på så mange kontoer du vil, uten nettleser og uten noen åpen Twitch-fane.</strong>
+  <strong>Samle Twitch Drops, merker og kanalpoeng på så mange kontoer du vil, uten nettleser og uten noen Twitch-fane åpen.</strong>
 </p>
 
 <p align="center">
-  En skrivebordsapp for Linux, Windows og macOS, eller et Docker-image med den samme weboversikten, til å kjøre på en hjemmeserver eller på en Raspberry Pi. Hver konto bruker rundt 3 MB minne og nesten ingen CPU.
+  En skrivebordsapp for Linux, Windows og macOS, eller et Docker-image med det samme webdashbordet, til å kjøre på en hjemmeserver eller på en Raspberry Pi. Hver konto bruker rundt 3 MB minne og nesten ingen CPU.
 </p>
 
 <p align="center">
@@ -25,11 +25,10 @@
 
 <p align="center">
   <a href="#download"><strong>Last ned</strong></a> •
-  <a href="https://dropsalerts.com/twitch-miner/demo">Prøv demoen</a> •
+  <a href="https://twitch-alerts.com/twitch-miner/demo">Prøv demoen</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://dropsalerts.com">Drops Alerts</a> •
-  <a href="https://twitch.sunkwi.com">Twitch Alerts 🔔</a> •
-  <a href="https://kick.sunkwi.com">Kick Alerts 🔔</a> •
+  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Rapporter en feil</a>
 </p>
 
@@ -76,8 +75,8 @@ Last ned filen for systemet ditt fra den
 
 | System | Pakke |
 |---|---|
-| **Windows** · x64 | [Installasjonsprogram](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_windows_x64-setup.exe) eller [bærbar kjørbar fil](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_windows_x64_portable.exe) |
-| **Windows** · ARM64 | [Installasjonsprogram](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_windows_arm64-setup.exe) eller [bærbar kjørbar fil](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_windows_arm64_portable.exe) |
+| **Windows** · x64 | [Installasjonsprogram](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_windows_x64-setup.exe) eller [portabel kjørbar fil](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_windows_x64_portable.exe) |
+| **Windows** · ARM64 | [Installasjonsprogram](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_windows_arm64-setup.exe) eller [portabel kjørbar fil](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_windows_arm64_portable.exe) |
 | **macOS** 13 eller nyere · universal: Intel og Apple Silicon | [Diskbilde](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_macos_universal.dmg) (`.dmg`) |
 | **Linux** · x86-64 | [`.AppImage`](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_linux_x64.AppImage), [`.deb`](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_linux_x64.deb) (Debian, Ubuntu) eller [`.rpm`](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_linux_x64.rpm) (Fedora, openSUSE) |
 | **Linux** · ARM64 | [`.AppImage`](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_linux_arm64.AppImage), [`.deb`](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_linux_arm64.deb) (Debian, Ubuntu, Raspberry Pi OS) eller [`.rpm`](https://github.com/SunkwiBOT/twitch-miner/releases/latest/download/twitch-miner_linux_arm64.rpm) (Fedora, openSUSE) |
@@ -111,16 +110,16 @@ chmod +x twitch-miner_linux_x64.AppImage
 
 De samme kommandoene oppdaterer en eksisterende installasjon: filnavnene endres ikke.
 
-macOS-versjonen er ikke notarisert. Første gang åpner du appen: macOS blokkerer den. Gå
+macOS-versjonen er ikke notarisert. Første gang du åpner appen, blokkerer macOS den. Gå
 deretter til **Systeminnstillinger › Personvern og sikkerhet** og klikk på
 **Åpne likevel**.
 
 Oppdateringene er signert. Appen ser etter en ny versjon når den starter, og deretter hver
-time (hvor ofte endrer du i **Innstillinger › Om**). Den installerer aldri en versjon av
-seg selv: du installerer den med ett klikk, fra meldingen som vises, eller fra
-**Innstillinger › Om**.
+time (du kan endre hvor ofte i **Appinnstillinger › Oppdatering › Om**). Den installerer aldri en ny versjon
+av seg selv: du installerer den med ett klikk, fra meldingen som vises, eller fra
+**Appinnstillinger › Oppdatering › Om**.
 
-Dataene ligger i brukerens datamappe:
+Dataene ligger i brukerdatamappen:
 
 - Linux: `~/.local/share/twitch-miner`
 - Windows: `%APPDATA%\twitch-miner`
@@ -128,171 +127,232 @@ Dataene ligger i brukerens datamappe:
 
 ## <a name="features"></a>Funksjoner
 
-### Kontoer og streamere
+### Kontoer og kanaler
 
-- **Så mange kontoer du vil i én app.** Hver konto miner på egen hånd, i sin egen modus:
-  **Drops og poeng** (én kanal for den beste kampanjen, den andre for streamerne dine),
-  **Bare Drops** eller **Bare poeng**.
+- **Så mange kontoer du vil i én app.** Hver konto samler på egen hånd, det bryterne lar være på: «Samle Drops» og «Samle merker» på siden Drops og merker, «Samle kanalpoeng» øverst på siden Kanalpoeng; er alle tre av, samler den ingenting og forblir innlogget. Med «1 kampanje + 2 poengkanaler», standardvalget for «Kanaler som ses
+  samtidig», får en Drop som samles utenfor de 2 beste kanalene dine
+  videoen for seg selv, og de 2 kanalene tjener kanalpoeng samtidig: 3 sendinger i stedet for 2.
+  Siden **Oversikt** for hver konto viser hva den ser nå, hva som kommer etterpå og hvorfor, med et
+  «Hvorfor?» for hver kampanje og kanal.
 
-  <img src="../media/nb/accounts-mining.avif" alt="Flere kontoer som miner samtidig, på Hjem-siden">
+  <img src="../media/nb/accounts-mining.avif" alt="Flere kontoer som samler samtidig, på Hjem-siden">
 
 - **En veiviser for hver nye konto.** Etter innloggingen tar du utgangspunkt i
-  standardinnstillingene eller i innstillingene til en annen konto. Velg modus, kampanjer
-  og streamere, og deretter «Begynn å mine» eller «Lagre og start senere».
+  standardinnstillingene eller i innstillingene til en annen konto. Velg hva den samler, kampanjer og kanaler, og deretter «Begynn å samle» eller «Lagre og start senere».
 
   <img src="../media/nb/account-setup.avif" alt="Oppsettveiviseren for en ny konto, trinn for trinn">
 
-- **Én endring brukt på andre kontoer med ett klikk.** Når du har endret noe på en konto,
-  tilbyr bekreftelsesmeldingen «Bruk på andre kontoer». Endringen gjøres på nytt på
-  kontoene du krysser av, og de beholder resten av innstillingene sine.
+- **Én endring brukt på andre kontoer med ett klikk.** Når du har endret hvordan en konto
+  samler (en bryter, et valg, alternativene til en kanal, samlelisten), tilbyr
+  bekreftelsesmeldingen «Bruk på andre kontoer». Bare den endringen gjøres på nytt på
+  kontoene du krysser av, og de beholder resten av innstillingene sine; en konto som allerede
+  har den, viser «Ingenting å endre på denne kontoen».
 
   <img src="../media/nb/apply-to-accounts.avif" alt="En endring som gjøres på nytt på andre kontoer med «Bruk på andre kontoer»">
 
-- **Legg til en streamer.** Den starter med en gang med standardalternativene: appens,
-  eller de du har valgt for denne kontoen. Juster dem med en gang ved behov: bonuskister,
-  raids, øyeblikk, seerrekke, chat, spådommer.
+- **Legg til en kanal.** På siden **Kanalpoeng** for en konto starter en kanal med en gang med
+  appens standardalternativer. Juster dem på stedet ved behov: bonuskister, raids, øyeblikk,
+  seerrekke, chat, spådommer.
 
-  <img src="../media/nb/streamer-add.avif" alt="En streamer legges til via Twitch-søket, deretter alternativene">
+  <img src="../media/nb/streamer-add.avif" alt="En kanal legges til via Twitch-søket, deretter alternativene">
 
-- **Rediger en streamer.** «Rediger» åpner alternativene: bonuskister, raids, øyeblikk,
-  seerrekke, chat, spådommer … En bryter slår den på eller av uten å fjerne den fra
+- **Rediger en kanal.** «Rediger» åpner alternativene: bonuskister, raids, øyeblikk,
+  seerrekke, chat, spådommer… En bryter slår den på eller av uten å fjerne den fra
   listen.
 
-  <img src="../media/nb/streamer-edit.avif" alt="Alternativene til en streamer, åpnet fra raden">
+  <img src="../media/nb/streamer-edit.avif" alt="Alternativene til en kanal, åpnet fra raden">
 
-- **Rediger flere streamere samtidig.** Kryss av for dem, og velg deretter
-  «Rediger de N valgte streamerne». Bare alternativene du endrer, blir brukt. Et
-  alternativ som er forskjellig mellom dem, viser «Blandet», og bryteren blir til to
-  knapper, «Ja» og «Nei». Appen tilbyr deretter å gjøre dem til standardalternativer for
-  nye streamere.
+- **Rediger flere kanaler samtidig.** Kryss av for dem, og velg deretter «Rediger (N)».
+  Bare alternativene du endrer, blir brukt. Et alternativ som er
+  forskjellig mellom dem, viser «Blandet», og bryteren blir til to knapper, «Ja» og «Nei».
 
-  <img src="../media/nb/streamers-group-edit.avif" alt="Redigering av flere streamere, med alternativer som viser «Blandet»">
+  <img src="../media/nb/streamers-group-edit.avif" alt="Redigering av flere kanaler, med alternativer som viser «Blandet»">
 
-- **Importer streamere.** Lim inn en liste (opptil 500 navn), eller gjenbruk listen til en
+- **Importer kanaler.** Lim inn en liste (opptil 500 navn), eller gjenbruk listen til en
   annen konto eller kanalene kontoen følger. Listen kontrolleres, slik at bare kanaler som
   finnes, blir lagt til.
-  Liveoppdateringer dekker 46 streamere per konto: de neste på listen får ingen raids,
+  Liveoppdateringer dekker 46 kanaler per konto: de neste på listen får ingen raids,
   øyeblikk eller spådommer.
 
-  <img src="../media/nb/streamers-import.avif" alt="Import av streamere: innlimt liste, annen konto, fulgte kanaler">
+  <img src="../media/nb/streamers-import.avif" alt="Import av kanaler: innlimt liste, annen konto, fulgte kanaler">
 
-- **Spam Points.** Løs inn en kanals tilpassede belønning flere ganger på rad. Velg en
-  kanal fra Poeng-listen din, eller en hvilken som helst kanal du finner med Twitch-søket:
-  belønningene vises med kontoens saldo, som leses på nytt fortløpende. Angi antallet
+- **Rekkefølge for seing.** Ved siden av kanallisten avgjør **Rekkefølge for seing** hvilke
+  direktesendte kanaler som kommer først: en seerrekke i fare eller bonusen dens, abonnerte
+  kanaler, deretter rekkefølgen i listen din. Dra en regel, eller slå den av; endringen lagres
+  med en gang.
+
+- **Mål.** Gi en kanal et mål for kanalpoeng eller en lengde på seerrekken, og velg hva som
+  skjer når det nås: ikke se den lenger, se den bare når ingen annen kanal er direkte, se den
+  etter de andre, eller ikke endre noe; «Varsle meg» sender ett varsel. Målet blir stående i
+  listen, merket «Nådd», og kanalen samles igjen av seg selv når saldoen faller under målet.
+
+- **Støtt DropsAlerts.** DropsAlerts, Drops-nyhetskanalen som går døgnet rundt, fra teamet bak
+  botene Twitch Alerts, Kick Alerts og Tickets, ligger nederst i kanallisten din, av til du slår den på.
+  Når den er på, tar den bare en kanalpoengplass som ingenting annet bruker, etter kanalene du følger;
+  kanalpoengene dens låser gratis opp dager med premiumpass for alle tre botene, på opptil 3 servere du velger. Hvis du fjerner den, blir du spurt først:
+  bryteren dens slår den av i stedet.
+
+- **Fulgte kanaler på ledige plasser.** Av som standard: med «Se en fulgt kanal på en plass
+  ingen kanal på listen bruker», en regel i **Rekkefølge for seing**, ser en plass som ingen
+  kanal på listen din fyller, på en direktesendt kanal som kontoen følger på Twitch. Ett sett
+  med alternativer (bonuskister, raids, øyeblikk), under **Fulgte kanaler** i delen
+  **Kanalpoeng** i kontoinnstillingene, gjelder for alle.
+
+- **Kanalpoengspam.** Løs inn en kanals tilpassede belønning flere ganger på rad. Velg en
+  kanal fra listen din, eller en hvilken som helst kanal du finner med Twitch-søket:
+  belønningene vises med kontoens saldo, lest i sanntid. Angi antallet
   (opptil 25, innenfor saldoen), og deretter «Løs inn». Resultatet vises når serien er
   ferdig, og hver serie får sin egen linje i Journalen.
 
-  <img src="../media/nb/spam-points.avif" alt="Spam Points: en kanal valgt, 10 × en belønning med melding innløst, innløsningene dukker opp i kanalens Twitch-chat, deretter linjen i Journalen">
+  <img src="../media/nb/spam-points.avif" alt="Kanalpoengspam: en kanal valgt, 10 × en belønning med melding innløst, innløsningene dukker opp i kanalens Twitch-chat, deretter linjen i Journalen">
+### Drops & merker
 
-### Drops
+- **Alle pågående Drops-kampanjer og merker.** Siden **Drops & merker** viser alle
+  kampanjer som kalender eller som kort, Drops eller merker, med søk og filtre. Hver kampanje
+  har sine egne detaljer: belønninger, kobling av utgiverkontoen, plassen dens for hver konto.
+  Listen kommer fra prosjektet [Twitch Alerts](https://twitch-alerts.com) og oppdateres hvert
+  2. minutt når du har logget inn på twitch-alerts.com, ellers så ofte som det offentlige
+  API-et tillater en anonym leser (hvert 15. minutt i dag); siden og bannerne sier hvilken.
 
-- **Alle pågående Drops-kampanjer.** Hver kampanje har sine egne detaljer: belønninger,
-  kobling av utgiverkontoen, «Sett først i mining-rekkefølgen». Listen kommer fra prosjektet
-  [Drops Alerts](https://dropsalerts.com) og oppdateres hvert 5. minutt.
+  <img src="../media/nb/drops-catalogue.avif" alt="Siden Drops og merker som kalender, søket og detaljene til en kampanje">
 
-  <img src="../media/nb/drops-catalogue.avif" alt="Katalogen som kalender, søket og detaljene til en kampanje">
+- **Hva som skal samles, i rekkefølge.** På siden **Drops & merker** for hver konto viser
+  samlelisten hva som kommer først, rad for rad: prioriterte kategorier, eide Steam-spill,
+  krever abonnement, Twitch-merker og -quests, gjenstander i spillet, emotes, koblede
+  kategorier, ukoblede kategorier. Dra radene i din rekkefølge, slå av en av dem, eller behold
+  bare de festede kampanjene eller merkene dine i en rad. Kampanjer du plasserer for hånd, blir
+  liggende øverst; deretter, innenfor en rad, går nærmeste slutt eller færrest gjenværende
+  minutter først. «Samle Drops» og «Samle merker» slår av hver side med én gang, og en kampanje
+  som gir begge, beholder siden som fortsatt er på. Hver endring lagres med en gang, med
+  «Bruk på andre kontoer».
 
-- **Din mining-rekkefølge.** Dra kampanjene i den rekkefølgen du vil. Nye finner plassen
-  sin selv: de prioriterte kategoriene dine først, deretter nærmeste slutt eller færrest
-  gjenværende minutter. Utelukk kategorier, ord, en kampanje eller én enkelt belønning, og hopp
-  over kampanjer som ikke rekker å bli ferdige i tide. «Sett først i mining-rekkefølgen»,
-  i detaljene til en kampanje, setter den øverst.
+  <img src="../media/nb/drops-order.avif" alt="Samlelisten, radene og køen ved siden av">
 
-  <img src="../media/nb/drops-order.avif" alt="Mining-rekkefølgen, de prioriterte kategoriene og unntakene">
+- **Ekskluderinger, side for side.** Ignorer en kampanje, en Drop eller et merke, ekskluder en
+  kategori eller et ord, og velg for hver av dem hvilke sider den stopper: Drops, merker,
+  kanalpoeng. Er en kategori eller et ord i en direktesendt tittel ekskludert fra kanalpoeng,
+  hopper kontoen over den kanalen til fordel for den neste i listen din. Hver kampanje som er
+  utelatt, sier hvorfor, og av hvilken ekskludering.
 
-- **Inventar og «Hent alle».** Inventar-siden sorterer belønningene i
-  «Klar til henting», «Pågår» og «Hentet». Hent dem én og én eller alle samtidig, eller
-  slå på «Hent drops automatisk».
+- **Steam-spillene dine først.** Koble én eller flere Steam-kontoer på twitch-alerts.com (flere
+  per nettstedskonto), og velg under raden «Eide Steam-spill» hvilke som teller for hver konto.
+  Har du en privat profil, skriver du i stedet inn din egen Steam Web API-nøkkel og SteamID64;
+  nøkkelen forlater aldri Twitch Miner, bortsett fra til Steam. Hvert bibliotek leses på nytt
+  hver 6. time; et varsel sier fra når en kampanje for et spill du eier, ikke lenger rekker å
+  bli ferdig før den slutter.
+
+- **Inventar og «Hent alle».** Siden **Twitch-inventar** for hver konto sorterer belønningene i
+  «Klar til henting», «Venter på kobling av utgiverkontoen» og «Hentet». Hent dem én og én
+  eller alle samtidig, eller slå på «Hent dropp automatisk».
   Etter «Koble utgiverkontoen» leses kontoen på nytt så snart du kommer tilbake til appen,
   så koblingen vises med en gang.
 
   <img src="../media/nb/drops-inventory.avif" alt="Inventaret og knappen «Hent alle»">
 
-- **«Mine streamere først for Drops og merker».** For den gjeldende kampanjen går en streamer fra
-  listen din, der sendingen teller for kampanjen, foran andre kanaler. Den samme kanalen
-  gir fremgang på dropen og gir deg kanalpoengene sine. På som standard.
+- **«Se Drops & merker på kanalene mine for kanalpoeng».** For den gjeldende kampanjen går en
+  kanal fra listen din, der sendingen teller for kampanjen, foran andre kanaler. Den samme
+  kanalen gir fremgang på Dropen og gir deg kanalpoengene sine. På som standard.
 
-  <img src="../media/nb/drops-streamers-first.avif" alt="En streamer fra listen, sett på for Drops og for poengene sine">
+  <img src="../media/nb/drops-streamers-first.avif" alt="En kanal fra listen, sett på for Drops og for kanalpoengene sine">
 
-- **Belønningsprioritet.** Når to kampanjer er rangert likt, velger mineren først den med
-  belønninger av typen du foretrekker (merke, emote, gjenstand i spillet). Den overstyrer
-  aldri rekkefølgen du har valgt for utvinning.
-
-- **Merker (beta).** Siden Merker viser alle Twitchs globale chattemerker og hvordan du
-  får dem. Hver konto har sin egen Merker-side: merkene som pågår, med fremgangen sin, de
-  den fortsatt kan få, og de den eier. Mineren går etter merkene fra Drops-kampanjer og
+- **Merker (beta).** Siden **Drops & merker** viser alle Twitchs globale chattemerker og
+  hvordan du får dem, og fanen **Merkesamling** for hver konto viser merkene som pågår, de den
+  fortsatt kan få, og de den eier. Twitch Miner går etter merkene fra Drops-kampanjer og
   Twitch-quests, og hopper over dem kontoen allerede har. Et merke som skal ses hver dag,
-  mines på nytt hver dag til den siste («20 min per dag, 3 dager»), og en kanal i hvilken
+  samles på nytt hver dag til den siste («20 min per dag, 3 dager»), og en kanal i hvilken
   som helst av kampanjens kategorier teller. En kiste gir «1 tilfeldig merke av N». Et
-  merke som krever abonnement, mines når du har abonnert eller gitt bort et abonnement
+  merke som krever abonnement, samles når du har abonnert eller gitt bort et abonnement
   under kampanjen, på en kanal i kategorien, og Twitch teller det. Et pågående abonnement,
-  et Prime-abonnement eller en fornyelse teller ikke. Ingenting mines før kampanjen
-  starter. I «Hva som skal mines, i rekkefølge» drar du prioriterte kategorier, merker og
-  andre Drops-kampanjer i den rekkefølgen du vil, eller slår av en av dem. En Twitch-quest
-  mines bare på en kanal der Twitch tilbyr den i Drops-panelet sitt. En utvikling (Pichu →
-  Pikachu) mines så snart kontoen eier merket den utvikler seg fra: mineren tar selv på
-  det merket rett før og setter ikke det gamle tilbake; «Min merkeutviklinger» i kontoens
-  merkeinnstillinger slår det av. Et klikk på et merke åpner detaljene: hele kravet, alle
-  kategorier og kanaler, samlingen, utviklingen og hver kontos fremgang. Denne funksjonen
-  er i beta.
+  et Prime-abonnement eller en fornyelse teller ikke. Ingenting samles før kampanjen
+  starter. En Twitch-quest samles bare på en kanal der Twitch tilbyr den i Drops-panelet
+  sitt. Seertiden som åpner en Poké Ball, samles bare på en konto som har den Poké Ballen
+  (for eksempel gitt for et abonnement): Twitch gir den ikke til noen annen. En utvikling
+  (Pichu, deretter Pikachu) samles så snart kontoen eier merket den utvikler seg fra: Twitch
+  Miner tar selv på det merket rett før og setter ikke det gamle tilbake; «Samle
+  merkeutviklinger» i kontoinnstillingene slår det av. Et klikk på et merke åpner detaljene:
+  hele kravet, alle kategorier og kanaler, samlingen, utviklingen og hver kontos fremgang.
+  Denne funksjonen er i beta.
 
-  <img src="../media/nb/badges.avif" alt="Siden Merker, merkene til en konto og deretter «Hva som skal mines, i rekkefølge» med Merker dratt øverst">
-
+  <img src="../media/nb/badges.avif" alt="Merkene på siden Drops og merker, merkesamlingen til en konto og deretter samlelisten dens">
 ### Oppfølging
 
-- **En journal over alt, og hver forespørsel.** Journalen tar vare på hver hendelse:
-  drops, opptjente og brukte poeng, kister, veddemål, raids, sendinger som går direkte …
-  Filtrer den etter konto, etter fane (Drops, Merker, Poeng, Annet) og etter type.
-  **Tekniske logger › Forespørsler** viser hver forespørsel som er sendt til Twitch og til
-  andre tjenester, med resultatet og hvor lang tid den tok. Logger og forespørsler
-  inneholder ingen tokens eller hemmeligheter: «Kopier til feilrapport» kopierer dem, klare
-  til å limes inn i en feilrapport på
+- **En journal over alt, og hver forespørsel.** Journalen har to faner. **Aktivitet** tar vare
+  på hver hendelse: dropp, opptjente og brukte kanalpoeng, kister, innsatser, raids, sendinger
+  som går live… Filtrer den etter konto, nivå, samletype (Drops, Merker, Kanalpoeng, Annet) og
+  type, med hver linje på ditt språk. **Tekniske logger** legger til appens logger og hver
+  forespørsel som er sendt til Twitch og til andre tjenester, med resultatet og hvor lang tid
+  den tok. Ingenting av det inneholder
+  tokens eller hemmeligheter: «Kopier» kopierer det listen viser, klart til å limes inn i en
+  feilrapport på
   [GitHub](https://github.com/SunkwiBOT/twitch-miner/issues) eller
   [Discord](https://discord.gg/support-bots-891685895781113886).
 
-  <img src="../media/nb/journal-requests.avif" alt="Den filtrerte journalen, deretter Tekniske logger › Forespørsler">
+  <img src="../media/nb/journal-requests.avif" alt="Fanen Tekniske logger i journalen, filtrert">
 
-- **En Statistikk-side.** Opptjente poeng, hentede drops, seertid og vunne spådommer over
-  7, 30 eller 90 dager, med streameren eller kategorien på topp bak hvert tall. En
-  poengkurve per streamer viser saldoen over tid, med markører for rekker, raids,
+- **En Statistikk-side.** Opptjente kanalpoeng, hentede Drops, seertid og vunne spådommer over
+  7, 30 eller 90 dager, med kanalen eller kategorien på topp bak hvert tall. En
+  kurve per kanal viser saldoen over tid, med markører for seerrekker, raids,
   øyeblikk og spådommer og et verktøytips på hver.
 
-  <img src="../media/nb/stats.avif" alt="Statistikk-flisene over 30 dager, deretter en streamers poengkurve med en markør">
+  <img src="../media/nb/stats.avif" alt="Statistikk-flisene over 30 dager, deretter en kanals poengkurve med en markør">
 
 - **Pause og daglig pause.** Én pauseknapp, for én konto eller for alle kontoer: pause
   til du fortsetter, eller i 30 minutter, 1 time, 4 timer, til i morgen kl. 09:00 eller
   en egendefinert dato og klokkeslett; mens det er pause, står det «Fortsett» på den
   samme knappen. Et merke viser når en tidsbestemt pause slutter, og hver konto i
   sidepanelet viser tilstanden sin: kjører, på pause eller et problem å se på. En daglig
-  pause stopper utvinningen på alle kontoer hver dag mellom to tidspunkter, i tidssonen
+  pause stopper innsamlingen på alle kontoer hver dag mellom to tidspunkter, i tidssonen
   du velger, og fortsetter den når pausen er over, med sitt eget merke i den øverste
   linjen.
-- **CSV-eksport og antall per kategori.** Journalen eksporterer de hentede dropsene som en
-  CSV-fil (dato, konto, kategori, kampanje, drop, minutter), filtrert etter konto, og en
-  dialog viser hvor mange drops som er hentet i hver kategori. Skrivebordsappen lagrer
-  filen via en lagre-dialog; nettdashbordet laster den ned.
+- **Eksport.** Hver fane i Journalen eksporterer oppføringene den viser, med filtrene
+  brukt: CSV, én rad per oppføring, eller JSON, de samme feltene med id-ene og rådataene.
+  Skrivebordsappen lagrer filen via en lagringsdialog; nettdashbordet laster den ned.
+  Statistikk-siden viser hentede Drops etter kategori.
 - **Spådomshistorikk.** Hver spådom som ses, med eller uten innsats, med hver sides poeng,
   deltakere og odds ved innsatstidspunktet og ved stenging, eksportert som CSV eller JSON
-  fra Statistikk-siden. Av som standard; slås på per konto i fanen Poeng.
+  fra Statistikk-siden. Av som standard; slås på per konto i delen
+  **Kanalpoeng** i innstillingene.
+
+- **Din twitch-alerts.com-konto (valgfri).** Logg inn fra banneret eller **Appinnstillinger ›
+  Twitch Alerts › Twitch Alerts-konto**: én innlogging, med en kode eller QR-kode, den samme som fra alle andre
+  steder i appen. Den gir katalogen hvert 2. minutt, kampanjene for spillene i Steam-bibliotekene
+  dine, statistikken din tilgjengelig eksternt på twitch-alerts.com, Twitch Miners direktestatus
+  på telefonen, PC-en og utvidelsen, og varsler på telefonen, PC-en og utvidelsen via
+  Twitch Alerts; innloggingen lister dem opp. Inntil da tilbyr et banner på én linje øverst i
+  appen dette, og det kommer tilbake hvis twitch-alerts.com ber deg logge inn igjen. Utlogget
+  eller når twitch-alerts.com ikke kan nås, fortsetter appen å samle med den offentlige
+  katalogen. Slå på **Send statistikken til Twitch Alerts** i innstillingene til hver konto du vil følge på
+  [twitch-alerts.com](https://twitch-alerts.com): statistikken for seertid i minutter, opptjente poeng
+  og hentede Drops, time for time, for å se den eksternt og snart for en oppsummering av
+  året ditt, og hvert 15. minutt hva den samler (kanal og kampanje for Drops, Dropens
+  fremdrift, kanalen som ses for kanalpoeng). Av som standard; «Administrer dataene mine på twitch-alerts.com» åpner siden der statistikken som allerede er sendt, slettes. **Appinnstillinger › Varsler › Send via Twitch Alerts** velger
+  hendelsene Twitch Alerts gjør om til varsler: et merke oppnådd, en kampanje fullført, en
+  konto som trenger deg, en stor kanalpoenggevinst, en spådom startet, avsluttet, vunnet eller tapt.
 
 ### På skrivebordet eller på en server
 
 - **Det samme grensesnittet overalt.** Skrivebordsappen (Linux, Windows, macOS) og
-  Docker-imaget viser den samme oversikten. Docker kjører på en VPS, en NAS eller en
-  Raspberry Pi, uten skjerm eller nettleser på den maskinen: oversikten åpnes i hvilken som
+  Docker-imaget viser det samme dashbordet. Docker kjører på en VPS, en NAS eller en
+  Raspberry Pi, uten skjerm eller nettleser på den maskinen: dashbordet åpnes i hvilken som
   helst nettleser.
-  På en telefon tilpasser oversikten seg skjermen, og over HTTPS kan den installeres som en app.
-- **Lett.** Rundt 3 MB minne per konto, nesten ingen CPU og et Docker-image på rundt
-  12 MB.
-
+  På en telefon tilpasser dashbordet seg skjermen, og over HTTPS kan den installeres som en app.
+- **Lett.** Rundt 3 MB minne per konto, nesten ingen CPU og et lite Docker-image.
+- **Lokalt API og fjerntilgang.** Skript og andre apper leser og styrer Twitch Miner med egne
+  tokens (tillatelser, utløp, tillatte adresser) og mottar hendelsene som signerte
+  webhooks eller en live-sending: se [`docs/LOCAL-API.md`](../LOCAL-API.md). På
+  skrivebordet svarer det lokale API-et på en egen port, angitt i
+  **Appinnstillinger › Sikkerhet & proxy › Lokalt API** (1024 til 65535), tilgjengelig
+  bare fra denne datamaskinen eller fra det lokale nettverket; på en server, på
+  dashbordets adresse. **Appinnstillinger › Sikkerhet & proxy › Fjerntilgang** åpner
+  dashbordet på telefonen din via Cloudflare Quick Tunnel eller Tailscale, med en QR-kode.
 ### Sikkerhet og oppdateringer
 
 - **Øktene dine, beskyttet.** Ikke noe Twitch-passord: du logger inn på
   `twitch.tv/activate` fra nettleseren din. Øktene krypteres på disken, og du kan
   tilbakekalle dem i
   [Twitch-innstillingene](https://www.twitch.tv/settings/connections) dine. På
-  skrivebordet låser et valgfritt app-passord appen: ingenting mines før det er skrevet
-  inn. Med Docker har oversikten sitt eget passord, låser seg selv etter noen minutter uten
+  skrivebordet låser et valgfritt app-passord appen: ingenting samles før det er skrevet
+  inn. Med Docker har dashbordet sitt eget passord, låser seg selv etter noen minutter uten
   aktivitet og kjører over HTTPS bak en proxy. Fem feil passord på rad sperrer IP-adressen
   i 30 sekunder.
 
@@ -300,35 +360,41 @@ Dataene ligger i brukerens datamappe:
 
 - **Signerte oppdateringer, aldri automatiske.** Merket «Oppdatering» vises med
   versjonsnummeret i den øverste linjen, og et skrivebordsvarsel sier også fra, slått på
-  som standard (en bryter i **Innstillinger › Varsler** slår den av; i en nettleser
+  som standard (en bryter i **Appinnstillinger › Varsler** slår det av; i en nettleser
   klikker du «Tillat» når den spør). «Installer og start på nytt» ber deg først bekrefte,
   deretter installerer appen versjonen og starter på nytt. Med app-passord starter den
-  låst: skriv det inn igjen for å fortsette å mine. Bare en versjon signert av prosjektet
-  blir installert. Docker-oversikten og systemd-binæren sier også fra, med kommandoene
+  låst: skriv det inn igjen for å fortsette å samle. Bare en versjon signert av prosjektet
+  blir installert. Docker-dashbordet og systemd-binærfilen sier også fra, med kommandoene
   som skal kjøres.
 
   <img src="../media/nb/updates.avif" alt="Merket «Oppdatering», bekreftelsen, deretter installasjonen">
 
 ### Og dessuten
 
-- Som andre minere: bonuskister, raids, øyeblikk, fellesskapsmål, spådommer (strategier,
+- Som andre farmingverktøy: bonuskister, raids, øyeblikk, fellesskapsmål, spådommer (strategier,
   når det skal satses, betingelser), seerrekker og abonnerte kanaler først,
-  tilstedeværelse i chatten (kan slås av), standardalternativer for nye streamere, varsler
-  via Discord, Telegram og webhook med bilder og en «Test»-knapp for hver (på serveren
-  velges språket deres under **Innstillinger › Varsler**), en global proxy eller én per
-  konto, og en proxy bare for dropsalerts.com (kampanje- og merkekatalogen) når siden er
-  blokkert der du er, uten å endre kontoenes Twitch-trafikk.
+  tilstedeværelse i chatten (kan slås av), varsler via Discord, Telegram og webhook med
+  bilder og en «Test»-knapp for hver, på et eget språk, slått på eller av per konto, sendt
+  på Discord under navnet og bildet til hver konto, i full eller kompakt form eller med
+  din egen melding per hendelse (skrevet med formateringsknapper, lenker og variabler, ut
+  fra en ferdig mal på varslenes språk), Drops-fremdrift ved milepælene du velger, og en
+  live forhåndsvisning av hver melding slik Discord og Telegram viser den, med kontoene
+  dine etter tur, en global proxy eller én per konto, og en proxy for all trafikk til
+  twitch-alerts.com (kampanje- og merkekatalogene, innloggingen, statistikken og
+  livestatusen) når twitch-alerts.com er blokkert der du er, uten å endre kontoenes
+  Twitch-trafikk.
 - 29 språk, mørkt og lyst tema, skrivebordsvarsler, et ikon i systemstatusfeltet, start
-  med systemet.
+  med systemet. På en server viser **Nettleservarsler** de valgte hendelsene i nettleseren
+  mens dashbordet er åpent, noe nettlesere bare tillater over HTTPS (en omvendt proxy) eller
+  på localhost.
 
   <img src="../media/nb/basics.avif" alt="Språk, lyst og mørkt tema, et skrivebordsvarsel og ikonet i systemstatusfeltet">
 
-- **Legge til kontoer ved å lime inn tokens.** Allerede logget inn et annet sted? Lim inn en liste med tilgangstokens, én per linje (opptil 50); hver token sjekkes fortløpende, med en teller «Sjekket: n/N» og et nytt forsøk for linjer som feilet, og deretter gjelder ett innstillingstrinn for hele batchen. Importen kjører i bakgrunnen med fremdrift per konto i sanntid, kan avbrytes underveis, og et senere nytt forsøk sender bare på nytt kontoene som feilet. Når du fjerner en konto som er importert på denne måten, kan du også tilbakekalle tokenet på Twitch.
+- **Importer en liste med tokens.** Allerede logget inn et annet sted? Lim inn en liste med tilgangstokens, én per linje (opptil 50); hvert token sjekkes fortløpende, med en teller «Sjekket: n/N» og et nytt forsøk for linjer som feilet, og deretter gjelder ett innstillingstrinn for hele bunken. Selve importen kjører i bakgrunnen med fremdrift per konto i sanntid, kan avbrytes underveis, og et senere nytt forsøk sender bare kontoene som feilet, på nytt. Når du fjerner en konto som er importert på denne måten, kan du også tilbakekalle tokenet på Twitch.
 
 > [!WARNING]
 > Dette prosjektet er ikke tilknyttet Twitch. Å automatisere en konto kan bryte Twitchs
 > vilkår eller reglene for en kampanje.
-
 ## Innhold
 
 - [Sammenligning](#comparison)
@@ -351,35 +417,35 @@ Kontrollert mot koden og README-filene deres i november 2026.
 
 | | Dette prosjektet | Channel Points Miner v2 | TwitchDropsMiner |
 |---|:---:|:---:|:---:|
-| Drops-kampanjer: finner, miner og henter dem | ✅ | ❌ ¹ | ✅ |
-| Twitch-merker: listen over alle merker, merkene til hver konto, merke-Drops og Twitch-quests mines i din rekkefølge (beta) | ✅ | ❌ | delvis ² |
-| Kanalpoeng: kister, raids, øyeblikk, spådommer | ✅ | ✅ | ❌ |
-| Spam Points: en kanals tilpassede belønning løst inn flere ganger på rad | ✅ | ❌ | ❌ |
+| Drops-kampanjer: finner, samler og henter dem | ✅ | ❌ ¹ | ✅ |
+| Twitch-merker: listen over alle merker, merkene til hver konto, merke-Drops og Twitch-quests samles i din rekkefølge (beta) | ✅ | ❌ | delvis ² |
+| Kanalpoeng: bonuskister, raid, øyeblikk, spådommer | ✅ | ✅ | ❌ |
+| Kanalpoengspam: en kanals tilpassede belønning løst inn flere ganger på rad | ✅ | ❌ | ❌ |
 | Drops og kanalpoeng samtidig på én konto | ✅ | delvis ¹ | ❌ |
 | Så mange kontoer du vil i én app | ✅ | ❌ ³ | ❌ |
 | Endre innstillinger på flere kontoer samtidig | ✅ | ❌ | ❌ |
 | Grafisk grensesnitt | ✅ skrivebord og web ⁴ | ❌ ⁵ | ✅ skrivebord |
-| Weboversikt for en hjemmeserver (Docker), med passord, tilgjengelig over HTTPS | ✅ | ❌ ⁵ | ❌ |
+| Webdashbord for en hjemmeserver (Docker), med passord, tilgjengelig over HTTPS | ✅ | ❌ ⁵ | ❌ |
 | Økter kryptert på disk, valgfritt app-passord | ✅ | ❌ | ❌ |
 | Grensesnitt på 29 språk | ✅ | ❌ | delvis ⁶ |
 | Signerte oppdateringer fra selve appen (skrivebord) | ✅ | ❌ | ❌ |
 | Oppsettveiviser for hver nye konto | ✅ | ❌ ⁵ | ❌ |
-| Streamere legges til og redigeres i grensesnittet, én og én eller flere samtidig | ✅ | ❌ ⁵ | — |
-| Streamere importert via søk, en liste, en annen konto eller fulgte kanaler | ✅ | delvis ⁷ | — |
+| Kanaler legges til og redigeres i grensesnittet, én og én eller flere samtidig | ✅ | ❌ ⁵ | — |
+| Kanaler importert via søk, en liste, en annen konto eller fulgte kanaler | ✅ | delvis ⁷ | — |
 | Varsler via Discord, Telegram og webhook med bilder | ✅ | delvis ⁸ | ❌ |
 | Kalender over alle Drops-kampanjer, med søk | ✅ | ❌ | delvis ⁹ |
-| Mining-rekkefølge per kampanje, utelukkede ord, ignorert kampanje eller belønning | ✅ | ❌ | ❌ ¹⁰ |
-| Streamerne på listen din ses først for en kampanjes Drops | ✅ | delvis ¹¹ | ❌ |
+| Samleliste etter type belønning, kampanjer plassert for hånd, egne ekskluderinger for Drops, merker og kanalpoeng | ✅ | ❌ | ❌ ¹⁰ |
+| Kanalene på listen din ses først for en kampanjes Drops | ✅ | delvis ¹¹ | ❌ |
 | Filtrerbar hendelsesjournal og en liste over hver forespørsel, i grensesnittet | ✅ | ❌ ⁵ | ❌ |
 | Rundt 3 MB minne per konto (Docker-server) | ✅ | — ¹² | — ¹² |
 
-¹ Den ser bare på streamerne på listen sin: den gir fremgang på Drops i sendingene deres og
+¹ Den ser bare på kanalene på listen sin: den gjør fremgang på droppene i sendingene deres og
 henter dem, uten å velge kampanje.\
-² En innstilling for å mine eller utelate Drops-kampanjene der belønningene er merker
+² En innstilling for å samle eller ekskludere Drops-kampanjene der belønningene er merker
 eller emotes; ingen Twitch-quests og ingen liste over merker.\
 ³ Én prosess per konto.\
 ⁴ På PC-en din som skrivebordsapp, og/eller på en server (VPS, NAS, Raspberry Pi) med
-Docker, uten grafisk miljø og uten nettleser på den maskinen: oversikten åpnes i hvilken
+Docker, uten grafisk miljø og uten nettleser på den maskinen: dashbordet åpnes i hvilken
 som helst nettleser.\
 ⁵ Konfigureres i en Python-fil; nettsiden viser poengdiagrammer og loggfilen.\
 ⁶ 21 språk.\
@@ -388,15 +454,15 @@ som helst nettleser.\
 ikke har.\
 ⁹ En liste over kampanjer med filtre, uten kalender eller søk.\
 ¹⁰ Den har prioriterte kategorier og ekskluderte kategorier, valgt etter kategorinavn.\
-¹¹ Som standard ser den først på streamerne på listen sin der sendingen har Drops
+¹¹ Som standard ser den først på kanalene på listen sin der sendingen har Drops
 (prioriteten `DROPS`), men aldri på en annen kanal.\
 ¹² Ikke målt.
 
 ## <a name="docker"></a>Docker
 
-Serveren viser den samme oversikten i en nettleser. Imaget er
+Serveren viser det samme dashbordet i en nettleser. Imaget er
 `ghcr.io/sunkwibot/twitch-miner`, for `amd64` og `arm64`. Når en ny versjon
-er ute, sier oversikten fra: `docker compose pull`, deretter `docker compose up -d`.
+er ute, sier dashbordet fra: `docker compose pull`, deretter `docker compose up -d`.
 
 ```yaml
 services:
@@ -426,14 +492,16 @@ passordet.
 
 | Variabel | Standard | Formål |
 |---|---|---|
-| `MINER_PASSWORD` | ingen | Passord for oversikten, påkrevd: serveren nekter å starte uten. Minst 12 tegn (et kortere gir en advarsel ved oppstart). Eksempelverdien `change-me` avvises. |
+| `MINER_PASSWORD` | ingen | Passord for dashbordet, påkrevd: serveren nekter å starte uten. Minst 12 tegn (et kortere gir en advarsel ved oppstart). Eksempelverdien `change-me` avvises. |
 | `MINER_PASSWORD_FILE` | ingen | Leser `MINER_PASSWORD` fra en fil, for eksempel en Docker-secret. Den ene eller den andre, ikke begge. |
-| `MINER_PUBLIC_URL` | ingen | Bare bak en omvendt HTTPS-proxy (Caddy, nginx, Traefik, Cloudflare Tunnel …): oversiktens `https://`-adresse, uten sti, for eksempel `https://miner.example.com`. Proxyen må videresende `X-Forwarded-Proto`, `X-Forwarded-For` og websockets, noe vanlige proxyer gjør som standard, og containerens port må ikke kunne nås direkte. Oversikten avviser da alt som ikke kommer gjennom proxyen over HTTPS, og sperrer en adresse i 30 sekunder etter 5 feil passord. Proxyen må kjøre på samme maskin eller i det lokale nettverket dens: en tilkobling fra en offentlig adresse avvises. |
+| `MINER_PUBLIC_URL` | ingen | Bare bak en omvendt HTTPS-proxy (Caddy, nginx, Traefik, Cloudflare Tunnel…): dashbordets `https://`-adresse, uten sti, for eksempel `https://miner.example.com`. Proxyen må videresende `X-Forwarded-Proto`, `X-Forwarded-For` og websockets, noe vanlige proxyer gjør som standard, og containerens port må ikke kunne nås direkte. Dashbordet avviser da alt som ikke kommer gjennom proxyen over HTTPS, og sperrer en adresse i 30 sekunder etter 5 feil passord. Proxyen må kjøre på samme maskin eller i det lokale nettverket dens: en tilkobling fra en offentlig adresse avvises. Varslingswebhooken når da bare en adresse på det lokale nettverket (Home Assistant, n8n…) med **Tillat adresser på det lokale nettverket** slått på under webhooken i **Appinnstillinger › Varsler**. |
 | `MINER_TRUSTED_HOPS` | `1` | Bare med `MINER_PUBLIC_URL`: hvor mange proxyer som legger til en oppføring i `X-Forwarded-For`, fra 1 til 10. `2` med to proxyer etter hverandre, for eksempel Cloudflare foran Traefik. |
-| `MINER_PROXY_NETWORKS` | ingen | Bare med `MINER_PUBLIC_URL`: nettverkene proxyen kobler til fra, skilt med komma: én adresse eller et nettverk som `192.168.1.0/24` eller `2001:db8:1::/64`. Når den er satt, godtas proxyen bare fra loopback-adressen og disse nettverkene, ikke lenger fra hele det private lokale nettverket. |
-| `MINER_AUTH_HEADER` | ingen | Forward auth / SSO: navnet på en header som proxyen setter til den innloggede brukeren: `Remote-User` for Authelia, `X-authentik-username` for Authentik, `X-Auth-Request-User` for oauth2-proxy (med `--set-xauthrequest`). En forespørsel som slipper gjennom proxyen — fra en adresse i `MINER_PROXY_NETWORKS`, med en `Host` som samsvarer med `MINER_PUBLIC_URL` — med én ikke-tom verdi i den headeren, logger inn uten `MINER_PASSWORD`. Krever `MINER_PUBLIC_URL` og en eksplisitt `MINER_PROXY_NETWORKS`; loopback alene er aldri nok for det. Avviser en header som proxyen, en nettleser eller en klient allerede skriver (`X-Forwarded-*`, `Host`, `Cookie`, `Authorization`, `X-Real-IP`, `Forwarded`, `Via`, `User-Agent`, `Accept*`, `Connection`, `Origin`, `Referer`, `X-Request-Id`…). |
-| `MINER_AUTH_USERS` | ingen | Bare med `MINER_AUTH_HEADER`: hvilke headerverdier som får logge inn, skilt med komma. Uten den logger enhver verdi proxyen setter inn — hver innloggede SSO-bruker blir admin — og serveren advarer om dette ved oppstart. |
-| `MINER_VAULT_PASSPHRASE` | ingen | Bare for en datamappe kopiert fra skrivebordsappen med et app-passord satt: låser den opp ved oppstart. En server bygget fra bunnen av trenger den aldri. |
+| `MINER_PROXY_NETWORKS` | ingen | Med `MINER_PUBLIC_URL` eller `MINER_AUTH_HEADER`: nettverkene proxyen kobler til fra, skilt med komma, mellomrom eller linjeskift: én adresse eller et nettverk som `192.168.1.0/24` eller `2001:db8:1::/64`. Når den er satt, godtas proxyen bare fra loopback-adressen og disse nettverkene, ikke lenger fra hele det private lokale nettverket. En tom verdi, `/0` eller et nettverk med vertsbiter satt, stopper oppstarten bare når `MINER_AUTH_HEADER` også er satt; uten den godtas de med en advarsel. |
+| `MINER_AUTH_HEADER` | ingen | Forward auth / SSO: navnet på en header som proxyen setter til den innloggede brukeren: `Remote-User` for Authelia, `X-authentik-username` for Authentik, `X-Auth-Request-User` for oauth2-proxy (med `--set-xauthrequest`). En forespørsel som slipper gjennom proxyen (fra en adresse i `MINER_PROXY_NETWORKS`, med en `Host` som samsvarer med `MINER_PUBLIC_URL`) med én ikke-tom verdi i den headeren, logger inn uten `MINER_PASSWORD`. Uten `MINER_PUBLIC_URL` (en proxy på det lokale nettverket, som Home Assistant-proxyappen), kan bare en forbindelse hvis egen adresse er i `MINER_PROXY_NETWORKS` bære den, aldri via `X-Forwarded-For`, og alle andre besøkende beholder passordsiden. Krever en eksplisitt `MINER_PROXY_NETWORKS`; loopback alene er aldri nok for det. Avviser en header som proxyen, en nettleser eller en klient allerede skriver (`X-Forwarded-*`, `Host`, `Cookie`, `Authorization`, `X-Real-IP`, `Forwarded`, `Via`, `User-Agent`, `Accept*`, `Sec-Fetch-*`, `Cache-Control`, `CF-Connecting-IP`, `Priority`, `Connection`, `Origin`, `Referer`, `X-Request-Id`, `Content-Type`…). |
+| `MINER_AUTH_USERS` | ingen | Bare med `MINER_AUTH_HEADER`: hvilke headerverdier som får logge inn, skilt med komma, mellomrom eller linjeskift, som `MINER_PROXY_NETWORKS`. Samsvar skiller mellom store og små bokstaver. En verdi som er satt, men ikke nevner noen, avvises, som en tom `MINER_PROXY_NETWORKS` med headeren satt. Uten den logger enhver verdi proxyen setter inn (hver innloggede SSO-bruker er admin), og serveren advarer om dette ved oppstart; med den logger serveren antallet tolkede verdier ved oppstart. |
+| `MINER_ALLOWED_HOSTS` | ingen | Uten `MINER_PUBLIC_URL`: vertsnavnene dashbordet åpnes på, skilt med komma, mellomrom eller linjeskift, uten port, for eksempel `miner.example.com`. En IP-adresse, `localhost`, et navn uten punktum (`nas`) og et navn som slutter på `.local`, `.home.arpa` eller `.internal`, godtas alltid; alle andre navn avvises hvis de ikke står her, slik at en side fra et annet nettsted ikke kan nå dashbordet gjennom nettleseren din (DNS rebinding). |
+| `MINER_FRAME_ANCESTORS` | ingen | Sidene som får lov til å vise dashbordet i en ramme, i tillegg til dashbordets egen adresse: bare origins (et skjema, en vert og en valgfri port), skilt med komma, mellomrom eller linjeskift, som `http://homeassistant.local:8123`. For et Home Assistant-«Webpage»-kort, se [nedenfor](#home-assistant-webpage-card). Når den er satt, sendes ikke lenger `X-Frame-Options`-headeren, siden den ikke kan navngi et annet nettsted. En verdi som ikke er en origin, stopper oppstarten. |
+| `MINER_VAULT_PASSPHRASE` | ingen | Bare for en datamappe kopiert fra skrivebordsappen med et app-passord satt: låser den opp ved oppstart. En server satt opp fra bunnen av trenger den aldri. |
 | `MINER_VAULT_PASSPHRASE_FILE` | ingen | Leser `MINER_VAULT_PASSPHRASE` fra en fil. Den ene eller den andre, ikke begge. |
 | `DATA_DIR` | `/data` i imaget, ellers `data` i arbeidskatalogen | Database, nøkkelfil og logger. |
 | `LOG_DIR` | `$DATA_DIR/logs` | Loggfiler: én per dag, de siste 14 beholdes. |
@@ -443,10 +511,12 @@ passordet.
 Serveren leser og kontrollerer variablene én gang, ved oppstart. En ugyldig verdi stopper
 serveren med en melding i stedet for en stille reserveverdi.
 
+Et manglende passord eller et eksempelpassord (som starter med `change-me`) stopper den også. Hva som ble avvist, hva som skal settes og hvor, står i de første linjene i loggen (`docker compose logs miner`, containerens logg på en NAS, fanen **Log** i Home Assistant-appen, `journalctl -u twitch-miner` uten Docker), og skrives igjen ved hver omstart containeren eller tjenesten prøver.
+
 Bak en omvendt proxy må du angi `MINER_PUBLIC_URL`: uten den skriver den første
 forespørselen som kommer via en proxy, en advarsel i loggene, fordi innloggingsforsøk da
 telles på proxyens adresse, og én besøkendes feil passord ville stengt alle ute.
-Direktetilkoblingen sender en ping hvert 30. sekund, så en proxy ikke lukker den når ingenting
+Live-tilkoblingen sender en ping hvert 30. sekund, så en proxy ikke lukker den når ingenting
 skjer. Når Twitch eller nettverket svikter, svarer serveren `424`, aldri `502` eller
 `504`: bak Cloudflare ser du den virkelige feilen i stedet for Cloudflares side.
 
@@ -459,26 +529,26 @@ hopper `MINER_AUTH_HEADER` over dashbordets eget passord: innloggingen på proxy
 Sett også `MINER_AUTH_USERS` til de tillatte verdiene, ellers logger enhver SSO-bruker inn
 som admin. Ruteren under sender alle forespørsler gjennom `forwardAuth`, så en nettleser
 som besøker dashbordet alltid trenger SSO-en oppe først; to andre rutere omgår dette for
-`MINER_PASSWORD`, ved selv å tømme headeren i stedet for å droppe `forwardAuth` — gjør
+`MINER_PASSWORD`, ved selv å tømme headeren i stedet for å droppe `forwardAuth`. Gjør
 én av de to reglene videre, så slipper en klient-forfalsket header gjennom der også. Den
 ene matcher bare `POST` og `DELETE` på `/api/auth`, innlogging og utlogging med passord,
 for et skript som vil ha en øktinformasjonskapsel på vanlig måte; den andre matcher
-enhver forespørsel med en `Authorization: Bearer`-header, på hvilken som helst sti — så
+enhver forespørsel med en `Authorization: Bearer`-header, på hvilken som helst sti, så
 et skript som sender `MINER_PASSWORD` på den måten også når `/api/snapshot` og alt annet
 (se Skript under).
 
-Proxyen må beholde forespørselens opprinnelige `Host` uendret på vei til miner-en, ellers
+Proxyen må beholde forespørselens opprinnelige `Host` uendret på vei til Twitch Miner, ellers
 treffer `MINER_PUBLIC_URL` den aldri, og headeren blir stille ignorert, med en advarsel i
 loggene første gang det skjer: nginx trenger `proxy_set_header Host $host;`, Apache
 trenger `ProxyPreserveHost On`. Traefik og Caddy beholder den uendret som standard, ingenting
 å legge til for noen av dem.
 
 Ingen av disse produktene fjerner en header klienten selv har sendt: hver rute fra
-proxyen til miner-en trenger sin egen regel som overskriver den (Traefiks `forwardAuth`
+proxyen til Twitch Miner trenger sin egen regel som overskriver den (Traefiks `forwardAuth`
 sletter bare headerne som står i `authResponseHeaders`, og videresender enhver annen
-header fra klienten uendret). Kjør proxyen og miner-en alene på et eget nettverk, med en
-statisk adresse for proxyen, og publiser aldri miner-ens port: alt annet som når den —
-en annen container, en vertsprosess — kunne satt headeren selv.
+header fra klienten uendret). Kjør proxyen og Twitch Miner alene på et eget nettverk, med en
+statisk adresse for proxyen, og publiser aldri porten til Twitch Miner: alt annet som når den
+(en annen container, en vertsprosess) kunne satt headeren selv.
 
 Authelia bak Traefik, de to alene på `miner-net`, som videresender den innloggede
 brukeren i `Remote-User`:
@@ -534,7 +604,7 @@ services:
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
       # enhver forespørsel med MINER_PASSWORD som et bearer-token: hopper over
       # Authelia på hvilken som helst sti, ikke bare /api/auth, så et skripts
-      # GET /api/snapshot også virker — fortsatt aldri header-tømmingen
+      # GET /api/snapshot også virker; fortsatt aldri header-tømmingen
       traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
       traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
@@ -542,10 +612,17 @@ volumes:
   miner-data:
 ```
 
+På det lokale nettverket, uten `MINER_PUBLIC_URL`, fungerer headeren også: dashbordet
+leser den da bare fra en forbindelse hvis egen adresse er i `MINER_PROXY_NETWORKS`, og
+alle andre enheter beholder passordsiden. Home Assistant-proxyappen bruker dette
+med `MINER_AUTH_HEADER=X-Home-Assistant-User`, `MINER_PROXY_NETWORKS` satt bare til
+Home Assistants adresse (som `192.168.1.5/32`) og `MINER_AUTH_USERS` satt til de
+tillatte Home Assistant-brukernavnene.
+
 #### Skript
 
-Et skript har aldri sin egen SSO-økt, så gi det i stedet miner-ens eget passord, sendt
-som et bearer-token ved hvert kall — ikke bare `/api/auth` — så det også når ruter
+Et skript har aldri sin egen SSO-økt, så gi det i stedet Twitch Miners eget passord, sendt
+som et bearer-token ved hvert kall (ikke bare `/api/auth`), så det også når ruter
 som `/api/snapshot`, som `forwardAuth` ellers ville stengt for:
 
 ```bash
@@ -555,9 +632,9 @@ curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/sn
 Telles som en innlogging via skjema og er begrenset på samme måte: fem feil
 bearer-token på rad stenger den adressen ute i 30 sekunder. En proxy bygget fra
 bunnen, ikke et av de fem eksemplene under, trenger sin egen regel for denne
-omgåelsen — se hvert eksempels `README.md`.
+omgåelsen: se hvert eksempels `README.md`.
 
-#### Hardening av en annen proxy
+#### Herding av en annen proxy
 
 Ingen av disse fjerner en klients egen kopi av headeren av seg selv: legg til
 fjerningslinjen under før direktivet som setter den fra SSO-ens svar, på hver rute til
@@ -566,15 +643,15 @@ hver sjekket mot en ekte TLS-terminerende instans med en forfalsket header, en d
 header og en variant med store/små bokstaver eller understrek; Cloudflare Tunnel og
 Tailscale Serve kommer fra deres egen dokumentasjon og kildekode, ikke uavhengig testet her.
 
-- **nginx**: `auth_request` validerer bare, den rører aldri headere selv — et oppsett
+- **nginx**: `auth_request` validerer bare, den rører aldri headere selv. Et oppsett
   som kaller den, men aldri setter `Remote-User`, videresender klientens egen linje
-  uendret (bevist: en forfalsket `Remote-User: admin` nådde miner-en ordrett uten de
+  uendret (bevist: en forfalsket `Remote-User: admin` nådde Twitch Miner ordrett uten de
   neste to linjene). Legg alltid til
   `auth_request_set $auth_user $upstream_http_remote_user;` og deretter
-  `proxy_set_header Remote-User $auth_user;`, som overskriver den — aldri valgfritt.
+  `proxy_set_header Remote-User $auth_user;`, som overskriver den. Dette er aldri valgfritt.
   Også `proxy_set_header Host $host;`, eller `$http_host` hvis `MINER_PUBLIC_URL` har
-  en ikke-standard port (`$host` dropper porten, og headeren blir da stille aldri
-  stolt på). nginx dropper også enhver header med understrek i navnet med mindre
+  en ikke-standard port (`$host` dropper porten, og headeren blir da aldri
+  godtatt, uten noen advarsel). nginx dropper også enhver header med understrek i navnet med mindre
   `underscores_in_headers on;` er satt, derfor avviser `MINER_AUTH_HEADER` en slik.
 - **Caddy**: `forward_auth` med `copy_headers Remote-User` overskriver allerede en
   klients egen kopi av seg selv, bevist, ingenting annet kreves. `request_header
@@ -596,36 +673,91 @@ Tailscale Serve kommer fra deres egen dokumentasjon og kildekode, ikke uavhengig
 - **Tailscale Serve**: `Tailscale-User-Login`. `tailscaled` sletter allerede enhver
   klient-sendt kopi av den før den legger til sin egen, så det er ingenting å strippe
   selv; det som teller er at bare `tailscale serve`, aldri en direkte tilkobling, kan
-  nå miner-en — bind den til `127.0.0.1` og la bare Serve proxy-e til den.
+  nå miner-en: bind den til `127.0.0.1` og la bare Serve proxy-e til den.
 
 Uansett hvilken proxy du bruker, test den én gang før du stoler på den: med SSO-en
-logget ut, `curl` miner-ens egen adresse direkte (forbi proxyen, fra maskinen eller
+logget ut, `curl` Twitch Miners egen adresse direkte (forbi proxyen, fra maskinen eller
 containeren den kjører på) med headeren satt for hånd, som
 `curl -H "Remote-User: mallory" http://127.0.0.1:8080/api/snapshot`; den må svare
-`401`, aldri oversikten.
+`401`, aldri øyeblikksbildet.
 
-Testede, klar-til-å-kopiere Compose-eksempler for fem vanlige oppsett:
+Testede Compose-eksempler, klare til å kopieres, for fem vanlige oppsett:
 
 | Proxy | Eksempel | Hva det viser |
 |---|---|---|
-| Traefik + Authelia | [`docs/reverse-proxy/traefik-authelia/`](docs/reverse-proxy/traefik-authelia/) | En fullstendig enkel innlogging-stack: ekte Authelia, fil-backend, forward-auth gjennom Traefik. |
-| Caddy | [`docs/reverse-proxy/caddy/`](docs/reverse-proxy/caddy/) | `forward_auth` + `copy_headers`, det korteste oppsettet av de fem. |
-| nginx | [`docs/reverse-proxy/nginx/`](docs/reverse-proxy/nginx/) | `auth_request`, med overskrivingslinjen som lett hoppes over ved en feil — og hva som skjer da. |
-| Apache httpd | [`docs/reverse-proxy/apache/`](docs/reverse-proxy/apache/) | Ingen innebygd forward-auth, så en liten SSO-bevisst proxy sitter mellom Apache og miner-en i stedet. |
-| HAProxy | [`docs/reverse-proxy/haproxy/`](docs/reverse-proxy/haproxy/) | Samme mønster som Apache, med `http-request del-header` som fjerner en klients egen kopi. |
+| Traefik + Authelia | [`docs/reverse-proxy/traefik-authelia/`](../reverse-proxy/traefik-authelia/) | En komplett stack for enkel innlogging (SSO): ekte Authelia, fil-backend, forward-auth gjennom Traefik. |
+| Caddy | [`docs/reverse-proxy/caddy/`](../reverse-proxy/caddy/) | `forward_auth` + `copy_headers`, det korteste oppsettet av de fem. |
+| nginx | [`docs/reverse-proxy/nginx/`](../reverse-proxy/nginx/) | `auth_request`, med overskrivingslinjen som lett hoppes over ved en feil, og hva som skjer da. |
+| Apache httpd | [`docs/reverse-proxy/apache/`](../reverse-proxy/apache/) | Ingen innebygd forward-auth, så en liten SSO-bevisst proxy sitter mellom Apache og Twitch Miner i stedet. |
+| HAProxy | [`docs/reverse-proxy/haproxy/`](../reverse-proxy/haproxy/) | Samme mønster som Apache, med `http-request del-header` som fjerner en klients egen kopi. |
+
+### NAS og Home Assistant
+
+På en Synology-, QNAP-, Unraid-, TrueNAS Scale- eller OpenMediaVault-NAS: se
+[`docs/nas/`](../nas/) for en guide per plattform. Med Home Assistant: se
+[Home Assistant-appen](https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner)
+som vises inne i selve Home Assistant via ingress.
+
+<p align="center">
+  <img src="../media/en/home-assistant.avif" alt="Sidefeltoppføringen i Home Assistant, deretter Twitch Miner-dashbordet">
+</p>
+
+#### <a name="home-assistant-integration"></a>Home Assistant-integrasjon
+
+Integrasjonen **Twitch Miner**, som følger med dette repoet i hver utgivelse, legger
+hver konto inn i Home Assistant: status, kanalen og kategorien den ser på, kanalpoeng, nåværende
+og neste Drops-kampanje med fremgang, dropp hentet i dag og seerrekker, en
+oppdateringsentitet for Twitch Miner, hendelser som et hentet dropp eller merke, en
+bonuskiste, et raid, en vunnet eller tapt spådom eller en utlogget konto til
+automatiseringene dine, og handlinger for å pause, gjenoppta, oppdatere og hente. Den
+leser Twitch Miners [lokale API](../LOCAL-API.md) med et token og følger dens
+sanntidshendelsesstrøm, uansett hvor Twitch Miner kjører (appen inkludert). Legg til
+`https://github.com/SunkwiBOT/twitch-miner` som et tilpasset repo av typen
+**Integration** i Home Assistants Marketplace (eller HACS), og se deretter
+[`docs/HOME-ASSISTANT.md`](../HOME-ASSISTANT.md).
+
+#### <a name="home-assistant-webpage-card"></a>Home Assistant-kortet «Webpage»
+
+Appen trenger ingenting til dette: oppføringen i sidepanelet viser allerede
+dashbordet via ingress. For en miner som kjører et annet sted (Docker, en NAS,
+systemd-serveren), kan også et «Webpage»-kort på et Home Assistant-dashbord vise den:
+
+- Kortet er en iframe tegnet av nettleseren din, ikke av Home Assistant: selve
+  nettleseren må nå adressen til Twitch Miner (`http://192.168.1.20:8080`). Et annet navn enn en
+  IP-adresse, `localhost` eller et lokalt navn går i `MINER_ALLOWED_HOSTS`.
+- Sett `MINER_FRAME_ANCESTORS` til Home Assistants adresse slik nettleseren viser den,
+  som `http://homeassistant.local:8123` (list opp hver adresse du åpner Home Assistant
+  på). Uten dette nekter nettleseren å vise dashbordet i kortet.
+- En Home Assistant åpnet over `https://` kan ikke vise en `http://`-miner: nettlesere
+  blokkerer det blandede innholdet. Lever Twitch Miner over HTTPS også (en omvendt proxy
+  med `MINER_PUBLIC_URL`, og bruk så den `https://`-adressen i kortet), eller åpne Home
+  Assistant over `http://` på nettverket ditt.
+- Ikke via Home Assistant Cloud (Nabu Casa): den eksterne adressen videresender bare
+  selve Home Assistant, så minerens adresse i kortet er utilgjengelig utenfor
+  nettverket ditt. Bruk der appen «Twitch Miner Proxy», som viser en miner på en
+  annen maskin via ingress.
+- Innlogging fra kortet krever at Home Assistant og Twitch Miner er på samme nettsted
+  (samme vertsnavn eller IP, samme skjema): en nettleser beholder aldri en
+  øktinformasjonskapsel en side fra et annet nettsted ba om i en ramme, og det er med vilje. Med Twitch Miner
+  over HTTPS (se over) og `MINER_FRAME_ANCESTORS` satt, slakker dashbordet på
+  informasjonskapselen akkurat nok til å virke på tvers av nettsteder også; over
+  vanlig HTTP kan det ikke, uansett hva du setter, og kortet viser bare
+  innloggingssiden igjen, uten annen forklaring enn et varsel som dashbordet legger til. Sett Twitch Miner og Home Assistant på samme vert (eller i det
+  minste samme skjema og navn) for å logge inn fra kortet, eller bruk heller
+  ingress-panelet til «Twitch Miner Proxy»-appen, som aldri forlater Home Assistants eget nettsted.
 
 ### <a name="systemd"></a>Uten Docker (systemd)
 
 På en Linux-server uten Docker har utgivelsen også serveren som én enkelt fil, med
-oversikten innebygd: `twitch-miner-server_<versjon>_linux_x64` eller
-`twitch-miner-server_<versjon>_linux_arm64`. Det er det samme programmet som
+dashbordet innebygd: `twitch-miner-server_linux_x64` eller
+`twitch-miner-server_linux_arm64`. Det er det samme programmet som
 Docker-imaget kjører, statisk lenket: ingenting annet å installere, bortsett fra
-systemets CA-sertifikater, som den leser for HTTPS (Docker-avbildet kopierer dem av
+systemets CA-sertifikater, som den leser for HTTPS (Docker-imaget kopierer dem inn av
 samme grunn). Den tar de samme variablene.
 
 ```bash
-# ARM64: twitch-miner-server_<versjon>_linux_arm64
-sudo install -m 755 twitch-miner-server_<versjon>_linux_x64 /usr/local/bin/twitch-miner
+# ARM64: twitch-miner-server_linux_arm64
+sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo install -m 600 /dev/null /etc/twitch-miner.env
 ```
 
@@ -677,31 +809,56 @@ sudo systemctl restart twitch-miner
 
 ## <a name="how-it-works"></a>Slik fungerer det
 
-Hvert 20. sekund velger hver konto sine to kanaler: den beste direktekanalen for den
-øverste kampanjen i køen, deretter streamerne på poenglisten. En kampanje uten
-direktekanal hoppes over til fordel for den neste som har en («Ingen kanal direkte» i
-køen); direktekanaler sjekkes på nytt hvert 90. sekund, og kontoen går tilbake til den så
-snart en av streamerne begynner å sende direkte.
+Hvert 20. sekund velger hver konto sine to kanaler: den beste live-kanalen for den
+øverste kampanjen i køen, deretter kanalene på kanalpoenglisten, i kontoens rekkefølge for
+seing. En kampanje uten live-kanal hoppes over til fordel for den neste som har en («Ingen
+kanal er live» i køen); live-kanaler sjekkes på nytt hvert 90. sekund, og kontoen går
+tilbake til den så snart en av kanalene går live.
 
-Twitch godskriver **én Drops-kampanje** og **to kanaler for poeng** om gangen per konto.
-Siden oktober 2026 kan en drop bare hentes når utgiverkontoen er koblet. Ukoblede kampanjer
-gir fortsatt fremgang, og oversikten viser lenken.
+Twitch godskriver **én Drops-kampanje** og **to kanaler for kanalpoeng** om gangen per konto.
+Siden oktober 2026 kan en Drop bare hentes når utgiverkontoen er koblet. Som standard farmer
+ikke Twitch Miner en ukoblet kampanje; dashbordet viser lenken for å slå den på når kontoen
+er koblet.
 
-Twitch har også bare én Drops-økt per konto, og sendingen hvis video ble lest sist, tar den. Derfor leser bare Drops-kanalen video; en poengkanal får bare Twitchs signal «minutt sett». Mens en kampanje mines, hoppes en poengkanal som strømmer kategorien til en annen kampanje eller et annet oppdrag kontoen fortsatt kan tjene (også en som er satt til side eller utelatt), i tillegg over til fordel for neste streamer på listen, og vises som satt på pause på Poeng-siden. Er ingen annen streamer direkte, ser kontoen heller ingen kanal for poeng enn å miste Drops-minuttene sine. Innstillingen **Hopp over sendinger med andre Drops** er på som standard; slått av ses disse kanalene for poeng likevel.
+Kanalpoeng kommer fra beaconet for sette minutter, to kanaler om gangen; minuttene til en Drop
+kommer også fra videoen alene, og Twitch flytter kontoens ene Drops-økt til enhver sending som
+ses og henter video for en egen kampanje (for eksempel den sideomfattende Recap på Just
+Chatting). Mens en Drop samles, henter derfor bare kanalen til Drop-en video:
+kanalpoengkanaler får bare beaconet, uansett innstillinger. Med **1 kampanje + 2
+poengkanaler** (standardvalget, i delen **Kanaler som ses samtidig** i kontoinnstillingene),
+får en Drop som samles på en kanal utenfor dine 2 beste kanaler bare videoen, uten beacon, og
+de 2 kanalene får beaconet: 3 sendinger, begge kanalene med full hastighet og Drop-en med sin
+egen. Når kanalen til Drop-en er en av dine 2 beste kanaler, beholder den begge, og kontoen ser
+én kanal til for kanalpoeng, som med **1 kampanje + 1 poengkanal**; en Twitch-quest beholder også begge på sin
+kanal. Twitch sier aldri når den slutter å godskrive en sending, så Twitch Miner følger med på
+hva den godskriver: en kanal uten kanalpoeng på 15 minutter, eller en Drop som får under 70
+minutter per 100 sette, sender kontoen tilbake til 2 sendinger til en av sendingene den ser
+slutter eller starter en ny sending. Journal og kontosiden forteller hvorfor. Hjemmesiden og
+kontosiden viser hver sendings rolle: kanalpoeng, eller «Bare video, for Drop, ingen
+kanalpoeng her: N segmenter forespurt».
+
+Twitch godskriver også en kampanjes minutter til enhver sending som ses og henter videoen
+dens, så en kanal som sender en kampanje kontoen ignorerer eller ekskluderer, hoppes over,
+selv når ingen kampanje samles: å se den ville samle den ekskluderte kampanjen.
+En ekskludering med **Kanalpoeng**-siden slått på hopper også over en kanal som sender
+kategorien dens, eller der live-tittelen inneholder ordet dens som et helt ord; kanalen beholder
+plassen sin og kommer tilbake når sendingen endres. Dette gjelder alle kanaler, både de på
+listen, fulgte kanaler og DropsAlerts.
 
 Hvis Twitchs egen fremgang på den øverste kampanjen ikke beveger seg etter 30 minutter
-med reell titting, godskriver den ikke kampanjen: kontoen setter den til side, den neste
-kampanjen i rekkefølgen tar plassen, og den prøves automatisk på nytt 6 timer senere (1 time hvis kampanjen slutter innen 24 timer, og aldri etter at den er slutt) —
-tidligere hvis fremgang dukker opp igjen først, selv om den fornyede kampanjen fortsatt
-kan måtte vente bak den som mines. All fremgang nullstiller ventetiden, og dette gjelder
+med reell seertid, godskriver den ikke kampanjen: kontoen setter den til side, den neste
+kampanjen i rekkefølgen tar plassen, og den prøves automatisk på nytt 6 timer senere (1 time hvis kampanjen slutter innen 24 timer, og aldri etter at den er slutt),
+eller tidligere hvis fremgang dukker opp igjen først, selv om kampanjen som prøves på nytt, fortsatt
+kan måtte vente bak den som samles. All fremgang nullstiller ventetiden, og dette gjelder
 for alle typer kampanjer (Drops, merker, oppdrag). Hvis Twitch i stedet godskriver en
 annen kampanje i samme kategori, og den kampanjen fullføres eller hentes, oppheves
 utsettelsen med én gang i stedet for å vente hele ventetiden. Omstart av appen eller serveren
 glemmer alle kampanjer som er satt til side: en fastlåst kampanje får rett og slett 30
 nye minutter.
 
-Kampanjelisten kommer fra prosjektet [Drops Alerts](https://dropsalerts.com)
-(oppdatert hvert 5. minutt), fordi Twitch skjuler den for TV-klienten.
+Kampanjelisten kommer fra prosjektet [Twitch Alerts](https://twitch-alerts.com)
+(oppdatert hvert 2. minutt når du er logget inn, ellers i det offentlige API-ets anonyme
+tempo), fordi Twitch skjuler den for TV-klienten.
 
 ## <a name="faq"></a>Vanlige spørsmål
 
@@ -709,124 +866,154 @@ Kampanjelisten kommer fra prosjektet [Drops Alerts](https://dropsalerts.com)
 
 **Kan kontoen min bli utestengt?**\
 Ingen kan love at det ikke skjer. Dette prosjektet er ikke tilknyttet Twitch, og å
-automatisere en konto kan bryte Twitchs vilkår eller reglene for en kampanje. Mineren ser
+automatisere en konto kan bryte Twitchs vilkår eller reglene for en kampanje. Twitch Miner ser
 på høyst to kanaler per konto, Twitchs grense, uten å laste ned noen video. Det er ditt
 valg.
 
 **Ser den virkelig på videoen?**\
-Nei, ingen video lastes ned. For Drops leser mineren hvert 15. sekund spillelisten til
-sendingen i laveste kvalitet og ber bare om headeren til hvert nytt segment. For poeng
-sender den Twitchs signal «minutt sett» hvert minutt. Bare Drops-kanalen leser spillelisten,
-og den viser hvor mange segmenter som er forespurt.
+Nei, ingen video lastes ned. For Drops leser Twitch Miner hvert 15. sekund spillelisten til
+sendingen i laveste kvalitet og ber bare om headeren til hvert nytt segment. For kanalpoeng
+sender den Twitchs signal «minutt sett» hvert minutt. Hver kanal som ses på, viser hvor
+mange segmenter som er forespurt.
 
 **Hvorfor høyst to kanaler?**\
 Det er Twitchs grense: Twitch godskriver bare to kanaler som ses samtidig per konto, og
-bare én Drops-kampanje om gangen. I modusen **Drops og poeng** brukes den ene kanalen til
-kampanjen og den andre til streamerne dine. Innstillingen «Én kanal», i
-**Kontoinnstillinger**, er mer diskret.
-
+bare én Drops-kampanje om gangen. Under en kampanje brukes den ene kanalen til den og den
+andre til kanalene dine, eller 2 av dem ved siden av videoen med «1 kampanje + 2 poengkanaler».
+«Én enkelt kanal», i «Kanaler som ses samtidig» i kontoinnstillingene, er mer diskret.
 ### Drops
 
-**En kampanje mines ikke, eller en drop gjør ingen fremgang.**\
-Åpne siden **Drops** for kontoen. Under «Mining-rekkefølge» står det ved hver ventende
-kampanje hvorfor: «Ingen kanal direkte» eller «Venter (én kampanje om gangen)». «Twitch
-teller det ikke — nytt forsøk …» betyr at 30 minutter med reell titting ikke ga noen
+**En kampanje samles ikke, eller en Drop gjør ingen fremgang.**\
+Åpne siden **Drops & merker** for kontoen. I køen står det ved hver ventende
+kampanje hvorfor: «Ingen kanal er live» eller «Venter (én kampanje om gangen)». «Twitch
+teller det ikke: nytt forsøk …» betyr at 30 minutter med reell seertid ikke ga noen
 fremgang på Twitchs side: kampanjen settes til side og prøves automatisk på nytt innen
 tiden som vises, eller tidligere hvis fremgang dukker opp igjen først. En kampanje som
-ikke vises i listen, er sortert bort: av «Hva som skal mines, i rekkefølge», av
-innstillingen «Hvilke kampanjer», av en regel i fanen **Unntak**, fordi den ikke rekker å
+ikke vises i køen, er sortert bort. Åpne gruppen **Blokkerte** i fanen **Kampanjer**,
+der «Hvorfor?» sier hvilken innstilling som holder den tilbake: en rad i «Hva som skal
+samles, i rekkefølge» som er slått av eller bare beholder festede kampanjer, «Samle Drops»
+eller «Samle merker» slått av, en ekskludering (og hvilken side), fordi den ikke rekker å
 bli ferdig i tide, eller fordi alle de gjenstående belønningene krever abonnement. En
 belønning som krever abonnement, venter til du abonnerer eller gir bort et abonnement
 under kampanjen, på en kanal i kategorien (et pågående abonnement, et Prime-abonnement
 eller en fornyelse teller ikke), et merke som skal ses hver dag, venter på neste dag,
-ingenting mines før kampanjen starter, og en drop som følger etter en annen, venter til
-den første er ferdig. I modusen **Bare poeng** velger mineren ingen kampanje. «Sett først
-i mining-rekkefølgen», i detaljene til en kampanje, setter den øverst; en ignorert
-kampanje kan komme tilbake med «Ta med i mining igjen», i fanen **Unntak**. Fanen
-**Kampanjer** viser de samme grunnene i gruppen **Blokkerte**.
+ingenting samles før kampanjen starter, og en Drop som følger etter en annen, venter til
+den første er ferdig. Med «Samle Drops» og «Samle merker» av velger Twitch Miner ingen kampanje.
+Plasserer du en kampanje for hånd, fra detaljene eller køen, havner den over alle radene;
+en ignorert kampanje kommer tilbake fra fanen **Ekskluderinger**.
+I en kampanjes detaljer eller i køen gir «Ignorer» to valg: «Ignorer denne kampanjen»
+hopper bare over den kampanjen, så kategoriens neste kampanje samles likevel, mens «Ekskluder
+kategorien» hopper over alle kampanjene, også fremtidige. Hver ekskludering har sine sider:
+Drops, merker, kanalpoeng; slår du av den siste, fjernes den.
 
 **Må jeg koble utgiverkontoen?**\
-For å hente, ja: siden oktober 2026 lar Twitch deg bare hente en drop når utgiverkontoen er
-koblet. Som standard gir en ukoblet kampanje likevel fremgang, og hentingen venter på
-koblingen. Merket «Ikke koblet» viser det, og «Koble utgiverkontoen», i detaljene til
-kampanjen, åpner koblingssiden. Vil du bare mine koblede kategorier, velger du
-«Bare kategorier med koblet utgiverkonto».
+For å hente, ja: siden oktober 2026 lar Twitch deg bare hente et dropp når utgiverkontoen er
+koblet. Som standard farmer ikke Twitch Miner en ukoblet kampanje; så snart kontoen er
+koblet, slår du på raden i «Hva som skal samles, i rekkefølge». Hvis et dropp likevel når
+merket «Ikke koblet», venter hentingen på koblingen. «Koble utgiverkontoen», i detaljene til
+kampanjen, åpner koblingssiden. Vil du bare samle koblede kategorier, slår du av raden
+«Ukoblede kategorier» i «Hva som skal samles, i rekkefølge».
 
 ### Installasjon og data
 
 **Skrivebordsapp eller Docker?**\
-Skrivebordsappen miner mens PC-en din er på, med ikon i systemstatusfeltet, valgfritt
-passord og oppdateringer med ett klikk. Docker miner døgnet rundt på en maskin som alltid
-er på (VPS, NAS, Raspberry Pi); du åpner oversikten i en nettleser, beskyttet av
+Skrivebordsappen samler mens PC-en din er på, med ikon i systemstatusfeltet, valgfritt
+passord og oppdateringer med ett klikk. Docker samler døgnet rundt på en maskin som alltid
+er på (VPS, NAS, Raspberry Pi); du åpner den i en nettleser, beskyttet av
 `MINER_PASSWORD`. Grensesnittet er det samme.
 
 **Hvor ligger dataene mine?**\
 I datamappen: `~/.local/share/twitch-miner` på Linux,
 `%APPDATA%\twitch-miner` på Windows,
 `~/Library/Application Support/twitch-miner` på macOS, og volumet `/data`
-med Docker. På skrivebordet åpner **Innstillinger › Skrivebord** den med ett klikk. Den
+med Docker. På skrivebordet åpner **Appinnstillinger › Generelt** den med ett klikk. Den
 inneholder `miner.db` (kontoer, innstillinger, journal), `master.key` (øktnøkkelen, når
-ikke noe app-passord er satt) og loggene.
+ikke noe app-passord er satt), `settings.key` (forsegler proxyer og varselopplysninger),
+`local-api.key` (hasher tokens for det lokale API-et: uten den logges alle tokens ut),
+loggene og `backups/`, kopiene som tas vare på før en større oppdatering. Ta sikkerhetskopi
+av hele mappen, ikke bare `miner.db`: uten nøkkelfilene dens kan de forseglede verdiene i
+den aldri leses igjen, verken av denne appen eller noen kopi av den.
+På Windows beholdes denne mappen når appen avinstalleres: kryss av for **Slett programdata**
+i avinstalleringsprogrammet for å slette den også, `backups/` inkludert.
 
 **Hvordan oppdaterer jeg?**\
-Skrivebordsappen ser etter en ny versjon når den starter, og deretter hver time (kan
-endres i **Innstillinger › Om**), og kan varsle deg når den finner en. Klikk på merket
-«Oppdatering», deretter på «Installer og start på nytt». Med Docker sier oversikten fra:
+Skrivebordsappen ser etter en ny versjon når den starter, og deretter hver time (du kan
+endre dette i **Appinnstillinger › Oppdatering**), og kan varsle deg når den finner en. Klikk på merket
+«Oppdatering», deretter på «Installer og start på nytt». Med Docker sier dashbordet også fra:
 kjør `docker compose pull` og deretter `docker compose up -d`. Uten Docker sier
-oversikten fra på samme måte: se [Uten Docker](#systemd) for å bytte ut filen og starte
+dashbordet fra på samme måte: se [Uten Docker](#systemd) for å bytte ut filen og starte
 tjenesten på nytt. Appen viser endringene i hver versjon etter din, den nyeste først;
 notatene til hver versjon står også i utgivelsen dens på GitHub.
+
+**Hva endres for en server som oppdateres fra 1.x til 2.0?**\
+To serverinnstillinger er strengere. Et `MINER_PASSWORD` som starter med `change-me`, som alle eksempelverdiene i dokumentasjonen (`change-me-12-characters-minimum` inkludert), stopper nå oppstarten: sett ditt eget, minst 12 tegn, før du oppdaterer. Uten `MINER_PUBLIC_URL` svarer dashbordet på en IP-adresse, `localhost`, et navn uten punktum eller et navn som slutter på `.local`, `.home.arpa`, `.internal`: alle andre navn du åpner det på (`nas.lan`, `*.ts.net`, et dynamisk DNS-navn), skal i `MINER_ALLOWED_HOSTS`, ellers svarer dashbordet med en side som sier det.
+
+**Jeg gikk tilbake til en eldre versjon, og den avviser datamappen.**\
+Første gang en versjon med et nytt hovednummer (2.0 etter 1.x) åpner datamappen, tar den
+først vare på en kopi av den, databasen og nøkkelfilene, i `backups/<gammel versjon>-<dato>`
+inni den, og loggen sier hvor. Slik går du tilbake: lukk appen, slett `miner.db-wal` og
+`miner.db-shm` fra datamappen hvis de finnes, kopier filene i
+`backups/<gammel versjon>-<dato>` over dem i datamappen, og start deretter den eldre
+versjonen igjen. Med Docker: `docker compose down`, deretter
+`docker run --rm -v <volume>:/data busybox sh -c 'rm -f /data/miner.db-wal /data/miner.db-shm && cp /data/backups/1.18.2-*/* /data/'`,
+og sett så `image: ghcr.io/sunkwibot/twitch-miner:1.18.2` og kjør `docker compose up -d`.
+Kopien inneholder mappen slik den eldre versjonen etterlot den: det du gjorde i den nye
+versjonen (kontoer lagt til, innstillinger endret, journal), er ikke med.
+Kopien inneholder den versjonens data ukryptert, så den slettes av seg selv etter 30 dager.
 
 **Jeg har glemt app-passordet.**\
 Det kan ikke gjenopprettes: det er det som krypterer Twitch-øktene dine. Avslutt appen,
 slett datamappen, og legg deretter til kontoene dine på nytt; innstillingene deres må
-settes opp på nytt. Med Docker endrer du passordet for oversikten i `MINER_PASSWORD` og
+settes opp på nytt. Med Docker endrer du passordet for dashbordet i `MINER_PASSWORD` og
 kjører deretter `docker compose up -d`.
 
-### Poeng og spådommer
+### Kanalpoeng og spådommer
 
-**Hvor mange poeng i timen?**\
-Det avhenger av Twitch og av hver kanal. Mineren tjener det Twitch gir en seer: poeng for
-seertid, bonuskister (omtrent én hvert 15. minutt) og bonusen for seerrekken. Et
-abonnement ganger poengene, fra ×1,2 til ×2 avhengig av nivå, og med «Abonnerte kanaler
-først», slått på som standard, kommer de kanalene foran resten av listen din. Hjem-siden
-viser opptjente poeng, og Journal-siden hver enkelt gevinst.
+**Hvor mange kanalpoeng i timen?**\
+Det avhenger av Twitch og av hver kanal. Twitch Miner tjener det Twitch gir en seer:
+kanalpoeng for seertid, bonuskister (omtrent én hvert 15. minutt) og bonusen for seerrekken.
+Et abonnement ganger dem, fra ×1,2 til ×2 avhengig av nivå, og regelen «Abonnerte kanaler
+først» i rekkefølgen for seing, slått på som standard, setter de kanalene foran resten av
+listen din. Hjem-siden viser opptjente kanalpoeng, og Journal-siden hver enkelt gevinst.
 
-**Er veddemål risikabelt?**\
-Ja, poeng kan gå tapt. Spådommer er slått av som standard, streamer for streamer. Du
+**Er det risikabelt å satse?**\
+Ja, kanalpoeng kan gå tapt. Spådommer er slått av som standard, kanal for kanal. Du
 stiller inn strategien, når det skal satses, innsatsen (5 % av saldoen som standard,
 høyst 50 000 poeng), en minstesaldo og, om du vil, en betingelse, for eksempel odds på
 minst 1,5. Hold innsatsen lav.
-Et veddemål under 10 poeng blir aldri plassert.
+Det satses aldri under 10 poeng.
 
-**En streamer blir ikke sett på.**\
-Bare streamere som er slått på og er direkte, blir sett på, og bare på en ledig kanal: i
-modusen **Drops og poeng** brukes én av de to til den gjeldende kampanjen; i modusen
-**Bare Drops** ses ingen streamer på; en konto på pause ser ikke på noe. Plassene fordeles
-i denne rekkefølgen, vist som et merke på hver kanal som ses på: «Rekke i fare»,
-«Rekkebonus», «Abonnert» og til slutt «Listerekkefølge». Flytt streameren opp i listen,
-eller slå av «Seerrekker først» og «Abonnerte kanaler først».
-
+**En kanal blir ikke sett på.**\
+Bare kanaler som er slått på og er direkte, blir sett på, og bare på en ledig plass: i
+en kampanje brukes én av de to til den, med mindre
+«1 kampanje + 2 poengkanaler» gir Drop-en en egen tredje sending, og «Én enkelt kanal» ser
+én kanal om gangen; med «Samle kanalpoeng» av ses ingen kanal på for kanalpoengenes skyld; en konto på
+pause ser ikke på noe. Plassene følger **Rekkefølge for seing**, vist som et merke på hver
+kanal som ses på: en seerrekke i fare eller bonusen for den, «Abonnert»,
+«Listerekkefølge», en kanal som har nådd målet sitt når målet tilsier det, «Fulgt kanal»
+når det valget er på, og til slutt merket «Støtte» til DropsAlerts. Flytt kanalen opp i listen,
+eller dra eller slå av en regel i rekkefølgen for seing.
 ## <a name="related-projects"></a>Relaterte prosjekter
 
 Andre prosjekter fra samme utvikler:
 
-- [**Drops Alerts**](https://dropsalerts.com): et gratis, offentlig API med alle
-  pågående Twitch Drops- og belønningskampanjer, oppdatert hvert minutt. Denne appen leser
-  kampanjekatalogen sin derfra.
-- [**Twitch Alerts 🔔**](https://twitch.sunkwi.com): en Discord-bot som kunngjør
-  direktesendinger på Twitch og Drops-kampanjer på serveren din.
-- [**Kick Alerts 🔔**](https://kick.sunkwi.com): en Discord-bot som kunngjør
-  direktesendinger på Kick og Drops-kampanjer på serveren din.
+- [**Twitch Alerts 🔔**](https://twitch-alerts.com): en Discord-bot som kunngjør
+  live-sendinger på Twitch og Drops-kampanjer på serveren din.
+- [**Kick Alerts 🔔**](https://kick-alerts.com): en Discord-bot som kunngjør
+  live-sendinger på Kick og Drops-kampanjer på serveren din.
 
 ## <a name="security"></a>Sikkerhet
 
 - Tokenene forsegles med AES-256-GCM. Nøkkelen er enten en tilfeldig `master.key` ved
   siden av databasen (standard, ingenting å gjøre) eller avledet fra app-passordet med
   Argon2id.
+- Proxyer og varselopplysninger (Discord-webhook, Telegram-bot, webhook-adresse og
+  `Authorization`) forsegles også, med en tilfeldig `settings.key` ved siden av databasen,
+  aldri med app-passordet, så de kan brukes mens appen er låst. En kopiert `miner.db`
+  avslører dem ikke; en kopi av hele mappen gjør det.
 - Datamappen og loggmappen er private (`0700`): bare brukeren som kjører mineren, kan
   åpne dem.
-- HTTP-oversikten sjekker passordet på konstant tid og bruker HttpOnly-,
+- HTTP-dashbordet sjekker passordet på konstant tid og bruker HttpOnly-,
   SameSite=Strict-informasjonskapsler (`Secure`, med prefikset `__Host-`, bak HTTPS).
   Serveren lagrer bare en SHA-256 av hver økt. Den avslutter en økt etter 30 dager eller
   ved utlogging. Den sjekker økten før den leser innholdet i en forespørsel, og begrenser
@@ -836,13 +1023,24 @@ Andre prosjekter fra samme utvikler:
   passordet. Hvert feil passord tar dessuten et halvt sekund å besvare.
   Etter 30 feil passord på ett minutt fra én tilkoblingsadresse, også en delt proxy, får
   den adressen ett forsøk hvert 2. sekund: gjetting går tregere, og ingen blir låst ute.
-- Utenfor nettverket ditt plasserer du oversikten bak en omvendt HTTPS-proxy med
+- Utenfor nettverket ditt plasserer du dashbordet bak en omvendt HTTPS-proxy med
   `MINER_PUBLIC_URL` (se [Docker](#docker)).
-- Mineren snakker bare med `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
-  `dropsalerts.com` og varslingsmålene du konfigurerer. Appen (skrivebord og
-  Docker) ser etter nye versjoner og notatene deres på `github.com` og `api.github.com`,
-  og skrivebordsappen laster dem ned fra
-  prosjektets GitHub-utgivelser. De er signert: bare den viste versjonen blir installert.
+- Twitch Miner snakker bare med `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
+  `twitch-alerts.com`, varslingsmålene du konfigurerer og Steam: `api.steampowered.com`
+  med din egen Steam Web API-nøkkel, og bildene av Steam-spillene og -kontoene dine fra
+  `media.steampowered.com` og `steamstatic.com`. Logget inn på twitch-alerts.com
+  sender den hvert 15. minutt appens versjon, system og oppetid og hver kontos
+  Twitch-navn og -id med om den synkroniseres; for en konto med **Send statistikken til Twitch Alerts** på også minutter sett, hentede Drops og opptjente kanalpoeng
+  per time, og kanalen og kampanjen som samles for Drops, Dropens
+  fremdrift og kanalen som ses for kanalpoeng. Svaret fra
+  twitch-alerts.com kan fortelle appen at en av kontoene dine også rapporteres, akkurat nå, av
+  en annen installasjon som er logget inn på den samme twitch-alerts.com-kontoen (aldri hvilken,
+  bare når den sist ble sett): det vises som en advarsel på siden til den kontoen, så du vet
+  at du bør stoppe en av de to. Appen (skrivebord og Docker) ser
+  etter nye versjoner og notatene deres på `github.com` og `api.github.com`, og
+  skrivebordsappen laster dem ned fra prosjektets GitHub-utgivelser. De er signert: bare
+  den viste versjonen blir installert. Hva twitch-alerts.com gjør med disse dataene:
+  [personvernerklæringen](https://twitch-alerts.com/privacy#miner).
 
 ## <a name="build"></a>Bygg fra kildekode
 
@@ -861,7 +1059,6 @@ Kodesjekker:
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
-npm run verify         # prettier, oxlint (typebevisst), svelte-check og inlang i18n-sjekken
 ```
 
 TypeScript-typene til grensesnittet genereres fra Rust-typene med

@@ -1,8 +1,9 @@
 // ! The `minute-watched` beacon the Twitch site sends every minute is what
 // credits channel points; its endpoint lives in the site's settings script.
+// Without `player: "site"` Twitch still answers 204 but credits no points.
 
 use base64::Engine;
-use chrono::Utc;
+use jiff::Timestamp;
 use regex::Regex;
 use reqwest::Method;
 use serde_json::json;
@@ -13,8 +14,8 @@ use url::Url;
 use super::{TwitchClient, WEB_URL};
 use crate::domain::Channel;
 use crate::error::{Error, Result};
-use crate::http::{read_bounded, trusted_host};
 use crate::requests::{url_target, RequestKind};
+use miner_kit::http::{read_bounded, trusted_host};
 
 const HOSTS: [&str; 4] = ["twitch.tv", "jtvnw.net", "ttvnw.net", "twitchcdn.net"];
 const MAX_PAGE: usize = 8 * 1024 * 1024;
@@ -35,7 +36,7 @@ fn spade_regex() -> &'static Regex {
 }
 
 fn trusted(url: &Url) -> bool {
-    trusted_host(url, &HOSTS)
+    trusted_host(url, "https", &HOSTS)
 }
 
 async fn page(client: &TwitchClient, url: Url) -> Result<String> {
@@ -119,9 +120,9 @@ pub async fn send_minute_watched(
             "broadcast_id": broadcast_id,
             "channel_id": channel.id,
             "channel": channel.login,
-            "client_time": Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Micros, true),
-            "game": channel.game.as_ref().map_or("", |g| g.name.as_str()),
-            "game_id": channel.game.as_ref().map_or("", |g| g.id.as_str()),
+            "client_time": format!("{:.6}", Timestamp::now()),
+            "game": channel.category.as_ref().map_or("", |g| g.name.as_str()),
+            "game_id": channel.category.as_ref().map_or("", |g| g.id.as_str()),
             "hidden": false, "is_live": true, "live": true, "location": "channel",
             "logged_in": true, "minutes_logged": 1, "muted": false, "player": "site",
             "user_id": client.user_id.parse::<u64>().ok(),

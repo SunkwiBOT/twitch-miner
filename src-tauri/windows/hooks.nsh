@@ -1,11 +1,29 @@
-; ! The versions named "Twitch Drops & Points Miner" were installed under that
-; name, in their own folder: an update to "Twitch Miner" lands beside them, so
-; their silent uninstaller removes the old copy, its shortcuts and its keys.
-; It never deletes the data (that needs its box ticked, which /S leaves off),
-; and the data folder moves to the new name on the app's first start.
-!macro NSIS_HOOK_POSTINSTALL
-  ReadRegStr $R9 SHCTX "Software\Microsoft\Windows\CurrentVersion\Uninstall\Twitch Drops & Points Miner" "UninstallString"
-  ${If} $R9 != ""
-    ExecWait '$R9 /S'
+; ! The template's "Delete the application data" removes `<bundle id>` folders only;
+; the app keeps its data in the folders `src-tauri/src/env.rs` names: the release
+; one and a dev build's.
+; Older versions run with admin rights wrote the start with the system for every
+; user (64-bit view, quoted path since auto-launch 0.6.1, unquoted with a trailing
+; space before): removed when it starts this install, the template removing only
+; this user's.
+!macro NSIS_HOOK_POSTUNINSTALL
+  ${If} $UpdateMode <> 1
+    ${If} $DeleteAppDataCheckboxState = 1
+      SetShellVarContext current
+      RmDir /r "$APPDATA\twitch-miner"
+      RmDir /r "$APPDATA\twitch-miner-dev"
+    ${EndIf}
+
+    !if "${ARCH}" != "x86"
+      SetRegView 64
+    !endif
+    ReadRegStr $R9 HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCTNAME}"
+    ${If} $R9 == '"$INSTDIR\${MAINBINARYNAME}.exe"'
+    ${OrIf} $R9 == "$INSTDIR\${MAINBINARYNAME}.exe "
+      DeleteRegValue HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCTNAME}"
+      DeleteRegValue HKLM "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "${PRODUCTNAME}"
+    ${EndIf}
+    !if "${ARCH}" != "x86"
+      SetRegView lastused
+    !endif
   ${EndIf}
 !macroend

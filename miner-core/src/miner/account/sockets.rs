@@ -34,7 +34,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             PubSubEvent::ClaimAvailable {
                 channel_id,
                 claim_id,
-            } => self.claim_bonus(&channel_id, &claim_id).await,
+                points,
+            } => self.claim_bonus(&channel_id, &claim_id, points).await,
             PubSubEvent::Raid {
                 channel_id,
                 raid_id,
@@ -51,31 +52,47 @@ impl<T: TwitchApi> AccountMiner<T> {
                 event_id,
                 outcome_id,
                 points,
+                channel_id,
             } => {
                 self.record_prediction(|store, account| {
                     store.record_prediction_made(account, &event_id, &outcome_id, points)
                 });
 
-                let login = self
-                    .predictions_placed
-                    .get(&event_id)
-                    .and_then(|(_, _, login)| login.clone());
+                self.predictions_seen
+                    .insert(event_id.clone(), tokio::time::Instant::now());
 
-                self.predictions_placed
-                    .insert(event_id, (outcome_id, points, login));
+                let placed = self
+                    .predictions_placed
+                    .remove(&event_id)
+                    .unwrap_or_default();
+
+                self.predictions_placed.insert(
+                    event_id,
+                    PlacedBet {
+                        stake: points,
+                        channel_id: placed.channel_id.or(channel_id),
+                        ..placed
+                    },
+                );
             }
             PubSubEvent::PredictionResult {
                 event_id,
                 result,
                 points_won,
-            } => self.prediction_result(&event_id, &result, points_won),
+                channel_id,
+            } => self.prediction_result(&event_id, &result, points_won, channel_id.as_deref()),
             PubSubEvent::DropProgress {
                 drop_id,
                 current_minutes,
                 required_minutes,
-                ..
+                channel_id,
             } => {
-                self.drop_progress(&drop_id, current_minutes, required_minutes);
+                self.drop_progress(
+                    &drop_id,
+                    current_minutes,
+                    required_minutes,
+                    channel_id.as_deref(),
+                );
             }
             PubSubEvent::DropClaim {
                 drop_id,
@@ -91,11 +108,18 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.pubsub_fallbacks += 1;
 
         if self.pubsub_fallbacks == 1 {
+            let minutes = pubsub::HERMES_RETRY.as_secs() / 60;
             let title = format!(
-                "Hermes failed ({reason}): live updates go over PubSub, Hermes is tried again every {} min",
-                pubsub::HERMES_RETRY.as_secs() / 60
+                "Hermes failed ({reason}): live updates go over PubSub, Hermes is tried again every {minutes} min"
             );
-            let event = self.emit(EventKind::Info, title);
+            let event = self
+                .emit(EventKind::Info, title)
+                .context(EventContext {
+                    notice: Some(Notice::LiveUpdatesFallback),
+                    required: u32::try_from(minutes).ok(),
+                    ..EventContext::default()
+                })
+                .detail(reason);
 
             self.publish(event);
         }
@@ -105,7 +129,12 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.pubsub_fallbacks = self.pubsub_fallbacks.saturating_sub(1);
 
         if self.pubsub_fallbacks == 0 {
-            let event = self.emit(EventKind::Info, "Live updates go over Hermes again");
+            let event = self
+                .emit(EventKind::Info, "Live updates go over Hermes again")
+                .context(EventContext {
+                    notice: Some(Notice::LiveUpdatesBack),
+                    ..EventContext::default()
+                });
 
             self.publish(event);
         }
@@ -153,6 +182,8 @@ impl<T: TwitchApi> AccountMiner<T> {
     ) {
         let listed = self.streamer_login(channel_id);
 
+        self.points_credited(channel_id, earned, balance);
+
         if let Some(login) = &listed {
             let waiting = self.own_spends.pending(login);
             let points = self.streamer_points.entry(login.clone()).or_default();
@@ -173,12 +204,13 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         let login = listed.or_else(|| {
-            self.drops_points_channel(channel_id)
+            self.unlisted_points_channel(channel_id)
                 .map(|channel| channel.login.clone())
         });
 
         if let Some(login) = login {
             self.stats.points_earned += earned;
+            self.share_points(channel_id, &login, earned);
 
             let event = self
                 .emit(
@@ -214,7 +246,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let login = listed
             .or_else(|| {
-                self.drops_points_channel(channel_id)
+                self.unlisted_points_channel(channel_id)
                     .map(|channel| channel.login.clone())
             })
             .filter(|_| spent != Some(0))
@@ -238,14 +270,9 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) async fn join_raid(&mut self, channel_id: &str, raid_id: &str, target_login: &str) {
-        let login = self.streamer_login(channel_id);
-        let allowed = login.as_ref().is_some_and(|l| {
-            self.settings
-                .points
-                .streamers
-                .iter()
-                .any(|s| &s.login == l && s.follow_raids)
-        });
+        let watch = self.watch_settings(channel_id);
+        let allowed = watch.as_ref().is_some_and(|watch| watch.follow_raids);
+        let login = watch.map(|watch| watch.login);
 
         if !allowed
             || !self
@@ -281,14 +308,9 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) async fn claim_moment(&mut self, channel_id: &str, moment_id: &str) {
-        let login = self.streamer_login(channel_id);
-        let allowed = login.as_ref().is_some_and(|l| {
-            self.settings
-                .points
-                .streamers
-                .iter()
-                .any(|s| &s.login == l && s.claim_moments)
-        });
+        let watch = self.watch_settings(channel_id);
+        let allowed = watch.as_ref().is_some_and(|watch| watch.claim_moments);
+        let login = watch.map(|watch| watch.login);
 
         if !allowed {
             return;
@@ -314,11 +336,28 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
-    pub(super) fn prediction_result(&mut self, event_id: &str, result: &str, points_won: i64) {
+    pub(super) fn prediction_result(
+        &mut self,
+        event_id: &str,
+        result: &str,
+        points_won: i64,
+        channel_id: Option<&str>,
+    ) {
         let placed = self.predictions_placed.remove(event_id);
-        let staked = placed.as_ref().map(|(_, p, _)| *p).unwrap_or(0);
-        let login = placed.and_then(|(_, _, login)| login);
-        let result = BetResult::from_twitch(result);
+        let staked = placed.as_ref().map_or(0, |bet| bet.stake);
+        let result = BetResult::from_name(result);
+        let (outcome, gain) = placed
+            .as_ref()
+            .and_then(|bet| prediction_sites(event_id, bet, result, points_won))
+            .unzip();
+        // ! A bet placed by hand, or before a restart, carries no login: Twitch names its channel by id.
+        let channel_id = placed
+            .as_ref()
+            .and_then(|bet| bet.channel_id.clone())
+            .or_else(|| channel_id.map(str::to_owned));
+        let login = placed
+            .and_then(|bet| bet.login)
+            .or_else(|| channel_id.and_then(|id| self.channel_login(&id)));
 
         self.record_prediction(|store, account| {
             store.record_prediction_result(account, event_id, result, points_won)
@@ -342,7 +381,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         // credit is also reported as a real `points-earned` message (reason
         // `PREDICTION`/`REFUND`): this event keeps the outcome for the
         // Journal and the curve's annotation, not another `earned`.
-        let event = self
+        let mut event = self
             .emit(EventKind::PredictionResult, title)
             .context(EventContext {
                 bet_result: Some(result),
@@ -350,6 +389,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                 staked: Some(staked),
                 ..login.map(EventContext::channel).unwrap_or_default()
             });
+
+        // ! A win is a points gain too: the site gets both in the same report, and shows one.
+        event.site = outcome.into_iter().chain(gain.flatten()).collect();
 
         self.publish(event);
     }
@@ -361,15 +403,14 @@ impl<T: TwitchApi> AccountMiner<T> {
         drop_id: &str,
         current_minutes: u32,
         required_minutes: u32,
+        channel_id: Option<&str>,
     ) -> bool {
-        let mut matched: Option<(String, String, String, u32, u32)> = None;
+        let mut matched: Option<(String, String, String, u32, u32, u32)> = None;
         let mut gained = false;
 
         for campaign in self.campaigns.values_mut() {
             if let Some(drop) = campaign.drops.iter_mut().find(|d| d.id == drop_id) {
                 let before = (drop.current_minutes, drop.required_minutes);
-
-                gained = current_minutes > before.0;
 
                 drop.current_minutes = if drop.repeat.is_some() {
                     current_minutes
@@ -381,11 +422,14 @@ impl<T: TwitchApi> AccountMiner<T> {
                     drop.required_minutes = required_minutes;
                 }
 
+                gained = drop.current_minutes > before.0;
+
                 if before != (drop.current_minutes, drop.required_minutes) {
                     matched = Some((
                         campaign.id.clone(),
                         campaign.name.clone(),
                         drop.name.clone(),
+                        before.0,
                         drop.current_minutes,
                         drop.required_minutes,
                     ));
@@ -394,7 +438,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
         }
 
-        let Some((campaign_id, campaign_name, drop_name, current, required)) = matched else {
+        let Some((campaign_id, campaign_name, drop_name, previous, current, required)) = matched
+        else {
             return false;
         };
 
@@ -403,7 +448,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                 matches!(&slot.purpose, SlotPurpose::Drop { campaign_id: id, .. } if *id == campaign_id)
             })
         {
-            self.drop_credit_at = Utc::now();
+            self.stall_explained.insert(campaign_id.clone());
+            self.drop_credit_at = Timestamp::now();
+            self.drop_minute_at = Some(self.drop_credit_at);
         }
 
         let event = self
@@ -413,7 +460,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             )
             .context(EventContext {
                 current: Some(current),
+                previous_minutes: Some(previous),
                 required: Some(required),
+                channel: channel_id.and_then(|id| self.channel_login(id)),
                 ..EventContext::drop(&campaign_id, drop_id)
             });
 
@@ -438,7 +487,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) fn streak_recovered(&mut self, channel_id: &str) {
-        let login = self.streamer_login(channel_id);
+        let login = self.channel_login(channel_id);
         let name = login
             .as_deref()
             .map_or_else(|| channel_id.to_owned(), |l| self.channel_name(l));
@@ -453,11 +502,11 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) fn sync_chat(&mut self) {
-        let wanted: BTreeSet<String> = if self.settings.mode == Mode::Drops {
+        let wanted: BTreeSet<String> = if !self.settings.farms_points() {
             BTreeSet::new()
         } else {
             self.settings
-                .points
+                .channel_points
                 .streamers
                 .iter()
                 .filter(|s| s.enabled && s.chat != ChatPresence::Never)
@@ -497,7 +546,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let mut channels: Vec<String> = self.slots.iter().map(|s| s.channel.id.clone()).collect();
 
-        for streamer in &self.settings.points.streamers {
+        for streamer in &self.settings.channel_points.streamers {
             if let Some(channel) = self.streamer_channels.get(&streamer.login) {
                 if streamer.enabled && !channels.contains(&channel.id) {
                     channels.push(channel.id.clone());
@@ -513,18 +562,19 @@ impl<T: TwitchApi> AccountMiner<T> {
                     account = %self.login,
                     left_out,
                     followed = pubsub::MAX_CHANNELS,
-                    "too many streamers for live updates: the last ones of the list get no raids, moments, predictions or stream starts"
+                    "too many channels for live updates: the last ones of the list get no raids, moments, predictions or stream starts"
                 );
             }
         }
 
         let predictions: Vec<String> = self
             .settings
-            .points
+            .channel_points
             .streamers
             .iter()
             .filter(|s| {
-                s.enabled && (s.predictions.enabled || self.settings.points.prediction_history)
+                s.enabled
+                    && (s.predictions.enabled || self.settings.channel_points.prediction_history)
             })
             .filter_map(|s| self.streamer_channels.get(&s.login).map(|c| c.id.clone()))
             .collect();
@@ -533,4 +583,51 @@ impl<T: TwitchApi> AccountMiner<T> {
             pubsub.set_topics(pubsub::topics_for(&self.id, &channels, &predictions));
         }
     }
+}
+
+// ! The site events of a bet's result: its outcome, and for a win its net gain as well. A bet
+// this account did not place names no channel nor title: the site gets nothing of it.
+fn prediction_sites(
+    event_id: &str,
+    bet: &PlacedBet,
+    result: BetResult,
+    points_won: i64,
+) -> Option<(SiteEventDetail, Option<SiteEventDetail>)> {
+    let (Some(login), Some(channel_id), Some(title)) = (&bet.login, &bet.channel_id, &bet.title)
+    else {
+        return None;
+    };
+    let prediction = SitePrediction {
+        id: event_id.to_owned(),
+        title: title.clone(),
+        channel_id: channel_id.clone(),
+        channel_login: login.clone(),
+        outcome: bet.outcome.clone(),
+        stake: u64::try_from(bet.stake).ok(),
+        payout: (result == BetResult::Win)
+            .then(|| u64::try_from(points_won).ok())
+            .flatten(),
+        refunded: result == BetResult::Refund,
+    };
+    let gain = u64::try_from(points_won - bet.stake)
+        .ok()
+        .filter(|gain| result == BetResult::Win && *gain > 0)
+        .map(|gained| SiteEventDetail::PointsGain {
+            points: PointsGainEvent {
+                reason: PointsGainReason::PredictionWon,
+                channel_id: channel_id.clone(),
+                channel_login: login.clone(),
+                gained,
+                balance: None,
+                milestone: None,
+                prediction_id: Some(event_id.to_owned()),
+            },
+        });
+    let outcome = match result {
+        BetResult::Win => SiteEventDetail::PredictionWon { prediction },
+        BetResult::Lose => SiteEventDetail::PredictionLost { prediction },
+        BetResult::Refund => SiteEventDetail::PredictionEnded { prediction },
+    };
+
+    Some((outcome, gain))
 }

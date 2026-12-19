@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, tick } from "svelte";
+  import { onDestroy, tick, untrack } from "svelte";
 
   import type { AccountSnapshotType } from "../../lib/bindings/AccountSnapshotType";
   import type { ChannelType } from "../../lib/bindings/ChannelType";
@@ -18,13 +18,17 @@
   import { ToastKind } from "../../lib/state/state.constants";
   import { run } from "../../lib/state/session";
   import { toast } from "../../lib/state/toasts";
-  import { strong } from "../../lib/text.utils";
+  import { personMarker } from "../../lib/text.utils";
   import EmptyState from "../ui/EmptyState.svelte";
   import PageBody from "../ui/PageBody.svelte";
   import Panel from "../ui/Panel.svelte";
   import { IconName } from "../../lib/icons.constants";
   import SpamChannelList from "./spam/SpamChannelList.svelte";
   import SpamChannelPanel from "./spam/SpamChannelPanel.svelte";
+  import SpamSupportHint from "./spam/SpamSupportHint.svelte";
+  import { NoticeKey } from "../../lib/bindings/NoticeKey";
+  import { dismissNotice, noticeDismissed } from "../../lib/notices/notices.svelte";
+  import { supportOn } from "../../lib/points/support.svelte";
 
   type AccountSpamPointsPropsType = { account: AccountSnapshotType; snapshot: SnapshotType };
 
@@ -56,21 +60,39 @@
     );
   });
 
-  const entries = $derived(
-    account.spam_channels.map((entry): SpamHistoryRowType => {
-      const channel = channelOf(entry.login);
+  // ! DropsAlerts, switched off in the points list, reads as a recent search to try the page on,
+  // above the Points channels: cleared, it stays away for this account.
+  const supportLogin = $derived(snapshot.support_channel);
+  const suggested = (login: string): boolean =>
+    login === supportLogin && !supportOn(account, supportLogin);
 
-      return {
-        login: entry.login,
-        name: channel?.display_name ?? entry.login,
-        avatar: channel?.avatar_url,
-        live: channel?.live === true,
-        balance: entry.balance,
-        in_points: entry.in_points,
-        own: entry.login === account.login,
-      };
-    }),
-  );
+  const entries = $derived.by((): SpamHistoryRowType[] => {
+    const rows = account.spam_channels
+      .filter(
+        (entry) => !suggested(entry.login) || !noticeDismissed(account, NoticeKey.SPAM_SUGGESTION),
+      )
+      .map((entry): SpamHistoryRowType => {
+        const channel = channelOf(entry.login);
+
+        return {
+          login: entry.login,
+          name: channel?.display_name ?? entry.login,
+          avatar: channel?.avatar_url,
+          live: channel?.live === true,
+          balance: entry.balance,
+          in_points: entry.in_points && !suggested(entry.login),
+          own: entry.login === account.login,
+        };
+      });
+    const at = rows.findIndex((row) => suggested(row.login));
+    const firstPoints = rows.findIndex((row) => row.in_points);
+
+    if (at > firstPoints && firstPoints >= 0) {
+      rows.splice(firstPoints, 0, ...rows.splice(at, 1));
+    }
+
+    return rows;
+  });
 
   const current = $derived.by((): SpamChannelType | null => {
     if (!selected) {
@@ -84,10 +106,34 @@
       name: channel?.display_name ?? selected,
       avatar: channel?.avatar_url,
       live: channel?.live === true,
-      game: channel?.game,
+      category: channel?.category,
       viewers: channel?.viewers,
     };
   });
+
+  // ! The channel with the most points opens at once: the rewards side is never an empty box.
+  $effect(() => {
+    const richest = entries.reduce<SpamHistoryRowType | null>(
+      (best, entry) => ((entry.balance ?? 0) > (best?.balance ?? -1) ? entry : best),
+      null,
+    );
+
+    untrack(() => {
+      if (selected === null && richest) {
+        selected = richest.login;
+      }
+    });
+  });
+
+  // ! The guide's DropsAlerts opens its rewards and keeps it in « Channels » like a search, one
+  // click away the next time.
+  const tryOn = async (login: string): Promise<void> => {
+    show(login);
+
+    if (!entries.some((entry) => entry.login === login)) {
+      await run({ command: CommandName.ADD_SPAM_CHANNEL, account_id: account.id, login });
+    }
+  };
 
   const pick = async (found: SearchChannelType): Promise<void> => {
     if (!channelOf(found.login)) {
@@ -105,13 +151,23 @@
     }
   };
 
-  const remove = async (login: string): Promise<boolean> => {
-    const name = channelOf(login)?.display_name ?? login;
-    const removed = await run({
+  const forget = async (login: string): Promise<boolean> => {
+    if (suggested(login)) {
+      dismissNotice([account], NoticeKey.SPAM_SUGGESTION);
+
+      return true;
+    }
+
+    return run({
       command: CommandName.FORGET_SPAM_CHANNEL,
       account_id: account.id,
       login,
     });
+  };
+
+  const remove = async (login: string): Promise<boolean> => {
+    const known = channelOf(login);
+    const removed = await forget(login);
 
     if (!removed) {
       return false;
@@ -122,7 +178,8 @@
     }
 
     toast(ToastKind.SUCCESS, t.spam_removed_title(), {
-      description: t.spam_removed({ channel: strong(name) }),
+      description: t.spam_removed({ channel: personMarker(0) }),
+      people: [{ name: known?.display_name ?? login, avatar: known?.avatar_url, channel: login }],
     });
 
     return true;
@@ -131,14 +188,25 @@
   onDestroy(() => cancelBursts(account.id));
 </script>
 
+{#snippet help()}<SpamSupportHint {account} onopen={() => tryOn(supportLogin)} help />{/snippet}
+
 <PageBody>
+  <SpamSupportHint {account} onopen={() => tryOn(supportLogin)} />
   <div class="@container">
     <div class="grid items-start gap-5 @4xl:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
       <div
         bind:this={list}
         class="flex max-h-[70cqh] min-h-0 flex-col @4xl:sticky @4xl:top-0 @4xl:h-[100cqh] @4xl:max-h-none"
       >
-        <SpamChannelList {entries} {selected} onselect={show} onpick={pick} onremove={remove} />
+        <SpamChannelList
+          {account}
+          {entries}
+          {selected}
+          onselect={show}
+          onpick={pick}
+          onremove={remove}
+          {help}
+        />
       </div>
       <div bind:this={panel} class="min-w-0 scroll-mt-3">
         {#if current}

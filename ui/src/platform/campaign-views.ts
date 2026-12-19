@@ -1,0 +1,158 @@
+import { BenefitKind } from "../lib/bindings/BenefitKind";
+import type { CampaignType } from "../lib/bindings/CampaignType";
+import type { TimedDropType } from "../lib/bindings/TimedDropType";
+import {
+  CampaignState,
+  type PlatformCampaignFacet,
+  type PlatformCampaignState,
+} from "../lib/accounts/campaign-groups.constants";
+import type { AccountCampaignType } from "../lib/accounts/campaign-groups.utils";
+import type { CampaignStateViewType, StateViewType } from "../lib/accounts/campaign-states.utils";
+import { FarmedFor } from "../lib/bindings/FarmedFor";
+import type { QueueItemType } from "../lib/bindings/QueueItemType";
+import {
+  EQUIP_REFUSED_VIEW,
+  EVOLUTION_OFF_VIEW,
+  OWNED_VIEW,
+  SUB_REQUIRED_VIEW,
+} from "../lib/badge-views.constants";
+import { CHEST_NOT_HELD_VIEW } from "../lib/badges/badges.constants";
+import { t } from "../lib/i18n/i18n.svelte";
+import { IconName } from "../lib/icons.constants";
+import { strong } from "../lib/text.utils";
+import { BadgeMeaning } from "../lib/badge-meanings.constants";
+import { PLATFORM_CAMPAIGN_FACETS, RequirementFacet } from "./campaign-states";
+import { dropNeedsSub } from "./drops";
+
+export type PlatformFacetValueType =
+  | { facet: typeof PLATFORM_CAMPAIGN_FACETS.REQUIREMENT; value: RequirementFacet }
+  | { facet: typeof PLATFORM_CAMPAIGN_FACETS.REWARD; value: BenefitKind };
+
+const evolutionHint = (campaign: CampaignType): string => {
+  const from = campaign.drops.find((drop) => drop.evolution && !drop.evolution.owned)?.evolution
+    ?.from?.title;
+
+  return from
+    ? t.badge_hint_evolution_locked({ badge: strong(from) })
+    : t.badge_hint_evolution_unknown();
+};
+
+export const PLATFORM_STATE_VIEWS: Record<PlatformCampaignState, StateViewType> = {
+  [CampaignState.DROPS_HELD]: {
+    text: () => t.dashboard_queue_blocked_drops_held(),
+    meaning: BadgeMeaning.ERROR,
+    icon: IconName.ALERT,
+    hint: () => t.badge_hint_blocked_drops_held(),
+  },
+  [CampaignState.OWNED]: OWNED_VIEW,
+  [CampaignState.EVOLUTIONS_OFF]: EVOLUTION_OFF_VIEW,
+  [CampaignState.SUB_REQUIRED]: SUB_REQUIRED_VIEW,
+  [CampaignState.DONE_SUB_REQUIRED]: {
+    text: () => t.campaign_state_done_sub_required(),
+    meaning: BadgeMeaning.ATTENTION,
+    icon: IconName.ALERT,
+    hint: () => t.campaign_hint_done_sub_required(),
+  },
+  [CampaignState.EVOLUTION_LOCKED]: {
+    text: () => t.campaign_state_evolution_locked(),
+    meaning: BadgeMeaning.ATTENTION,
+    icon: IconName.LOCK,
+    hint: (entry) => evolutionHint(entry.campaign),
+  },
+  [CampaignState.CHEST_NOT_HELD]: CHEST_NOT_HELD_VIEW,
+  [CampaignState.EQUIP_REFUSED]: EQUIP_REFUSED_VIEW,
+};
+
+// ! "100 %" only speaks of rewards the watch can give: with none, only the subscription is left.
+export const unwatchedState = (drops: readonly TimedDropType[]): CampaignState | null => {
+  if (!drops.some(dropNeedsSub)) {
+    return null;
+  }
+
+  return drops.some((drop) => drop.required_subs === 0)
+    ? CampaignState.DONE_SUB_REQUIRED
+    : CampaignState.SUB_REQUIRED;
+};
+
+export const PLATFORM_FACET_VALUES: readonly PlatformFacetValueType[] = [
+  ...Object.values(RequirementFacet).map((value): PlatformFacetValueType => ({
+    facet: PLATFORM_CAMPAIGN_FACETS.REQUIREMENT,
+    value,
+  })),
+  ...Object.values(BenefitKind).map((value): PlatformFacetValueType => ({
+    facet: PLATFORM_CAMPAIGN_FACETS.REWARD,
+    value,
+  })),
+];
+
+export const platformFacets = (entry: AccountCampaignType): PlatformFacetValueType[] => {
+  const drops = entry.campaign.drops.filter((drop) => !entry.excluded.has(drop.id));
+  const kinds = new Set(drops.flatMap((drop) => drop.benefits.map((b) => b.kind)));
+
+  return [
+    {
+      // ! The account's own situation: a drop whose subscription it already holds asks for nothing more.
+      facet: PLATFORM_CAMPAIGN_FACETS.REQUIREMENT,
+      value: drops.some(dropNeedsSub) ? RequirementFacet.SUBSCRIPTION : RequirementFacet.WATCH_TIME,
+    },
+    ...[...kinds].map((value): PlatformFacetValueType => ({
+      facet: PLATFORM_CAMPAIGN_FACETS.REWARD,
+      value,
+    })),
+  ];
+};
+
+export const PLATFORM_FACET_TITLES: Record<PlatformCampaignFacet, () => string> = {
+  [PLATFORM_CAMPAIGN_FACETS.REQUIREMENT]: () => t.rewards_filter_requirement(),
+  [PLATFORM_CAMPAIGN_FACETS.REWARD]: () => t.rewards_filter_reward(),
+};
+
+const REQUIREMENT_LABELS: Record<RequirementFacet, () => string> = {
+  [RequirementFacet.WATCH_TIME]: () => t.badges_filter_watch(),
+  [RequirementFacet.SUBSCRIPTION]: () => t.badges_filter_sub(),
+};
+
+const REWARD_LABELS: Record<BenefitKind, () => string> = {
+  [BenefitKind.BADGE]: () => t.reward_kind_badge(),
+  [BenefitKind.EMOTE]: () => t.reward_kind_emote(),
+  [BenefitKind.IN_GAME_ITEM]: () => t.reward_kind_item(),
+  [BenefitKind.OTHER]: () => t.reward_kind_other(),
+};
+
+export const platformFacetLabel = (option: PlatformFacetValueType): { label: string } =>
+  option.facet === PLATFORM_CAMPAIGN_FACETS.REQUIREMENT
+    ? { label: REQUIREMENT_LABELS[option.value]() }
+    : { label: REWARD_LABELS[option.value]() };
+
+const FARMED_FOR_TEXTS: Record<FarmedFor, () => string> = {
+  [FarmedFor.BOTH]: () => t.farm_farmed_both(),
+  [FarmedFor.BADGES]: () => t.farm_farmed_badges(),
+  [FarmedFor.DROPS]: () => t.farm_farmed_drops(),
+};
+
+// ! A queued campaign that gives items and a badge, and the side it is farmed for while a master
+// switch is off. Both sides at once keeps the neutral meaning: no single type colour fits it.
+const FARMED_FOR_MEANINGS: Record<FarmedFor, BadgeMeaning> = {
+  [FarmedFor.BOTH]: BadgeMeaning.LABEL,
+  [FarmedFor.BADGES]: BadgeMeaning.BADGES,
+  [FarmedFor.DROPS]: BadgeMeaning.DROPS,
+};
+
+const FARMED_FOR_ICONS: Record<FarmedFor, IconName> = {
+  [FarmedFor.BOTH]: IconName.GIFT,
+  [FarmedFor.BADGES]: IconName.AWARD,
+  [FarmedFor.DROPS]: IconName.GIFT,
+};
+
+export const farmedForView = (item: QueueItemType): CampaignStateViewType | null =>
+  item.farmed_for
+    ? {
+        text: FARMED_FOR_TEXTS[item.farmed_for](),
+        meaning: FARMED_FOR_MEANINGS[item.farmed_for],
+        icon: FARMED_FOR_ICONS[item.farmed_for],
+        hint: t.farm_farmed_hint({
+          drops: strong(t.farm_master_drops()),
+          badges: strong(t.farm_master_badges()),
+        }),
+      }
+    : null;

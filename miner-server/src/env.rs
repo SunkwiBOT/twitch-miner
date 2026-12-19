@@ -4,21 +4,22 @@ use std::path::{Path, PathBuf};
 use anyhow::{bail, Context};
 use axum::http::HeaderName;
 use ipnet::IpNet;
-use miner_core::api::InstallKind;
+use miner_core::account;
+use miner_core::api::{InstallKind, Installation};
 use url::Url;
 
-use crate::access::{Access, HTTPS};
+use miner_kit::server::access::{Access, HTTPS, PASSWORD_MIN_CHARS};
+use miner_kit::server::framing::FrameAncestors;
+use miner_kit::server::supervisor::SupervisorAccess;
 
 const DEFAULT_DATA_DIR: &str = "data";
 const DEFAULT_HOST: &str = "0.0.0.0";
 const DEFAULT_PORT: u16 = 8080;
-// ! A shorter password is said at start, not refused: a running server keeps
-// starting.
-pub const PASSWORD_MIN_CHARS: usize = 12;
 const FILE_SUFFIX: &str = "_FILE";
 const PASSWORD: &str = "MINER_PASSWORD";
 // ! The value docker-compose.yml and the README show: anyone who read them knows it.
 const PASSWORD_EXAMPLE: &str = "change-me";
+const CHOOSE_PASSWORD: &str = "Set MINER_PASSWORD (or MINER_PASSWORD_FILE, a file holding it) to a password of your own, 12 characters or more, not an example value.";
 const PUBLIC_URL: &str = "MINER_PUBLIC_URL";
 const VAULT_PASSPHRASE: &str = "MINER_VAULT_PASSPHRASE";
 const TRUSTED_HOPS: &str = "MINER_TRUSTED_HOPS";
@@ -27,8 +28,45 @@ const TRUSTED_HOPS_MAX: usize = 10;
 const PROXY_NETWORKS: &str = "MINER_PROXY_NETWORKS";
 const AUTH_HEADER: &str = "MINER_AUTH_HEADER";
 const AUTH_USERS: &str = "MINER_AUTH_USERS";
-// ! Set by the Docker image only: the same server run by hand is the bare binary.
+const ALLOWED_HOSTS: &str = "MINER_ALLOWED_HOSTS";
+// ! Set by the app's `MINER_INGRESS_TRUST` option only,
+// never by a plain Docker Compose deployment: never offered as a documented
+// Docker Compose variable, so nobody mistakes it for a general-purpose proxy
+// trust switch the way MINER_AUTH_HEADER is.
+const INGRESS_TRUST: &str = "MINER_INGRESS_TRUST";
+// ! Set by the Docker image (`docker`) and by the Home Assistant app's own Dockerfile
+// (`home-assistant`) only: the same server run by hand is the bare binary.
 const CONTAINER: &str = "MINER_CONTAINER";
+const CONTAINER_KINDS: [InstallKind; 2] = [InstallKind::Docker, InstallKind::HomeAssistant];
+// ! The Supervisor names an app's container after its slug with each `_` turned into a
+// `-` (`local_twitch_miner` → `local-twitch-miner`) and Docker sets HOSTNAME to it; the
+// apps' slugs (a repository prefix, `_`, then `twitch_miner`) hold no `-` of their own.
+const HOSTNAME: &str = "HOSTNAME";
+// ! The app's own Supervisor API socket, then its token as the fallback of a Supervisor that
+// mounts no socket (`SupervisorAccess::choose`); neither is ever required outside the Home
+// Assistant app.
+const SUPERVISOR_SOCKET: &str = "SUPERVISOR_SOCKET";
+const SUPERVISOR_TOKEN: &str = "SUPERVISOR_TOKEN";
+// ! The app's only way to stop the app from re-minting a Home Assistant
+// token for itself, once the user revoked it on purpose: true unless
+// explicitly turned off, the same "a value that is present but false still
+// means off" read as `INGRESS_TRUST` (the app passes every boolean
+// option through regardless of its state).
+const SUPERVISOR_DISCOVERY: &str = "MINER_SUPERVISOR_DISCOVERY";
+const FRAME_ANCESTORS: &str = "MINER_FRAME_ANCESTORS";
+
+// ! Printed once per start on stderr, the only output a refused start has: what
+// was refused, then where a server's variables are set and where they are all
+// described.
+pub fn refusal(error: &anyhow::Error) -> String {
+    format!(
+        "{} did not start: {error:#}\n\
+         Set the miner's variables where it is configured: the `environment:` of its compose file, its container's settings on a NAS, the Home Assistant app's Configuration tab, or the environment file of its systemd unit (`/etc/twitch-miner.env`). Then start it again.\n\
+         Every variable: {}#variables",
+        miner_core::APP_NAME,
+        miner_core::REPOSITORY_URL
+    )
+}
 
 pub struct ServerEnv {
     pub data_dir: PathBuf,
@@ -36,11 +74,24 @@ pub struct ServerEnv {
     pub address: SocketAddr,
     pub access: Access,
     pub vault_passphrase: Option<String>,
-    pub install_kind: InstallKind,
+    pub installation: Installation,
+    // ! The app's own container hostname (unlike `installation`'s
+    // `home_assistant_slug`, not turned into the Supervisor's slug form):
+    // only set for `InstallKind::HomeAssistant` with a hostname that
+    // validated, the address Supervisor discovery announces.
+    pub home_assistant_hostname: Option<String>,
+    pub supervisor_access: Option<SupervisorAccess>,
+    // ! False only when the app's own option turns it off: the only
+    // way to stop the app from re-minting a Home Assistant token for a user
+    // who revoked it on purpose.
+    pub supervisor_discovery: bool,
+    pub frame_ancestors: FrameAncestors,
     // ! Computed once at start, from values already validated: main.rs only
     // logs them, so a test can assert on this list the way it asserts on
     // `short_password()`, instead of re-deriving the same condition.
     pub warnings: Vec<String>,
+    pub api_url: Url,
+    pub site_url: Url,
 }
 
 impl ServerEnv {
@@ -86,19 +137,38 @@ impl ServerEnv {
             .transpose()?;
         let auth_header_value = set(AUTH_HEADER);
         // ! Only a header server refuses a bad MINER_PROXY_NETWORKS: a
-        // password-only one started with it on `origin/main` before this
-        // feature, and must still start, with a warning instead.
+        // password-only one never reads it, so it starts anyway, with a
+        // warning.
         let strict_networks = auth_header_value.is_some();
         let proxy_networks_value = set(PROXY_NETWORKS);
         let proxy_networks = match &proxy_networks_value {
             Some(networks) => parse_proxy_networks(networks, strict_networks)?,
             None => Vec::new(),
         };
+        let allowed_hosts = set(ALLOWED_HOSTS)
+            .map(|hosts| parse_allowed_hosts(&hosts))
+            .unwrap_or_default();
+        let frame_ancestors = set(FRAME_ANCESTORS)
+            .map(|origins| FrameAncestors::parse(&origins).context(FRAME_ANCESTORS))
+            .transpose()?
+            .unwrap_or_default();
+        let api_url = match set(account::API_URL_VARIABLE) {
+            Some(url) => account::parse_api_url(&url)?,
+            None => account::default_api_url(),
+        };
+        let site_url =
+            account::parse_site_url(&api_url, set(account::SITE_URL_VARIABLE).as_deref())?;
 
         let mut warnings = Vec::new();
 
         if !strict_networks && proxy_networks_value.is_some() {
             warnings.extend(loose_proxy_network_warnings(&proxy_networks));
+        }
+
+        if public_url.is_some() && !allowed_hosts.is_empty() {
+            warnings.push(format!(
+                "{ALLOWED_HOSTS} is ignored with {PUBLIC_URL}: the dashboard then answers at that address only"
+            ));
         }
 
         let auth_header_parsed = auth_header_value
@@ -113,12 +183,6 @@ impl ServerEnv {
             .transpose()?;
 
         if auth_header.is_some() {
-            if public_url.is_none() {
-                bail!(
-                    "{AUTH_HEADER} needs {PUBLIC_URL}: the header is trusted only behind an HTTPS reverse proxy"
-                );
-            }
-
             if proxy_networks_value.is_none() {
                 bail!(
                     "{AUTH_HEADER} needs an explicit {PROXY_NETWORKS}: without it, every device of the local network could forge the header"
@@ -131,17 +195,63 @@ impl ServerEnv {
         }
 
         let Some(password) = password else {
-            bail!("{PASSWORD} is required (or {PASSWORD}{FILE_SUFFIX}): the dashboard never runs without a password");
+            bail!("{PASSWORD} is missing, and the dashboard never runs without a password. {CHOOSE_PASSWORD}");
         };
 
-        if password.trim() == PASSWORD_EXAMPLE {
+        // ! Refuses every placeholder of the docs, not only the exact example.
+        if password.trim().starts_with(PASSWORD_EXAMPLE) {
             bail!(
-                "{PASSWORD} is still the example \"{PASSWORD_EXAMPLE}\": choose your own password"
+                "{PASSWORD} is still an example value (it starts with \"{PASSWORD_EXAMPLE}\"), which anyone who read the documentation knows. {CHOOSE_PASSWORD}"
             );
         }
 
+        // ! Read as a value, not merely set: the Home Assistant app passes every
+        // boolean option through as this exact variable regardless of its state
+        // (`legacy: true` in config.yaml, since the image has no shell for bashio
+        // to read `/data/options.json` itself), so an env var that is present but
+        // "false" or "0" must still mean off.
+        let ingress_trust = set(INGRESS_TRUST)
+            .is_some_and(|value| matches!(value.trim(), "1" | "true" | "True" | "TRUE"));
+
+        if ingress_trust && public_url.is_some() {
+            bail!(
+                "{INGRESS_TRUST} cannot be combined with {PUBLIC_URL}: ingress trust is for the Home Assistant app's own internal network, never behind a public HTTPS reverse proxy"
+            );
+        }
+
+        if ingress_trust && auth_header.is_some() {
+            bail!(
+                "{INGRESS_TRUST} cannot be combined with {AUTH_HEADER}: the app running inside Home Assistant signs in through ingress, a miner elsewhere through the header"
+            );
+        }
+
+        // ! On unless the app's own option turns it off (same read as
+        // `ingress_trust` above): the only way to stop the app from
+        // re-minting a token for a user who revoked it on purpose.
+        let supervisor_discovery = !set(SUPERVISOR_DISCOVERY)
+            .is_some_and(|value| matches!(value.trim(), "0" | "false" | "False" | "FALSE"));
+
+        let (installation, home_assistant_hostname, installation_warning) =
+            installation(set(CONTAINER).as_deref(), set(HOSTNAME).as_deref());
+
+        warnings.extend(installation_warning);
+
         let access = match public_url {
-            None => Access::Local { password },
+            // ! Without MINER_PUBLIC_URL the header is read from the
+            // connection's own address only (a proxy such as the Home
+            // Assistant app on the local network), never through
+            // `X-Forwarded-For`.
+            None => Access::Local {
+                password,
+                ingress: installation.kind == InstallKind::HomeAssistant,
+                ingress_trust,
+                allowed_hosts,
+                proxy_networks,
+                auth_header,
+                auth_header_display,
+                auth_users,
+                local_peers_only: false,
+            },
             Some(url) => Access::Public {
                 url: Box::new(url),
                 password,
@@ -153,39 +263,52 @@ impl ServerEnv {
             },
         };
 
+        // ! Never configurable outside the app itself: `ingress_trust`
+        // exempts the Supervisor's fixed peer address from the Host allowlist
+        // (access.rs's `admit`), which must stay meaningless on a network
+        // that happens to use the Supervisor's own 172.30.32.0/23 range for
+        // something else.
+        if ingress_trust && installation.kind != InstallKind::HomeAssistant {
+            bail!(
+                "{INGRESS_TRUST} is only meaningful for the Home Assistant app itself ({CONTAINER}={}); set it only there",
+                InstallKind::HomeAssistant.as_str()
+            );
+        }
+
         let mut env = Self {
             data_dir,
             log_dir,
             address: SocketAddr::new(host, port),
             access,
             vault_passphrase: secret(VAULT_PASSPHRASE)?,
-            install_kind: match set(CONTAINER) {
-                Some(_) => InstallKind::Docker,
-                None => InstallKind::Binary,
-            },
+            installation,
+            home_assistant_hostname,
+            supervisor_access: SupervisorAccess::choose(
+                set(SUPERVISOR_SOCKET).map(PathBuf::from),
+                set(SUPERVISOR_TOKEN),
+            ),
+            supervisor_discovery,
+            frame_ancestors,
             warnings,
+            api_url,
+            site_url,
         };
 
         if env.short_password() {
+            let reach = if env.access.is_public() {
+                format!(", and {PUBLIC_URL} puts its sign-in on the internet")
+            } else {
+                String::new()
+            };
+
             env.warnings.push(format!(
-                "{PASSWORD} has fewer than {PASSWORD_MIN_CHARS} characters: choose a longer one"
+                "{PASSWORD} has fewer than {PASSWORD_MIN_CHARS} characters{reach}. {CHOOSE_PASSWORD}"
             ));
         }
 
-        if let Access::Public {
-            auth_header: Some(_),
-            proxy_networks,
-            auth_users,
-            ..
-        } = &env.access
-        {
+        if let Some((proxy_networks, auth_users)) = env.access.trusted_header_sources() {
             for network in proxy_networks {
-                let too_broad = match network {
-                    IpNet::V4(_) => network.prefix_len() < 24,
-                    IpNet::V6(_) => network.prefix_len() < 120,
-                };
-
-                if too_broad {
+                if network.prefix_len() < network.max_prefix_len() {
                     env.warnings.push(format!(
                         "{network} is wider than a single proxy's address: every device it reaches can forge {AUTH_HEADER}"
                     ));
@@ -205,6 +328,57 @@ impl ServerEnv {
     pub fn short_password(&self) -> bool {
         self.access.password().chars().count() < PASSWORD_MIN_CHARS
     }
+}
+
+fn installation(
+    container: Option<&str>,
+    hostname: Option<&str>,
+) -> (Installation, Option<String>, Option<String>) {
+    let Some(container) = container else {
+        return (Installation::new(InstallKind::Server), None, None);
+    };
+    let Some(kind) = CONTAINER_KINDS
+        .into_iter()
+        .find(|kind| kind.as_str() == container.trim())
+    else {
+        let known = CONTAINER_KINDS.map(InstallKind::as_str).join(", ");
+
+        return (
+            Installation::new(InstallKind::Docker),
+            None,
+            Some(format!(
+                "{CONTAINER}={container:?} is none of {known}: taken as {}",
+                InstallKind::Docker.as_str()
+            )),
+        );
+    };
+
+    if kind != InstallKind::HomeAssistant {
+        return (Installation::new(kind), None, None);
+    }
+
+    let validated = hostname
+        .map(str::trim)
+        .filter(|name| {
+            !name.is_empty()
+                && name
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        })
+        .map(str::to_owned);
+    let slug = validated.as_deref().map(|name| name.replace('-', "_"));
+    let warning = validated.is_none().then(|| {
+        format!("{HOSTNAME} is not the app's container name: the update steps cannot link to its page in Home Assistant")
+    });
+
+    (
+        Installation {
+            kind,
+            home_assistant_slug: slug,
+        },
+        validated,
+        warning,
+    )
 }
 
 fn read_secret(
@@ -390,8 +564,7 @@ fn is_reserved_header(name: &str) -> bool {
 }
 
 // ! Commas, spaces and newlines all separate values, like MINER_PROXY_NETWORKS:
-// a comma-only split silently turned "alice bob" or "alice\nbob" into one
-// value that never matched. Matching stays case-sensitive.
+// "alice bob" and "alice\nbob" are two users. Matching stays case-sensitive.
 fn parse_auth_users(value: &str) -> anyhow::Result<Vec<String>> {
     let users: Vec<String> = value
         .split([',', ' ', '\n', '\t'])
@@ -405,4 +578,15 @@ fn parse_auth_users(value: &str) -> anyhow::Result<Vec<String>> {
     }
 
     Ok(users)
+}
+
+// ! Host names without a port, separated like MINER_PROXY_NETWORKS'
+// values, and compared lowercase without a trailing dot, like the `Host`
+// they are matched against.
+fn parse_allowed_hosts(value: &str) -> Vec<String> {
+    value
+        .split([',', ' ', '\n', '\t'])
+        .map(|host| host.trim().trim_end_matches('.').to_ascii_lowercase())
+        .filter(|host| !host.is_empty())
+        .collect()
 }

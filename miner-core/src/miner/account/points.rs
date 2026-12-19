@@ -2,13 +2,13 @@ use super::*;
 
 impl<T: TwitchApi> AccountMiner<T> {
     pub(super) async fn contribute_goals(&mut self, now: tokio::time::Instant) {
-        if self.settings.mode == Mode::Drops {
+        if !self.settings.farms_points() {
             return;
         }
 
         let due: Vec<(String, String)> = self
             .settings
-            .points
+            .channel_points
             .streamers
             .iter()
             .filter(|s| s.enabled && s.community_goals)
@@ -112,7 +112,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         bonus.settled = true;
     }
 
-    pub(super) fn settle_streak_bonuses(&mut self, now: DateTime<Utc>) {
+    pub(super) fn settle_streak_bonuses(&mut self, now: Timestamp) {
         for (login, bonus) in &mut self.streak_bonuses {
             if !bonus.settled && bonus.window_passed(now) {
                 bonus.settled = true;
@@ -121,31 +121,54 @@ impl<T: TwitchApi> AccountMiner<T> {
                     account = %self.login,
                     channel = %login,
                     "no watch streak bonus on this broadcast within {} minutes",
-                    scheduler::STREAK_BONUS_WINDOW.num_minutes()
+                    scheduler::STREAK_BONUS_WINDOW.as_mins()
                 );
             }
         }
     }
 
-    pub(super) fn drops_points_channel(&self, channel_id: &str) -> Option<&Channel> {
-        let drops = &self.settings.drops;
-
-        if !drops.mine_points {
-            return None;
-        }
-
+    pub(super) fn drop_channel(&self, channel_id: &str) -> Option<&Channel> {
         self.slots
             .iter()
             .filter(|slot| matches!(slot.purpose, SlotPurpose::Drop { .. }))
             .map(|slot| &slot.channel)
             .find(|channel| channel.id == channel_id)
-            .filter(|channel| !drops.points_followed_only || self.followed.contains(&channel.login))
+    }
+
+    // ! « Claim the bonus chests on the Drop or badge channel »: the
+    // Drops slot's channel whose bonus chests this account claims.
+    pub(super) fn bonus_chest_channel(&self, channel_id: &str) -> Option<&Channel> {
+        let chests = self.settings.drops.bonus_chests;
+
+        self.drop_channel(channel_id)
+            .filter(|channel| match chests {
+                BonusChests::Always => true,
+                BonusChests::Followed => self.followed.contains(&channel.login),
+                BonusChests::Never => false,
+            })
+    }
+
+    // ! A channel off the list whose points count all the same: a followed
+    // channel a points slot watches, or the Drops slot's channel, whatever
+    // `bonus_chests` says (Twitch credits it anyway).
+    pub(super) fn unlisted_points_channel(&self, channel_id: &str) -> Option<&Channel> {
+        self.slots
+            .iter()
+            .find(|slot| {
+                slot.channel.id == channel_id
+                    && slot.purpose
+                        == (SlotPurpose::Points {
+                            reason: PointsReason::Followed,
+                        })
+            })
+            .map(|slot| &slot.channel)
+            .or_else(|| self.drop_channel(channel_id))
     }
 
     pub(super) fn balance_read(&mut self, login: &str, balance: i64) {
         let listed = self
             .settings
-            .points
+            .channel_points
             .streamers
             .iter()
             .any(|s| s.login == login);
@@ -184,25 +207,123 @@ impl<T: TwitchApi> AccountMiner<T> {
             .unwrap_or_else(|| login.to_owned())
     }
 
+    // ! The follow list serves the Drops slot's points (followed channels
+    // only) and the followed channels watched when no listed streamer fills
+    // a points slot.
     pub(super) async fn refresh_follows(&mut self, now: tokio::time::Instant) {
-        let drops = &self.settings.drops;
-        let needed =
-            drops.mine_points && drops.points_followed_only && self.settings.mode != Mode::Points;
+        let for_drops = self.settings.drops.bonus_chests == BonusChests::Followed
+            && self.settings.farms_campaigns();
+        let fallback = self.follows_fallback();
 
-        if !needed
-            || self
-                .followed_at
-                .is_some_and(|at| now.duration_since(at) < FOLLOWS_INTERVAL)
-        {
+        if !fallback {
+            self.followed_live.clear();
+            self.followed_live_at = None;
+        }
+
+        if !for_drops && !fallback {
             return;
         }
 
-        match self.client.follows(FOLLOWS_MAX).await {
-            Ok(channels) => {
-                self.followed = channels.into_iter().map(|c| c.login).collect();
-                self.followed_at = Some(now);
+        if self
+            .followed_at
+            .is_none_or(|at| now.duration_since(at) >= FOLLOWS_INTERVAL)
+        {
+            match self.client.follows(FOLLOWS_MAX).await {
+                Ok(channels) => {
+                    self.followed = channels.into_iter().map(|c| c.login).collect();
+                    self.followed_at = Some(now);
+                    self.followed_live_at = None;
+                }
+                Err(error) => {
+                    self.handle_error(error).await;
+
+                    return;
+                }
+            }
+        }
+
+        if fallback
+            && self
+                .followed_live_at
+                .is_none_or(|at| now.duration_since(at) >= FOLLOWED_LIVE_INTERVAL)
+        {
+            self.refresh_followed_live(now).await;
+        }
+    }
+
+    pub(super) fn follows_fallback(&self) -> bool {
+        self.settings.channel_points.follows.enabled && self.settings.farms_points()
+    }
+
+    // ! The first followed channels in follow order, the listed streamers left
+    // out: they are read with the list already.
+    async fn refresh_followed_live(&mut self, now: tokio::time::Instant) {
+        let listed: HashSet<&str> = self
+            .settings
+            .channel_points
+            .streamers
+            .iter()
+            .map(|s| s.login.as_str())
+            .collect();
+        let candidates: Vec<String> = self
+            .followed
+            .iter()
+            .filter(|login| !listed.contains(login.as_str()))
+            .take(FOLLOWED_LIVE_MAX)
+            .cloned()
+            .collect();
+
+        if candidates.is_empty() {
+            self.followed_live.clear();
+            self.followed_live_at = Some(now);
+
+            return;
+        }
+
+        match self.client.channels(&candidates).await {
+            Ok(read) => {
+                self.followed_live = candidates
+                    .iter()
+                    .filter_map(|login| {
+                        read.channels
+                            .iter()
+                            .find(|channel| &channel.login == login && channel.live)
+                    })
+                    .cloned()
+                    .collect();
+                self.followed_live_at = Some(now);
             }
             Err(error) => self.handle_error(error).await,
         }
+    }
+
+    // ! A channel's watch settings: its own entry of the list, else the
+    // followed channels' setup while a slot watches it as one.
+    pub(super) fn watch_settings(&self, channel_id: &str) -> Option<StreamerSettings> {
+        if let Some(login) = self.streamer_login(channel_id) {
+            return self
+                .settings
+                .channel_points
+                .streamers
+                .iter()
+                .find(|s| s.login == login)
+                .cloned();
+        }
+
+        self.slots
+            .iter()
+            .find(|slot| {
+                slot.channel.id == channel_id
+                    && slot.purpose
+                        == (SlotPurpose::Points {
+                            reason: PointsReason::Followed,
+                        })
+            })
+            .map(|slot| {
+                self.settings
+                    .channel_points
+                    .follows
+                    .streamer(&slot.channel.login)
+            })
     }
 }

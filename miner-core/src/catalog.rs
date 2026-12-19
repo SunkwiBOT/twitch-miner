@@ -2,22 +2,28 @@
 // come from this public catalogue.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::api::InstallKind;
-use crate::config::{dedup_game_entries, GameEntry};
-use crate::domain::Campaign;
-use crate::drops_api::{parse_campaign_channels, CampaignChannels, CATALOG_REFRESH_INTERVAL};
+use crate::account::SiteAccount;
+use crate::config::{dedup_category_entries, CategoryEntry, Exclusions, IgnoredKind};
+use crate::domain::{
+    Benefit, BenefitKind, Campaign, CampaignKind, Category, ChannelRef, TimedDrop,
+};
+use crate::drops_api::{
+    item_versions, parse_campaign_channels, parse_item_version, CampaignChannels, ItemVersion,
+    CATALOG_REFRESH_INTERVAL,
+};
 use crate::error::{Error, ErrorCode, Result};
-use crate::feed::{FeedAnswer, FeedClient};
-use crate::http::too_large;
 use crate::requests::{RequestKind, RequestLog};
-use crate::twitch::drops::parse_campaign;
-use crate::twitch::note_left_out;
+use crate::twitch::drops::{parse_repeat, parse_status};
+use crate::twitch::{note_left_out, parse_time, saturated, text, values};
+use miner_kit::feed::{FeedAnswer, FeedClient, FeedError};
+use miner_kit::http::ReadError;
 
 const MAX_CAMPAIGNS: usize = 3000;
 
@@ -25,105 +31,131 @@ const MAX_CAMPAIGNS: usize = 3000;
 pub struct Catalog {
     pub campaigns: Vec<Campaign>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub read_at: Option<DateTime<Utc>>,
+    pub read_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub updated_at: Option<DateTime<Utc>>,
+    pub updated_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub fetched_at: Option<DateTime<Utc>>,
+    pub fetched_at: Option<Timestamp>,
+    // ! Each campaign's `version` and `changedAt`, by campaign id.
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub versions: HashMap<String, ItemVersion>,
+    // ! The gap between two reads the API's `ratelimit-policy` last allowed, in seconds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allowance_seconds: Option<u64>,
     #[serde(skip)]
     pub problem: Option<ErrorCode>,
     #[serde(skip)]
     pub(crate) live_channels: HashMap<String, CampaignChannels>,
 }
 
+impl Catalog {
+    fn item_versions(&self) -> Option<Vec<(&str, u32)>> {
+        item_versions(
+            self.campaigns.iter().map(|campaign| campaign.id.as_str()),
+            &self.versions,
+        )
+    }
+}
+
 impl FeedAnswer for Catalog {
     const NAME: &'static str = "catalogue";
     const CACHE_KEY: &'static str = "catalog_cache";
+    type Kind = RequestKind;
+
     const KIND: RequestKind = RequestKind::Catalog;
     const REFRESH_INTERVAL: Duration = CATALOG_REFRESH_INTERVAL;
     const MANUAL_REFRESH_GAP: Duration = CATALOG_REFRESH_INTERVAL;
 
-    fn parse(payload: &Value) -> Result<Self> {
-        parse_catalog(payload)
+    fn parse(payload: &Value) -> std::result::Result<Self, FeedError> {
+        parse_catalog(payload).map_err(|error| FeedError::Invalid(error.to_string()))
     }
 
     fn count(&self) -> usize {
         self.campaigns.len()
     }
 
-    fn fetched_at(&self) -> Option<DateTime<Utc>> {
+    fn fetched_at(&self) -> Option<Timestamp> {
         self.fetched_at
     }
 
-    fn mark_fetched(&mut self, at: DateTime<Utc>) {
+    fn mark_fetched(&mut self, at: Timestamp) {
         self.fetched_at = Some(at);
     }
 
-    fn set_problem(&mut self, problem: Option<ErrorCode>) {
-        self.problem = problem;
+    fn set_problem(&mut self, problem: Option<&FeedError>) {
+        self.problem = problem.map(|problem| Error::from(problem.clone()).code());
+    }
+
+    fn allowance(&self) -> Option<Duration> {
+        self.allowance_seconds.map(Duration::from_secs)
+    }
+
+    fn set_allowance(&mut self, allowance: Option<Duration>) {
+        self.allowance_seconds = allowance.map(|allowance| allowance.as_secs());
     }
 
     // ! `liveChannels` refreshes every poll regardless, so only a change to
-    // the campaigns themselves counts as a meaningful update.
+    // the campaigns themselves counts as a meaningful update: their versions
+    // when every one has its own, else their whole content. A status read
+    // from the dates changes no version.
     fn meaningfully_changed(&self, previous: &Self) -> bool {
-        self.campaigns != previous.campaigns
+        match (self.item_versions(), previous.item_versions()) {
+            (Some(now), Some(before)) => {
+                now != before
+                    || self
+                        .campaigns
+                        .iter()
+                        .zip(&previous.campaigns)
+                        .any(|(a, b)| a.status != b.status)
+            }
+            _ => self.campaigns != previous.campaigns,
+        }
     }
 }
 
 pub type CatalogClient = FeedClient<Catalog>;
 
-impl CatalogClient {
-    pub fn new(requests: RequestLog, install_kind: InstallKind, install_id: &str) -> Result<Self> {
-        Self::with_headers(
-            &crate::drops_api::catalog_url(),
-            requests,
-            &crate::user_agent(install_kind),
-            &[("x-install-id", install_id.to_owned())],
-        )
-    }
+// ! Signed in, the request carries the twitch-alerts.com token (a wider
+// limit, counted per application); signed out, it stays anonymous.
+pub fn catalog_client(
+    requests: RequestLog,
+    site_account: &Arc<SiteAccount>,
+) -> Result<CatalogClient> {
+    crate::drops_api::feed_client(crate::drops_api::catalog_url, requests, site_account)
 }
 
 pub fn parse_catalog(payload: &Value) -> Result<Catalog> {
-    let records = payload["games"]
+    let records = payload["campaigns"]
         .as_array()
-        .ok_or_else(|| Error::InvalidResponse("catalogue games must be a list".into()))?;
+        .ok_or_else(|| Error::InvalidResponse("catalogue campaigns must be a list".into()))?;
+
+    if records.len() > MAX_CAMPAIGNS {
+        return Err(ReadError::TooLarge.into());
+    }
 
     let mut campaigns = Vec::new();
     let mut live_channels = HashMap::new();
+    let mut versions = HashMap::new();
 
-    for game in records {
-        let box_art = game["gameBoxArtURL"].as_str().map(str::to_owned);
-        let rewards = game["rewards"].as_array();
-        let items: Vec<&Value> = match rewards {
-            Some(list) => list.iter().collect(),
-            None => vec![game],
+    for record in records {
+        let Some(mut campaign) = parse_catalogue_campaign(record) else {
+            continue;
         };
 
-        let before = campaigns.len();
-        let total = items.len();
-
-        for record in items {
-            if let Some(mut campaign) = parse_campaign(record, false) {
-                if campaign.game.box_art_url.is_none() {
-                    campaign.game.box_art_url = box_art.clone();
-                }
-
-                if let Some(channels) = parse_campaign_channels(record) {
-                    campaign.live_channels = channels.channels.clone();
-                    campaign.live_channels_read_at = Some(channels.read_at);
-                    live_channels.entry(campaign.id.clone()).or_insert(channels);
-                }
-
-                campaigns.push(campaign);
-            }
+        if let Some(channels) = parse_campaign_channels(record) {
+            campaign.live_channels = channels.channels.clone();
+            campaign.live_channels_read_at = Some(channels.read_at);
+            live_channels.entry(campaign.id.clone()).or_insert(channels);
         }
 
-        if campaigns.len() > MAX_CAMPAIGNS {
-            return Err(too_large());
+        if let Some(version) = parse_item_version(record) {
+            versions.entry(campaign.id.clone()).or_insert(version);
         }
 
-        note_left_out("catalogue campaigns", total, campaigns.len() - before);
+        campaigns.push(campaign);
     }
+
+    note_left_out("catalogue campaigns", records.len(), campaigns.len());
 
     // ! The catalogue can list a campaign more than once: the interface keys its
     // lists by id.
@@ -132,54 +164,212 @@ pub fn parse_catalog(payload: &Value) -> Result<Catalog> {
     campaigns.retain(|campaign| seen.insert(campaign.id.clone()));
     campaigns.sort_by(|a, b| a.ends_at.cmp(&b.ends_at).then_with(|| a.id.cmp(&b.id)));
 
-    let now = Utc::now();
+    let now = Timestamp::now();
 
     Ok(Catalog {
         campaigns,
         read_at: Some(now),
         updated_at: payload["refreshedAt"]
             .as_str()
-            .and_then(|v| v.parse::<DateTime<Utc>>().ok()),
+            .and_then(|v| v.parse::<Timestamp>().ok()),
         fetched_at: Some(now),
+        versions,
+        allowance_seconds: None,
         problem: None,
         live_channels,
     })
 }
 
-// ! Fills in the id and image a legacy name-only entry (or one added before
-// its category ever ran a campaign) is still missing, and refreshes a
+// ! One item of `campaigns` (`TwitchDropCampaign`): the public catalogue holds
+// no account, so nothing of it is marked earned or linked.
+fn parse_catalogue_campaign(record: &Value) -> Option<Campaign> {
+    let game = &record["game"];
+    let category = Category {
+        id: text(&game["id"])?,
+        name: text(&game["name"])?,
+        slug: text(&game["slug"]),
+        box_art_url: text(&game["boxArtUrl"]),
+    };
+    let channels = &record["channels"];
+    let allowed_channels = values(&channels["allowed"])
+        .filter(|_| channels["isRestricted"].as_bool().unwrap_or(false))
+        .filter_map(|channel| {
+            Some(ChannelRef {
+                id: text(&channel["id"])?,
+                login: text(&channel["login"]).unwrap_or_default(),
+                display_name: text(&channel["displayName"]).unwrap_or_default(),
+            })
+        })
+        .collect();
+    let drops: Vec<TimedDrop> = values(&record["drops"])
+        .filter_map(|drop| {
+            Some(TimedDrop {
+                id: text(&drop["id"])?,
+                name: text(&drop["name"]).unwrap_or_default(),
+                starts_at: parse_time(&drop["startAt"])?,
+                ends_at: parse_time(&drop["endAt"])?,
+                required_minutes: drop["requiredMinutes"].as_u64().map_or(0, saturated),
+                required_subs: drop["requiredSubs"].as_u64().map_or(0, saturated),
+                current_subs: 0,
+                current_minutes: 0,
+                instance_id: None,
+                claimed: false,
+                preconditions_met: None,
+                precondition_drop_ids: values(&drop["requiresDropIds"]).filter_map(text).collect(),
+                benefits: values(&drop["rewards"])
+                    .filter_map(|reward| {
+                        Some(Benefit {
+                            id: text(&reward["id"])?,
+                            name: text(&reward["name"]).unwrap_or_default(),
+                            kind: BenefitKind::from_catalogue(reward["kind"].as_str()),
+                            image_url: text(&reward["imageUrl"]),
+                            badges: Vec::new(),
+                            chest_size: None,
+                        })
+                    })
+                    .collect(),
+                badge_owned: false,
+                repeat: parse_repeat(&drop["repeat"]),
+                after_all: false,
+                periods_done: 0,
+                next_period_at: None,
+                evolution: None,
+                lane: None,
+                chest_held: None,
+            })
+        })
+        .collect();
+    let needs_link = Campaign::drops_need_link(&drops);
+
+    Some(Campaign {
+        id: text(&record["id"])?,
+        name: text(&record["name"]).unwrap_or_default(),
+        kind: CampaignKind::Drops,
+        category,
+        categories: Vec::new(),
+        sitewide: false,
+        status: parse_status(&record["status"]),
+        linked: None,
+        link_url: text(&record["accountLinkUrl"]).filter(|_| needs_link),
+        image_url: text(&record["imageUrl"]),
+        web_url: crate::drops_api::valid_web_url(text(&record["webUrl"])),
+        starts_at: parse_time(&record["startAt"])?,
+        ends_at: parse_time(&record["endAt"])?,
+        allowed_channels,
+        live_channels: Vec::new(),
+        live_channels_read_at: None,
+        drops,
+        needs_link,
+        in_inventory: false,
+    })
+}
+
+// ! Fills in the id and image an entry with a name only (one from 1.x, or
+// added before its category ever ran a campaign) is still missing, and refreshes a
 // stored image once the catalogue's own differs: never a new request, only
 // what the catalogue already holds from its regular refresh. Duplicates go
-// through `dedup_game_entries`, with or without a running campaign.
-pub fn complete_game_entries(entries: &mut Vec<GameEntry>, campaigns: &[Campaign]) -> bool {
+// through `dedup_category_entries`, with or without a running campaign.
+fn complete_game_entry(entry: &mut CategoryEntry, campaigns: &[Campaign]) -> bool {
+    let found = match entry.id.as_deref().filter(|id| !id.is_empty()) {
+        Some(id) => campaigns.iter().find(|c| c.category.id == id),
+        None => campaigns
+            .iter()
+            .find(|c| c.category.name.eq_ignore_ascii_case(entry.name.trim())),
+    };
+    let Some(campaign) = found else {
+        return false;
+    };
     let mut changed = false;
 
-    for entry in entries.iter_mut() {
-        let found = match entry.id.as_deref().filter(|id| !id.is_empty()) {
-            Some(id) => campaigns.iter().find(|c| c.game.id == id),
-            None => campaigns
-                .iter()
-                .find(|c| c.game.name.eq_ignore_ascii_case(entry.name.trim())),
-        };
+    if entry.id.is_none() {
+        entry.id = Some(campaign.category.id.clone());
+        changed = true;
+    }
 
-        let Some(campaign) = found else {
+    if campaign.category.box_art_url.is_some() && entry.box_art_url != campaign.category.box_art_url
+    {
+        entry.box_art_url = campaign.category.box_art_url.clone();
+        changed = true;
+    }
+
+    changed
+}
+
+pub fn complete_game_entries(entries: &mut Vec<CategoryEntry>, campaigns: &[Campaign]) -> bool {
+    let changed = entries.iter_mut().fold(false, |changed, entry| {
+        complete_game_entry(entry, campaigns) | changed
+    });
+    let before = entries.len();
+
+    dedup_category_entries(entries);
+
+    changed || entries.len() != before
+}
+
+// ! The categories of the exclusions completed like any list, two entries of
+// one category merged; an ignored campaign, Drop or badge takes its name,
+// campaign and category from the catalogue while it is listed there.
+pub fn complete_exclusions(exclusions: &mut Exclusions, campaigns: &[Campaign]) -> bool {
+    let mut changed = false;
+
+    for entry in &mut exclusions.categories {
+        changed |= complete_game_entry(&mut entry.category, campaigns);
+    }
+
+    let before = exclusions.categories.len();
+
+    for entry in std::mem::take(&mut exclusions.categories) {
+        exclusions.add_category(entry);
+    }
+
+    changed |= exclusions.categories.len() != before;
+
+    for entry in &mut exclusions.ignored {
+        let found = campaigns.iter().find_map(|campaign| match entry.kind {
+            IgnoredKind::Campaign => (campaign.id == entry.id).then_some((campaign, None)),
+            IgnoredKind::Drop | IgnoredKind::Badge => campaign
+                .drops
+                .iter()
+                .find(|drop| drop.id == entry.id)
+                .map(|drop| (campaign, Some(drop))),
+        });
+        let Some((campaign, drop)) = found else {
             continue;
         };
 
-        if entry.id.is_none() {
-            entry.id = Some(campaign.game.id.clone());
+        // ! A 1.x ignored Drop kept its Drops side only; once the catalogue
+        // shows it is a badge, it becomes the badge entry with the same
+        // effect: ignored on its own side, now Badges.
+        if entry.kind == IgnoredKind::Drop && drop.is_some_and(TimedDrop::gives_badge) {
+            entry.kind = IgnoredKind::Badge;
+            std::mem::swap(&mut entry.sides.drops, &mut entry.sides.badges);
             changed = true;
         }
 
-        if campaign.game.box_art_url.is_some() && entry.box_art_url != campaign.game.box_art_url {
-            entry.box_art_url = campaign.game.box_art_url.clone();
+        let name = drop.map_or(&campaign.name, |drop| &drop.name);
+        let campaign_id = drop.map(|_| campaign.id.clone());
+        let category = CategoryEntry {
+            id: Some(campaign.category.id.clone()).filter(|id| !id.is_empty()),
+            name: campaign.category.name.clone(),
+            box_art_url: campaign.category.box_art_url.clone(),
+        };
+
+        if entry.name.as_ref() != Some(name)
+            || entry.campaign_id != campaign_id
+            || entry.category.as_ref() != Some(&category)
+        {
+            entry.name = Some(name.clone());
+            entry.campaign_id = campaign_id;
+            entry.category = Some(category);
             changed = true;
         }
     }
 
-    let before = entries.len();
+    let before = exclusions.ignored.len();
 
-    dedup_game_entries(entries);
+    for entry in std::mem::take(&mut exclusions.ignored) {
+        exclusions.add_ignored(entry);
+    }
 
-    changed || entries.len() != before
+    changed | (exclusions.ignored.len() != before)
 }

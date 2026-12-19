@@ -1,0 +1,182 @@
+# Twitch Miner in Home Assistant
+
+The **Twitch Miner** integration shows a miner's accounts in Home Assistant: what each
+account watches, its channel points, its Drops, and the events of its journal for your
+automations. It reads the miner's [local API](LOCAL-API.md) and follows its live event
+stream, so states change as soon as the miner's do.
+
+It works with every way of running the miner: the Home Assistant app (formerly add-ons), Docker,
+a NAS, the server binary, or the desktop app with **App settings › Security & proxy › Remote access** on.
+
+## Install
+
+The integration ships in this repository, with every release of the miner, and installs
+through Home Assistant's **Marketplace** (HACS before Home Assistant 2026.11):
+
+1. **Settings › Marketplace**, menu **⋮ › Custom repositories**: add
+   `https://github.com/SunkwiBOT/twitch-miner`, type **Integration**.
+2. Open **Twitch Miner** in the Marketplace and install it. Its version is the miner's
+   own: update the integration along with the miner.
+3. **Settings › Devices & services › Add integration › Twitch Miner**.
+
+The integration's own screens (setup, options, repairs) come in English and French, whatever
+language the miner's dashboard uses; Home Assistant shows English for every other language.
+
+## Set it up
+
+Already running the Twitch Miner app on this same Home Assistant? Once it has started,
+**Settings › Devices & services** offers it as "Discovered", already pointed at the app
+and holding a read-only token it created for itself (named **Home Assistant
+(discovery)** in its own **App settings › Security & proxy › Local API**, revocable there). Add it with one
+click, then skip to [What you get](#what-you-get) below.
+
+Otherwise, the integration asks for two things:
+
+- **The miner's address**, as its dashboard answers: `http://192.168.1.20:8080`, or your
+  `MINER_PUBLIC_URL` behind a reverse proxy. For the Twitch Miner app of this same Home
+  Assistant, use `http://<hostname>:8080`, with the hostname its **Info** page shows (like
+  `a0d7b954-twitch-miner`): Home Assistant reaches the app directly, the app's port does
+  not need to be published.
+- **A local API token**, created in the miner's dashboard under **App settings › Security & proxy › Local API**
+  (`mkt_…`, shown once). Pick:
+  - **Read only** for the sensors, the events and the update entity;
+  - **Control** to also pause, resume and refresh accounts and claim Drops from Home
+    Assistant (the farming switches and refresh buttons only appear with it).
+
+  A token with an address allowlist must allow Home Assistant's address. The miner
+  never needs the dashboard password itself.
+
+Home Assistant then finds the miner's accounts on its own. **Configure** on the
+integration picks the accounts to show (accounts added to the miner later appear until
+you leave them out) and how many channels get their own points sensor per account.
+
+A revoked or expired token asks for a new one (**Reconfigure** changes the address too).
+
+## What you get
+
+One device for the miner, and one per Twitch account under it.
+
+### Per account
+
+| Entity | What it shows |
+|---|---|
+| Status | Starting, Farming, Idle, Paused or Signed out |
+| Problem | On while the miner reports a problem for the account; `code` names it (like `session_expired`, `integrity_check_failed`) |
+| Watched channel | The first channel watched; `channels` lists every one, with its category, viewers and what it is farmed for |
+| Category | The watched channel's category |
+| Channel points | Points held across every followed channel |
+| *Channel* points | One per channel among the account's richest (5 by default), with its watch streak and what this session earned; `paused_for_exclusion` is on while the channel is left unwatched because it streams a campaign the account excludes |
+| Drop campaign | The campaign of the Drop being watched for, with the Drop and its picture |
+| Drop progress | That Drop's progress in percent, with its minutes |
+| Next Drop campaign | The next campaign the account will watch, with why and how many minutes it needs |
+| Drops claimed today | Drops Twitch awarded today |
+| Drops to claim | Drops waiting for a claim; `drops` lists them with their ids |
+| Longest watch streak | The longest current streak; `channels` lists each, `at_risk` the ones about to break |
+| Live updates | Hermes, or PubSub while Hermes fails (diagnostic) |
+| Farming (switch) | Off pauses the account until resumed, as the dashboard's pause does; on resumes it. **Control** token only |
+| Refresh (button) | Reads the account's channels, points and Drops from Twitch again. **Control** token only |
+
+### Per miner
+
+| Entity | What it shows |
+|---|---|
+| Farming accounts | Accounts farming now, out of `accounts` |
+| Live updates | PubSub when any account falls back to it, else Hermes (diagnostic) |
+| Update | The installed and the latest version, with the release notes. The miner installs its updates itself (desktop app) or by hand (Docker, binary): Home Assistant only tells. Not shown for the Home Assistant app, whose updates Home Assistant already handles |
+
+## Events and device triggers
+
+Each account also has an **Events** entity (`event` platform), one state change per
+journal entry, usable from `event.received` triggers and shown in Logbook under the
+account's device.
+
+Every account event of the miner's journal worth acting on also fires a
+`twitch_miner_event` on Home Assistant's event bus, with its `type`:
+
+| `type` | When |
+|---|---|
+| `drop_claimed` | A Drop was claimed |
+| `badge_earned` | A badge Drop was claimed |
+| `campaign_finished` | Every Drop of a campaign is claimed |
+| `bonus_claimed` | A bonus chest was claimed |
+| `prediction_placed` | A prediction was placed |
+| `prediction_won`, `prediction_lost`, `prediction_refunded` | Its result |
+| `raid_joined` | A raid was followed |
+| `moment_claimed` | A moment was claimed |
+| `streak_recovered` | A watch streak was recovered |
+| `signed_out` | Twitch ended the account's session: sign it in again |
+| `signed_in` | The account signed in |
+| `paused`, `resumed` | The account was paused or resumed |
+| `integrity_refused` | Twitch refused a claim over an integrity check the account cannot pass: sign it in again with the device code |
+| `milestone_reached` | A channel's goal was reached, when it is set to notify (`channel`, with `points` or `count` for a watch streak) |
+| `owned_campaign_unfinishable` | A campaign of a game owned on Steam can no longer finish before it ends (`campaign_name`, `category`) |
+| `drop_unlinked` | A drop is done but its publisher account is not linked, so it cannot be claimed until it is (`drop_name`, `campaign_name`) |
+| `campaign_unlinked` | A campaign of a priority category or of a game owned on Steam is not farmed until its publisher account is linked (`campaign_name`, `category`) |
+
+The event also carries `device_id` (the account's device), `account_id`,
+`account_login`, `title` (the journal's own line), `at`, and the journal entry's details
+(`channel`, `campaign_name`, `drop_name`, `badge`, `points`, `bet_result`, …); the Events
+entity's own attributes are the same ones, minus the identity fields its device already
+carries.
+
+The account devices offer the main ones as device triggers: Drop claimed, badge
+earned, bonus chest claimed, raid joined, prediction won, prediction lost, signed out,
+integrity refusal.
+
+```yaml
+automation:
+  - alias: Tell me when a Drop is claimed
+    triggers:
+      - trigger: event
+        event_type: twitch_miner_event
+        event_data:
+          type: drop_claimed
+    actions:
+      - action: notify.mobile_app_phone
+        data:
+          message: "{{ trigger.event.data.account_login }}: {{ trigger.event.data.title }}"
+```
+
+## Actions
+
+They need a **Control** token, and act on account devices:
+
+| Action | What it does |
+|---|---|
+| `twitch_miner.pause_account` | Pauses the accounts until resumed, or for `duration` |
+| `twitch_miner.resume_account` | Resumes them, whichever pause holds them |
+| `twitch_miner.refresh_account` | Reads their state from Twitch again |
+| `twitch_miner.claim_drop` | Claims their waiting Drops, or only `drop_id` (listed by **Drops to claim**); claiming also needs the `drops:write` permission, which **Control** has |
+
+## Repairs
+
+**Settings › System › Repairs** shows:
+
+- **The token is read-only**: raised while the connected token has no `*:write`
+  permission, so the Farming switch, the Refresh button and the actions stay hidden.
+  Create a token with the **Control** preset and use **Reconfigure** to switch to it;
+  the repair clears itself once the new token is in use.
+- **{account} needs to sign in again on Twitch**: raised while the miner shows that
+  account signed out (its `Status` sensor reads "Signed out"). Sign the account back in
+  from the miner itself (the Home Assistant token is unaffected, only the account's own
+  Twitch session); the repair clears itself once the account farms again.
+- **Local API turned off in App settings**: raised while the miner's own
+  **App settings › Security & proxy › Local API › Local API** switch is off, which refuses every token,
+  Home Assistant's included. Turn it back on in the miner; the repair clears itself once
+  the miner answers again.
+
+A token that is revoked or has expired instead starts **Reauthenticate** on the
+integration (see [Set it up](#set-it-up) above).
+
+## Troubleshooting
+
+- **The miner did not answer**: the address must be reachable from Home Assistant
+  itself. A host name with a dot (not an IP address, not a `.local` name) goes in the
+  miner's `MINER_ALLOWED_HOSTS`.
+- **The miner refused the token**: revoked, expired, or outside its address allowlist.
+- **The token lacks accounts:read**: create one with the **Read only** or **Control**
+  preset.
+- **Drop campaigns shown by id**: the token lacks `drops:read`, which the presets have.
+- **Diagnostics** (the integration's menu **⋮ › Download diagnostics**) hold the miner's
+  state without the token, the address, the account names, any proxy or notification
+  secret, the Steam Web API key and Steam account, or the journal's sentences.

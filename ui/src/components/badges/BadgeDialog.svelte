@@ -21,20 +21,24 @@
   import type { CampaignType } from "../../lib/bindings/CampaignType";
   import type { GlobalBadgeType } from "../../lib/bindings/GlobalBadgeType";
   import { categoryUrl, periodsText, watchText } from "../../lib/catalogue/campaign.utils";
-  import { DROPS_WEB_HOST } from "../../lib/partners.constants";
+  import { siteHost } from "../../lib/site-account/site.utils";
   import { NEW_VIEW } from "../../lib/badge-views.constants";
   import { badgeProps } from "../../lib/badge-views.utils";
   import { ProgressState } from "../../lib/catalogue/progress.constants";
-  import { gameArt } from "../../lib/catalogue/games.utils";
-  import { ResolveKind } from "../ui/external-button.constants";
+  import { categoryArt } from "../../lib/catalogue/categories.utils";
+  import { openBadgeLink } from "../../platform/client";
+  import { openAndNotify } from "../../lib/state/toasts";
+  import { liveFirst } from "../../lib/channels/channel-list.utils";
   import { ensureChannels, knownChannels } from "../../lib/channels/channels.svelte";
-  import { minutes } from "../../lib/format.utils";
-  import { t } from "../../lib/i18n/i18n.svelte";
+  import { uniqueBy } from "../../lib/compare.utils";
+  import { minutes, number } from "../../lib/format.utils";
+  import { shownName, t } from "../../lib/i18n/i18n.svelte";
   import { app, type SheetType } from "../../lib/state/app.svelte";
   import { ticker } from "../../lib/state/ticker.svelte";
   import { strong } from "../../lib/text.utils";
   import { formatDate, relativeTime } from "../../lib/time/time.utils";
   import AccountProgressList from "../catalogue/AccountProgressList.svelte";
+  import { ProgressFill } from "../ui/ui.constants";
   import CampaignActions from "../catalogue/CampaignActions.svelte";
   import { CampaignAction } from "../catalogue/catalogue.constants";
   import Badge from "../ui/Badge.svelte";
@@ -42,15 +46,15 @@
   import ChannelLink from "../ui/ChannelLink.svelte";
   import Dialog from "../ui/Dialog.svelte";
   import ExternalButton from "../ui/ExternalButton.svelte";
-  import GameName from "../ui/GameName.svelte";
+  import CategoryName from "../ui/CategoryName.svelte";
   import OverflowNames from "../ui/OverflowNames.svelte";
   import { NAMES_SHOWN } from "../ui/name-list.constants";
   import Icon from "../ui/Icon.svelte";
   import RichText from "../ui/RichText.svelte";
   import TextButton from "../ui/TextButton.svelte";
   import BadgeTile from "../ui/BadgeTile.svelte";
-  import { ThumbSize } from "../ui/picture.constants";
-  import { BadgeTone } from "../../lib/tones.constants";
+  import { AvatarSize, PictureExemption, ThumbSize } from "../ui/picture.constants";
+  import { BadgeMeaning } from "../../lib/badge-meanings.constants";
   import { ButtonSize, ButtonType, ButtonVariant } from "../ui/button.constants";
   import { IconName } from "../../lib/icons.constants";
 
@@ -124,6 +128,7 @@
   const categories = $derived(requirement ? badgeCategories(requirement) : []);
 
   const channels = $derived(requirement ? badgeChannels(requirement, campaign) : []);
+  const live = $derived(uniqueBy(requirement?.live_channels ?? [], (channel) => channel.login));
 
   const dates = $derived.by((): string => {
     const starts = requirement?.starts_at;
@@ -179,11 +184,25 @@
   };
 
   let failedImage = $state<string | null>(null);
+
+  // ! The backend resolves the badge's link from its own list by key, never from the raw `url`.
+  const followBadgeLink = (event: MouseEvent, linkUrl: string): void => {
+    event.preventDefault();
+
+    if (shownKey) {
+      const key = shownKey;
+
+      void openAndNotify(linkUrl, () => openBadgeLink(key, linkUrl));
+    }
+  };
 </script>
 
 {#snippet section(title: string, count: number | null)}
   <h3 class="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-    {title}{#if count !== null}<Badge text={String(count)} tone={BadgeTone.NEUTRAL} />{/if}
+    {shownName(title)}{#if count !== null}<Badge
+        text={strong(number(count))}
+        meaning={BadgeMeaning.COUNT}
+      />{/if}
   </h3>
 {/snippet}
 
@@ -204,8 +223,9 @@
   open={badge !== null}
   title={shown?.title ?? ""}
   wide={true}
-  closable={busy === null}
-  closeOnOutside={true}
+  dismissible={true}
+  dirty={false}
+  busy={busy !== null}
   closeLabel={t.common_close()}
   {onclose}
   footer={accounts.length > 0 ? actions : undefined}
@@ -230,6 +250,7 @@
           class="grid size-24 shrink-0 place-items-center rounded-lg border bg-muted/40 text-muted-foreground"
         >
           {#if shown.image_url && failedImage !== shown.image_url}<img
+              data-picture-exempt={PictureExemption.IN_TILE}
               class="size-18 object-contain"
               src={shown.image_url}
               alt=""
@@ -241,7 +262,7 @@
             {#if badgeMinable(shown, ticker.now)}
               <Badge
                 text={t.badges_minable()}
-                tone={BadgeTone.SUCCESS}
+                meaning={BadgeMeaning.ACTIVE}
                 icon={IconName.CHECK}
                 hint={t.badge_hint_badge_minable()}
               />
@@ -250,14 +271,14 @@
               <SubRequiredBadge />
             {/if}
             {#if requirement?.ends_at && badgeEnded(shown, ticker.now)}
-              <Badge text={t.campaign_ended()} tone={BadgeTone.MUTED} />
+              <Badge text={t.campaign_ended()} meaning={BadgeMeaning.ENDED} />
             {/if}
             {#if badgeIsNew(shown, ticker.now)}
               <Badge {...badgeProps(NEW_VIEW)} />
             {/if}
           </div>
           {#if shown.description}
-            <p class="text-hint text-muted-foreground">{shown.description}</p>
+            <p class="text-hint text-muted-foreground">{shownName(shown.description)}</p>
           {/if}
           {#if requirement}
             <div class="flex flex-col gap-1 text-hint">
@@ -303,7 +324,7 @@
             {#if shown.click_url}
               <ExternalButton
                 url={shown.click_url}
-                resolve={{ kind: ResolveKind.BADGE, badgeKey: keyOf(shown) }}
+                follow={followBadgeLink}
                 label={t.campaign_open_twitch()}
                 variant={campaign ? ButtonVariant.OUTLINE : ButtonVariant.PRIMARY}
                 size={ButtonSize.SM}
@@ -315,7 +336,7 @@
               <ExternalButton
                 url={webUrl}
                 label={t.campaign_view_details()}
-                ariaLabel={t.campaign_view_details_web({ domain: DROPS_WEB_HOST })}
+                ariaLabel={t.campaign_view_details_web({ domain: siteHost() })}
                 variant={ButtonVariant.OUTLINE}
                 size={ButtonSize.SM}
                 icon={IconName.GLOBE}
@@ -365,10 +386,10 @@
             itemClass="min-w-0"
           >
             {#snippet item(category)}
-              <GameName
+              <CategoryName
                 name={category.name}
                 url={categoryUrl(category.name, category.slug)}
-                art={gameArt(category.name, category.box_art_url)}
+                art={categoryArt(category.name, category.box_art_url)}
                 size={ThumbSize.XS}
               />
             {/snippet}
@@ -377,42 +398,53 @@
       {/if}
 
       {#if requirement && channels.length > 0}
+        {@const liveByLogin = new Map(live.map((channel) => [channel.login, channel]))}
+        {@const merged = liveFirst([...liveByLogin.keys()], channels, (login) => login)}
         <section class="flex flex-col gap-2">
           {@render section(
             t.list_channels_title(),
-            Math.max(requirement.channel_count, channels.length),
+            Math.max(requirement.channel_count, merged.length),
           )}
           <OverflowNames
-            items={channels}
+            items={merged}
             shown={NAMES_SHOWN}
             title={t.list_channels_title()}
             key={(login) => login}
-            words={(login) => [login, knownChannels[login]?.display_name ?? login]}
+            words={(login) => [
+              login,
+              (liveByLogin.get(login) ?? knownChannels[login])?.display_name ?? login,
+            ]}
             class="gap-x-4 gap-y-2 text-hint"
             itemClass="min-w-0"
-            onshow={ensureChannels}
+            onshow={(logins) => ensureChannels(logins.filter((login) => !liveByLogin.has(login)))}
           >
             {#snippet item(login)}
-              {@const channel = knownChannels[login]}
+              {@const channel = liveByLogin.get(login) ?? knownChannels[login]}
               <ChannelLink
                 {login}
                 name={channel?.display_name ?? login}
                 avatar={channel?.avatar_url}
+                size={AvatarSize.SM}
+                live={liveByLogin.has(login)}
               />
             {/snippet}
           </OverflowNames>
+          {#if liveByLogin.size > 0 && requirement.live_channels_read_at}
+            <span class="text-hint text-muted-foreground">
+              <RichText
+                text={t.live_channels_updated({
+                  time: strong(relativeTime(requirement.live_channels_read_at, ticker.now)),
+                })}
+              />
+            </span>
+          {/if}
         </section>
-      {/if}
-
-      {#if requirement}
+      {:else if requirement}
         <section class="flex flex-col gap-2">
-          {@render section(
-            t.live_channels_title(),
-            (requirement.live_channels ?? []).length || null,
-          )}
-          {#if (requirement.live_channels ?? []).length > 0}
+          {@render section(t.live_channels_title(), live.length || null)}
+          {#if live.length > 0}
             <OverflowNames
-              items={requirement.live_channels}
+              items={live}
               shown={NAMES_SHOWN}
               title={t.live_channels_title()}
               key={(channel) => channel.login}
@@ -425,6 +457,8 @@
                   login={channel.login}
                   name={channel.display_name}
                   avatar={channel.avatar_url}
+                  size={AvatarSize.SM}
+                  live={true}
                 />
               {/snippet}
             </OverflowNames>
@@ -471,19 +505,19 @@
       {/if}
 
       {#if progress.length > 0}
-        <AccountProgressList entries={progress}>
+        <AccountProgressList entries={progress} fill={ProgressFill.BADGES}>
           {#snippet tags(entry)}
             {#if entry.repeat && entry.state !== ProgressState.OWNED}
               <Badge
                 text={periodsText(entry.done, entry.repeat)}
-                tone={BadgeTone.NEUTRAL}
+                meaning={BadgeMeaning.COUNT}
                 icon={IconName.CALENDAR}
               />
             {/if}
             {#if evolution?.from && lacksFrom(entry)}
               <Badge
                 text={t.badge_evolution_locked({ badge: strong(evolution.from.title) })}
-                tone={BadgeTone.WARNING}
+                meaning={BadgeMeaning.ATTENTION}
                 icon={IconName.LOCK}
                 hint={t.badge_hint_evolution_locked({ badge: strong(evolution.from.title) })}
               />

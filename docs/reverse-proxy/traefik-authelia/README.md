@@ -7,17 +7,19 @@ authenticate every request; once Authelia accepts a visitor, Traefik copies
 its `Remote-User` into the request it forwards to the miner, which signs
 them in without the dashboard's own password.
 
-Tested with Podman Compose and Docker Compose, 2026-11-28, against
-`ghcr.io/sunkwibot/twitch-miner:latest`, `traefik:v3.2`,
+Tested with Podman Compose and Docker Compose, 2026-12-18, against
+`ghcr.io/sunkwibot/twitch-miner:latest`, `traefik:v3.8`,
 `authelia/authelia:latest` (v4.39).
 
 ## What to change before you run it
 
 - **Domain**: replace every `miner.example.com` (in `compose.yml`,
   `traefik/dynamic.yml`, `authelia/configuration.yml`) with your real one.
-- **Secrets**: `MINER_PASSWORD` in `compose.yml`, and in
+- **Secrets**: your own dashboard password, 12 characters or more, as
+  `MINER_PASSWORD=…` in a `.env` file next to `compose.yml` (the example ships
+  none, and Compose refuses to start until it is set), and in
   `authelia/configuration.yml` the three secrets (`identity_validation.reset_password.jwt_secret`,
-  `session.secret`, `storage.encryption_key`) — each at least 20 random
+  `session.secret`, `storage.encryption_key`), each at least 20 random
   characters, three different values.
 - **Users**: `authelia/users_database.yml` ships one demo user (`alice`,
   password `change-me-password-123`). Add your own:
@@ -39,20 +41,20 @@ Tested with Podman Compose and Docker Compose, 2026-11-28, against
 `miner-net` is a dedicated network with a fixed subnet; Traefik gets a
 pinned address on it (`10.90.101.2`), and the miner trusts the header only
 from that one address (`MINER_PROXY_NETWORKS: "10.90.101.2"`). The miner's
-own port is never published — the only way to reach it at all is through
+own port is never published: the only way to reach it at all is through
 Traefik. `edge` (where Traefik talks to Authelia) needs no fixed addresses;
 Podman's and Docker's compose DNS resolve `authelia` and `miner` by service
 name on their own.
 
 If you add more services to `miner-net` or change the subnet, update
-`MINER_PROXY_NETWORKS` to match Traefik's new address — a value that still
+`MINER_PROXY_NETWORKS` to match Traefik's new address. A value that still
 matches `10.90.101.2` after the subnet changes defeats the point.
 
 ## The environment variables
 
 | Variable | Value here | Meaning |
 |---|---|---|
-| `MINER_PUBLIC_URL` | `https://miner.example.com` | The dashboard's real public address. Must match the `Host` Traefik keeps unchanged (it does, by default — nothing to add). |
+| `MINER_PUBLIC_URL` | `https://miner.example.com` | The dashboard's real public address. Must match the `Host` Traefik keeps unchanged (it does, by default, so there is nothing to add). |
 | `MINER_PROXY_NETWORKS` | `10.90.101.2` | Only this address may set the trusted header or skip the password lockout's per-visitor counting. |
 | `MINER_AUTH_HEADER` | `Remote-User` | The header Authelia's forward-auth response sets and Traefik copies through. |
 | `MINER_AUTH_USERS` | `alice` | Only this Authelia user signs in without the dashboard password; anyone else Authelia lets through gets refused by the miner, not silently admitted as an admin. |
@@ -60,7 +62,7 @@ matches `10.90.101.2` after the subnet changes defeats the point.
 ## Self-test: a forged header must be refused
 
 From the host, or from any other container on `miner-net`, hit the miner
-directly and claim to be a signed-in user — this must always fail, because
+directly and claim to be a signed-in user. This must always fail, because
 the miner only trusts the header from Traefik's own pinned address:
 
 ```bash
@@ -91,7 +93,7 @@ curl -sk https://miner.example.com/api/snapshot --resolve miner.example.com:443:
 - **The scripts router's scope.** An earlier draft of this example scoped
   the password-login bypass router to `PathPrefix(\`/api\`)`. That matches
   *every* protected call (`/api/snapshot`, `/api/events`, even
-  `GET /api/auth`), not just the login — so the dashboard could never sign
+  `GET /api/auth`), not just the login, so the dashboard could never sign
   in via Authelia at all, only `MINER_PASSWORD` ever worked. This example's
   `miner-login` router is scoped to exactly
   `Path(\`/api/auth\`) && (Method(\`POST\`) || Method(\`DELETE\`))` instead.
@@ -106,7 +108,7 @@ curl -sk https://miner.example.com/api/snapshot --resolve miner.example.com:443:
   make sure you're on a miner version that includes it).
 - **`miner-scripts` is deliberately wide, unlike `miner-login`.** It
   matches `HeaderRegexp(\`Authorization\`, \`^Bearer \`)` on every path, not
-  one method and path like `miner-login` — safe here because the condition
+  one method and path like `miner-login`. This is safe here because the condition
   is the header's presence, not the path: without a bearer, a request still
   needs Authelia regardless of path, and with one, the miner's own
   `MINER_PASSWORD` check (rate-limited) decides, never Authelia.

@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 
 use crate::domain::Campaign;
 
@@ -10,13 +10,24 @@ use super::{
 
 pub(super) type SetAside = HashMap<String, CampaignWatch>;
 
+// ! The retry wait doubles with every consecutive stall that still shows no
+// progress, capped here; a real progress resets it back to `SET_ASIDE_RETRY`.
+const SET_ASIDE_RETRY_CAP: jiff::SignedDuration = jiff::SignedDuration::from_hours(24);
+const SET_ASIDE_BACKOFF_MAX: u32 = 2;
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(super) struct CampaignWatch {
     fingerprint: Option<(String, u32)>,
     minutes_without_progress: u32,
     watched_since_observed: u32,
-    set_aside_until: Option<DateTime<Utc>>,
+    set_aside_until: Option<Timestamp>,
     pending_retry: bool,
+    // ! How many consecutive stalls this campaign has gone through since its
+    // last real progress: 0 waits `SET_ASIDE_RETRY`, doubling up to the cap.
+    backoff_level: u32,
+    // ! A notification was already sent for the stall streak in progress: a
+    // later retry attempt still failing is set aside again, silently.
+    notified: bool,
 }
 
 impl CampaignWatch {
@@ -35,20 +46,22 @@ impl CampaignWatch {
     }
 
     // ! A change in the drop or its minutes is real progress: it clears a
-    // pending or active set-aside and resets the stall count.
+    // pending or active set-aside and resets the stall count and backoff.
     fn observe(
         &mut self,
         drop_id: &str,
         current_minutes: u32,
-        ends_at: DateTime<Utc>,
-        now: DateTime<Utc>,
-    ) -> Option<DateTime<Utc>> {
+        ends_at: Timestamp,
+        now: Timestamp,
+    ) -> Option<(Timestamp, bool)> {
         let fingerprint = Some((drop_id.to_owned(), current_minutes));
         let watched = std::mem::take(&mut self.watched_since_observed);
 
         if self.fingerprint != fingerprint {
             self.fingerprint = fingerprint;
             self.minutes_without_progress = 0;
+            self.backoff_level = 0;
+            self.notified = false;
             self.lift();
 
             return None;
@@ -65,30 +78,46 @@ impl CampaignWatch {
             return None;
         }
 
-        let retry_at = retry_time(ends_at, now)?;
+        let retry_at = retry_time(ends_at, now, self.backoff_level)?;
+        let notify = !self.notified;
 
         self.set_aside_until = Some(retry_at);
         self.minutes_without_progress = 0;
+        self.backoff_level = (self.backoff_level + 1).min(SET_ASIDE_BACKOFF_MAX);
+        self.notified = true;
 
-        Some(retry_at)
+        Some((retry_at, notify))
     }
 }
 
 // ! Never past the campaign's end; a campaign already over has nothing left to retry.
-pub(super) fn retry_time(ends_at: DateTime<Utc>, now: DateTime<Utc>) -> Option<DateTime<Utc>> {
-    let left = ends_at - now;
+pub(super) fn retry_time(
+    ends_at: Timestamp,
+    now: Timestamp,
+    backoff_level: u32,
+) -> Option<Timestamp> {
+    let left = ends_at.duration_since(now);
 
-    if left <= chrono::Duration::zero() {
+    if left <= jiff::SignedDuration::ZERO {
         return None;
     }
 
-    let wait = if left <= SET_ASIDE_ENDING_SOON {
+    // ! A campaign in its last day starts its ladder lower, never without one: a campaign that is
+    // never credited would otherwise take the slot back every hour until it ends.
+    let base = if left <= SET_ASIDE_ENDING_SOON {
         SET_ASIDE_RETRY_ENDING_SOON
     } else {
         SET_ASIDE_RETRY
     };
 
-    Some((now + wait).min(ends_at))
+    Some((now + set_aside_wait(base, backoff_level)).min(ends_at))
+}
+
+// ! Doubles the base wait with every consecutive stall, capped.
+fn set_aside_wait(base: jiff::SignedDuration, backoff_level: u32) -> jiff::SignedDuration {
+    let multiplier: i32 = 1 << backoff_level.min(SET_ASIDE_BACKOFF_MAX);
+
+    (base * multiplier).min(SET_ASIDE_RETRY_CAP)
 }
 
 pub(super) fn record_minute(set_aside: &mut SetAside, campaign_id: &str) {
@@ -119,8 +148,8 @@ pub(super) fn observe_all(
     priority: &[crate::domain::BenefitKind],
     stale_quests: &HashSet<String>,
     lifted_categories: &HashSet<String>,
-    now: DateTime<Utc>,
-) -> Vec<(String, String, DateTime<Utc>)> {
+    now: Timestamp,
+) -> Vec<(String, String, Timestamp, bool)> {
     set_aside.retain(|id, _| campaigns.contains_key(id));
 
     // ! If Twitch credited a sibling campaign of the same category instead,
@@ -137,7 +166,7 @@ pub(super) fn observe_all(
             continue;
         };
 
-        if !lifted_categories.contains(&campaign.game.id) {
+        if !lifted_categories.contains(&campaign.category.id) {
             continue;
         }
 
@@ -145,21 +174,20 @@ pub(super) fn observe_all(
         watch.minutes_without_progress = 0;
     }
 
-    let newly_set_aside: Vec<(String, String, DateTime<Utc>)> = campaigns
-        .values()
-        .filter(|campaign| !stale_quests.contains(&campaign.id))
-        .filter_map(|campaign| {
-            let drop = campaign.next_drop(now, excluded, priority)?;
-            let retry_at = set_aside.entry(campaign.id.clone()).or_default().observe(
-                &drop.id,
-                drop.current_minutes,
-                campaign.ends_at,
-                now,
-            )?;
+    let newly_set_aside: Vec<(String, String, Timestamp, bool)> =
+        campaigns
+            .values()
+            .filter(|campaign| !stale_quests.contains(&campaign.id))
+            .filter_map(|campaign| {
+                let drop = campaign.next_drop(now, excluded, priority)?;
+                let (retry_at, notify) = set_aside
+                    .entry(campaign.id.clone())
+                    .or_default()
+                    .observe(&drop.id, drop.current_minutes, campaign.ends_at, now)?;
 
-            Some((campaign.id.clone(), drop.id.clone(), retry_at))
-        })
-        .collect();
+                Some((campaign.id.clone(), drop.id.clone(), retry_at, notify))
+            })
+            .collect();
 
     newly_set_aside
 }
@@ -170,7 +198,7 @@ pub(super) fn observe_all(
 // this, the slot could be reclaimed up to a tick (20 s) before the next
 // inventory read (up to 5 min later) would otherwise call `lift()` through
 // `observe()`, and the retry would surface late, on an unrelated plan.
-pub(super) fn expire(set_aside: &mut SetAside, now: DateTime<Utc>) {
+pub(super) fn expire(set_aside: &mut SetAside, now: Timestamp) {
     for watch in set_aside.values_mut() {
         if watch.set_aside_until.is_some_and(|at| at <= now) {
             watch.lift();
@@ -180,7 +208,7 @@ pub(super) fn expire(set_aside: &mut SetAside, now: DateTime<Utc>) {
 
 // ! Filtered live by `now`: an expired entry stops blocking immediately,
 // not at the next inventory read.
-pub(super) fn active(set_aside: &SetAside, now: DateTime<Utc>) -> HashMap<String, DateTime<Utc>> {
+pub(super) fn active(set_aside: &SetAside, now: Timestamp) -> HashMap<String, Timestamp> {
     set_aside
         .iter()
         .filter_map(|(id, watch)| {

@@ -18,11 +18,12 @@
     "import/no-namespace": "error",
     "eqeqeq": "error",
     "no-console": ["error", { "allow": ["warn", "error"] }],
-    "no-unused-vars": ["error", { "caughtErrors": "none" }]
+    "no-unused-vars": ["error", { "caughtErrors": "none", "argsIgnorePattern": "^_" }]
   },
   "ignorePatterns": [
     "ui/src/lib/paraglide/**",
     "ui/src/lib/components/ui/**",
+    "vendor/miner-kit/ui/src/lib/components/ui/**",
     "ui/dist/**",
     "target/**",
     "src-tauri/gen/**",

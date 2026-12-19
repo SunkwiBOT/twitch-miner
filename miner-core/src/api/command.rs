@@ -1,100 +1,158 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::config::{AccountSettings, GlobalSettings};
+use crate::config::{AccountSettings, GlobalSettings, NoticeKey};
 
-#[derive(Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(
-    tag = "command",
-    rename_all = "SCREAMING_SNAKE_CASE",
-    deny_unknown_fields
-)]
-#[ts(rename = "CommandType")]
-// ! Variants without fields are `{}`: serde ignores unknown keys on unit variants of a tagged enum.
-pub enum Command {
-    CancelLogin {},
-    CancelImportTokens {},
-    DismissImportTokens {},
-    RemoveAccount {
-        account_id: String,
-        // ! See `Manager::remove_account`.
-        revoke_token: bool,
-    },
-    SetAccountSettings {
-        account_id: String,
-        #[serde(deserialize_with = "crate::config::strict_account_settings")]
-        settings: AccountSettings,
-    },
-    ReorderAccounts {
-        account_ids: Vec<String>,
-    },
-    SetGlobalSettings {
-        #[serde(deserialize_with = "crate::config::strict_global_settings")]
-        settings: GlobalSettings,
-    },
-    RefreshAccount {
-        account_id: String,
-    },
-    ClaimDrop {
-        account_id: String,
-        drop_instance_id: String,
-    },
-    SetPassphrase {
-        current: Option<String>,
-        next: Option<String>,
-    },
-    Unlock {
-        passphrase: String,
-    },
-    Lock {},
-    AddSpamChannel {
-        account_id: String,
-        login: String,
-    },
-    ForgetSpamChannel {
-        account_id: String,
-        login: String,
-    },
-    CancelBurst {
-        burst_id: String,
-    },
-    DismissStarPrompt {},
-    PauseAccount {
-        account_id: String,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[ts(optional)]
-        until: Option<DateTime<Utc>>,
-    },
-    PauseAllAccounts {
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[ts(optional)]
-        until: Option<DateTime<Utc>>,
-    },
+// ! One list of commands: `CommandName` and `name()` follow it.
+macro_rules! commands {
+    ($(#[$meta:meta])* pub enum Command { $($(#[$variant_meta:meta])* $variant:ident { $($body:tt)* },)* }) => {
+        $(#[$meta])*
+        pub enum Command {
+            $($(#[$variant_meta])* $variant { $($body)* },)*
+        }
+
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+        #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+        #[ts(repr(enum = name))]
+        pub enum CommandName {
+            $($variant,)*
+        }
+
+        impl Command {
+            pub fn name(&self) -> CommandName {
+                match self {
+                    $(Self::$variant { .. } => CommandName::$variant,)*
+                }
+            }
+        }
+    };
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[ts(repr(enum = name))]
-pub enum CommandName {
-    CancelLogin,
-    CancelImportTokens,
-    DismissImportTokens,
-    RemoveAccount,
-    SetAccountSettings,
-    ReorderAccounts,
-    SetGlobalSettings,
-    RefreshAccount,
-    ClaimDrop,
-    SetPassphrase,
-    Unlock,
-    Lock,
-    AddSpamChannel,
-    ForgetSpamChannel,
-    CancelBurst,
-    DismissStarPrompt,
-    PauseAccount,
-    PauseAllAccounts,
+// ! Variants without fields are `{}`: serde ignores unknown keys on unit variants of a tagged enum.
+commands! {
+    #[derive(Clone, PartialEq, Serialize, Deserialize, TS)]
+    #[serde(
+        tag = "command",
+        rename_all = "SCREAMING_SNAKE_CASE",
+        deny_unknown_fields
+    )]
+    #[ts(rename = "CommandType")]
+    pub enum Command {
+        CancelLogin {},
+        CancelImportTokens {},
+        DismissImportTokens {},
+        RemoveAccount {
+            account_id: String,
+            // ! See `Manager::remove_account`.
+            revoke_token: bool,
+        },
+        SetAccountSettings {
+            account_id: String,
+            #[serde(deserialize_with = "crate::config::strict_account_settings")]
+            settings: AccountSettings,
+        },
+        ReorderAccounts {
+            account_ids: Vec<String>,
+        },
+        SetGlobalSettings {
+            #[serde(deserialize_with = "crate::config::strict_global_settings")]
+            settings: GlobalSettings,
+        },
+        RefreshAccount {
+            account_id: String,
+        },
+        ClaimDrop {
+            account_id: String,
+            drop_instance_id: String,
+        },
+        SetPassphrase {
+            current: Option<String>,
+            next: Option<String>,
+        },
+        Unlock {
+            passphrase: String,
+        },
+        Lock {},
+        AddSpamChannel {
+            account_id: String,
+            login: String,
+        },
+        ForgetSpamChannel {
+            account_id: String,
+            login: String,
+        },
+        CancelBurst {
+            burst_id: String,
+        },
+        DismissStarPrompt {},
+        DismissWhatsNew {},
+        PauseAccount {
+            account_id: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            #[ts(optional)]
+            until: Option<Timestamp>,
+        },
+        PauseAllAccounts {
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            #[ts(optional)]
+            until: Option<Timestamp>,
+        },
+        // ! Only this field, never the whole settings object: a caller
+        // whose cached copy of the settings is stale (Home Assistant's mining
+        // switch, polling on its own schedule) must not resurrect or clobber
+        // anything else the dashboard changed since.
+        SetAccountMiningEnabled {
+            account_id: String,
+            enabled: bool,
+        },
+        // ! Closes a tip for that account for good: only its « ? » shows it again.
+        DismissNotice {
+            account_id: String,
+            notice: NoticeKey,
+        },
+        CancelAccountSignIn {},
+        // ! Revokes the sign-in on twitch-alerts.com too; the local sign-in goes
+        // even when the site cannot be reached.
+        SignOutAccount {},
+        // ! Each Steam change on its own: a page's stale copy of the whole
+        // settings never undoes another one.
+        SetSteamKey {
+            api_key: String,
+            steam_id: String,
+        },
+        // ! Reads the site's list of Steam accounts now: one just linked there joins.
+        ReadSteamLinks {},
+        // ! Reads that Steam account now, the site reading Steam again too
+        // (at most once every 15 minutes there).
+        RefreshSteamLink {
+            steam_id: String,
+        },
+        // ! Unlinks that Steam account on the site; every account's
+        // `steam_links` lets it go.
+        UnlinkSteamLink {
+            steam_id: String,
+        },
+    }
+}
+
+impl Command {
+    // ! Locked, a client may only unlock, lock again or cancel a sign-in: it
+    // holds no settings worth saving (`Manager::visible_snapshot`) and must
+    // not remove an account without the password.
+    pub fn allowed_while_locked(&self) -> bool {
+        matches!(
+            self,
+            Self::Unlock { .. } | Self::Lock {} | Self::CancelLogin {}
+        )
+    }
+
+    // ! Setting, changing or removing the app password, and locking the app,
+    // belong to the desktop window: over HTTP, the remote access password
+    // would otherwise take the vault over and lock its owner out.
+    pub fn manages_vault(&self) -> bool {
+        matches!(self, Self::SetPassphrase { .. } | Self::Lock {})
+    }
 }
 
 // ! By hand: the log redaction only knows some secret shapes, a passphrase or proxy password must never reach `{:?}`.
@@ -153,6 +211,7 @@ impl std::fmt::Debug for Command {
                 .field("burst_id", burst_id)
                 .finish(),
             Self::DismissStarPrompt {} => f.write_str("DismissStarPrompt"),
+            Self::DismissWhatsNew {} => f.write_str("DismissWhatsNew"),
             Self::PauseAccount { account_id, until } => f
                 .debug_struct("PauseAccount")
                 .field("account_id", account_id)
@@ -162,31 +221,57 @@ impl std::fmt::Debug for Command {
                 .debug_struct("PauseAllAccounts")
                 .field("until", until)
                 .finish(),
+            Self::SetAccountMiningEnabled {
+                account_id,
+                enabled,
+            } => f
+                .debug_struct("SetAccountMiningEnabled")
+                .field("account_id", account_id)
+                .field("enabled", enabled)
+                .finish(),
+            Self::DismissNotice { account_id, notice } => f
+                .debug_struct("DismissNotice")
+                .field("account_id", account_id)
+                .field("notice", notice)
+                .finish(),
+            Self::CancelAccountSignIn {} => f.write_str("CancelAccountSignIn"),
+            Self::SignOutAccount {} => f.write_str("SignOutAccount"),
+            Self::SetSteamKey { .. } => f.debug_struct("SetSteamKey").finish_non_exhaustive(),
+            Self::ReadSteamLinks {} => f.write_str("ReadSteamLinks"),
+            Self::RefreshSteamLink { steam_id } => f
+                .debug_struct("RefreshSteamLink")
+                .field("steam_id", steam_id)
+                .finish(),
+            Self::UnlinkSteamLink { steam_id } => f
+                .debug_struct("UnlinkSteamLink")
+                .field("steam_id", steam_id)
+                .finish(),
         }
     }
 }
 
-impl Command {
-    pub fn name(&self) -> CommandName {
-        match self {
-            Self::CancelLogin {} => CommandName::CancelLogin,
-            Self::CancelImportTokens {} => CommandName::CancelImportTokens,
-            Self::DismissImportTokens {} => CommandName::DismissImportTokens,
-            Self::RemoveAccount { .. } => CommandName::RemoveAccount,
-            Self::SetAccountSettings { .. } => CommandName::SetAccountSettings,
-            Self::ReorderAccounts { .. } => CommandName::ReorderAccounts,
-            Self::SetGlobalSettings { .. } => CommandName::SetGlobalSettings,
-            Self::RefreshAccount { .. } => CommandName::RefreshAccount,
-            Self::ClaimDrop { .. } => CommandName::ClaimDrop,
-            Self::SetPassphrase { .. } => CommandName::SetPassphrase,
-            Self::Unlock { .. } => CommandName::Unlock,
-            Self::Lock {} => CommandName::Lock,
-            Self::AddSpamChannel { .. } => CommandName::AddSpamChannel,
-            Self::ForgetSpamChannel { .. } => CommandName::ForgetSpamChannel,
-            Self::CancelBurst { .. } => CommandName::CancelBurst,
-            Self::DismissStarPrompt {} => CommandName::DismissStarPrompt,
-            Self::PauseAccount { .. } => CommandName::PauseAccount,
-            Self::PauseAllAccounts { .. } => CommandName::PauseAllAccounts,
-        }
-    }
+// ! Who saves the settings, checked against the copy on disk under the
+// lock the save holds: a change saved between a check and its write can
+// never be undone by a caller allowed less.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SettingsCaller {
+    // ! May change every proxy, notification target and the auto-lock.
+    pub admin: bool,
+    // ! Reads the proxies and targets (`settings:write`); without it they
+    // come blank, and what it sends in their place is the stored value.
+    pub sees_secrets: bool,
+    // ! May turn on or widen what spends points on its own (bets,
+    // community goals): `points:write`.
+    pub spends_points: bool,
+    // ! May turn on claiming Drops on its own: `drops:write`.
+    pub claims_drops: bool,
+}
+
+impl SettingsCaller {
+    pub const ALL: Self = Self {
+        admin: true,
+        sees_secrets: true,
+        spends_points: true,
+        claims_drops: true,
+    };
 }

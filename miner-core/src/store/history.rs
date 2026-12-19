@@ -1,15 +1,17 @@
-use chrono::{DateTime, Utc};
-use rusqlite::params;
+use std::collections::{BTreeMap, HashMap};
 
-use super::{foreign_data, json_error, AccountIdsParam, Store};
+use jiff::Timestamp;
+use rusqlite::{params, Connection, OptionalExtension};
+
+use miner_kit::sql::AccountIds;
+
+use super::{foreign_data, json_error, Store};
 use crate::error::{Error, Result};
 use crate::events::{EventCategory, EventContext, EventKind, MinerEvent};
 
-const MIGRATED_STALE_MINER_FIELD_KEY: &str = "migrated_stale_miner_field";
-
 // ! Only the conditions a page sets, so SQLite picks an index for them: a
 // condition written `(?1 IS NULL OR ...)` makes it read the table row by row.
-fn page_conditions(account_ids: Option<&AccountIdsParam>, before: bool, table: &str) -> String {
+fn page_conditions(account_ids: Option<&AccountIds>, before: bool, table: &str) -> String {
     let mut conditions = Vec::new();
 
     if let Some(param) = account_ids {
@@ -31,7 +33,7 @@ fn page_conditions(account_ids: Option<&AccountIdsParam>, before: bool, table: &
 // never user input: they are written into the SQL.
 fn kinds_condition(
     filter: &HistoryFilter,
-    account_ids: Option<&AccountIdsParam>,
+    account_ids: Option<&AccountIds>,
     before: bool,
 ) -> String {
     if filter.category.is_none() && filter.kinds.is_none() {
@@ -87,7 +89,7 @@ fn kinds_condition(
 
 pub(super) fn history_sql(
     filter: &HistoryFilter,
-    account_ids: Option<&AccountIdsParam>,
+    account_ids: Option<&AccountIds>,
     before: bool,
 ) -> String {
     let kinds = kinds_condition(filter, account_ids, before);
@@ -118,16 +120,27 @@ pub struct HistoryExportFilter<'a> {
 #[derive(Debug, Clone, Copy)]
 pub struct HistoryStatsFilter<'a> {
     pub account_ids: Option<&'a [String]>,
-    pub since: DateTime<Utc>,
-    pub until: DateTime<Utc>,
+    pub since: Timestamp,
+    pub until: Timestamp,
 }
 
 #[derive(Debug, Clone, Copy)]
 pub struct HistoryCurveFilter<'a> {
     pub account_id: &'a str,
     pub channel: &'a str,
-    pub since: DateTime<Utc>,
-    pub until: DateTime<Utc>,
+    pub since: Timestamp,
+    pub until: Timestamp,
+}
+
+// ! One day's total for one reason, and the channels it came from: the first
+// ones by points, and how many there were in all.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct DayReasonPoints {
+    pub day_start: Timestamp,
+    pub reason: String,
+    pub points: i64,
+    pub channels: Vec<(String, i64)>,
+    pub channel_count: u32,
 }
 
 // ! Parsed outside the SQLite callback: that callback can only fail the whole
@@ -146,13 +159,12 @@ struct HistoryRow {
 impl HistoryRow {
     fn event(self) -> Result<MinerEvent> {
         let kind = EventKind::from_name(&self.kind)
-            .ok_or_else(|| foreign_data("a history kind", "unknown name"))?;
+            .ok_or_else(|| unreadable("its kind", "unknown name"))?;
         let context: EventContext = serde_json::from_str(&self.context)
-            .map_err(|error| foreign_data("a history context", json_error(&error)))?;
-        let at = DateTime::from_timestamp_millis(self.at)
-            .ok_or_else(|| foreign_data("a history date", "out of range"))?;
-        let id =
-            u64::try_from(self.id).map_err(|_| foreign_data("a history id", "out of range"))?;
+            .map_err(|error| unreadable("its context", json_error(&error)))?;
+        let at = Timestamp::from_millisecond(self.at)
+            .map_err(|_| unreadable("its date", "out of range"))?;
+        let id = u64::try_from(self.id).map_err(|_| unreadable("its id", "out of range"))?;
         let mut event = MinerEvent {
             id,
             account_id: self.account_id,
@@ -163,6 +175,8 @@ impl HistoryRow {
             title: self.title,
             detail: self.detail,
             context,
+            site: Vec::new(),
+            silent: false,
         };
 
         event.restore_miner();
@@ -172,13 +186,34 @@ impl HistoryRow {
     }
 }
 
+// ! One line that does not read costs only itself: it is skipped with this
+// reason, the rest of the data folder is not in question.
+fn unreadable(what: &str, detail: impl std::fmt::Display) -> Error {
+    Error::Storage(format!("{what} does not read ({detail})"))
+}
+
+const INSERT_HISTORY: &str = "INSERT INTO history(account_id, at, kind, title, detail, context) VALUES(?1, ?2, ?3, ?4, ?5, ?6)";
+
+fn write_history(connection: &Connection, event: &MinerEvent, sql: &str) -> Result<usize> {
+    let stored = event.stored();
+
+    Ok(connection.execute(
+        sql,
+        params![
+            stored.account_id,
+            stored.at.as_millisecond(),
+            stored.kind.as_str(),
+            stored.title,
+            stored.detail,
+            serde_json::to_string(&stored.context)?,
+        ],
+    )?)
+}
+
 impl Store {
     pub fn push_history(&self, event: &MinerEvent) -> Result<u64> {
-        self.insert_history(
-            event,
-            "INSERT INTO history(account_id, at, kind, title, detail, context) VALUES(?1, ?2, ?3, ?4, ?5, ?6)",
-        )?
-        .ok_or_else(|| Error::Storage("history line not written".to_owned()))
+        self.insert_history(event, INSERT_HISTORY)?
+            .ok_or_else(|| Error::Storage("history line not written".to_owned()))
     }
 
     // ! Checked and written in one statement: a line of an account removed
@@ -194,30 +229,43 @@ impl Store {
     // ! A drop waiting for its game account link is told once: the journal
     // keeps that across restarts, for as long as it keeps the line.
     pub fn told_unlinked(&self, account_id: &str, drop_id: &str) -> Result<bool> {
+        self.told(account_id, EventKind::DropUnlinked, "$.drop_id", drop_id)
+    }
+
+    // ! Same for a campaign of the user's own not farmed until its game account is linked.
+    pub fn told_campaign_unlinked(&self, account_id: &str, campaign_id: &str) -> Result<bool> {
+        self.told(
+            account_id,
+            EventKind::CampaignUnlinked,
+            "$.campaign_id",
+            campaign_id,
+        )
+    }
+
+    // ! Same for an owned game's campaign that can no longer finish.
+    pub fn told_unfinishable(&self, account_id: &str, campaign_id: &str) -> Result<bool> {
+        self.told(
+            account_id,
+            EventKind::OwnedCampaignUnfinishable,
+            "$.campaign_id",
+            campaign_id,
+        )
+    }
+
+    fn told(&self, account_id: &str, kind: EventKind, path: &str, id: &str) -> Result<bool> {
         let connection = self.lock();
 
         Ok(connection.query_row(
             "SELECT EXISTS(SELECT 1 FROM history WHERE account_id = ?1 AND kind = ?2
-             AND json_extract(context, '$.drop_id') = ?3)",
-            params![account_id, EventKind::DropUnlinked.as_str(), drop_id],
+             AND json_extract(context, ?3) = ?4)",
+            params![account_id, kind.as_str(), path, id],
             |row| row.get(0),
         )?)
     }
 
     fn insert_history(&self, event: &MinerEvent, sql: &str) -> Result<Option<u64>> {
-        let stored = event.stored();
         let connection = self.lock();
-        let written = connection.execute(
-            sql,
-            params![
-                stored.account_id,
-                stored.at.timestamp_millis(),
-                stored.kind.as_str(),
-                stored.title,
-                stored.detail,
-                serde_json::to_string(&stored.context)?,
-            ],
-        )?;
+        let written = write_history(&connection, event, sql)?;
 
         if written == 0 {
             return Ok(None);
@@ -236,7 +284,7 @@ impl Store {
     ) -> Result<(Vec<MinerEvent>, Option<u64>)> {
         let connection = self.lock();
         let before = before_id.map(|id| i64::try_from(id).unwrap_or(i64::MAX));
-        let account_param = filter.account_ids.map(AccountIdsParam::new);
+        let account_param = filter.account_ids.map(AccountIds::new);
         let mut statement = connection
             .prepare(&history_sql(
                 filter,
@@ -301,7 +349,7 @@ impl Store {
         limit: usize,
     ) -> Result<Vec<MinerEvent>> {
         let connection = self.lock();
-        let account_param = filter.account_ids.map(AccountIdsParam::new);
+        let account_param = filter.account_ids.map(AccountIds::new);
         let mut conditions = vec!["h.kind = 'DROP_CLAIMED'".to_owned()];
 
         if let Some(param) = &account_param {
@@ -360,7 +408,7 @@ impl Store {
         filter: &HistoryExportFilter,
     ) -> Result<(Vec<(String, u32)>, u64)> {
         let connection = self.lock();
-        let account_param = filter.account_ids.map(AccountIdsParam::new);
+        let account_param = filter.account_ids.map(AccountIds::new);
         let mut conditions = vec!["h.kind = 'DROP_CLAIMED'".to_owned()];
 
         if let Some(param) = &account_param {
@@ -368,7 +416,7 @@ impl Store {
         }
 
         let sql = format!(
-            "SELECT COALESCE(json_extract(h.context, '$.game'), ''), COUNT(*)
+            "SELECT COALESCE(json_extract(h.context, '$.category'), ''), COUNT(*)
              FROM history h
              WHERE {}
              GROUP BY 1",
@@ -400,14 +448,15 @@ impl Store {
     pub fn points_by_day(
         &self,
         filter: &HistoryStatsFilter,
-        day_boundaries: &[DateTime<Utc>],
-    ) -> Result<Vec<(DateTime<Utc>, String, i64)>> {
+        day_boundaries: &[Timestamp],
+        channels_max: usize,
+    ) -> Result<Vec<DayReasonPoints>> {
         if day_boundaries.is_empty() {
             return Ok(Vec::new());
         }
 
         let connection = self.lock();
-        let account_param = filter.account_ids.map(AccountIdsParam::new);
+        let account_param = filter.account_ids.map(AccountIds::new);
         let mut conditions = vec![
             "h.kind = 'POINTS_EARNED'".to_owned(),
             "h.at >= :since".to_owned(),
@@ -421,7 +470,8 @@ impl Store {
         let sql = format!(
             "SELECT h.at,
                     COALESCE(json_extract(h.context, '$.reason'), '') AS reason,
-                    COALESCE(json_extract(h.context, '$.earned'), 0) AS points
+                    COALESCE(json_extract(h.context, '$.earned'), 0) AS points,
+                    json_extract(h.context, '$.channel') AS channel
              FROM history h
              WHERE {}",
             conditions.join(" AND ")
@@ -429,8 +479,8 @@ impl Store {
         let mut statement = connection
             .prepare(&sql)
             .map_err(|error| foreign_data("the history table", error))?;
-        let since = filter.since.timestamp_millis();
-        let until = filter.until.timestamp_millis();
+        let since = filter.since.as_millisecond();
+        let until = filter.until.as_millisecond();
         let mut named: Vec<(&str, &dyn rusqlite::ToSql)> =
             vec![(":since", &since), (":until", &until)];
 
@@ -438,15 +488,9 @@ impl Store {
             param.bind(&mut named);
         }
 
-        let rows: Vec<(i64, String, i64)> = statement
-            .query_map(named.as_slice(), |row| {
-                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
-            })?
-            .collect::<rusqlite::Result<_>>()?;
-
         let mut boundary_millis: Vec<i64> = day_boundaries
             .iter()
-            .map(DateTime::timestamp_millis)
+            .map(|boundary| boundary.as_millisecond())
             .collect();
 
         // ! Backstop: the caller (`manager::history_stats`) already floors
@@ -455,10 +499,13 @@ impl Store {
         if let Some(first) = boundary_millis.first_mut() {
             *first = (*first).max(since);
         }
-        let mut totals: std::collections::BTreeMap<(i64, String), i64> =
-            std::collections::BTreeMap::new();
+        let mut totals: BTreeMap<(i64, String), (i64, HashMap<String, i64>)> = BTreeMap::new();
+        // ! Summed as the rows come, never held as a list: a long span reads
+        // every points line of it.
+        let mut rows = statement.query(named.as_slice())?;
 
-        for (at, reason, points) in rows {
+        while let Some(row) = rows.next()? {
+            let at: i64 = row.get(0)?;
             let index = boundary_millis.partition_point(|boundary| *boundary <= at);
 
             // ! Before the first boundary: outside every day the caller asked for.
@@ -466,19 +513,34 @@ impl Store {
                 continue;
             }
 
-            *totals
-                .entry((boundary_millis[index - 1], reason))
-                .or_insert(0) += points;
+            let points: i64 = row.get(2)?;
+            let (total, channels) = totals
+                .entry((boundary_millis[index - 1], row.get(1)?))
+                .or_default();
+
+            *total += points;
+
+            if let Some(channel) = row.get::<_, Option<String>>(3)? {
+                *channels.entry(channel).or_insert(0) += points;
+            }
         }
 
         Ok(totals
             .into_iter()
-            .map(|((at, reason), points)| {
-                (
-                    DateTime::from_timestamp_millis(at).unwrap_or_default(),
+            .map(|((at, reason), (points, channels))| {
+                let channel_count = u32::try_from(channels.len()).unwrap_or(u32::MAX);
+                let mut channels: Vec<(String, i64)> = channels.into_iter().collect();
+
+                channels.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+                channels.truncate(channels_max);
+
+                DayReasonPoints {
+                    day_start: Timestamp::from_millisecond(at).unwrap_or_default(),
                     reason,
                     points,
-                )
+                    channels,
+                    channel_count,
+                }
             })
             .collect())
     }
@@ -491,7 +553,7 @@ impl Store {
         filter: &HistoryStatsFilter,
     ) -> Result<Vec<(Option<String>, u32)>> {
         let connection = self.lock();
-        let account_param = filter.account_ids.map(AccountIdsParam::new);
+        let account_param = filter.account_ids.map(AccountIds::new);
         let mut conditions = vec![
             "h.kind = 'DROP_CLAIMED'".to_owned(),
             "h.at >= :since".to_owned(),
@@ -503,7 +565,7 @@ impl Store {
         }
 
         let sql = format!(
-            "SELECT NULLIF(json_extract(h.context, '$.game'), ''), COUNT(*)
+            "SELECT NULLIF(json_extract(h.context, '$.category'), ''), COUNT(*)
              FROM history h
              WHERE {}
              GROUP BY 1
@@ -513,8 +575,8 @@ impl Store {
         let mut statement = connection
             .prepare(&sql)
             .map_err(|error| foreign_data("the history table", error))?;
-        let since = filter.since.timestamp_millis();
-        let until = filter.until.timestamp_millis();
+        let since = filter.since.as_millisecond();
+        let until = filter.until.as_millisecond();
         let mut named: Vec<(&str, &dyn rusqlite::ToSql)> =
             vec![(":since", &since), (":until", &until)];
 
@@ -539,7 +601,7 @@ impl Store {
         limit: usize,
     ) -> Result<Vec<(String, i64)>> {
         let connection = self.lock();
-        let account_param = filter.account_ids.map(AccountIdsParam::new);
+        let account_param = filter.account_ids.map(AccountIds::new);
         let mut conditions = vec![
             "h.kind = 'POINTS_EARNED'".to_owned(),
             "h.at >= :since".to_owned(),
@@ -564,8 +626,8 @@ impl Store {
         let mut statement = connection
             .prepare(&sql)
             .map_err(|error| foreign_data("the history table", error))?;
-        let since = filter.since.timestamp_millis();
-        let until = filter.until.timestamp_millis();
+        let since = filter.since.as_millisecond();
+        let until = filter.until.as_millisecond();
         let limit = limit as i64;
         let mut named: Vec<(&str, &dyn rusqlite::ToSql)> =
             vec![(":since", &since), (":until", &until), (":limit", &limit)];
@@ -586,7 +648,7 @@ impl Store {
         filter: &HistoryStatsFilter,
     ) -> Result<Vec<(String, u32)>> {
         let connection = self.lock();
-        let account_param = filter.account_ids.map(AccountIdsParam::new);
+        let account_param = filter.account_ids.map(AccountIds::new);
         let mut conditions = vec![
             "h.kind = 'PREDICTION_RESULT'".to_owned(),
             "json_extract(h.context, '$.bet_result') = 'WIN'".to_owned(),
@@ -610,8 +672,8 @@ impl Store {
         let mut statement = connection
             .prepare(&sql)
             .map_err(|error| foreign_data("the history table", error))?;
-        let since = filter.since.timestamp_millis();
-        let until = filter.until.timestamp_millis();
+        let since = filter.since.as_millisecond();
+        let until = filter.until.as_millisecond();
         let mut named: Vec<(&str, &dyn rusqlite::ToSql)> =
             vec![(":since", &since), (":until", &until)];
 
@@ -628,7 +690,7 @@ impl Store {
 
     pub fn predictions_won_total(&self, filter: &HistoryStatsFilter) -> Result<u32> {
         let connection = self.lock();
-        let account_param = filter.account_ids.map(AccountIdsParam::new);
+        let account_param = filter.account_ids.map(AccountIds::new);
         let mut conditions = vec![
             "h.kind = 'PREDICTION_RESULT'".to_owned(),
             "json_extract(h.context, '$.bet_result') = 'WIN'".to_owned(),
@@ -647,8 +709,8 @@ impl Store {
         let mut statement = connection
             .prepare(&sql)
             .map_err(|error| foreign_data("the history table", error))?;
-        let since = filter.since.timestamp_millis();
-        let until = filter.until.timestamp_millis();
+        let since = filter.since.as_millisecond();
+        let until = filter.until.as_millisecond();
         let mut named: Vec<(&str, &dyn rusqlite::ToSql)> =
             vec![(":since", &since), (":until", &until)];
 
@@ -661,19 +723,21 @@ impl Store {
 
     // ! Paired in order, not guessed: the account's own `WatchStarted`/
     // `WatchStopped` timestamps give a real duration, something no single
-    // event carries. A session still running (no stop at all) contributes
-    // nothing, rather than estimating one; a session that straddles `since`
-    // (started earlier, stopped inside the window) counts only its known
-    // part inside `[since, until)` — the start row is fetched regardless of
-    // `since` so the pairing survives the clamp.
+    // event carries. A start while one is open is the same watch going on
+    // with another purpose, not a new one. A session still running (no stop
+    // at all) contributes nothing, rather than estimating one; a session that
+    // straddles `since` (started earlier, stopped inside the window) counts
+    // only its part inside `[since, until)`. The milliseconds are summed
+    // before they become minutes.
     pub fn watch_minutes_by_streamer(
         &self,
         filter: &HistoryStatsFilter,
     ) -> Result<Vec<(String, i64)>> {
         let connection = self.lock();
-        let account_param = filter.account_ids.map(AccountIdsParam::new);
+        let account_param = filter.account_ids.map(AccountIds::new);
         let mut conditions = vec![
             "h.kind IN ('WATCH_STARTED', 'WATCH_STOPPED')".to_owned(),
+            "h.at >= :since".to_owned(),
             "h.at < :until".to_owned(),
             "json_extract(h.context, '$.channel') IS NOT NULL".to_owned(),
         ];
@@ -682,37 +746,29 @@ impl Store {
             conditions.push(param.condition("h."));
         }
 
-        // ! Never the whole retention window: only rows inside `[since, until)`,
-        // plus, per account and channel, the single most recent `WATCH_STARTED`
-        // before `since` (the one a straddling session would pair against).
+        // ! Only the window's own rows, read through the `at` index: the
+        // journal before `since` is asked once per channel whose first row is
+        // a stop, for the one transition just before it.
         let sql = format!(
-            "SELECT account_id, channel, kind, at FROM (
-                 SELECT h.account_id AS account_id,
-                        json_extract(h.context, '$.channel') AS channel,
-                        h.kind AS kind,
-                        h.at AS at,
-                        h.id AS id,
-                        CASE
-                            WHEN h.kind = 'WATCH_STARTED' AND h.at < :since
-                            THEN ROW_NUMBER() OVER (
-                                PARTITION BY h.account_id, json_extract(h.context, '$.channel'),
-                                             h.kind = 'WATCH_STARTED' AND h.at < :since
-                                ORDER BY h.id DESC
-                            )
-                            ELSE NULL
-                        END AS rn
-                 FROM history h
-                 WHERE {}
-             )
-             WHERE at >= :since OR rn = 1
-             ORDER BY account_id, channel, id ASC",
+            "SELECT h.account_id, json_extract(h.context, '$.channel'), h.kind, h.at, h.id
+             FROM history h WHERE {}
+             ORDER BY h.account_id, json_extract(h.context, '$.channel'), h.id ASC",
             conditions.join(" AND ")
         );
         let mut statement = connection
             .prepare(&sql)
             .map_err(|error| foreign_data("the history table", error))?;
-        let since = filter.since.timestamp_millis();
-        let until = filter.until.timestamp_millis();
+        let mut before = connection
+            .prepare(
+                "SELECT kind, at FROM history
+                 WHERE account_id = ?1 AND id < ?2 AND at < ?3
+                   AND kind IN ('WATCH_STARTED', 'WATCH_STOPPED')
+                   AND json_extract(context, '$.channel') = ?4
+                 ORDER BY id DESC LIMIT 1",
+            )
+            .map_err(|error| foreign_data("the history table", error))?;
+        let since = filter.since.as_millisecond();
+        let until = filter.until.as_millisecond();
         let mut named: Vec<(&str, &dyn rusqlite::ToSql)> =
             vec![(":since", &since), (":until", &until)];
 
@@ -720,37 +776,60 @@ impl Store {
             param.bind(&mut named);
         }
 
-        let rows: Vec<(String, String, String, i64)> = statement
-            .query_map(named.as_slice(), |row| {
-                Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
-            })?
-            .collect::<rusqlite::Result<_>>()?;
+        let mut rows = statement.query(named.as_slice())?;
+        let mut watched: HashMap<String, i64> = HashMap::new();
+        let mut pair: Option<(String, String)> = None;
+        let mut open: Option<i64> = None;
 
-        let mut minutes: std::collections::HashMap<String, i64> = std::collections::HashMap::new();
-        let mut open: Option<(String, String, i64)> = None;
+        while let Some(row) = rows.next()? {
+            let (account_id, login, kind, at, id): (String, String, String, i64, i64) = (
+                row.get(0)?,
+                row.get(1)?,
+                row.get(2)?,
+                row.get(3)?,
+                row.get(4)?,
+            );
+            let started = kind == "WATCH_STARTED";
 
-        for (account_id, login, kind, at) in rows {
-            match kind.as_str() {
-                "WATCH_STARTED" => open = Some((account_id, login, at)),
-                "WATCH_STOPPED" => {
-                    if let Some((started_account, started_login, started_at)) = open.take() {
-                        if started_account == account_id && started_login == login && at > since {
-                            let clipped_start = started_at.max(since);
+            if pair
+                .as_ref()
+                .is_none_or(|(a, l)| *a != account_id || *l != login)
+            {
+                open = None;
 
-                            if at > clipped_start {
-                                *minutes.entry(login).or_insert(0) += (at - clipped_start) / 60_000;
-                            }
-                        }
-                    }
+                if !started {
+                    let last: Option<(String, i64)> = before
+                        .query_row(rusqlite::params![account_id, id, since, login], |row| {
+                            Ok((row.get(0)?, row.get(1)?))
+                        })
+                        .optional()?;
+
+                    open = last
+                        .filter(|(kind, _)| kind == "WATCH_STARTED")
+                        .map(|(_, at)| at);
                 }
-                _ => {}
+
+                pair = Some((account_id, login.clone()));
+            }
+
+            if started {
+                open.get_or_insert(at);
+            } else if let Some(started_at) = open.take() {
+                let from = started_at.max(since);
+
+                if at > from {
+                    *watched.entry(login).or_insert(0) += at - from;
+                }
             }
         }
 
-        let mut rows: Vec<(String, i64)> = minutes.into_iter().collect();
-        rows.sort_by_key(|row| std::cmp::Reverse(row.1));
+        let mut minutes: Vec<(String, i64)> = watched
+            .into_iter()
+            .map(|(login, millis)| (login, millis / 60_000))
+            .collect();
+        minutes.sort_by_key(|row| std::cmp::Reverse(row.1));
 
-        Ok(rows)
+        Ok(minutes)
     }
 
     // ! One account, one streamer: every balance-affecting or annotated kind
@@ -772,8 +851,8 @@ impl Store {
         let mut statement = connection
             .prepare(sql)
             .map_err(|error| foreign_data("the history table", error))?;
-        let since = filter.since.timestamp_millis();
-        let until = filter.until.timestamp_millis();
+        let since = filter.since.as_millisecond();
+        let until = filter.until.as_millisecond();
         let named: Vec<(&str, &dyn rusqlite::ToSql)> = vec![
             (":account_id", &filter.account_id),
             (":channel", &filter.channel),
@@ -808,30 +887,10 @@ impl Store {
             .collect())
     }
 
-    pub fn prune_history(&self, cutoff: DateTime<Utc>) -> Result<usize> {
+    pub fn prune_history(&self, cutoff: Timestamp) -> Result<usize> {
         self.delete_in_batches(
             "DELETE FROM history WHERE id IN (SELECT id FROM history WHERE at < ?1 LIMIT ?2)",
-            &cutoff.timestamp_millis(),
+            &cutoff.as_millisecond(),
         )
-    }
-
-    // ! A stale `$.miner` tag can misfile a generic Info/Error row under the
-    // wrong tab filter until it is stripped. Idempotent: clearing an absent
-    // field is a no-op, so running this again, or being interrupted before
-    // the flag below is saved, changes nothing.
-    pub(super) fn clear_stale_miner_field(&self) -> Result<()> {
-        if self.get_setting(MIGRATED_STALE_MINER_FIELD_KEY)?.is_some() {
-            return Ok(());
-        }
-
-        self.lock().execute(
-            "UPDATE history SET context = json_remove(context, '$.miner')
-             WHERE kind IN ('INFO', 'ERROR') AND json_extract(context, '$.miner') IS NOT NULL",
-            [],
-        )?;
-
-        self.set_setting(MIGRATED_STALE_MINER_FIELD_KEY, "1")?;
-
-        Ok(())
     }
 }

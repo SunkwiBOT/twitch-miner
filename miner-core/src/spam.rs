@@ -3,8 +3,8 @@ use std::future::Future;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use futures_util::stream::{FuturesUnordered, StreamExt};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
@@ -39,7 +39,7 @@ pub struct SpamReward {
     pub is_user_input_required: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub cooldown_expires_at: Option<DateTime<Utc>>,
+    pub cooldown_expires_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub cooldown_seconds: Option<u32>,
@@ -49,7 +49,7 @@ pub struct SpamReward {
 #[ts(rename = "SpamBalanceType")]
 pub struct SpamBalance {
     pub balance: i64,
-    pub changed_at: DateTime<Utc>,
+    pub changed_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -101,10 +101,10 @@ pub struct BurstProgress {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SpamRow {
     pub login: String,
-    pub added_at: Option<DateTime<Utc>>,
-    pub used_at: Option<DateTime<Utc>>,
+    pub added_at: Option<Timestamp>,
+    pub used_at: Option<Timestamp>,
     pub balance: Option<i64>,
-    pub balance_at: Option<DateTime<Utc>>,
+    pub balance_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -117,8 +117,8 @@ pub struct PointsChannel {
 pub fn channel_list(points: &[PointsChannel], rows: &[SpamRow]) -> Vec<SpamChannelEntry> {
     struct Listed {
         entry: SpamChannelEntry,
-        used_at: Option<DateTime<Utc>>,
-        added_at: Option<DateTime<Utc>>,
+        used_at: Option<Timestamp>,
+        added_at: Option<Timestamp>,
         index: usize,
     }
 
@@ -201,14 +201,19 @@ impl Answer {
 }
 
 // ! `balance` is `None` on the account's own channel: Twitch takes no points
-// from the broadcaster there.
+// from the broadcaster there, so the price `agreed` binds nothing either.
 pub fn check_redeemable(
     reward: &SpamReward,
     count: u32,
+    agreed: i64,
     has_text: bool,
     balance: Option<i64>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<()> {
+    if balance.is_some() && reward.cost > agreed {
+        return Err(Error::RewardPriceRaised(reward.cost));
+    }
+
     let refusal = if reward.is_user_input_required && !has_text {
         Some("a message is required")
     } else if !reward.is_enabled {
@@ -251,7 +256,7 @@ pub struct Tally(Arc<Mutex<Counted>>);
 
 impl Tally {
     fn lock(&self) -> MutexGuard<'_, Counted> {
-        crate::util::locked(&self.0)
+        miner_kit::sync::locked(&self.0)
     }
 
     pub fn start(&self) {
@@ -377,7 +382,7 @@ pub struct BurstSpends(Arc<Mutex<HashMap<String, Spending>>>);
 
 impl BurstSpends {
     fn lock(&self) -> MutexGuard<'_, HashMap<String, Spending>> {
-        crate::util::locked(&self.0)
+        miner_kit::sync::locked(&self.0)
     }
 
     pub fn start(&self, login: &str) {

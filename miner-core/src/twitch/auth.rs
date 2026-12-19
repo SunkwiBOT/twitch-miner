@@ -1,6 +1,6 @@
 use std::fmt;
 
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use reqwest::{Method, StatusCode};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -12,8 +12,9 @@ use crate::api::TwitchPage;
 use crate::error::{Error, Result};
 use crate::requests::{address_target, RequestKind};
 
-const SCOPES: &str =
-    "channel_read chat:read user_blocks_edit user_blocks_read user_follows_edit user_read";
+// ! Only what the miner uses: the account (`user_read`) and the chat login (`chat:read`). Drops,
+// points, follows and subscriptions go through first-party GQL, which does not check these scopes.
+const SCOPES: &str = "chat:read user_read";
 
 const MASKED: &str = "[redacted]";
 
@@ -24,8 +25,8 @@ pub struct DeviceCode {
     pub user_code: String,
     pub verification_uri: String,
     pub interval_seconds: u64,
-    pub issued_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub issued_at: Timestamp,
+    pub expires_at: Timestamp,
 }
 
 // ! The secret half stays out of `{:?}`: the log redaction only catches it
@@ -125,7 +126,7 @@ pub async fn start_device_flow(http: &TwitchHttp) -> Result<DeviceCode> {
         .filter(|v| !v.is_empty())
         .ok_or_else(|| Error::InvalidResponse("user_code missing".into()))?;
     let expires_in = body["expires_in"].as_i64().unwrap_or(1800).clamp(60, 3600);
-    let issued_at = Utc::now();
+    let issued_at = Timestamp::now();
 
     Ok(DeviceCode {
         device_code: device_code.to_owned(),
@@ -138,7 +139,7 @@ pub async fn start_device_flow(http: &TwitchHttp) -> Result<DeviceCode> {
         ),
         interval_seconds: body["interval"].as_u64().unwrap_or(5).clamp(1, 60),
         issued_at,
-        expires_at: issued_at + Duration::seconds(expires_in),
+        expires_at: issued_at + SignedDuration::from_secs(expires_in),
     })
 }
 
@@ -158,7 +159,7 @@ pub fn missed_poll(error: &Error) -> bool {
 }
 
 pub async fn poll_device_flow(http: &TwitchHttp, code: &DeviceCode) -> Result<Poll> {
-    if Utc::now() >= code.expires_at {
+    if Timestamp::now() >= code.expires_at {
         return Err(Error::DeviceCodeExpired);
     }
 
@@ -348,19 +349,26 @@ pub async fn refresh(
     Err(Error::Status(status))
 }
 
+// ! `400` is a token Twitch no longer knows: nothing is left to revoke.
 pub async fn revoke(
     http: &TwitchHttp,
     account_id: Option<&str>,
     identity: &AccountIdentity,
     access_token: &str,
-) {
-    let _ = oauth(
+) -> Result<()> {
+    let (status, _) = oauth(
         http,
         account_id,
         "revoke",
         &[("client_id", &identity.client_id), ("token", access_token)],
-        &[],
+        &[StatusCode::BAD_REQUEST],
         identity,
     )
-    .await;
+    .await?;
+
+    if status.is_success() || status == StatusCode::BAD_REQUEST {
+        Ok(())
+    } else {
+        Err(Error::Status(status))
+    }
 }

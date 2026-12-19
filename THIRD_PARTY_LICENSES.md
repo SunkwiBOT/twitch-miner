@@ -1,7 +1,7 @@
 # Third-party licences
 
 The project's own code is under the [MIT licence](LICENSE). The dashboard in `ui/` is
-built into the desktop app and the Docker image, and ships the font and the icons below.
+built into the desktop app and the Docker image, and ships the fonts and the icons below.
 
 ## Inter (font)
 
@@ -11,10 +11,17 @@ built into the desktop app and the Docker image, and ships the font and the icon
 - Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter).
 - Licence: SIL Open Font License 1.1, [text below](#sil-open-font-license-11).
 
+## text-security (font)
+
+- The `text-security-disc` font (WOFF2), from the npm package `text-security`: the dots
+  that stand for the characters of a hidden field.
+- By Oskari Noppa (https://github.com/noppa/text-security).
+- Licence: SIL Open Font License 1.1, [text below](#sil-open-font-license-11).
+
 ## Lucide (icons)
 
 - Icons from the npm package `@lucide/svelte`, and Lucide icon paths copied into
-  `ui/src/components/ui/Icon.svelte`.
+  `vendor/miner-kit/ui/src/components/ui/Icon.svelte`.
 - Copyright (c) 2026 Lucide Icons and Contributors. Licence: ISC,
   [text below](#isc-license-lucide).
 - The Lucide icons derived from Feather are also Copyright (c) 2013-present Cole Bemis,
@@ -22,7 +29,7 @@ built into the desktop app and the Docker image, and ships the font and the icon
 
 ## Brand marks
 
-- The Discord and Telegram marks in `ui/src/components/ui/Icon.svelte` come from
+- The Discord and Telegram marks in `vendor/miner-kit/ui/src/components/ui/Icon.svelte` come from
   [Simple Icons](https://simpleicons.org) (CC0-1.0).
 - Twitch, Kick, Discord, Telegram and GitHub, and their marks, are trademarks of their
   owners. The app shows them only to name those services. This project is not affiliated
@@ -32,8 +39,8 @@ built into the desktop app and the Docker image, and ships the font and the icon
 
 The app logo (`ui/public/app-mark.svg`, the PNG icons and favicons in `ui/public/`,
 `src-tauri/icons/`, `miner-core/assets/notify-test/logo.png`) and the logos of the
-author's other projects in `ui/public/partners/` (Drops Alerts, Twitch Alerts,
-Kick Alerts) are by the author, Sunkwi, and are under the project's MIT licence unless
+author's other projects in `vendor/miner-kit/ui/src/lib/brands/logos/` (Twitch Alerts,
+Kick Alerts, Tickets, the DropsAlerts channel) are by the author, Sunkwi, and are under the project's MIT licence unless
 stated otherwise.
 
 ## Libraries

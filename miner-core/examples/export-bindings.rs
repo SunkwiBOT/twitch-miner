@@ -1,19 +1,25 @@
 use std::path::{Path, PathBuf};
 
 use miner_core::api::{
-    ApiRoute, AppInfoResponse, AuthResponse, AutostartResponse, BadgesResponse, BeaconHost,
-    CatalogResponse, ChannelBannersRequest, ChannelBannersResponse, ChannelQuery, ChannelResponse,
-    ChannelsLookupRequest, ChannelsLookupResponse, CheckPastedTokenRequest,
-    CheckPastedTokenResponse, Command, CommandName, DashboardLoginRequest, DesktopEvent,
-    FollowsQuery, FollowsResponse, ForwardedHeader, HistoryCurveQuery, HistoryCurveResponse,
-    HistoryExportQuery, HistoryExportResponse, HistoryQuery, HistoryResponse, HistoryStatsQuery,
-    HistoryStatsResponse, ImportTokensRequest, ImportTokensResponse, LoginFlowResponse, LogsQuery,
-    LogsReportResponse, LogsResponse, NotificationTest, NotificationTestRequest,
-    PredictionExportQuery, PredictionExportResponse, ProxyTestRequest, ProxyTestResponse,
-    RedeemRequest, RedeemResponse, RefreshResponse, RequestsQuery, RequestsResponse, SearchQuery,
-    SearchResponse, ServerMessage, ServerMessageKind, SnapshotResponse, SocketClose,
-    SpamBalanceResponse, SpamChannelQuery, SpamChannelResponse, StartupProblemResponse, TwitchPage,
-    UpdateCheckResponse,
+    AccountSignInResponse, ApiRoute, AppInfoResponse, AuthResponse, AutostartResponse,
+    BadgesResponse, BeaconHost, CatalogResponse, ChannelBannersRequest, ChannelBannersResponse,
+    ChannelQuery, ChannelResponse, ChannelsLookupRequest, ChannelsLookupResponse,
+    CheckPastedTokenRequest, CheckPastedTokenResponse, Command, CommandName,
+    CreateLocalApiTokenRequest, CreateLocalApiTokenResponse, CreateWebhookRequest,
+    CreateWebhookResponse, DashboardLoginRequest, DesktopEvent, FollowsQuery, FollowsResponse,
+    ForwardedHeader, HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery,
+    HistoryExportResponse, HistoryQuery, HistoryResponse, HistoryStatsQuery, HistoryStatsResponse,
+    ImportTokenOutcomeKind, ImportTokensRequest, ImportTokensResponse, LocalApiServerStatus,
+    LocalApiSwitchRequest, LocalApiTokenIdRequest, LocalApiTokensResponse, LogFileQuery,
+    LogFilesResponse, LoginFlowResponse, LogsQuery, LogsResponse, NotificationPreviewEntry,
+    NotificationPreviewRequest, NotificationPreviewResponse, NotificationTest,
+    NotificationTestRequest, PredictionExportQuery, PredictionExportResponse, ProxyTestRequest,
+    ProxyTestResponse, RedeemRequest, RedeemResponse, RefreshResponse,
+    RegenerateWebhookSecretResponse, RemoteAccessStatus, RequestsQuery, RequestsResponse,
+    RevokedLocalApiTokenResponse, SearchQuery, SearchResponse, ServerMessage, ServerMessageKind,
+    SnapshotResponse, SocketClose, SpamBalanceResponse, SpamChannelQuery, SpamChannelResponse,
+    StartupProblemResponse, SteamLibraryResponse, TwitchPage, UpdateCheckResponse,
+    UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookIdRequest, WebhooksResponse,
 };
 use miner_core::error::{ApiError, ErrorCode};
 use miner_core::scheduler::SlotPurposeKind;
@@ -79,6 +85,7 @@ fn main() {
     let cfg = config(&dir);
 
     export::<SnapshotResponse>(&cfg);
+    export::<AccountSignInResponse>(&cfg);
     export::<RefreshResponse>(&cfg);
     export::<UpdateCheckResponse>(&cfg);
     export::<Command>(&cfg);
@@ -90,7 +97,11 @@ fn main() {
     export::<LogsResponse>(&cfg);
     export::<BadgesResponse>(&cfg);
     export::<CatalogResponse>(&cfg);
-    export::<LogsReportResponse>(&cfg);
+    export::<SteamLibraryResponse>(&cfg);
+    export::<NotificationPreviewResponse>(&cfg);
+    export::<LogFilesResponse>(&cfg);
+    export::<LogFileQuery>(&cfg);
+    export::<miner_kit::logs::LogFile>(&cfg);
     export::<LoginFlowResponse>(&cfg);
     export::<ChannelResponse>(&cfg);
     export::<ChannelsLookupRequest>(&cfg);
@@ -99,6 +110,8 @@ fn main() {
     export::<FollowsResponse>(&cfg);
     export::<NotificationTest>(&cfg);
     export::<NotificationTestRequest>(&cfg);
+    export::<NotificationPreviewRequest>(&cfg);
+    export::<NotificationPreviewEntry>(&cfg);
     export::<HistoryExportQuery>(&cfg);
     export::<HistoryExportResponse>(&cfg);
     export::<HistoryStatsQuery>(&cfg);
@@ -133,6 +146,11 @@ fn main() {
     export::<SocketClose>(&cfg);
     export::<CommandName>(&cfg);
     export::<SlotPurposeKind>(&cfg);
+    export::<ImportTokenOutcomeKind>(&cfg);
+    export::<miner_kit::account::link::AccountConnectionKind>(&cfg);
+    export::<miner_kit::notifications::format::TemplateProblemKind>(&cfg);
+    export::<miner_kit::notifications::format::Variable>(&cfg);
+    export::<miner_kit::notifications::format::Style>(&cfg);
     export::<DesktopEvent>(&cfg);
     export::<ApiRoute>(&cfg);
     export::<BeaconHost>(&cfg);
@@ -140,6 +158,21 @@ fn main() {
     export::<ForwardedHeader>(&cfg);
     export::<ApiError>(&cfg);
     export::<ErrorCode>(&cfg);
+    export::<CreateLocalApiTokenRequest>(&cfg);
+    export::<CreateLocalApiTokenResponse>(&cfg);
+    export::<LocalApiTokensResponse>(&cfg);
+    export::<LocalApiSwitchRequest>(&cfg);
+    export::<LocalApiTokenIdRequest>(&cfg);
+    export::<RevokedLocalApiTokenResponse>(&cfg);
+    export::<CreateWebhookRequest>(&cfg);
+    export::<CreateWebhookResponse>(&cfg);
+    export::<WebhooksResponse>(&cfg);
+    export::<UpdateWebhookRequest>(&cfg);
+    export::<WebhookIdRequest>(&cfg);
+    export::<RegenerateWebhookSecretResponse>(&cfg);
+    export::<WebhookDeliveriesResponse>(&cfg);
+    export::<RemoteAccessStatus>(&cfg);
+    export::<LocalApiServerStatus>(&cfg);
 
     for entry in std::fs::read_dir(&dir).expect("readable output directory") {
         let path = entry.expect("directory entry").path();

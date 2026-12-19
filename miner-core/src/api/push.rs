@@ -1,3 +1,4 @@
+use miner_kit::notifications::BrowserNotice;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -11,6 +12,9 @@ use crate::spam::BurstProgress;
 pub enum ServerMessage {
     Snapshot { snapshot: Box<Snapshot> },
     Event { event: Box<MinerEvent> },
+    // ! An event the web dashboard shows through the browser's notifications
+    // (« Browser notifications » on), right after the event itself.
+    Notice { notice: BrowserNotice },
     Burst { progress: BurstProgress },
 }
 
@@ -20,6 +24,7 @@ pub enum ServerMessage {
 pub enum ServerMessageKind {
     Snapshot,
     Event,
+    Notice,
     Burst,
 }
 
@@ -28,26 +33,8 @@ impl ServerMessage {
         match self {
             Self::Snapshot { .. } => ServerMessageKind::Snapshot,
             Self::Event { .. } => ServerMessageKind::Event,
+            Self::Notice { .. } => ServerMessageKind::Notice,
             Self::Burst { .. } => ServerMessageKind::Burst,
-        }
-    }
-}
-
-// ! On `SessionEnded` the page shows the sign-in instead of reconnecting.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, TS)]
-#[ts(repr(enum), rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum SocketClose {
-    SessionEnded = 1008,
-}
-
-impl SocketClose {
-    pub const fn code(self) -> u16 {
-        self as u16
-    }
-
-    pub const fn reason(self) -> &'static str {
-        match self {
-            Self::SessionEnded => "session ended",
         }
     }
 }

@@ -1,4 +1,5 @@
 use super::*;
+use miner_kit::feed::refresh_interval;
 
 impl<T: TwitchApi> AccountMiner<T> {
     pub(super) async fn refresh_channels(&mut self) -> Result<()> {
@@ -10,7 +11,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             return streamers;
         }
 
-        if self.settings.mode == Mode::Points {
+        if !self.settings.farms_campaigns() {
             self.live_by_campaign.clear();
             self.offered_drops.clear();
         } else {
@@ -23,7 +24,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     pub(super) async fn refresh_streamers(&mut self) -> Result<()> {
         let logins: Vec<String> = self
             .settings
-            .points
+            .channel_points
             .streamers
             .iter()
             .filter(|s| s.enabled)
@@ -54,10 +55,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             for channel in read.channels.into_iter().chain(gone) {
                 seen.insert(channel.login.clone());
 
-                let was_live = self
-                    .streamer_channels
-                    .get(&channel.login)
-                    .is_some_and(|c| c.live);
+                let previous = self.streamer_channels.get(&channel.login);
+                let was_live = previous.is_some_and(|c| c.live);
+                let previous_broadcast = previous.and_then(|c| c.broadcast_id.clone());
 
                 if channel.live && !was_live {
                     went_live.insert(channel.login.clone());
@@ -75,7 +75,19 @@ impl<T: TwitchApi> AccountMiner<T> {
                     }
                 }
 
-                if channel.live != was_live && self.streamer_channels.contains_key(&channel.login) {
+                // ! A single 404 on its playback can flip a watched channel's
+                // `live` to false without Twitch's own broadcast ever stopping
+                // (slot_loop's own offline marker): the very next read then
+                // sees it live again, same broadcast. Only a genuinely new
+                // broadcast is told as "is live"; a flip with no broadcast
+                // change either way tells nothing.
+                let online = channel.live
+                    && !was_live
+                    && channel.broadcast_id.is_some()
+                    && channel.broadcast_id != previous_broadcast;
+                let offline = !channel.live && was_live;
+
+                if (online || offline) && self.streamer_channels.contains_key(&channel.login) {
                     let kind = if channel.live {
                         EventKind::StreamOnline
                     } else {
@@ -162,7 +174,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
 
                 if let Some(claim) = context.available_claim_id {
-                    self.claim_bonus(&context.channel_id, &claim).await;
+                    self.claim_bonus(&context.channel_id, &claim, None).await;
                 }
             }
         }
@@ -177,21 +189,34 @@ impl<T: TwitchApi> AccountMiner<T> {
 
     pub(super) async fn refresh_drops_channels(&mut self) -> Result<()> {
         let campaigns: Vec<Campaign> = self.campaigns.values().cloned().collect();
-        let ranked = scheduler::rank_campaigns(&self.settings, &campaigns, Utc::now());
-        let now = Utc::now();
+        let owned = self.owned_games();
+        let input = scheduler::FarmInput::new(&self.settings, &owned, self.context.spread_rank);
+        let ranked = scheduler::rank_campaigns(&input, &campaigns, Timestamp::now());
+        let now = Timestamp::now();
+        let max_age =
+            drops_api::live_channels_max_age(refresh_interval(&*self.context.catalog.read().await));
 
-        // ! A pass that late after the previous one (a suspend) had no chance to see a
-        // credited minute in between: the stall counts again from now.
-        let stall = chrono::Duration::minutes(CHANNEL_STALL_MINUTES);
-        if self.drops_pass_at.is_some_and(|at| now - at >= stall) {
-            self.drop_credit_at = now;
-        }
-        self.drops_pass_at = Some(now);
+        // ! Stamped on the servers' clock, so aged on it too: a local clock
+        // running ahead would otherwise forget the mark as soon as it is set.
+        let server_now = self.context.clock.corrected_now();
 
         self.seen_offline_or_refused
-            .retain(|_, at| now - *at < drops_api::LIVE_CHANNELS_MAX_AGE);
+            .retain(|_, at| server_now.duration_since(*at) < max_age);
         self.offers_ask_warned_at
-            .retain(|_, at| now - *at < OFFERS_ASK_WARN_COOLDOWN);
+            .retain(|_, at| now.duration_since(*at) < OFFERS_ASK_WARN_COOLDOWN);
+
+        // ! A refusal lasts the set-aside delay, not the broadcast: a 24/7
+        // channel alone in its campaign would otherwise stay unmined for
+        // days. Its « Drops & More » answer goes with it, so Twitch is asked
+        // again once the channel is watched.
+        let lapsed: Vec<String> = self
+            .refused_broadcasts
+            .extract_if(|_, at| now.duration_since(*at) >= SET_ASIDE_RETRY)
+            .map(|((_, broadcast), _)| broadcast)
+            .collect();
+
+        self.offered_drops
+            .retain(|_, offered| !lapsed.contains(&offered.broadcast_id));
 
         let watched = self.drops_watch();
         let chosen = self.campaigns_to_look_up(&ranked, watched.as_ref());
@@ -205,8 +230,10 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.category_turn = self.category_turn.wrapping_add(CATEGORIES_READ - 1);
 
-        let mut directory = self.read_directories(lookup.games, true).await?;
-        let sitewide_directory = self.read_directories(lookup.sitewide_games, false).await?;
+        let mut directory = self.read_directories(lookup.categories, true).await?;
+        let sitewide_directory = self
+            .read_directories(lookup.sitewide_categories, false)
+            .await?;
 
         for (game_id, channels) in sitewide_directory {
             let known = directory.entry(game_id).or_default();
@@ -275,8 +302,11 @@ impl<T: TwitchApi> AccountMiner<T> {
                 match self.still_watched(&campaign, before, now.as_ref()) {
                     Ok(channel) => kept = Some((campaign_id.clone(), channel)),
                     Err(lost) => {
+                        // ! Compared against a list's own server-stamped read
+                        // time below: measured on the servers' clock too, or a
+                        // locally slow clock would readmit it too eagerly.
                         self.seen_offline_or_refused
-                            .insert(before.id.clone(), Utc::now());
+                            .insert(before.id.clone(), self.context.clock.corrected_now());
 
                         if let Some(broadcast_id) = now
                             .as_ref()
@@ -284,7 +314,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                             .filter(|_| lost == WatchLost::Refused)
                         {
                             self.refused_broadcasts
-                                .insert((campaign_id.clone(), broadcast_id));
+                                .insert((campaign_id.clone(), broadcast_id), Timestamp::now());
                         }
 
                         self.watch_lost = Some((before.id.clone(), lost));
@@ -324,7 +354,11 @@ impl<T: TwitchApi> AccountMiner<T> {
     ) -> HashMap<String, Vec<Channel>> {
         let catalog = self.context.catalog.read().await;
         let badges = self.context.badges.read().await;
-        let now = Utc::now();
+        // ! Compared against each list's own server-stamped read time: measured
+        // on the servers' clock, not a silently drifting local one.
+        let now = self.context.clock.corrected_now();
+        let catalog_age = drops_api::live_channels_max_age(refresh_interval(&*catalog));
+        let badges_age = drops_api::live_channels_max_age(refresh_interval(&*badges));
 
         ranked
             .iter()
@@ -334,17 +368,12 @@ impl<T: TwitchApi> AccountMiner<T> {
                 let channels = catalog
                     .live_channels
                     .get(&c.id)
-                    .and_then(|entry| {
-                        self.fresh_entry_channels(entry, now, drops_api::LIVE_CHANNELS_MAX_AGE)
-                    })
+                    .and_then(|entry| self.fresh_entry_channels(entry, now, catalog_age))
                     .or_else(|| {
-                        badges.live_channels.get(&c.id).and_then(|entry| {
-                            self.fresh_entry_channels(
-                                entry,
-                                now,
-                                drops_api::BADGE_LIVE_CHANNELS_MAX_AGE,
-                            )
-                        })
+                        badges
+                            .live_channels
+                            .get(&c.id)
+                            .and_then(|entry| self.fresh_entry_channels(entry, now, badges_age))
                     })?;
 
                 (!channels.is_empty()).then_some((c.id.clone(), channels))
@@ -358,10 +387,13 @@ impl<T: TwitchApi> AccountMiner<T> {
     fn fresh_entry_channels(
         &self,
         entry: &drops_api::CampaignChannels,
-        now: DateTime<Utc>,
-        max_age: chrono::Duration,
+        now: Timestamp,
+        max_age: jiff::SignedDuration,
     ) -> Option<Vec<Channel>> {
-        if entry.read_at > now || now - entry.read_at >= max_age || entry.channels.is_empty() {
+        if entry.read_at > now
+            || now.duration_since(entry.read_at) >= max_age
+            || entry.channels.is_empty()
+        {
             return None;
         }
 
@@ -416,13 +448,13 @@ impl<T: TwitchApi> AccountMiner<T> {
 
     pub(super) async fn read_directories(
         &self,
-        games: Vec<Game>,
+        categories: Vec<Category>,
         drops_enabled: bool,
     ) -> Result<HashMap<String, Vec<Channel>>> {
         let client = &self.client;
-        let reads: Vec<(Game, Result<Vec<Channel>>)> = futures_util::stream::iter(games)
+        let reads: Vec<(Category, Result<Vec<Channel>>)> = futures_util::stream::iter(categories)
             .map(|game| async move {
-                let read = client.game_directory(&game, drops_enabled).await;
+                let read = client.category_directory(&game, drops_enabled).await;
 
                 (game, read)
             })
@@ -619,11 +651,12 @@ impl<T: TwitchApi> AccountMiner<T> {
 
             // ! A broadcast whose refusal was confirmed (`still_watched`: its
             // « Drops & More » answer leaves the campaign out and no minute
-            // was credited on it) stays out for as long as it lasts, whichever
-            // source offers it again: a newer catalogue read or the account's
-            // own streamer list.
+            // was credited on it) stays out of the list for the set-aside
+            // delay, whichever source offers it again: a newer catalogue read
+            // or the account's own streamer list. That answer alone keeps
+            // nothing out: Twitch can leave out a campaign it still credits.
             live.retain(|c| {
-                !self.refused_broadcasts.iter().any(|(id, broadcast)| {
+                !self.refused_broadcasts.keys().any(|(id, broadcast)| {
                     id == &campaign.id && c.broadcast_id.as_ref() == Some(broadcast)
                 })
             });
@@ -666,11 +699,12 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let offered = &self.offered_drops;
 
-        self.refused_broadcasts.retain(|(campaign_id, broadcast)| {
-            offered.values().any(|answer| {
-                &answer.broadcast_id == broadcast && !answer.campaign_ids.contains(campaign_id)
-            })
-        });
+        self.refused_broadcasts
+            .retain(|(campaign_id, broadcast), _| {
+                offered.values().any(|answer| {
+                    &answer.broadcast_id == broadcast && !answer.campaign_ids.contains(campaign_id)
+                })
+            });
     }
 
     // ! The Drops watch's own stream as one fresh read sees it: only that read
@@ -695,7 +729,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         // ! A channel the campaign names directly already counts, with no
         // broadcaster "Drops & More" opt-in to cross-check (`credits_drops`
-        // in `scheduler.rs` makes the same exception): rejecting it on that
+        // in `scheduler/streams.rs` makes the same exception): rejecting it on that
         // generic signal alone would drop a channel still independently
         // known live and eligible.
         if !campaign.allowed_channels.is_empty() {
@@ -729,7 +763,10 @@ impl<T: TwitchApi> AccountMiner<T> {
     // event counts any stream of its categories, whatever that answer says.
     fn refusal_holds(&self, campaign: &Campaign) -> bool {
         !sitewide_event(campaign)
-            && Utc::now() - self.drop_credit_at >= chrono::Duration::minutes(CHANNEL_STALL_MINUTES)
+            && Timestamp::now()
+                .duration_since(self.drop_credit_at)
+                .as_mins()
+                >= i64::from(CHANNEL_STALL_MINUTES)
     }
 
     pub(super) fn drops_watch(&self) -> Option<(String, Channel)> {
@@ -748,31 +785,30 @@ impl<T: TwitchApi> AccountMiner<T> {
         allowed: Option<&[Channel]>,
         recheck: Option<Channel>,
     ) {
-        if self.settings.mode == Mode::Points {
+        if !self.settings.farms_campaigns() {
             return;
         }
 
-        let mut asked: Vec<Channel> = Vec::new();
-
-        if self.settings.drops.streamers_first {
-            asked = self
-                .settings
-                .points
-                .streamers
-                .iter()
-                .filter(|streamer| streamer.enabled)
-                .filter_map(|streamer| self.streamer_channels.get(&streamer.login))
-                .filter(|channel| {
-                    campaigns.iter().any(|campaign| {
-                        campaign.allowed_channels.is_empty()
-                            && counts_for(channel, campaign)
-                            && (campaign.kind == CampaignKind::Quest
-                                || listed(directory, campaign, &channel.id) != Some(true))
-                    })
+        let streamers_first = self.settings.drops.streamers_first;
+        let mut asked: Vec<Channel> = self
+            .settings
+            .channel_points
+            .streamers
+            .iter()
+            .filter(|streamer| {
+                streamer.enabled && (streamers_first || streamer.login == SUPPORT_LOGIN)
+            })
+            .filter_map(|streamer| self.streamer_channels.get(&streamer.login))
+            .filter(|channel| {
+                campaigns.iter().any(|campaign| {
+                    campaign.allowed_channels.is_empty()
+                        && counts_for(channel, campaign)
+                        && (campaign.kind == CampaignKind::Quest
+                            || listed(directory, campaign, &channel.id) != Some(true))
                 })
-                .cloned()
-                .collect();
-        }
+            })
+            .cloned()
+            .collect();
 
         for channel in allowed.unwrap_or_default() {
             let off_category = campaigns.iter().any(|campaign| {
@@ -865,7 +901,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     // asks every pass, and Twitch's own answer already survives a one-off failure
     // (`forget_stale_offers` never drops a still-live, same-broadcast entry on error).
     fn warn_offers_ask_failure(&mut self, campaign_ids: &HashSet<String>, error: &Error) {
-        let now = Utc::now();
+        let now = Timestamp::now();
 
         for campaign_id in campaign_ids {
             if self.offers_ask_warned_at.contains_key(campaign_id) {
@@ -914,8 +950,8 @@ pub(super) struct ChannelSources<'a> {
 }
 
 pub(super) struct Lookup {
-    pub(super) games: Vec<Game>,
-    pub(super) sitewide_games: Vec<Game>,
+    pub(super) categories: Vec<Category>,
+    pub(super) sitewide_categories: Vec<Category>,
     pub(super) logins: Vec<String>,
     pub(super) by_directory: HashSet<String>,
 }
@@ -926,15 +962,15 @@ pub(super) struct Lookup {
 // theirs counts, with no broadcaster "Drops & More" opt-in to require.
 pub(super) fn lookup_targets(chosen: &[&Campaign], turn: usize) -> Lookup {
     let mut lookup = Lookup {
-        games: Vec::new(),
-        sitewide_games: Vec::new(),
+        categories: Vec::new(),
+        sitewide_categories: Vec::new(),
         logins: Vec::new(),
         by_directory: HashSet::new(),
     };
-    let mut others: Vec<(bool, Vec<&Game>)> = Vec::new();
-    let add = |games: &mut Vec<Game>, game: &Game| {
-        if !games.iter().any(|known| known.id == game.id) {
-            games.push(game.clone());
+    let mut others: Vec<(bool, Vec<&Category>)> = Vec::new();
+    let add = |categories: &mut Vec<Category>, category: &Category| {
+        if !categories.iter().any(|known| known.id == category.id) {
+            categories.push(category.clone());
         }
     };
 
@@ -962,22 +998,22 @@ pub(super) fn lookup_targets(chosen: &[&Campaign], turn: usize) -> Lookup {
             lookup.by_directory.insert(campaign.id.clone());
         }
 
-        let sitewide = sitewide_event(campaign);
-        let games = if sitewide {
-            &mut lookup.sitewide_games
+        let sitewide = campaign.kind == CampaignKind::Quest && campaign.sitewide;
+        let categories = if sitewide {
+            &mut lookup.sitewide_categories
         } else {
-            &mut lookup.games
+            &mut lookup.categories
         };
 
-        add(games, &campaign.game);
+        add(categories, &campaign.category);
         others.push((sitewide, campaign.played().skip(1).collect()));
     }
 
     for (sitewide, categories) in &others {
-        let games = if *sitewide {
-            &mut lookup.sitewide_games
+        let bucket = if *sitewide {
+            &mut lookup.sitewide_categories
         } else {
-            &mut lookup.games
+            &mut lookup.categories
         };
         let read = categories.len().min(CATEGORIES_READ - 1);
         let start = if categories.len() > read {
@@ -987,29 +1023,29 @@ pub(super) fn lookup_targets(chosen: &[&Campaign], turn: usize) -> Lookup {
         };
 
         for step in 0..read {
-            if games.len() >= DIRECTORIES_MAX {
+            if bucket.len() >= DIRECTORIES_MAX {
                 break;
             }
 
-            add(games, categories[(start + step) % categories.len()]);
+            add(bucket, categories[(start + step) % categories.len()]);
         }
     }
 
-    lookup.games.truncate(DIRECTORIES_MAX);
-    lookup.sitewide_games.truncate(DIRECTORIES_MAX);
+    lookup.categories.truncate(DIRECTORIES_MAX);
+    lookup.sitewide_categories.truncate(DIRECTORIES_MAX);
 
     lookup
 }
 
-// ! A sitewide Twitch event counts any live stream of its categories, with no
-// broadcaster "Drops & More" opt-in to ask.
+// ! A sitewide Twitch event counts any live stream of its categories, with
+// no broadcaster "Drops & More" opt-in to ask.
 pub(super) fn sitewide_event(campaign: &Campaign) -> bool {
     campaign.kind == CampaignKind::Quest && campaign.sitewide
 }
 
 pub(super) fn counts_for(channel: &Channel, campaign: &Campaign) -> bool {
     channel
-        .game
+        .category
         .as_ref()
         .is_some_and(|game| campaign.plays(game))
 }

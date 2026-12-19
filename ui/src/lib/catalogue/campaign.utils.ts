@@ -6,20 +6,12 @@ import type { RepeatType } from "../bindings/RepeatType";
 import type { TimedDropType } from "../bindings/TimedDropType";
 import { t } from "../i18n/i18n.svelte";
 import { matchesSearch } from "../search/search.utils";
-import { TWITCH_CATEGORY_URL, TWITCH_SEARCH_URL } from "../partners.constants";
+import { TWITCH_CATEGORY_URL, TWITCH_SEARCH_URL } from "../../platform/platform.constants";
 import { strong } from "../text.utils";
 import { DAY_HOURS } from "../time/time.constants";
 import { relativeTime } from "../time/time.utils";
 
 export type RewardType = { campaign: CampaignType; drop: TimedDropType };
-
-// ! Twitch earns a drop on either its watch time or its subscription count (the core's
-// `TimedDrop::subs_met`): only a drop without watch time waits for Twitch's own count.
-export const subsMissing = (drop: TimedDropType): boolean =>
-  drop.required_minutes === 0 && drop.current_subs < drop.required_subs;
-
-export const dropDone = (drop: TimedDropType): boolean =>
-  drop.repeat ? drop.periods_done >= drop.repeat.times : drop.claimed;
 
 export const evolutionBlocked = (evolution: EvolutionType | undefined, enabled: boolean): boolean =>
   evolution !== undefined && (!evolution.from || !evolution.owned || !enabled);
@@ -45,11 +37,12 @@ export const watchText = (duration: string, repeat: RepeatType | undefined): str
 };
 
 export const periodsText = (done: number, repeat: RepeatType): string => {
-  const values = { done: Math.min(done, repeat.times), total: repeat.times };
+  const reached = strong(Math.min(done, repeat.times));
+  const total = strong(repeat.times);
 
   return repeat.every_hours === DAY_HOURS
-    ? t.reward_days_done(values)
-    : t.reward_times_done(values);
+    ? t.reward_days_done({ done: reached, total })
+    : t.reward_times_done({ done: reached, total });
 };
 
 export type PeriodsType = {
@@ -91,15 +84,6 @@ export const campaignEnd = (endsAt: string, now: number): string => {
     : t.dashboard_ended_ago({ endedTime: time });
 };
 
-// ! Same facet the catalogue card and the campaign dialog both show: allowed channels first,
-// the categories a sitewide quest lists next, any channel in the category last.
-export const campaignChannelsText = (campaign: CampaignType): string =>
-  campaign.allowed_channels.length
-    ? t.campaign_channels_some({ channelCount: strong(campaign.allowed_channels.length) })
-    : campaign.categories.length > 1
-      ? t.campaign_channels_categories({ categoryCount: strong(campaign.categories.length) })
-      : t.campaign_channels_any();
-
 // ! Same rule as `util::game_slug` in the core.
 const gameSlug = (name: string): string =>
   name
@@ -124,13 +108,18 @@ export const sitewideQuest = (campaign: CampaignType): boolean =>
   campaign.kind === CampaignKind.QUEST && campaign.sitewide;
 
 export const campaignHeading = (campaign: CampaignType): string =>
-  sitewideQuest(campaign) ? campaign.name : campaign.game.name;
+  sitewideQuest(campaign) ? campaign.name : campaign.category.name;
 
 export const campaignArtUrl = (campaign: CampaignType): string | undefined =>
-  sitewideQuest(campaign) ? campaign.image_url : campaign.game.box_art_url;
+  sitewideQuest(campaign) ? campaign.image_url : campaign.category.box_art_url;
 
 export const campaignSubtitle = (campaign: CampaignType): string =>
   sitewideQuest(campaign) ? "" : campaign.name;
+
+// ! The campaign's own picture, falling back to its game's: for the one place the campaign
+// itself, not its game, is the heading (the account's currently-farmed card).
+export const campaignOwnArt = (campaign: CampaignType): string | undefined =>
+  campaign.image_url ?? campaign.category.box_art_url;
 
 // ! Twitch's Drops page lists no badge-only campaign and no quest: a link to it would land on nothing.
 export const onDropsPage = (campaign: CampaignType): boolean =>
@@ -139,13 +128,6 @@ export const onDropsPage = (campaign: CampaignType): boolean =>
     drop.benefits.some((benefit) => benefit.kind !== BenefitKind.BADGE),
   );
 
-// ! Same rule as `Campaign::needs_link` in the core: Twitch hands chat badges out itself.
-export const needsLink = (campaign: CampaignType): boolean => {
-  const benefits = campaign.drops.flatMap((drop) => drop.benefits);
-
-  return benefits.length === 0 || benefits.some((benefit) => benefit.kind !== BenefitKind.BADGE);
-};
-
 export const dropGivesBadge = (drop: TimedDropType): boolean =>
   drop.benefits.some((benefit) => benefit.kind === BenefitKind.BADGE);
 
@@ -153,4 +135,8 @@ export const campaignGivesBadge = (campaign: CampaignType): boolean =>
   campaign.kind === CampaignKind.QUEST || campaign.drops.some(dropGivesBadge);
 
 export const campaignMatches = (campaign: CampaignType, needle: string): boolean =>
-  !needle || matchesSearch(campaign.game.name, needle) || matchesSearch(campaign.name, needle);
+  !needle || matchesSearch(campaign.category.name, needle) || matchesSearch(campaign.name, needle);
+
+// ! An inventory item matches by its own reward's name too, not only its campaign's.
+export const rewardMatches = (item: RewardType, needle: string): boolean =>
+  !needle || campaignMatches(item.campaign, needle) || matchesSearch(item.drop.name, needle);

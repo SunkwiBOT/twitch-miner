@@ -1,20 +1,16 @@
 <script lang="ts">
+  import { PictureExemption } from "../ui/picture.constants";
   import type { BenefitType } from "../../lib/bindings/BenefitType";
   import { BenefitKind } from "../../lib/bindings/BenefitKind";
   import type { CampaignType } from "../../lib/bindings/CampaignType";
   import type { TimedDropType } from "../../lib/bindings/TimedDropType";
-  import {
-    dropDone,
-    dropTotals,
-    periodsText,
-    subsMissing,
-    watchText,
-  } from "../../lib/catalogue/campaign.utils";
+  import { dropTotals, periodsText, watchText } from "../../lib/catalogue/campaign.utils";
+  import { dropDone, dropNeedsSub } from "../../platform/drops";
   import { CLAIMED_VIEW, OWNED_VIEW, READY_VIEW } from "../../lib/badge-views.constants";
   import { badgeProps } from "../../lib/badge-views.utils";
   import { shortDuration } from "../../lib/format.utils";
-  import { t } from "../../lib/i18n/i18n.svelte";
-  import { escapeEmphasis, strong } from "../../lib/text.utils";
+  import { shownName, t } from "../../lib/i18n/i18n.svelte";
+  import { escapeEmphasis, nameText, strong } from "../../lib/text.utils";
   import { MINUTE_MS } from "../../lib/time/time.constants";
   import { cn } from "$lib/utils";
   import ActionButton from "../ui/ActionButton.svelte";
@@ -23,21 +19,25 @@
   import Icon from "../ui/Icon.svelte";
   import IconButton from "../ui/IconButton.svelte";
   import ProgressLine from "../ui/ProgressLine.svelte";
+  import { campaignFill } from "../ui/progress-fill.utils";
+  import { dropLook, ProgressLayout } from "../ui/ui.constants";
   import RichText from "../ui/RichText.svelte";
-  import { BadgeTone } from "../../lib/tones.constants";
+  import Tip from "../ui/Tip.svelte";
+  import { BadgeLook } from "../ui/badge.constants";
   import { ButtonSize, ButtonType, ButtonVariant } from "../ui/button.constants";
   import { IconName } from "../../lib/icons.constants";
   import { RewardState, TILE_BADGE_CLASS } from "./rewards.constants";
-  import { BENEFIT_KIND_LABELS } from "./rewards.utils";
+  import { rewardKindName } from "../../lib/accounts/reward-priority.utils";
 
   type RewardTilesPropsType = {
     campaign: CampaignType;
     ignored: string[];
     onclaim?: (instanceId: string) => Promise<boolean>;
     onignore?: (dropId: string, ignored: boolean) => Promise<unknown>;
+    mined: (dropId: string) => boolean;
   };
 
-  let { campaign, ignored, onclaim, onignore }: RewardTilesPropsType = $props();
+  let { campaign, ignored, onclaim, onignore, mined }: RewardTilesPropsType = $props();
 
   let claiming = $state<string | null>(null);
   let claimedHere = $state<string[]>([]);
@@ -68,7 +68,7 @@
       return RewardState.OWNED;
     }
 
-    if (subsMissing(drop) || ignored.includes(drop.id)) {
+    if (dropNeedsSub(drop) || ignored.includes(drop.id)) {
       return RewardState.SKIPPED;
     }
 
@@ -78,7 +78,7 @@
   };
 
   const requirement = (drop: TimedDropType): string => {
-    if (subsMissing(drop)) {
+    if (dropNeedsSub(drop)) {
       return t.reward_subscribe();
     }
 
@@ -137,7 +137,7 @@
   {#each campaign.drops as d (d.id)}
     {@const state = stateOf(d)}
     {@const benefit = d.benefits.at(0)}
-    {@const kind = benefit ? BENEFIT_KIND_LABELS[benefit.kind] : null}
+    {@const kind = benefit ? rewardKindName(benefit.kind) : null}
     <div
       class={cn(
         "group flex flex-col overflow-hidden rounded-md bg-background ring-1 ring-border",
@@ -148,6 +148,7 @@
     >
       <span class="relative grid aspect-square place-items-center bg-muted text-muted-foreground">
         {#if benefit && showImage(benefit.image_url)}<img
+            data-picture-exempt={PictureExemption.IN_TILE}
             class={cn(
               "size-full object-contain p-2",
               state === RewardState.SKIPPED && "opacity-40 grayscale",
@@ -157,11 +158,11 @@
             loading="lazy"
             onerror={markBroken}
           />{:else}<Icon name={IconName.GIFT} size={28} />{/if}
-        {#if subsMissing(d) || state === RewardState.CLAIMED || state === RewardState.OWNED || state === RewardState.READY}
+        {#if dropNeedsSub(d) || state === RewardState.CLAIMED || state === RewardState.OWNED || state === RewardState.READY}
           <span
             class="absolute top-1.5 left-1.5 flex max-w-[calc(100%-0.75rem)] flex-col items-start gap-1"
           >
-            {#if subsMissing(d)}<SubRequiredBadge class={TILE_BADGE_CLASS} />{/if}
+            {#if dropNeedsSub(d)}<SubRequiredBadge class={TILE_BADGE_CLASS} />{/if}
             {#if state === RewardState.CLAIMED}<Badge
                 {...badgeProps(CLAIMED_VIEW)}
                 class={TILE_BADGE_CLASS}
@@ -174,7 +175,7 @@
               />{/if}
           </span>
         {/if}
-        {#if onignore && !subsMissing(d) && state !== RewardState.CLAIMED && state !== RewardState.OWNED && state !== RewardState.READY}
+        {#if onignore && !dropNeedsSub(d) && state !== RewardState.CLAIMED && state !== RewardState.OWNED && state !== RewardState.READY}
           <span
             class={cn(
               "absolute top-1 right-1 rounded-md bg-background/85 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100",
@@ -194,10 +195,10 @@
         {/if}
       </span>
       <span class="flex flex-1 flex-col items-center gap-1.5 p-2 text-center">
-        <span class="line-clamp-2 text-xs leading-tight font-semibold">{d.name}</span>
+        <span class="line-clamp-2 text-xs leading-tight font-semibold">{shownName(d.name)}</span>
         {#if kind}<Badge
-            text={kind()}
-            tone={BadgeTone.ACCENT}
+            text={kind}
+            meaning={BadgeLook.REWARD_KIND}
             hint={benefit ? kindHint(benefit) : undefined}
             class={TILE_BADGE_CLASS}
           />{/if}
@@ -207,26 +208,35 @@
           </small>
           <span class="flex flex-wrap justify-center gap-0.5">
             {#each benefit.badges as badge (`${badge.set_id}/${badge.version}`)}
-              {#if showImage(badge.image_url)}<img
-                  class="size-4"
-                  src={badge.image_url}
-                  alt={badge.title}
-                  title={badge.title}
-                  loading="lazy"
-                  onerror={markBroken}
-                />{/if}
+              {#if showImage(badge.image_url)}<Tip text={nameText(badge.title)}>
+                  {#snippet children(props)}<img
+                      {...props}
+                      data-picture-exempt={PictureExemption.BARE}
+                      class="size-4"
+                      src={badge.image_url}
+                      alt={badge.title}
+                      loading="lazy"
+                      onerror={markBroken}
+                    />{/snippet}
+                </Tip>{/if}
             {/each}
           </span>
         {/if}
         <span class="mt-auto flex w-full flex-col items-center gap-1">
           {#if d.repeat && state !== RewardState.SKIPPED && state !== RewardState.TO_EARN}
             <small class="text-tiny text-muted-foreground">
-              {periodsText(d.periods_done, d.repeat)}
+              <RichText text={periodsText(d.periods_done, d.repeat)} />
             </small>
           {/if}
           {#if state === RewardState.IN_PROGRESS}
             {@const totals = dropTotals(d)}
-            <ProgressLine current={totals.current} required={totals.required} stacked={true} />
+            <ProgressLine
+              current={totals.current}
+              required={totals.required}
+              layout={ProgressLayout.CENTRED}
+              look={dropLook(mined(d.id))}
+              fill={campaignFill(campaign)}
+            />
           {:else if state === RewardState.READY && campaign.linked === false}
             <small class="text-tiny text-muted-foreground">{t.badge_hint_not_linked()}</small>
           {:else if state === RewardState.READY && d.instance_id && onclaim}

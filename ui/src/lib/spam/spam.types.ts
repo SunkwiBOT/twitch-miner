@@ -1,4 +1,4 @@
-import type { GameType } from "../bindings/GameType";
+import type { CategoryType } from "../bindings/CategoryType";
 import type { SpamRewardType } from "../bindings/SpamRewardType";
 import type { RewardStatus } from "./spam.constants";
 
@@ -17,7 +17,7 @@ export type SpamChannelType = {
   name: string;
   avatar: string | undefined;
   live: boolean;
-  game: GameType | undefined;
+  category: CategoryType | undefined;
   viewers: number | undefined;
 };
 

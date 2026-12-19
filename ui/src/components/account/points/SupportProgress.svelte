@@ -1,0 +1,68 @@
+<script lang="ts">
+  import { Checkbox } from "$lib/components/ui/checkbox";
+  import type { StreamerBadgePropsType } from "../../../lib/accounts/streamer-slots.types";
+  import type { AccountSettingsType } from "../../../lib/bindings/AccountSettingsType";
+  import { number } from "../../../lib/format.utils";
+  import { t } from "../../../lib/i18n/i18n.svelte";
+  import { updateAccountSettings } from "../../../lib/state/account-settings.svelte";
+  import { app } from "../../../lib/state/app.svelte";
+  import { accountChange, changedWhenSaved } from "../../../lib/state/bulk.svelte";
+  import { ChangeKind } from "../../../lib/state/state.constants";
+  import { strong } from "../../../lib/text.utils";
+  import ProgressLine from "../../ui/ProgressLine.svelte";
+  import RichText from "../../ui/RichText.svelte";
+  import { ProgressFill, ProgressLayout, ProgressLook } from "../../ui/ui.constants";
+
+  let { account, login, view }: StreamerBadgePropsType = $props();
+
+  const reward = $derived(app.snapshot?.support_reward);
+  // ! Known the moment the row exists, before any telemetry does: a freshly turned on DropsAlerts
+  // still gets its own bar, empty, rather than none at all.
+  const balance = $derived(view?.points.balance ?? 0);
+
+  // ! The only place the automatic redeem is turned on or off, saved at once like the row's own
+  // switch.
+  const setRedeem = (redeem: boolean): void => {
+    const apply = (settings: AccountSettingsType): void => {
+      settings.channel_points.support_redeem = redeem;
+    };
+
+    void changedWhenSaved(
+      updateAccountSettings(account.id, apply),
+      account.id,
+      accountChange(ChangeKind.SETTINGS),
+      apply,
+    );
+  };
+</script>
+
+{#if reward && login === app.snapshot?.support_channel}
+  <!-- ! Under the row, across its whole width (`PLATFORM_STREAMER_FOOTERS`), apart from it. -->
+  <div class="flex flex-col gap-2 pt-3 pb-1" data-support-progress>
+    <ProgressLine
+      current={Math.min(balance, reward.cost)}
+      required={reward.cost}
+      label={t.support_progress({
+        balance: strong(number(balance)),
+        cost: strong(number(reward.cost)),
+        days: strong(reward.days),
+      })}
+      layout={ProgressLayout.UNDER}
+      fill={ProgressFill.PREMIUM}
+      look={view?.watching ? ProgressLook.MINED : ProgressLook.PLAIN}
+    />
+    <label
+      class="flex w-fit cursor-pointer items-center gap-2 text-xs"
+      data-support-redeem
+      data-setting-title
+    >
+      <Checkbox
+        checked={account.settings.channel_points.support_redeem}
+        onCheckedChange={(checked) => setRedeem(checked === true)}
+      />
+      <!-- ! A setting's title: DropsAlerts stays its brand's link, as in a switch's (`Setting`);
+           a click on the link follows it, never the box. -->
+      <span><RichText text={t.support_redeem()} /></span>
+    </label>
+  </div>
+{/if}

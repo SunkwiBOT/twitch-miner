@@ -1,7 +1,18 @@
 // ! Only the "no connection" screen is cached: everything else comes from the network, never old or private data.
 const CACHE = "offline";
-const OFFLINE_PAGE = "/offline.html";
-const KEPT = [OFFLINE_PAGE, "/offline.js", "/offline-texts.js", "/app-mark.svg", "/favicon.png"];
+// ! Resolved against the script's own scope, not root-absolute: the dashboard may be served
+// under a path prefix unknown at build time (a reverse proxy's sub-path, or Home Assistant's
+// ingress path), and `self.registration.scope` already reflects that directory, since main.ts
+// registers this file with a relative `scriptURL`.
+const scoped = (name) => new URL(name, self.registration.scope).pathname;
+const OFFLINE_PAGE = scoped("offline.html");
+const KEPT = [
+  OFFLINE_PAGE,
+  scoped("offline.js"),
+  scoped("offline-texts.js"),
+  scoped("app-mark.svg"),
+  scoped("favicon.png"),
+];
 
 // ! 502-504: a reverse proxy answering for a server that is down.
 const PROXY_DOWN = new Set([502, 503, 504]);
@@ -48,4 +59,15 @@ self.addEventListener("fetch", (event) => {
   if (KEPT.includes(path)) {
     event.respondWith(fetch(request).catch(() => caches.match(path)));
   }
+});
+
+// ! A browser notification the dashboard showed through this worker: a click brings the dashboard
+// back, or opens it when no tab of it is left.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((tabs) => tabs[0]?.focus() ?? self.clients.openWindow(self.registration.scope)),
+  );
 });

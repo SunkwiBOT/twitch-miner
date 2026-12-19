@@ -1,19 +1,21 @@
+import { campaignIgnored, ignoredRewardIds } from "../accounts/exclusions.utils";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import type { BadgeRefType } from "../bindings/BadgeRefType";
 import { BenefitKind } from "../bindings/BenefitKind";
 import type { CampaignType } from "../bindings/CampaignType";
 import { CampaignKind } from "../bindings/CampaignKind";
 import type { EvolutionType } from "../bindings/EvolutionType";
-import type { GameType } from "../bindings/GameType";
+import type { CategoryType } from "../bindings/CategoryType";
 import type { GlobalBadgeType } from "../bindings/GlobalBadgeType";
 import type { QuestGroupType } from "../bindings/QuestGroupType";
 import { QuestStatus } from "../bindings/QuestStatus";
 import type { QuestType } from "../bindings/QuestType";
 import type { RepeatType } from "../bindings/RepeatType";
 import type { TimedDropType } from "../bindings/TimedDropType";
-import { dropDone, dropGivesBadge, periodTotals, subsMissing } from "../catalogue/campaign.utils";
+import { dropGivesBadge } from "../catalogue/campaign.utils";
+import { dropDone, dropNeedsSub } from "../../platform/drops";
 import { campaignOf, campaignsOf } from "../catalogue/catalogue.svelte";
-import { gameArt } from "../catalogue/games.utils";
+import { categoryArt } from "../catalogue/categories.utils";
 import {
   toTimelineRows,
   type TimelineHeadType,
@@ -73,33 +75,50 @@ export const badgeChannelsText = (requirement: BadgeRequirementType): string =>
 export const minableBadgeCount = (badges: GlobalBadgeType[], now: number): number =>
   badges.filter((badge) => badgeMinable(badge, now)).length;
 
-const filtered: Record<BadgeFilter, (badge: GlobalBadgeType, now: number) => boolean> = {
-  [BadgeFilter.ALL]: () => true,
+export const badgeUpcoming = (badge: GlobalBadgeType, now: number): boolean =>
+  time(badge.requirement?.starts_at) > now;
+
+const filtered: Record<
+  BadgeFilter,
+  (badge: GlobalBadgeType, now: number, accounts: readonly AccountSnapshotType[]) => boolean
+> = {
   [BadgeFilter.WATCH]: badgeMinable,
   [BadgeFilter.SUB]: (badge) => badgeNeedsSub(badge),
+  [BadgeFilter.UPCOMING]: badgeUpcoming,
+  [BadgeFilter.OWNED]: (badge, _, accounts) => badgeOwnedByAny(badge, accounts),
+  [BadgeFilter.ALL]: () => true,
 };
+
+// ! A filter's badges matching the search, unsorted: its segment counts them.
+export const matchingBadges = (
+  badges: GlobalBadgeType[],
+  filter: BadgeFilter,
+  needle: string,
+  now: number,
+  accounts: readonly AccountSnapshotType[],
+): GlobalBadgeType[] =>
+  badges.filter(
+    (badge) =>
+      filtered[filter](badge, now, accounts) &&
+      (!needle ||
+        matchesSearch(badge.title, needle) ||
+        matchesSearch(badge.requirement?.category_name ?? "", needle) ||
+        matchesSearch(badge.requirement?.campaign_name ?? "", needle)),
+  );
 
 export const visibleBadges = (
   badges: GlobalBadgeType[],
   filter: BadgeFilter,
   needle: string,
   now: number,
+  accounts: readonly AccountSnapshotType[],
 ): GlobalBadgeType[] =>
-  badges
-    .filter((badge) => filtered[filter](badge, now))
-    .filter(
-      (badge) =>
-        !needle ||
-        matchesSearch(badge.title, needle) ||
-        matchesSearch(badge.requirement?.game_name ?? "", needle) ||
-        matchesSearch(badge.requirement?.campaign_name ?? "", needle),
-    )
-    .sort(
-      (a, b) =>
-        Number(badgeMinable(b, now)) - Number(badgeMinable(a, now)) ||
-        (time(b.first_seen_at) || 0) - (time(a.first_seen_at) || 0) ||
-        a.title.localeCompare(b.title),
-    );
+  matchingBadges(badges, filter, needle, now, accounts).sort(
+    (a, b) =>
+      Number(badgeMinable(b, now)) - Number(badgeMinable(a, now)) ||
+      (time(b.first_seen_at) || 0) - (time(a.first_seen_at) || 0) ||
+      a.title.localeCompare(b.title),
+  );
 
 // ! A collection or a sitewide quest spans many games: its badges share the collection's row, a Drops campaign's the game's.
 const badgeRow = (badge: GlobalBadgeType, rule: BadgeRequirementType): TimelineHeadType => {
@@ -114,9 +133,9 @@ const badgeRow = (badge: GlobalBadgeType, rule: BadgeRequirementType): TimelineH
     };
   }
 
-  const name = rule.game_name || rule.campaign_name || badge.title;
+  const name = rule.category_name || rule.campaign_name || badge.title;
   const game = rule.categories.find((category) => category.name === name);
-  const art = boxArt(gameArt(name, game?.box_art_url), BoxArtSize.ROW);
+  const art = boxArt(categoryArt(name, game?.box_art_url), BoxArtSize.ROW);
 
   // ! No game box art known for this row (a sitewide event whose game isn't running a Drops
   // campaign, the only source of box art the public catalogue carries): the badge's own icon,
@@ -170,6 +189,7 @@ export enum AccountBadgeState {
   WAITING = "WAITING",
   EVOLUTION_UNKNOWN = "EVOLUTION_UNKNOWN",
   EVOLUTION_LOCKED = "EVOLUTION_LOCKED",
+  CHEST_NOT_HELD = "CHEST_NOT_HELD",
   EVOLUTION_OFF = "EVOLUTION_OFF",
   EQUIP_REFUSED = "EQUIP_REFUSED",
 }
@@ -179,6 +199,7 @@ const NOT_MINED_STATES: ReadonlySet<AccountBadgeState> = new Set([
   AccountBadgeState.NOT_MINABLE,
   AccountBadgeState.EVOLUTION_UNKNOWN,
   AccountBadgeState.EVOLUTION_LOCKED,
+  AccountBadgeState.CHEST_NOT_HELD,
   AccountBadgeState.EVOLUTION_OFF,
   AccountBadgeState.EQUIP_REFUSED,
 ]);
@@ -189,7 +210,7 @@ export type AccountBadgeType = {
   campaignId: string;
   title: string;
   image: string | undefined;
-  game: GameType | null;
+  category: CategoryType | null;
   source: string;
   current: number;
   required: number;
@@ -242,6 +263,15 @@ const evolutionHold = (
   return enabled ? null : AccountBadgeState.EVOLUTION_OFF;
 };
 
+// ! A group opening a chest the account does not hold, or on a lane Twitch would not equip, is not mined.
+const trackHold = (item: Pick<TimedDropType, "lane" | "chest_held">): AccountBadgeState | null => {
+  if (item.chest_held === false) {
+    return AccountBadgeState.CHEST_NOT_HELD;
+  }
+
+  return item.lane?.refused ? AccountBadgeState.EQUIP_REFUSED : null;
+};
+
 const dropState = (
   drop: TimedDropType,
   now: number,
@@ -251,7 +281,7 @@ const dropState = (
     return AccountBadgeState.CLAIMABLE;
   }
 
-  if (subsMissing(drop)) {
+  if (dropNeedsSub(drop)) {
     return AccountBadgeState.SUB_ONLY;
   }
 
@@ -360,13 +390,13 @@ const ignoredOf = (
   dropId: string,
   name: string,
 ): IgnoredType | null => {
-  const drops = account.settings.drops;
+  const exclusions = account.settings.exclusions;
 
-  if (drops.exclude_drop_ids.includes(dropId)) {
+  if (ignoredRewardIds(exclusions).includes(dropId)) {
     return { id: dropId, name, drop: true, campaign };
   }
 
-  if (drops.exclude_campaign_ids.includes(campaignId)) {
+  if (campaignIgnored(exclusions, campaignId)) {
     return { id: campaignId, name: campaign?.name ?? name, drop: false, campaign };
   }
 
@@ -395,7 +425,7 @@ export const accountBadges = (account: AccountSnapshotType, now: number): Accoun
         campaignId: campaign.id,
         title: drop.name,
         image: benefit?.image_url,
-        game: campaign.game,
+        category: campaign.category,
         source: campaign.name,
         current: drop.current_minutes,
         required: drop.required_minutes,
@@ -405,12 +435,7 @@ export const accountBadges = (account: AccountSnapshotType, now: number): Accoun
         badges: benefit?.badges ?? [],
         chest: benefit?.chest_size,
         endsAt: drop.ends_at < campaign.ends_at ? drop.ends_at : campaign.ends_at,
-        state: dropState(
-          drop,
-          now,
-          evolutionHold(drop.evolution, evolutions) ??
-            (drop.lane?.refused ? AccountBadgeState.EQUIP_REFUSED : null),
-        ),
+        state: dropState(drop, now, evolutionHold(drop.evolution, evolutions) ?? trackHold(drop)),
         quest: null,
         campaign,
         nextAt: drop.next_period_at,
@@ -441,7 +466,7 @@ export const accountBadges = (account: AccountSnapshotType, now: number): Accoun
         campaignId: quest.id,
         title,
         image: single?.image_url ?? reward?.image_url ?? quest.image_url,
-        game: null,
+        category: null,
         source: quest.name,
         current: time(group.window_ends_at) <= now ? 0 : group.current_minutes,
         required: group.required_minutes,
@@ -452,12 +477,7 @@ export const accountBadges = (account: AccountSnapshotType, now: number): Accoun
         chest: reward?.chest_size,
         endsAt: quest.ends_at,
         state: quest.sitewide
-          ? groupState(
-              group,
-              now,
-              evolutionHold(group.evolution, evolutions) ??
-                (group.lane?.refused ? AccountBadgeState.EQUIP_REFUSED : null),
-            )
+          ? groupState(group, now, evolutionHold(group.evolution, evolutions) ?? trackHold(group))
           : AccountBadgeState.NOT_MINABLE,
         quest,
         campaign,
@@ -478,41 +498,6 @@ export const accountBadges = (account: AccountSnapshotType, now: number): Accoun
     notMined: items.filter((item) => !item.ignored && notMinable(item)).sort(byEnd),
     ignored: items.filter((item) => item.ignored).sort(byEnd),
   };
-};
-
-// ! Rows follow the account's mining order; the ones it does not hold yet (waiting for a window, badges lane off) come after, by end date.
-export const badgeRows = (items: AccountBadgeType[], order: string[]): BadgeRowType[] => {
-  const rows = new Map<string, BadgeRowType>();
-
-  for (const item of items) {
-    const row = rows.get(item.campaignId) ?? {
-      campaignId: item.campaignId,
-      campaign: item.campaign,
-      items: [],
-      current: 0,
-      required: 0,
-    };
-    const totals = periodTotals({
-      current: item.current,
-      required: item.required,
-      done: item.periodsDone,
-      closed: item.closed,
-      repeat: item.repeat,
-    });
-
-    row.items.push(item);
-    row.current += totals.current;
-    row.required += totals.required;
-    rows.set(item.campaignId, row);
-  }
-
-  const rank = (row: BadgeRowType): number => {
-    const at = order.indexOf(row.campaignId);
-
-    return at === -1 ? Number.MAX_SAFE_INTEGER : at;
-  };
-
-  return [...rows.values()].sort((a, b) => rank(a) - rank(b));
 };
 
 export type OwnedBadgeType = {

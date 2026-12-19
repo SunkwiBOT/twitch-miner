@@ -1,6 +1,7 @@
 import { BetResult } from "../../lib/bindings/BetResult";
 import { EventKind } from "../../lib/bindings/EventKind";
 import { IconName } from "../../lib/icons.constants";
+import type { StatsCurveMarkerType } from "./stats.types";
 
 export type StatsAnnotationKindType =
   | EventKind.STREAK_RECOVERED
@@ -9,19 +10,17 @@ export type StatsAnnotationKindType =
   | EventKind.PREDICTION_PLACED
   | `${EventKind.PREDICTION_RESULT}_${BetResult}`;
 
-export type StatsAnnotationStyleType = { icon: IconName; text: string; bg: string };
-
 // ! Icons reused from the Journal's own per-kind icons (`EVENT_ICONS`), so
 // the curve's markers stay consistent with the rest of the app; only the
 // prediction result splits further by `bet_result`, which the Journal does
 // not need to since its badge text already states win/lose/refund.
 // `text` colors the icon (it draws with `currentColor`); `bg` fills the
 // marker's backing dot on the chart.
-export const STATS_ANNOTATION_STYLES: Record<StatsAnnotationKindType, StatsAnnotationStyleType> = {
+export const STATS_ANNOTATION_STYLES: Record<StatsAnnotationKindType, StatsCurveMarkerType> = {
   [EventKind.STREAK_RECOVERED]: {
     icon: IconName.FLAME,
-    text: "text-warning-emphasis",
-    bg: "fill-warning-emphasis",
+    text: "text-orange-500",
+    bg: "fill-orange-500",
   },
   [EventKind.RAID_JOINED]: {
     icon: IconName.ZAP,

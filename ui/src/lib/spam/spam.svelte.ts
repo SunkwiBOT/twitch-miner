@@ -1,4 +1,5 @@
-import { redeemRewards, sendCommand } from "../api/client";
+import { sendCommand } from "../api/client";
+import { redeemRewards } from "../../platform/client";
 import type { BurstProgressType } from "../bindings/BurstProgressType";
 import type { BurstResultType } from "../bindings/BurstResultType";
 import { CommandName } from "../bindings/CommandName";

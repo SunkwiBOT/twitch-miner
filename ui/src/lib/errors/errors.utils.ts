@@ -5,7 +5,8 @@ import { BeaconHost } from "../bindings/BeaconHost";
 import { ErrorApiMessage } from "../bindings/ErrorApiMessage";
 import { ForwardedHeader } from "../bindings/ForwardedHeader";
 import { t } from "../i18n/i18n.svelte";
-import { code } from "../text.utils";
+import { siteHost } from "../site-account/site.utils";
+import { code, strong } from "../text.utils";
 
 class ApiError extends Error {
   readonly code: ErrorApiMessage;
@@ -48,6 +49,7 @@ const MESSAGES: Record<ErrorApiMessage, (code: ErrorApiMessage) => string> = {
   [ErrorApiMessage.SESSION_EXPIRED]: () => t.error_session_expired(),
   [ErrorApiMessage.INVALID_RESPONSE]: () => t.error_invalid_response(),
   [ErrorApiMessage.TWITCH_REJECTED]: () => t.error_twitch_rejected(),
+  [ErrorApiMessage.INTEGRITY_CHECK_FAILED]: () => t.error_integrity_check_failed(),
   [ErrorApiMessage.DEVICE_CODE_EXPIRED]: () => t.error_device_code_expired(),
   [ErrorApiMessage.STORAGE_ERROR]: () => t.error_storage(),
   [ErrorApiMessage.NEWER_DATA]: () => t.error_newer_data(),
@@ -58,19 +60,24 @@ const MESSAGES: Record<ErrorApiMessage, (code: ErrorApiMessage) => string> = {
   [ErrorApiMessage.UNKNOWN_CHANNEL]: () => t.error_unknown_channel(),
   [ErrorApiMessage.UNKNOWN_REWARD]: () => t.error_unknown_reward(),
   [ErrorApiMessage.REWARD_NOT_REDEEMABLE]: () => t.error_reward_not_redeemable(),
+  [ErrorApiMessage.REWARD_PRICE_RAISED]: () => t.error_reward_price_raised(),
   [ErrorApiMessage.BURST_RUNNING]: () => t.error_burst_running(),
   [ErrorApiMessage.INVALID_PROXY]: () => t.error_invalid_proxy(),
+  [ErrorApiMessage.PROXY_UNREADABLE]: () => t.error_proxy_unreadable(),
   [ErrorApiMessage.INVALID_STREAMER_LOGIN]: () => t.error_invalid_streamer_login(),
   [ErrorApiMessage.PASSPHRASE_REQUIRED]: () => t.error_passphrase_required(),
   [ErrorApiMessage.NOTIFICATION_FAILED]: () => t.error_notification_failed(),
+  [ErrorApiMessage.WEBHOOK_LOCAL_ADDRESS]: () =>
+    t.error_webhook_local_address({ setting: strong(t.settings_webhook_allow_local()) }),
   [ErrorApiMessage.BEACON_BLOCKED]: () =>
-    t.beacon_blocked({
+    t.error_beacon_blocked({
       beaconHost: code(BeaconHost.SPADE_TWITCH_TV),
       beaconScienceHost: code(BeaconHost.SPADE_SCI_TWITCH_TV),
       beaconScienceEdgeHost: code(BeaconHost.SCIENCE_EDGE_EXTERNAL_PROD_ELB_AMAZONAWS_COM),
     }),
   [ErrorApiMessage.BEACON_UNREACHABLE]: () =>
-    t.beacon_unreachable({ beaconHost: code(BeaconHost.SPADE_TWITCH_TV) }),
+    t.error_beacon_unreachable({ beaconHost: code(BeaconHost.SPADE_TWITCH_TV) }),
+  [ErrorApiMessage.VIDEO_UNAVAILABLE]: () => t.error_video_unavailable(),
   [ErrorApiMessage.CATALOG_RATE_LIMITED]: () => t.error_catalog_rate_limited(),
   [ErrorApiMessage.UNAUTHORIZED]: () => t.error_dashboard_unauthorized(),
   [ErrorApiMessage.WRONG_PASSWORD]: () => t.auth_wrong(),
@@ -79,14 +86,23 @@ const MESSAGES: Record<ErrorApiMessage, (code: ErrorApiMessage) => string> = {
   [ErrorApiMessage.INVALID_TOKEN]: () => t.error_invalid_token(),
   [ErrorApiMessage.OPEN_URL_REFUSED]: () => t.error_open_url_refused(),
   [ErrorApiMessage.OPEN_URL_FAILED]: () => t.error_open_url_failed(),
+  [ErrorApiMessage.MISSING_PERMISSION]: () => t.error_missing_permission(),
+  [ErrorApiMessage.APP_ONLY]: () => t.error_app_only(),
+  [ErrorApiMessage.ACCOUNT_UNREACHABLE]: () =>
+    t.error_account_unreachable({ domain: strong(siteHost()) }),
+  [ErrorApiMessage.ACCOUNT_SIGNED_OUT]: () =>
+    t.error_account_signed_out({ domain: strong(siteHost()) }),
+  [ErrorApiMessage.ACCOUNT_REFUSED]: () => t.error_account_refused({ domain: strong(siteHost()) }),
   [ErrorApiMessage.HTTPS_REQUIRED]: () => t.error_https_required(),
   [ErrorApiMessage.FORWARDED_FOR_REQUIRED]: () =>
     t.error_forwarded_for_required({ forwardedForHeader: code(ForwardedHeader.X_FORWARDED_FOR) }),
   [ErrorApiMessage.PROXY_NOT_LOCAL]: () => t.error_proxy_not_local(),
+  [ErrorApiMessage.HOST_NOT_ALLOWED]: () => t.error_host_not_allowed(),
   [ErrorApiMessage.CROSS_SITE_REQUEST]: () => t.error_cross_site_request(),
   [ErrorApiMessage.UPDATE_SIGNATURE_REFUSED]: () => t.error_update_signature_refused(),
   [ErrorApiMessage.UPDATE_INSTALL_FAILED]: () => t.error_update_install_failed(),
   [ErrorApiMessage.INVALID_REQUEST]: () => t.error_invalid_request(),
+  [ErrorApiMessage.INVALID_TEMPLATE]: () => t.error_invalid_template(),
   [ErrorApiMessage.NOT_FOUND]: () => t.error_not_found(),
   [ErrorApiMessage.NOT_SUPPORTED]: () => t.error_not_supported(),
   [ErrorApiMessage.SERVER_UNREACHABLE]: () => t.error_server_unreachable(),

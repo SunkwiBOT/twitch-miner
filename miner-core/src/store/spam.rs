@@ -1,17 +1,17 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use rusqlite::{params, OptionalExtension};
 
 use super::{foreign_data, Store};
 use crate::error::Result;
 use crate::spam::{SpamBalance, SpamRow};
 
-fn moment(millis: Option<i64>) -> Result<Option<DateTime<Utc>>> {
+fn moment(millis: Option<i64>) -> Result<Option<Timestamp>> {
     millis
         .map(|millis| {
-            DateTime::from_timestamp_millis(millis)
-                .ok_or_else(|| foreign_data("a Spam Points date", "out of range"))
+            Timestamp::from_millisecond(millis)
+                .map_err(|_| foreign_data("a Spam Points date", "out of range"))
         })
         .transpose()
 }
@@ -49,22 +49,22 @@ impl Store {
         Ok(by_account)
     }
 
-    pub fn add_spam_channel(&self, account_id: &str, login: &str, at: DateTime<Utc>) -> Result<()> {
+    pub fn add_spam_channel(&self, account_id: &str, login: &str, at: Timestamp) -> Result<()> {
         self.lock().execute(
             "INSERT INTO spam_channel(account_id, login, added_at) VALUES(?1, ?2, ?3)
              ON CONFLICT(account_id, login) DO UPDATE
                  SET added_at = coalesce(spam_channel.added_at, excluded.added_at)",
-            params![account_id, login, at.timestamp_millis()],
+            params![account_id, login, at.as_millisecond()],
         )?;
 
         Ok(())
     }
 
-    pub fn mark_spam_used(&self, account_id: &str, login: &str, at: DateTime<Utc>) -> Result<()> {
+    pub fn mark_spam_used(&self, account_id: &str, login: &str, at: Timestamp) -> Result<()> {
         self.lock().execute(
             "INSERT INTO spam_channel(account_id, login, used_at) VALUES(?1, ?2, ?3)
              ON CONFLICT(account_id, login) DO UPDATE SET used_at = excluded.used_at",
-            params![account_id, login, at.timestamp_millis()],
+            params![account_id, login, at.as_millisecond()],
         )?;
 
         Ok(())
@@ -75,7 +75,7 @@ impl Store {
         account_id: &str,
         login: &str,
         balance: i64,
-        at: DateTime<Utc>,
+        at: Timestamp,
         in_points: bool,
     ) -> Result<(SpamBalance, bool)> {
         let connection = self.lock();
@@ -113,7 +113,7 @@ impl Store {
             "INSERT INTO spam_channel(account_id, login, balance, balance_at) VALUES(?1, ?2, ?3, ?4)
              ON CONFLICT(account_id, login) DO UPDATE SET balance = excluded.balance,
                  balance_at = excluded.balance_at",
-            params![account_id, login, balance, at.timestamp_millis()],
+            params![account_id, login, balance, at.as_millisecond()],
         )?;
 
         Ok((

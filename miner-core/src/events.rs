@@ -1,9 +1,12 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::config::FarmRowKind;
 use crate::error::ErrorCode;
-use crate::scheduler::{PointsPause, PointsReason, QueueBlock};
+use crate::scheduler::{BesideFallback, ExcludedBy, PointsPause, PointsReason, QueueBlock};
+use miner_kit::account::site_events::SiteEventDetail;
+use miner_kit::predictions::{BetResult, Skip};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default, Hash, TS)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -19,12 +22,12 @@ pub enum EventKind {
     CampaignFinished,
     CampaignSetAside,
     CampaignRetried,
-    // ! A drop watched to the end that Twitch only gives once the game account is linked.
-    DropUnlinked,
     PointsEarned,
     PointsSpent,
     BonusClaimed,
     PredictionPlaced,
+    // ! A prediction let go without a bet, with its reason: a journal line only.
+    PredictionSkipped,
     PredictionResult,
     StreamOnline,
     StreamOffline,
@@ -40,10 +43,22 @@ pub enum EventKind {
     RewardRedeemed,
     Paused,
     Resumed,
+    MilestoneReached,
+    OwnedCampaignUnfinishable,
+    // ! A drop watched to the end that Twitch only gives once the game account is linked.
+    DropUnlinked,
+    // ! An active campaign of a priority category or of an owned game, not farmed because its
+    // game account is not linked while the unlinked row is off: told once per campaign.
+    CampaignUnlinked,
+    // ! DropsAlerts' premium reward redeemed by itself (`support_redeem`), or refused by Twitch.
+    SupportRedeemed,
+    SupportRedeemRefused,
+    // ! A Steam account the site no longer links, let go from this account's `steam_links`.
+    SteamLinkGone,
 }
 
 impl EventKind {
-    pub const ALL: [EventKind; 29] = [
+    pub const ALL: [EventKind; 36] = [
         Self::Info,
         Self::Error,
         Self::WatchStarted,
@@ -53,11 +68,11 @@ impl EventKind {
         Self::CampaignFinished,
         Self::CampaignSetAside,
         Self::CampaignRetried,
-        Self::DropUnlinked,
         Self::PointsEarned,
         Self::PointsSpent,
         Self::BonusClaimed,
         Self::PredictionPlaced,
+        Self::PredictionSkipped,
         Self::PredictionResult,
         Self::StreamOnline,
         Self::StreamOffline,
@@ -73,6 +88,13 @@ impl EventKind {
         Self::RewardRedeemed,
         Self::Paused,
         Self::Resumed,
+        Self::MilestoneReached,
+        Self::OwnedCampaignUnfinishable,
+        Self::DropUnlinked,
+        Self::CampaignUnlinked,
+        Self::SupportRedeemed,
+        Self::SupportRedeemRefused,
+        Self::SteamLinkGone,
     ];
 
     pub fn miner(self) -> Option<MinerKind> {
@@ -82,11 +104,14 @@ impl EventKind {
             | Self::CampaignFinished
             | Self::CampaignSetAside
             | Self::CampaignRetried
-            | Self::DropUnlinked => Some(MinerKind::Drops),
+            | Self::OwnedCampaignUnfinishable
+            | Self::DropUnlinked
+            | Self::CampaignUnlinked => Some(MinerKind::Drops),
             Self::PointsEarned
             | Self::PointsSpent
             | Self::BonusClaimed
             | Self::PredictionPlaced
+            | Self::PredictionSkipped
             | Self::PredictionResult
             | Self::StreamOnline
             | Self::StreamOffline
@@ -94,7 +119,10 @@ impl EventKind {
             | Self::MomentClaimed
             | Self::StreakRecovered
             | Self::GoalContributed
-            | Self::ChatMention => Some(MinerKind::Points),
+            | Self::ChatMention
+            | Self::MilestoneReached
+            | Self::SupportRedeemed
+            | Self::SupportRedeemRefused => Some(MinerKind::Points),
             Self::Info
             | Self::Error
             | Self::WatchStarted
@@ -105,7 +133,8 @@ impl EventKind {
             | Self::VersionUpdated
             | Self::RewardRedeemed
             | Self::Paused
-            | Self::Resumed => None,
+            | Self::Resumed
+            | Self::SteamLinkGone => None,
         }
     }
 
@@ -152,11 +181,11 @@ impl EventKind {
             Self::CampaignFinished => "CAMPAIGN_FINISHED",
             Self::CampaignSetAside => "CAMPAIGN_SET_ASIDE",
             Self::CampaignRetried => "CAMPAIGN_RETRIED",
-            Self::DropUnlinked => "DROP_UNLINKED",
             Self::PointsEarned => "POINTS_EARNED",
             Self::PointsSpent => "POINTS_SPENT",
             Self::BonusClaimed => "BONUS_CLAIMED",
             Self::PredictionPlaced => "PREDICTION_PLACED",
+            Self::PredictionSkipped => "PREDICTION_SKIPPED",
             Self::PredictionResult => "PREDICTION_RESULT",
             Self::StreamOnline => "STREAM_ONLINE",
             Self::StreamOffline => "STREAM_OFFLINE",
@@ -172,6 +201,13 @@ impl EventKind {
             Self::RewardRedeemed => "REWARD_REDEEMED",
             Self::Paused => "PAUSED",
             Self::Resumed => "RESUMED",
+            Self::MilestoneReached => "MILESTONE_REACHED",
+            Self::OwnedCampaignUnfinishable => "OWNED_CAMPAIGN_UNFINISHABLE",
+            Self::DropUnlinked => "DROP_UNLINKED",
+            Self::CampaignUnlinked => "CAMPAIGN_UNLINKED",
+            Self::SupportRedeemed => "SUPPORT_REDEEMED",
+            Self::SupportRedeemRefused => "SUPPORT_REDEEM_REFUSED",
+            Self::SteamLinkGone => "STEAM_LINK_GONE",
         }
     }
 
@@ -182,7 +218,7 @@ impl EventKind {
     pub fn in_recent(self) -> bool {
         !matches!(
             self,
-            Self::DropProgress | Self::PointsEarned | Self::PointsSpent
+            Self::DropProgress | Self::PointsEarned | Self::PointsSpent | Self::PredictionSkipped
         )
     }
 }
@@ -194,6 +230,17 @@ pub enum MinerKind {
     Drops,
     Badges,
     Points,
+}
+
+impl MinerKind {
+    // ! The CSV export's English column value, as the dashboard's chip reads in English.
+    pub fn export_name(self) -> &'static str {
+        match self {
+            Self::Drops => "Drops",
+            Self::Badges => "Badges",
+            Self::Points => "Points",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default, Hash, TS)]
@@ -208,30 +255,42 @@ pub enum EventCategory {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "UPPERCASE")]
-#[ts(repr(enum = name))]
-pub enum BetResult {
-    Win,
-    Lose,
-    Refund,
-}
-
-impl BetResult {
-    pub fn from_twitch(result: &str) -> Self {
-        match result {
-            "WIN" => Self::Win,
-            "LOSE" => Self::Lose,
-            _ => Self::Refund,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[ts(repr(enum = name))]
 pub enum PauseReason {
     Scheduled,
     QuietWindow,
+    // ! Set once at startup for an account whose saved proxy did not open
+    // with the settings key: kept paused rather than mined without it.
+    UnreadableProxy,
+}
+
+// ! A generic Info or Error line the reader's language can tell.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum Notice {
+    SessionValidAgain,
+    SessionRenewed,
+    // ! `required`: the minutes before Hermes is tried again.
+    LiveUpdatesFallback,
+    LiveUpdatesBack,
+    ChannelBanned,
+    // ! `required`: the minutes the timeout still lasts.
+    ChannelTimedOut,
+    // ! `points`: the goal the balance dropped under.
+    GoalResumed,
+    DropAlreadyClaimed,
+    ClaimNeedsLink,
+    ClaimNotInInventory,
+    BetFailed,
+    RevokeUnconfirmed,
+    // ! `channel`: Twitch credits the watched Drop on a stream the account
+    // itself watches elsewhere (browser, phone, TV), not through a slot.
+    DropsWatchedElsewhere,
+    DropsWatchedElsewhereEnded,
+    // ! `required`: by how many minutes this device's clock is off.
+    ClockSkew,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
@@ -255,9 +314,12 @@ pub struct EventContext {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub campaign_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub game: Option<String>,
+    pub category: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub game_slug: Option<String>,
+    pub category_slug: Option<String>,
+    // ! Its page on the product site (`/drops/rocket-league`, `/badges/sub-gifter-5`), a notification's link.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub art: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -265,17 +327,29 @@ pub struct EventContext {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub drop_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub set_aside_until: Option<DateTime<Utc>>,
+    pub set_aside_until: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub watch_reason: Option<PointsReason>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub queue_block: Option<QueueBlock>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub points_pause: Option<PointsPause>,
+    // ! The exclusion behind an `EXCLUDED` points pause; a word's pause names
+    // the word, a category's fills `category`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub excluded_by: Option<ExcludedBy>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub word: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub beside_fallback: Option<BesideFallback>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reward: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub current: Option<u32>,
+    // ! The minutes a progress moved from, for its milestones only.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub previous_minutes: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub required: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -284,6 +358,10 @@ pub struct EventContext {
     pub spent: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub balance: Option<i64>,
+    // ! The points a claimed chest gave, for its notification only: the
+    // chest's own `PointsEarned` (reason `CLAIM`) stays the one the stats sum.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chest_points: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -298,6 +376,8 @@ pub struct EventContext {
     pub outcome: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bet_result: Option<BetResult>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skip: Option<Skip>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub points_won: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -320,6 +400,9 @@ pub struct EventContext {
     pub refusals: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failures: Option<Vec<ErrorCode>>,
+    // ! The error an Error event is about, for a reader that acts on it rather than shows it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error_code: Option<ErrorCode>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub badge: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -328,9 +411,18 @@ pub struct EventContext {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lane: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub pause_until: Option<DateTime<Utc>>,
+    pub pause_until: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pause_reason: Option<PauseReason>,
+    // ! The row of « What to farm » that names the campaign as the user's own (its priority
+    // categories, its Steam games) for a `CampaignUnlinked`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub farm_row: Option<FarmRowKind>,
+    // ! A Steam account's name, else its SteamID64.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub steam_account: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notice: Option<Notice>,
 }
 
 impl EventContext {
@@ -362,7 +454,7 @@ impl EventContext {
 pub struct MinerEvent {
     #[serde(default)]
     pub id: u64,
-    pub at: DateTime<Utc>,
+    pub at: Timestamp,
     pub account_id: String,
     #[serde(default)]
     pub account_login: String,
@@ -375,6 +467,16 @@ pub struct MinerEvent {
     pub detail: Option<String>,
     #[serde(default)]
     pub context: EventContext,
+    // ! What the product site gets of this event, set where it happens (where
+    // its ids are known); the manager sends each whose kind the user leaves on.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub site: Vec<SiteEventDetail>,
+    // ! Kept in the journal and sent to the dashboard like any other event,
+    // never pushed to Discord, Telegram, the webhook, the desktop or the
+    // browser: a repeat of something already notified once.
+    #[serde(default)]
+    pub silent: bool,
 }
 
 impl MinerEvent {
@@ -386,7 +488,7 @@ impl MinerEvent {
     ) -> Self {
         Self {
             id: 0,
-            at: Utc::now(),
+            at: Timestamp::now(),
             account_id: account_id.to_owned(),
             account_login: account_login.to_owned(),
             kind,
@@ -394,7 +496,14 @@ impl MinerEvent {
             title: title.into(),
             detail: None,
             context: EventContext::default(),
+            site: Vec::new(),
+            silent: false,
         }
+    }
+
+    pub fn silent(mut self) -> Self {
+        self.silent = true;
+        self
     }
 
     pub fn restore_miner(&mut self) {
@@ -417,6 +526,11 @@ impl MinerEvent {
         self
     }
 
+    pub fn site(mut self, detail: SiteEventDetail) -> Self {
+        self.site.push(detail);
+        self
+    }
+
     pub fn stored(&self) -> MinerEvent {
         let mut event = self.clone();
         let context = &mut event.context;
@@ -433,8 +547,8 @@ impl MinerEvent {
         if event.kind == EventKind::DropProgress {
             event.title = String::new();
             context.campaign_name = None;
-            context.game = None;
-            context.game_slug = None;
+            context.category = None;
+            context.category_slug = None;
             context.art = None;
             context.drop_name = None;
             context.reward = None;

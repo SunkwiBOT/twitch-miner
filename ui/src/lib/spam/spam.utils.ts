@@ -1,15 +1,15 @@
-import { BadgeTone } from "../tones.constants";
+import { BadgeMeaning } from "../badge-meanings.constants";
 import { IconName } from "../icons.constants";
 import type { BurstResultType } from "../bindings/BurstResultType";
 import type { ErrorApiMessage } from "../bindings/ErrorApiMessage";
 import type { SpamPointsSettingsType } from "../bindings/SpamPointsSettingsType";
 import type { SpamRewardType } from "../bindings/SpamRewardType";
 import { describeCode } from "../errors/errors.utils";
-import { mmss, number, shortDuration } from "../format.utils";
+import { number } from "../format.utils";
 import { t } from "../i18n/i18n.svelte";
-import { HOUR_MS, MINUTE_MS, SECOND_MS } from "../time/time.constants";
+import { MINUTE_MS, SECOND_MS } from "../time/time.constants";
 import { relativeTime } from "../time/time.utils";
-import { strong } from "../text.utils";
+import { personMarker, strong } from "../text.utils";
 import { coreLimits } from "../state/limits";
 import { BalanceTracking, RewardStatus, SPAM_POLL_MS } from "./spam.constants";
 
@@ -34,9 +34,11 @@ export const reasonsLabel = (
 ): string =>
   [...new Set([...refusals.map(refusalLabel), ...failures.map(describeCode)])].join(", ");
 
-export const burstOutcome = (count: number, result: BurstResultType): string => {
+// ! A burst's toast: one sentence naming the account and the channel (the toast's people 0 and 1:
+// avatar inline, the channel linked to its page), the reward, and why any of it was not sent.
+export const burstSentence = (count: number, result: BurstResultType, reward: string): string => {
   const { sent, cancelled } = result;
-  const reasons = [
+  const reason = [
     reasonsLabel(result.refusals, result.failures),
     cancelled > 0
       ? t.spam_cancelled({ count: cancelled, formattedCount: strong(number(cancelled)) })
@@ -46,22 +48,34 @@ export const burstOutcome = (count: number, result: BurstResultType): string => 
     .join(", ");
 
   if (sent === count) {
-    return t.spam_sent_all({ count, formattedCount: strong(number(count)) });
+    return t.spam_toast_all({
+      account: personMarker(0),
+      rewardCount: strong(number(count)),
+      reward: strong(reward),
+      channel: personMarker(1),
+    });
   }
 
   return sent > 0
-    ? t.spam_sent_partial({
+    ? t.spam_toast_partial({
+        account: personMarker(0),
+        reward: strong(reward),
         sent: strong(number(sent)),
         totalCount: strong(number(count)),
-        reason: reasons,
+        channel: personMarker(1),
+        reason,
       })
-    : t.spam_sent_none({ reason: reasons });
+    : t.spam_toast_none({
+        account: personMarker(0),
+        reward: strong(reward),
+        channel: personMarker(1),
+        reason,
+      });
 };
 
 export const BALANCE_HINTS: Record<BalanceTracking, () => string> = {
   [BalanceTracking.LIVE]: () =>
     t.spam_balance_live_hint({ seconds: strong(number(SPAM_POLL_MS / SECOND_MS)) }),
-  [BalanceTracking.PAUSED]: () => t.spam_balance_paused_hint(),
   [BalanceTracking.FAILING]: () =>
     t.spam_balance_failing_hint({ seconds: strong(number(SPAM_POLL_MS / SECOND_MS)) }),
 };
@@ -93,24 +107,27 @@ export const shownUnavailable = (
   (settings.show_out_of_stock || reward.is_in_stock);
 
 export const UNAVAILABLE_BADGES: Partial<
-  Record<RewardStatus, { label: () => string; hint: () => string; tone: BadgeTone; icon: IconName }>
+  Record<
+    RewardStatus,
+    { label: () => string; hint: () => string; meaning: BadgeMeaning; icon: IconName }
+  >
 > = {
   [RewardStatus.DISABLED]: {
     label: () => t.spam_reward_disabled(),
     hint: () => t.spam_hint_disabled(),
-    tone: BadgeTone.MUTED,
+    meaning: BadgeMeaning.OFF,
     icon: IconName.EYE_OFF,
   },
   [RewardStatus.PAUSED]: {
     label: () => t.spam_reward_paused(),
     hint: () => t.spam_hint_paused(),
-    tone: BadgeTone.MUTED,
+    meaning: BadgeMeaning.PAUSED,
     icon: IconName.PAUSE,
   },
   [RewardStatus.OUT_OF_STOCK]: {
     label: () => t.spam_reward_out_of_stock(),
     hint: () => t.spam_hint_out_of_stock(),
-    tone: BadgeTone.WARNING,
+    meaning: BadgeMeaning.ATTENTION,
     icon: IconName.PACKAGE,
   },
 };
@@ -120,8 +137,6 @@ export const maxCount = (cost: number, balance: number): number => {
 
   return cost <= 0 ? burstMax : Math.min(burstMax, Math.floor(balance / cost));
 };
-
-export const countdown = (ms: number): string => (ms < HOUR_MS ? mmss(ms) : shortDuration(ms));
 
 export const changedAgo = (iso: string, now: number): string => {
   const ms = now - Date.parse(iso);

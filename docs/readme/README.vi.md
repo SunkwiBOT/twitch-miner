@@ -4,10 +4,10 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://dropsalerts.com/twitch-miner/demo">Dùng thử bản demo</a></h3>
+<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Dùng thử bản demo</a></h3>
 
 <p align="center">
-  <strong>Đào Twitch Drops, huy hiệu và điểm kênh Twitch trên bao nhiêu tài khoản tùy bạn, không cần trình duyệt và không cần mở tab Twitch nào.</strong>
+  <strong>Farm Quà tặng Twitch, huy hiệu và điểm kênh trên bao nhiêu tài khoản tùy bạn, không cần trình duyệt và không cần mở tab Twitch nào.</strong>
 </p>
 
 <p align="center">
@@ -25,11 +25,10 @@
 
 <p align="center">
   <a href="#download"><strong>Tải xuống</strong></a> •
-  <a href="https://dropsalerts.com/twitch-miner/demo">Dùng thử bản demo</a> •
+  <a href="https://twitch-alerts.com/twitch-miner/demo">Dùng thử bản demo</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://dropsalerts.com">Drops Alerts</a> •
-  <a href="https://twitch.sunkwi.com">Twitch Alerts 🔔</a> •
-  <a href="https://kick.sunkwi.com">Kick Alerts 🔔</a> •
+  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Báo lỗi</a>
 </p>
 
@@ -111,7 +110,7 @@ Các lệnh này cũng cập nhật bản đã cài: tên tệp không thay đ�
 
 Bản macOS chưa được công chứng (notarize). Lần đầu tiên, hãy mở ứng dụng: macOS sẽ chặn nó. Sau đó vào **Cài đặt hệ thống › Quyền riêng tư & bảo mật** và bấm **Vẫn mở**.
 
-Các bản cập nhật đều có chữ ký. Ứng dụng kiểm tra phiên bản mới khi khởi động, rồi mỗi giờ một lần (bạn có thể đổi tần suất trong **Cài đặt › Giới thiệu**). Ứng dụng không bao giờ tự cài: bạn cài chỉ với một cú nhấp, từ thông báo hiện ra hoặc từ **Cài đặt › Giới thiệu**.
+Các bản cập nhật đều có chữ ký. Ứng dụng kiểm tra phiên bản mới khi khởi động, rồi mỗi giờ một lần (bạn có thể đổi tần suất trong **Cài đặt ứng dụng › Cập nhật › Giới thiệu**). Ứng dụng không bao giờ tự cài: bạn cài chỉ với một cú nhấp, từ thông báo hiện ra hoặc từ **Cài đặt ứng dụng › Cập nhật › Giới thiệu**.
 
 Dữ liệu nằm trong thư mục dữ liệu người dùng:
 
@@ -121,108 +120,118 @@ Dữ liệu nằm trong thư mục dữ liệu người dùng:
 
 ## <a name="features"></a>Tính năng
 
-### Tài khoản và streamer
+### Tài khoản và kênh
 
-- **Bao nhiêu tài khoản tùy bạn trong một ứng dụng.** Mỗi tài khoản đào độc lập, theo chế độ riêng: **Drops và điểm** (một kênh cho chiến dịch tốt nhất, kênh còn lại cho các streamer của bạn), **Chỉ Drops** hoặc **Chỉ điểm**.
+- **Bao nhiêu tài khoản tùy bạn trong một ứng dụng.** Mỗi tài khoản farm độc lập những gì các công tắc của nó để bật: “Farm Quà tặng” và “Farm huy hiệu” ở trang Quà tặng và huy hiệu, “Farm điểm kênh” ở đầu trang Điểm kênh; khi tắt cả ba, tài khoản không farm gì nhưng vẫn đăng nhập. Với "1 chiến dịch + 2 kênh điểm", lựa chọn mặc định của "Số kênh xem cùng lúc", một Quà tặng được farm ngoài 2 kênh tốt nhất của bạn sẽ có video riêng, và 2 kênh đó vẫn nhận điểm kênh cùng lúc: 3 buổi phát thay vì 2. Trang **Tổng quan** của mỗi tài khoản cho biết tài khoản đang xem gì, sắp xem gì và vì sao, với nút “Tại sao?” cho mọi chiến dịch và kênh.
 
-  <img src="../media/vi/accounts-mining.avif" alt="Nhiều tài khoản cùng đào một lúc, trên Trang chủ">
+  <img src="../media/vi/accounts-mining.avif" alt="Nhiều tài khoản cùng farm một lúc, trên Trang chủ">
 
-- **Trình hướng dẫn cho mỗi tài khoản mới.** Sau khi đăng nhập, bắt đầu từ cài đặt mặc định hoặc từ cài đặt của một tài khoản khác. Chọn chế độ, chiến dịch và streamer, rồi chọn “Bắt đầu đào” hoặc “Lưu và bắt đầu sau”.
+- **Trình hướng dẫn cho mỗi tài khoản mới.** Sau khi đăng nhập, bắt đầu từ cài đặt mặc định hoặc từ cài đặt của một tài khoản khác. Chọn những gì nó farm, chiến dịch và kênh, rồi chọn “Bắt đầu farm” hoặc “Lưu và bắt đầu sau”.
 
   <img src="../media/vi/account-setup.avif" alt="Trình hướng dẫn thiết lập tài khoản mới, từng bước một">
 
-- **Một thay đổi áp dụng cho các tài khoản khác chỉ với một cú nhấp.** Sau khi bạn thay đổi điều gì đó trên một tài khoản, thông báo xác nhận sẽ đề xuất “Áp dụng cho tài khoản khác”. Thay đổi được thực hiện lại trên các tài khoản bạn đánh dấu, còn phần cài đặt khác của chúng vẫn giữ nguyên.
+- **Một thay đổi áp dụng cho các tài khoản khác chỉ với một cú nhấp.** Sau khi bạn thay đổi cách một tài khoản farm (một công tắc, một lựa chọn, tùy chọn của một kênh, danh sách farm), thông báo xác nhận sẽ đề xuất “Áp dụng cho tài khoản khác”. Chỉ thay đổi đó được thực hiện lại trên các tài khoản bạn đánh dấu, còn phần cài đặt khác của chúng vẫn giữ nguyên; tài khoản nào đã có thay đổi đó sẽ hiện "Không có gì để thay đổi trên tài khoản này".
 
   <img src="../media/vi/apply-to-accounts.avif" alt="Một thay đổi được thực hiện lại trên các tài khoản khác bằng “Áp dụng cho tài khoản khác”">
 
-- **Thêm streamer.** Streamer bắt đầu ngay với các tùy chọn mặc định: của ứng dụng, hoặc những tùy chọn bạn đã chọn cho tài khoản này. Điều chỉnh ngay tại chỗ nếu cần: rương thưởng, raid, khoảnh khắc, chuỗi xem, chat, dự đoán.
+- **Thêm kênh.** Trong trang **Điểm kênh** của một tài khoản, kênh bắt đầu ngay với các tùy chọn mặc định của ứng dụng. Điều chỉnh ngay tại chỗ nếu cần: rương thưởng, chuyển luồng người xem, khoảnh khắc, chuỗi xem, chat, dự đoán.
 
-  <img src="../media/vi/streamer-add.avif" alt="Thêm streamer qua ô tìm kiếm Twitch, rồi các tùy chọn của streamer">
+  <img src="../media/vi/streamer-add.avif" alt="Thêm kênh qua ô tìm kiếm Twitch, rồi các tùy chọn của kênh">
 
-- **Sửa streamer.** “Sửa” mở các tùy chọn của streamer: rương thưởng, raid, khoảnh khắc, chuỗi xem, chat, dự đoán… Một công tắc bật hoặc tắt streamer mà không xóa khỏi danh sách.
+- **Sửa kênh.** “Sửa” mở các tùy chọn của kênh: rương thưởng, chuyển luồng người xem, khoảnh khắc, chuỗi xem, chat, dự đoán… Một công tắc bật hoặc tắt kênh mà không xóa khỏi danh sách.
 
-  <img src="../media/vi/streamer-edit.avif" alt="Tùy chọn của một streamer, mở từ dòng của streamer đó">
+  <img src="../media/vi/streamer-edit.avif" alt="Tùy chọn của một kênh, mở từ dòng của kênh đó">
 
-- **Sửa nhiều streamer cùng lúc.** Đánh dấu các streamer, rồi chọn “Sửa N streamer đã chọn”. Chỉ những tùy chọn bạn thay đổi mới được áp dụng. Tùy chọn nào khác nhau giữa các streamer sẽ hiện “Hỗn hợp”, và công tắc của nó biến thành hai nút “Có” và “Không”. Sau đó ứng dụng đề xuất đặt chúng làm tùy chọn mặc định cho streamer mới.
+- **Sửa nhiều kênh cùng lúc.** Đánh dấu các kênh, rồi chọn "Sửa (N)". Chỉ những tùy chọn bạn thay đổi mới được áp dụng. Tùy chọn nào khác nhau giữa các kênh sẽ hiện “Hỗn hợp”, và công tắc của nó biến thành hai nút “Có” và “Không”.
 
-  <img src="../media/vi/streamers-group-edit.avif" alt="Sửa nhiều streamer, với các tùy chọn “Hỗn hợp”">
+  <img src="../media/vi/streamers-group-edit.avif" alt="Sửa nhiều kênh, với các tùy chọn “Hỗn hợp”">
 
-- **Nhập streamer.** Dán một danh sách (tối đa 500 tên), hoặc dùng lại danh sách của tài khoản khác hay các kênh mà tài khoản đang theo dõi. Danh sách được kiểm tra để chỉ thêm những kênh có thật. Cập nhật trực tiếp bao gồm 46 streamer mỗi tài khoản: những streamer tiếp theo trong danh sách không nhận raid, khoảnh khắc hay dự đoán.
+- **Nhập kênh.** Dán một danh sách (tối đa 500 tên), hoặc dùng lại danh sách của tài khoản khác hay các kênh mà tài khoản đang theo dõi. Danh sách được kiểm tra để chỉ thêm những kênh có thật. Cập nhật trực tiếp bao gồm 46 kênh mỗi tài khoản: những kênh tiếp theo trong danh sách không nhận chuyển luồng người xem, khoảnh khắc hay dự đoán.
 
-  <img src="../media/vi/streamers-import.avif" alt="Nhập streamer: danh sách đã dán, tài khoản khác, kênh đang theo dõi">
+  <img src="../media/vi/streamers-import.avif" alt="Nhập kênh: danh sách đã dán, tài khoản khác, kênh đang theo dõi">
 
-- **Spam Points.** Đổi một phần thưởng tùy chỉnh của kênh nhiều lần liên tiếp. Chọn một kênh trong danh sách Điểm của bạn, hoặc bất kỳ kênh nào tìm được qua tìm kiếm Twitch: các phần thưởng của kênh hiện cùng số dư của tài khoản, được đọc lại trực tiếp. Đặt số lượng (tối đa 25, trong giới hạn số dư), rồi “Đổi”. Kết quả hiện khi loạt kết thúc, và mỗi loạt có một dòng riêng trong Nhật ký.
+- **Thứ tự xem.** Bên cạnh danh sách kênh, **Thứ tự xem** quyết định kênh trực tiếp nào được ưu tiên: chuỗi xem có nguy cơ mất hoặc phần thưởng của chuỗi, các kênh đã đăng ký, rồi đến thứ tự trong danh sách của bạn. Kéo một quy tắc, hoặc tắt nó; thay đổi được lưu ngay.
 
-  <img src="../media/vi/spam-points.avif" alt="Spam Points: một kênh được chọn, 10 × một phần thưởng kèm tin nhắn được đổi, các lượt đổi hiện trong khung chat Twitch của kênh, rồi dòng trong Nhật ký">
+- **Mục tiêu.** Đặt cho một kênh mục tiêu điểm kênh hoặc độ dài chuỗi xem, và chọn điều xảy ra khi đạt được: không xem nữa, chỉ xem khi không có kênh nào khác đang phát trực tiếp, xem sau các kênh khác, hoặc không thay đổi gì; “Thông báo cho tôi” gửi một thông báo. Mục tiêu vẫn nằm trong danh sách, được đánh dấu “Đã đạt”, và kênh sẽ tự được farm lại khi số dư giảm xuống dưới mục tiêu.
 
-### Drops
+- **Ủng hộ DropsAlerts.** DropsAlerts, kênh tin tức Drops 24/7 của đội ngũ đứng sau các bot Twitch Alerts, Kick Alerts và Tickets, nằm ở cuối danh sách kênh của bạn, tắt cho đến khi bạn bật. Khi bật, kênh chỉ chiếm một vị trí điểm kênh không được dùng cho việc gì khác, sau các kênh bạn theo dõi; điểm kênh của nó mở khóa các ngày pass cao cấp cho cả ba bot, miễn phí, trên tối đa 3 máy chủ do bạn chọn. Việc xóa kênh sẽ hỏi trước: công tắc của kênh sẽ tắt nó thay vì xóa.
 
-- **Mọi chiến dịch Drops đang diễn ra.** Mỗi chiến dịch có phần chi tiết riêng: phần thưởng, liên kết tài khoản nhà phát hành, “Đào trước”. Danh sách lấy từ dự án [Drops Alerts](https://dropsalerts.com) và được làm mới mỗi 5 phút.
+- **Kênh đã theo dõi ở các vị trí trống.** Tắt theo mặc định: với "Xem một kênh đang theo dõi ở chỗ không kênh nào trong danh sách chiếm", một quy tắc của **Thứ tự xem**, một vị trí không có kênh nào trong danh sách của bạn sẽ xem một kênh đang trực tiếp mà tài khoản theo dõi trên Twitch. Một bộ tùy chọn duy nhất (rương thưởng, chuyển luồng người xem, khoảnh khắc), trong **Kênh đã theo dõi** ở mục **Điểm kênh** của cài đặt tài khoản, áp dụng cho tất cả.
 
-  <img src="../media/vi/drops-catalogue.avif" alt="Danh mục dạng lịch, ô tìm kiếm và chi tiết một chiến dịch">
+- **Spam điểm kênh.** Đổi một phần thưởng tùy chỉnh của kênh nhiều lần liên tiếp. Chọn một kênh trong danh sách của bạn, hoặc bất kỳ kênh nào tìm được qua tìm kiếm Twitch: các phần thưởng của kênh hiện cùng số dư của tài khoản, được đọc theo thời gian thực. Đặt số lượng (tối đa 25, trong giới hạn số dư), rồi “Đổi”. Kết quả hiện khi loạt kết thúc, và mỗi loạt có một dòng riêng trong Nhật ký.
 
-- **Thứ tự đào của riêng bạn.** Kéo các chiến dịch theo thứ tự bạn muốn. Chiến dịch mới tự tìm chỗ của mình: danh mục ưu tiên của bạn trước, rồi đến chiến dịch kết thúc sớm nhất hoặc còn ít phút nhất. Loại trừ danh mục, từ khóa, một chiến dịch hoặc chỉ một phần thưởng, và bỏ qua những chiến dịch không thể hoàn thành kịp. “Đào trước”, trong chi tiết của một chiến dịch, đưa chiến dịch đó lên đầu.
+  <img src="../media/vi/spam-points.avif" alt="Spam điểm kênh: một kênh được chọn, 10 × một phần thưởng kèm tin nhắn được đổi, các lượt đổi hiện trong khung chat Twitch của kênh, rồi dòng trong Nhật ký">
+### Quà tặng & huy hiệu
 
-  <img src="../media/vi/drops-order.avif" alt="Thứ tự đào, danh mục ưu tiên và các quy tắc loại trừ">
+- **Mọi chiến dịch Quà tặng và huy hiệu đang diễn ra.** Trang **Quà tặng & huy hiệu** hiển thị mọi chiến dịch dưới dạng lịch hoặc thẻ, Quà tặng hoặc huy hiệu, kèm tìm kiếm và bộ lọc. Mỗi chiến dịch có phần chi tiết riêng: phần thưởng, liên kết tài khoản nhà phát hành, vị trí của nó cho từng tài khoản. Danh sách lấy từ dự án [Twitch Alerts](https://twitch-alerts.com) và được làm mới mỗi 2 phút khi bạn đăng nhập vào twitch-alerts.com, nếu không thì theo tần suất API công khai của dự án cho phép với người đọc ẩn danh (hiện là mỗi 15 phút); trang và các biểu ngữ cho biết bạn đang ở trường hợp nào.
 
-- **Kho đồ và “Nhận tất cả”.** Trang Kho đồ chia phần thưởng thành “Có thể nhận”, “Đang tiến hành” và “Đã nhận”. Nhận từng cái, nhận tất cả một lần, hoặc bật “Tự động nhận drop”. Sau khi bấm “Liên kết tài khoản nhà phát hành”, tài khoản được đọc lại ngay khi bạn quay lại ứng dụng, nên liên kết hiện ra ngay.
+  <img src="../media/vi/drops-catalogue.avif" alt="Trang Quà tặng và huy hiệu dạng lịch, ô tìm kiếm và chi tiết một chiến dịch">
+
+- **Farm gì, theo thứ tự.** Trong trang **Quà tặng & huy hiệu** của mỗi tài khoản, danh sách farm cho biết thứ gì đi trước, theo từng hàng: danh mục ưu tiên, game Steam đã sở hữu, cần đăng ký, huy hiệu và nhiệm vụ Twitch, vật phẩm game, biểu tượng cảm xúc, danh mục đã liên kết, danh mục chưa liên kết. Kéo các hàng theo thứ tự của bạn, tắt một hàng, hoặc chỉ giữ các chiến dịch hay huy hiệu bạn đã ghim trong một hàng. Các chiến dịch bạn đặt thủ công luôn ở trên cùng; sau đó, trong mỗi hàng, chiến dịch kết thúc sớm nhất hoặc còn ít phút nhất đi trước. "Farm Quà tặng" và "Farm huy hiệu" tắt từng phía ngay lập tức, và một chiến dịch cho cả hai vẫn giữ phía còn bật. Mọi thay đổi được lưu ngay, kèm "Áp dụng cho tài khoản khác".
+
+  <img src="../media/vi/drops-order.avif" alt="Danh sách farm, các hàng của nó và hàng chờ bên cạnh">
+
+- **Loại trừ, theo từng phía.** Bỏ qua một chiến dịch, một Quà tặng hoặc một huy hiệu, loại trừ một danh mục hoặc một từ khóa, và chọn cho mỗi mục những phía mà nó chặn: Quà tặng, huy hiệu, điểm kênh. Khi bị loại trừ khỏi điểm kênh, một danh mục hoặc một từ khóa trong tiêu đề buổi phát sẽ khiến tài khoản bỏ qua kênh đó để chuyển sang kênh tiếp theo trong danh sách của bạn. Mỗi chiến dịch bị bỏ ra đều cho biết lý do, và bởi quy tắc loại trừ nào.
+
+- **Game Steam của bạn trước.** Liên kết một hoặc nhiều tài khoản Steam trên twitch-alerts.com (nhiều tài khoản cho mỗi tài khoản trang), và chọn dưới hàng "Game Steam đã sở hữu" những tài khoản nào được tính cho từng tài khoản. Với hồ sơ riêng tư, hãy nhập khóa Steam Web API và SteamID64 của riêng bạn; khóa không bao giờ rời khỏi Twitch Miner ngoại trừ để gửi tới Steam. Mỗi thư viện được đọc lại mỗi 6 giờ; một thông báo cho biết khi một chiến dịch của game đã sở hữu không còn có thể hoàn thành trước khi kết thúc.
+
+- **Kho và "Nhận tất cả".** Trang **Kho Twitch** của mỗi tài khoản chia phần thưởng thành "Có thể nhận", "Đang chờ liên kết tài khoản nhà phát hành" và "Đã nhận". Nhận từng cái, nhận tất cả một lần, hoặc bật "Tự động nhận Quà tặng". Sau khi bấm "Liên kết tài khoản nhà phát hành", tài khoản được đọc lại ngay khi bạn quay lại ứng dụng, nên liên kết hiện ra ngay.
 
   <img src="../media/vi/drops-inventory.avif" alt="Kho đồ và nút “Nhận tất cả”">
 
-- **“Ưu tiên streamer của tôi cho Drops và huy hiệu”.** Với chiến dịch hiện tại, một streamer trong danh sách của bạn có buổi phát được tính cho chiến dịch đó sẽ được ưu tiên hơn các kênh khác. Cùng một kênh vừa đẩy tiến độ drop vừa mang về cho bạn điểm kênh của nó. Bật theo mặc định.
+- **"Xem Quà tặng & huy hiệu trên các kênh lấy điểm kênh của tôi".** Với chiến dịch hiện tại, một kênh trong danh sách của bạn có buổi phát được tính cho chiến dịch đó sẽ được ưu tiên hơn các kênh khác. Cùng một kênh vừa đẩy tiến độ Quà tặng vừa mang về cho bạn điểm kênh của nó. Bật theo mặc định.
 
-  <img src="../media/vi/drops-streamers-first.avif" alt="Một streamer trong danh sách, được xem để lấy Drops và điểm kênh">
+  <img src="../media/vi/drops-streamers-first.avif" alt="Một kênh trong danh sách, được xem để lấy Quà tặng và điểm kênh của nó">
 
-- **Thứ tự ưu tiên phần thưởng.** Khi hai chiến dịch xếp ngang hạng, trình đào chọn trước chiến dịch có phần thưởng đúng loại bạn ưa thích (huy hiệu, emote, vật phẩm trong game). Nó không bao giờ ghi đè thứ tự đào của bạn.
+- **Huy hiệu (beta).** Trang **Quà tặng & huy hiệu** liệt kê mọi huy hiệu chat toàn cầu của Twitch và cách nhận, và tab **Bộ sưu tập huy hiệu** của mỗi tài khoản hiển thị các huy hiệu đang tiến hành, những huy hiệu còn có thể nhận và những huy hiệu đã có. Twitch Miner nhắm đến huy hiệu của các chiến dịch Quà tặng và nhiệm vụ Twitch, và bỏ qua những huy hiệu tài khoản đã có. Một huy hiệu cần xem mỗi ngày sẽ được farm lại mỗi ngày cho đến ngày cuối ("20 phút mỗi ngày, 3 ngày"), và kênh thuộc bất kỳ danh mục nào của chiến dịch đều được tính. Một rương cho "1 huy hiệu ngẫu nhiên trong N". Huy hiệu yêu cầu gói đăng ký sẽ được farm sau khi bạn đăng ký hoặc tặng một gói đăng ký trong thời gian chiến dịch, trên một kênh thuộc danh mục, và Twitch đã ghi nhận. Gói đăng ký đang có, gói đăng ký Prime hay gia hạn đều không tính. Không có gì được farm trước khi chiến dịch bắt đầu. Một nhiệm vụ Twitch chỉ được farm trên kênh mà Twitch đề xuất nó trong bảng Quà tặng của kênh. Lượt xem mở một Poké Ball chỉ được farm trên tài khoản đang giữ Poké Ball đó (chẳng hạn được tặng khi đăng ký): Twitch không trao nó cho tài khoản nào khác. Một tiến hóa (Pichu, rồi Pikachu) được farm ngay khi tài khoản có huy hiệu mà nó tiến hóa từ đó: Twitch Miner tự gắn huy hiệu đó ngay trước và không gắn lại huy hiệu cũ; "Farm các tiến hóa huy hiệu", trong cài đặt tài khoản, tắt điều này. Bấm vào một huy hiệu sẽ mở chi tiết của nó: toàn bộ yêu cầu, mọi danh mục và kênh, bộ sưu tập, tiến hóa và tiến độ của từng tài khoản. Tính năng này đang ở giai đoạn beta.
 
-- **Huy hiệu (beta).** Trang Huy hiệu liệt kê mọi huy hiệu chat toàn cầu của Twitch và cách nhận chúng. Mỗi tài khoản có trang Huy hiệu riêng: các huy hiệu đang tiến hành kèm tiến độ, những huy hiệu còn có thể nhận và những huy hiệu đã có. Trình đào nhắm đến huy hiệu của các chiến dịch Drops và nhiệm vụ Twitch, và bỏ qua những huy hiệu tài khoản đã có. Một huy hiệu cần xem mỗi ngày sẽ được đào lại mỗi ngày cho đến ngày cuối (“20 phút mỗi ngày, 3 ngày”), và kênh thuộc bất kỳ danh mục nào của chiến dịch đều được tính. Một rương cho “1 huy hiệu ngẫu nhiên trong N”. Huy hiệu yêu cầu đăng ký kênh sẽ được đào sau khi bạn đăng ký hoặc tặng một lượt đăng ký trong thời gian chiến dịch, trên một kênh thuộc danh mục, và Twitch đã ghi nhận. Lượt đăng ký đang có, đăng ký Prime hay gia hạn đều không tính. Không có gì được đào trước khi chiến dịch bắt đầu. Trong “Đào gì, theo thứ tự”, kéo danh mục ưu tiên, huy hiệu và các chiến dịch Drops khác vào thứ tự bạn muốn, hoặc tắt một mục. Một nhiệm vụ Twitch chỉ được đào trên kênh mà Twitch đề xuất nó trong bảng Drops của kênh. Một tiến hóa (Pichu → Pikachu) được đào ngay khi tài khoản có huy hiệu mà nó tiến hóa từ đó: trình đào tự gắn huy hiệu đó ngay trước và không gắn lại huy hiệu cũ; “Đào các tiến hóa huy hiệu”, trong cài đặt huy hiệu của tài khoản, tắt điều này. Bấm vào một huy hiệu sẽ mở chi tiết của nó: toàn bộ yêu cầu, mọi danh mục và kênh, bộ sưu tập, tiến hóa và tiến độ của từng tài khoản. Tính năng này đang ở giai đoạn beta.
-
-  <img src="../media/vi/badges.avif" alt="Trang Huy hiệu, huy hiệu của một tài khoản, rồi “Đào gì, theo thứ tự” với Huy hiệu được kéo lên đầu">
-
+  <img src="../media/vi/badges.avif" alt="Các huy hiệu của trang Quà tặng và huy hiệu, bộ sưu tập huy hiệu của một tài khoản, rồi danh sách farm của tài khoản đó">
 ### Giám sát
 
-- **Nhật ký của mọi thứ, và mọi yêu cầu.** Nhật ký lưu mọi sự kiện: drop, điểm nhận được và đã tiêu, rương, cược, raid, kênh bắt đầu phát… Lọc theo tài khoản, theo tab (Drops, Huy hiệu, Điểm, Khác) và theo loại. **Log kỹ thuật › Yêu cầu** liệt kê mọi yêu cầu gửi tới Twitch và các dịch vụ khác, kèm kết quả và thời gian xử lý. Log và yêu cầu không chứa token hay thông tin bí mật nào: “Sao chép để báo lỗi” sao chép chúng, sẵn sàng để dán vào báo cáo lỗi trên [GitHub](https://github.com/SunkwiBOT/twitch-miner/issues) hoặc [Discord](https://discord.gg/support-bots-891685895781113886).
+- **Nhật ký của mọi thứ, và mọi yêu cầu.** Nhật ký có hai tab. **Hoạt động** lưu mọi sự kiện: Quà tặng, điểm kênh nhận được và đã tiêu, rương, cược, chuyển luồng người xem, kênh bắt đầu phát trực tiếp… Lọc theo tài khoản, theo cấp độ, theo hình thức farm (Quà tặng, Huy hiệu, Điểm kênh, Khác) và theo loại, mỗi dòng đều bằng ngôn ngữ của bạn. **Log kỹ thuật** thêm log của ứng dụng và mọi yêu cầu gửi tới Twitch và các dịch vụ khác, kèm kết quả và thời gian xử lý. Không có token hay thông tin bí mật nào: "Sao chép" sao chép những gì danh sách đang hiện, sẵn sàng để dán vào báo cáo lỗi trên [GitHub](https://github.com/SunkwiBOT/twitch-miner/issues) hoặc [Discord](https://discord.gg/support-bots-891685895781113886).
 
-  <img src="../media/vi/journal-requests.avif" alt="Nhật ký đã lọc, rồi Log kỹ thuật › Yêu cầu">
+  <img src="../media/vi/journal-requests.avif" alt="Tab Log kỹ thuật của Nhật ký, đã lọc">
 
-- **Một trang Thống kê.** Điểm kiếm được, drop đã nhận, thời gian xem và cược đã thắng trong 7, 30 hoặc 90 ngày, kèm streamer hoặc danh mục đứng đầu phía sau mỗi con số. Một đường biểu diễn điểm theo streamer cho thấy số dư theo thời gian, với các mốc đánh dấu cho streak, raid, moment và cược, cùng chú thích khi di chuột vào từng mốc.
+- **Một trang Thống kê.** Điểm kênh kiếm được, Quà tặng đã nhận, thời gian xem và dự đoán đã thắng trong 7, 30 hoặc 90 ngày, kèm kênh hoặc danh mục đứng đầu phía sau mỗi con số. Một đường biểu diễn theo từng kênh cho thấy số dư theo thời gian, với các mốc đánh dấu cho chuỗi xem, chuyển luồng người xem, khoảnh khắc và dự đoán, cùng chú thích khi di chuột vào từng mốc.
 
-  <img src="../media/vi/stats.avif" alt="Các ô Thống kê trong 30 ngày, rồi đường biểu diễn điểm của một streamer kèm mốc đánh dấu">
+  <img src="../media/vi/stats.avif" alt="Các ô Thống kê trong 30 ngày, rồi đường biểu diễn điểm của một kênh kèm mốc đánh dấu">
 
-- **Tạm dừng và tạm dừng hằng ngày.** Một nút tạm dừng, cho một tài khoản hoặc tất cả: tạm dừng cho đến khi bạn tiếp tục, hoặc trong 30 phút, 1 giờ, 4 giờ, đến 09:00 ngày mai, hoặc một ngày và giờ tùy chỉnh; khi đang tạm dừng, chính nút đó hiển thị “Tiếp tục”. Một huy hiệu cho biết giờ kết thúc của tạm dừng có thời hạn, và mỗi tài khoản trong thanh bên hiển thị trạng thái: đang chạy, tạm dừng, hoặc có vấn đề cần xem. Tạm dừng hằng ngày dừng việc đào của mọi tài khoản giữa hai mốc giờ mỗi ngày, theo múi giờ bạn chọn, và tiếp tục khi kết thúc, với huy hiệu riêng trên thanh trên cùng.
-- **Xuất CSV và số lượng theo danh mục.** Nhật ký xuất các drop đã nhận thành tệp CSV (ngày, tài khoản, danh mục, chiến dịch, drop, phút), lọc theo tài khoản, và một hộp thoại liệt kê số drop đã nhận trong mỗi danh mục. Ứng dụng máy tính lưu tệp qua hộp thoại lưu; bảng điều khiển web tải tệp xuống.
+- **Tạm dừng và tạm dừng hằng ngày.** Một nút tạm dừng, cho một tài khoản hoặc tất cả: tạm dừng cho đến khi bạn tiếp tục, hoặc trong 30 phút, 1 giờ, 4 giờ, đến 09:00 ngày mai, hoặc một ngày và giờ tùy chỉnh; khi đang tạm dừng, chính nút đó hiển thị "Tiếp tục". Một huy hiệu cho biết giờ kết thúc của tạm dừng có thời hạn, và mỗi tài khoản trong thanh bên hiển thị trạng thái: đang chạy, tạm dừng, hoặc có vấn đề cần xem. Tạm dừng hằng ngày dừng việc farm của mọi tài khoản giữa hai mốc giờ mỗi ngày, theo múi giờ bạn chọn, và tiếp tục khi kết thúc, với huy hiệu riêng trên thanh trên cùng.
+- **Xuất dữ liệu.** Mỗi tab của Nhật ký xuất các mục đang hiển thị, đã áp dụng bộ lọc: CSV, mỗi mục một dòng, hoặc JSON, cùng các trường đó kèm id và dữ liệu thô. Ứng dụng máy tính lưu tệp qua hộp thoại lưu; bảng điều khiển web tải tệp xuống. Trang Thống kê hiển thị số Quà tặng đã nhận theo danh mục.
 - **Lịch sử dự đoán.** Mọi dự đoán đã thấy, dù có đặt cược hay không, cùng điểm, số người
   tham gia và tỷ lệ cược của từng bên tại thời điểm đặt cược và lúc đóng, xuất dạng CSV hoặc
-  JSON từ trang Thống kê. Tắt theo mặc định; bật cho từng tài khoản trong thẻ Điểm.
+  JSON từ trang Thống kê. Tắt theo mặc định; bật cho từng tài khoản trong mục
+  **Điểm kênh** của phần cài đặt tài khoản đó.
 
+- **Tài khoản twitch-alerts.com của bạn (tùy chọn).** Đăng nhập từ biểu ngữ hoặc **Cài đặt ứng dụng › Twitch Alerts › Tài khoản Twitch Alerts**: một lần đăng nhập, bằng một mã hoặc mã QR, giống như từ bất kỳ đâu khác trong ứng dụng. Việc này mang lại danh mục chiến dịch cập nhật mỗi 2 phút, các chiến dịch của những game trong các thư viện Steam của bạn, thống kê của bạn có thể xem từ xa trên twitch-alerts.com, trạng thái trực tiếp của Twitch Miner trên điện thoại, PC và tiện ích mở rộng, cùng thông báo trên điện thoại, PC và tiện ích mở rộng qua Twitch Alerts; màn hình đăng nhập liệt kê các lợi ích này. Cho đến khi đó, một biểu ngữ một dòng ở đầu ứng dụng sẽ gợi ý đăng nhập, và biểu ngữ xuất hiện lại nếu twitch-alerts.com yêu cầu bạn đăng nhập lại. Khi đã đăng xuất hoặc không kết nối được twitch-alerts.com, ứng dụng vẫn tiếp tục farm với danh mục công khai. Bật **Gửi thống kê tới Twitch Alerts** trong cài đặt của từng tài khoản bạn muốn theo dõi trên [twitch-alerts.com](https://twitch-alerts.com): thống kê số phút đã xem, điểm kiếm được và Quà tặng đã nhận theo từng giờ, để xem từ xa và sắp tới để tổng kết năm của bạn, và cứ 15 phút một lần những gì tài khoản đang farm (kênh và chiến dịch Quà tặng, tiến độ của Quà tặng, kênh đang xem để lấy điểm kênh). Mặc định tắt; "Quản lý dữ liệu của tôi trên twitch-alerts.com" mở trang nơi xóa các thống kê đã gửi. **Cài đặt ứng dụng › Thông báo › Gửi qua Twitch Alerts** chọn các sự kiện mà Twitch Alerts biến thành thông báo: nhận được huy hiệu, chiến dịch hoàn thành, tài khoản cần bạn xử lý, nhận được nhiều điểm kênh, dự đoán bắt đầu, kết thúc, thắng hoặc thua.
 ### Trên máy tính hoặc trên máy chủ
 
 - **Cùng một giao diện ở mọi nơi.** Ứng dụng máy tính (Linux, Windows, macOS) và image Docker hiển thị cùng một bảng điều khiển. Docker chạy trên VPS, NAS hoặc Raspberry Pi, máy đó không cần màn hình hay trình duyệt: bảng điều khiển mở được trong bất kỳ trình duyệt nào.
   Trên điện thoại, bảng điều khiển tự vừa với màn hình, và qua HTTPS có thể cài như một ứng dụng.
-- **Nhẹ.** Khoảng 3 MB bộ nhớ cho mỗi tài khoản, gần như không tốn CPU, và image Docker chỉ khoảng 12 MB.
+- **Nhẹ.** Khoảng 3 MB bộ nhớ cho mỗi tài khoản, gần như không tốn CPU, và image Docker nhỏ gọn.
+- **API cục bộ và truy cập từ xa.** Script và ứng dụng khác đọc và điều khiển Twitch Miner bằng token riêng (quyền, thời hạn, địa chỉ được phép) và nhận sự kiện dưới dạng webhook có chữ ký hoặc luồng trực tiếp: xem [`docs/LOCAL-API.md`](../LOCAL-API.md). Trên máy tính, API cục bộ phản hồi trên một cổng riêng, được đặt trong **Cài đặt ứng dụng › Bảo mật & proxy › API cục bộ** (từ 1024 đến 65535), chỉ truy cập được từ máy tính này hoặc từ mạng cục bộ; trên máy chủ, API nằm tại địa chỉ của bảng điều khiển. **Cài đặt ứng dụng › Bảo mật & proxy › Truy cập từ xa** mở bảng điều khiển trên điện thoại của bạn qua Cloudflare Quick Tunnel hoặc Tailscale, kèm mã QR.
 
 ### Bảo mật và cập nhật
 
-- **Phiên của bạn được bảo vệ.** Không cần mật khẩu Twitch: bạn đăng nhập trên `twitch.tv/activate`, từ trình duyệt của mình. Phiên được mã hóa trên ổ đĩa, và bạn có thể thu hồi chúng trong [cài đặt Twitch](https://www.twitch.tv/settings/connections) của mình. Trên máy tính, một mật khẩu ứng dụng tùy chọn sẽ khóa ứng dụng: không gì được đào cho đến khi nhập mật khẩu. Với Docker, bảng điều khiển có mật khẩu riêng, tự khóa sau vài phút không hoạt động và chạy qua HTTPS phía sau một proxy. Nhập sai mật khẩu năm lần liên tiếp sẽ chặn địa chỉ IP trong 30 giây.
+- **Phiên của bạn được bảo vệ.** Không cần mật khẩu Twitch: bạn đăng nhập trên `twitch.tv/activate`, từ trình duyệt của mình. Phiên được mã hóa trên ổ đĩa, và bạn có thể thu hồi chúng trong [cài đặt Twitch](https://www.twitch.tv/settings/connections) của mình. Trên máy tính, một mật khẩu ứng dụng tùy chọn sẽ khóa ứng dụng: không gì được farm cho đến khi nhập mật khẩu. Với Docker, bảng điều khiển có mật khẩu riêng, tự khóa sau vài phút không hoạt động và chạy qua HTTPS phía sau một proxy. Nhập sai mật khẩu năm lần liên tiếp sẽ chặn địa chỉ IP trong 30 giây.
 
   <img src="../media/vi/security-lock.avif" alt="Ổ khóa: ứng dụng bị khóa, rồi được mở bằng mật khẩu">
 
-- **Cập nhật có chữ ký, không bao giờ tự động.** Huy hiệu “Cập nhật” kèm số phiên bản xuất hiện trên thanh trên cùng, và thông báo trên máy tính cũng báo cho bạn, bật sẵn theo mặc định (công tắc trong **Cài đặt › Thông báo** có thể tắt nó; trên trình duyệt, nhấp “Cho phép” khi được hỏi). “Cài đặt và khởi động lại” trước tiên hỏi xác nhận, rồi ứng dụng cài phiên bản đó và khởi động lại. Nếu có mật khẩu ứng dụng, ứng dụng khởi động lại ở trạng thái khóa: nhập lại mật khẩu để tiếp tục đào. Chỉ phiên bản do dự án ký mới được cài. Bảng điều khiển Docker và tệp nhị phân systemd cũng báo cho bạn, kèm các lệnh cần chạy.
+- **Cập nhật có chữ ký, không bao giờ tự động.** Huy hiệu "Cập nhật" kèm số phiên bản xuất hiện trên thanh trên cùng, và thông báo trên máy tính cũng báo cho bạn, bật sẵn theo mặc định (công tắc trong **Cài đặt ứng dụng › Thông báo** có thể tắt nó; trên trình duyệt, nhấp "Cho phép" khi được hỏi). "Cài đặt và khởi động lại" trước tiên hỏi xác nhận, rồi ứng dụng cài phiên bản đó và khởi động lại. Nếu có mật khẩu ứng dụng, ứng dụng khởi động lại ở trạng thái khóa: nhập lại mật khẩu để tiếp tục farm. Chỉ phiên bản do dự án ký mới được cài. Bảng điều khiển Docker và tệp nhị phân systemd cũng báo cho bạn, kèm các lệnh cần chạy.
 
   <img src="../media/vi/updates.avif" alt="Huy hiệu “Cập nhật”, bước xác nhận, rồi quá trình cài đặt">
 
 ### Và còn nữa
 
-- Như các trình đào khác: rương thưởng, raid, khoảnh khắc, mục tiêu cộng đồng, dự đoán (chiến lược, thời điểm cược, điều kiện), ưu tiên chuỗi xem và kênh đã đăng ký, hiện diện trong chat (có thể tắt), tùy chọn mặc định cho streamer mới, thông báo Discord, Telegram và webhook kèm hình ảnh và một nút “Kiểm tra” cho mỗi kênh (trên máy chủ, ngôn ngữ thông báo được chọn trong **Cài đặt › Thông báo**), proxy chung hoặc theo từng tài khoản, và một proxy chỉ dành cho dropsalerts.com (danh mục chiến dịch và huy hiệu) khi trang này bị chặn ở nơi bạn ở, không thay đổi lưu lượng Twitch của các tài khoản.
-- 29 ngôn ngữ, giao diện tối và sáng, thông báo trên máy tính, biểu tượng trong khay hệ thống, khởi động cùng hệ thống.
+- Như các công cụ farm khác: rương thưởng, chuyển luồng người xem, khoảnh khắc, mục tiêu cộng đồng, dự đoán (chiến lược, thời điểm cược, điều kiện), ưu tiên chuỗi xem và kênh đã đăng ký, hiện diện trong chat (có thể tắt), thông báo Discord, Telegram và webhook kèm hình ảnh và một nút "Kiểm tra" cho mỗi kênh, bằng ngôn ngữ riêng của chúng, bật hoặc tắt theo từng tài khoản, được gửi trên Discord dưới tên và ảnh đại diện của từng tài khoản, ở dạng đầy đủ, rút gọn hoặc tin nhắn của riêng bạn cho mỗi sự kiện (soạn bằng các nút định dạng, liên kết và biến, từ một mẫu có sẵn bằng ngôn ngữ của thông báo), tiến độ Quà tặng tại các mốc bạn chọn, và bản xem trước trực tiếp của từng tin nhắn đúng như Discord và Telegram hiển thị, lần lượt với từng tài khoản của bạn, proxy chung hoặc theo từng tài khoản, và một proxy cho toàn bộ lưu lượng tới twitch-alerts.com (danh sách chiến dịch và huy hiệu, đăng nhập, thống kê và trạng thái trực tiếp) khi twitch-alerts.com bị chặn ở nơi bạn ở, không thay đổi lưu lượng Twitch của các tài khoản.
+- 29 ngôn ngữ, giao diện tối và sáng, thông báo trên máy tính, biểu tượng trong khay hệ thống, khởi động cùng hệ thống. Trên máy chủ, **Thông báo trình duyệt** hiển thị các sự kiện đã chọn trong trình duyệt khi bảng điều khiển đang mở, điều mà trình duyệt chỉ cho phép qua HTTPS (một reverse proxy) hoặc trên localhost.
 
   <img src="../media/vi/basics.avif" alt="Ngôn ngữ, giao diện sáng và tối, một thông báo trên máy tính và biểu tượng trong khay hệ thống">
 
-- **Thêm tài khoản bằng cách dán danh sách mã thông báo.** Đã đăng nhập ở nơi khác? Hãy dán danh sách mã thông báo truy cập, mỗi dòng một mã (tối đa 50); mỗi mã được kiểm tra trực tiếp, với bộ đếm “Đã kiểm tra: n/N” và nút thử lại cho mọi dòng bị lỗi, sau đó một bước cài đặt duy nhất áp dụng cho cả lô. Việc nhập chạy nền với tiến trình theo từng tài khoản, có thể hủy giữa chừng, và lần thử lại chỉ gửi lại các tài khoản bị lỗi. Khi xóa một tài khoản được nhập theo cách này, ứng dụng cũng hỏi có thu hồi mã thông báo của nó trên Twitch không.
+- **Thêm tài khoản bằng cách dán danh sách token.** Đã đăng nhập ở nơi khác? Hãy dán danh sách token truy cập, mỗi dòng một token (tối đa 50); mỗi token được kiểm tra trực tiếp, với bộ đếm "Đã kiểm tra: n/N" và nút thử lại cho mọi dòng bị lỗi, sau đó một bước cài đặt duy nhất áp dụng cho cả lô. Việc nhập chạy nền với tiến trình trực tiếp theo từng tài khoản, có thể hủy giữa chừng, và lần thử lại sau đó chỉ gửi lại các tài khoản bị lỗi. Khi xóa một tài khoản được nhập theo cách này, ứng dụng cũng hỏi có thu hồi token của nó trên Twitch không.
 
 > [!WARNING]
 > Dự án này không liên kết với Twitch. Tự động hóa một tài khoản có thể vi phạm điều khoản của Twitch hoặc quy tắc của một chiến dịch.
-
 ## Mục lục
 
 - [So sánh](#comparison)
@@ -231,20 +240,20 @@ Dữ liệu nằm trong thư mục dữ liệu người dùng:
 - [Câu hỏi thường gặp](#faq)
 - [Dự án liên quan](#related-projects)
 - [Bảo mật](#security)
-- [Build từ mã nguồn](#build)
+- [Biên dịch từ mã nguồn](#build)
 - [Giấy phép](#license)
 
 ## <a name="comparison"></a>So sánh
 
-So sánh [Twitch Miner](https://github.com/SunkwiBOT/twitch-miner) với [Twitch Channel Points Miner v2](https://github.com/rdavydov/Twitch-Channel-Points-Miner-v2) (điểm kênh) và [TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner) (Drops). Đã đối chiếu với mã nguồn và README của chúng vào tháng 11 năm 2026.
+So sánh [Twitch Miner](https://github.com/SunkwiBOT/twitch-miner) với [Twitch Channel Points Miner v2](https://github.com/rdavydov/Twitch-Channel-Points-Miner-v2) (điểm kênh) và [TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner) (Quà tặng). Đã đối chiếu với mã nguồn và README của chúng vào tháng 11 năm 2026.
 
 | | Dự án này | Channel Points Miner v2 | TwitchDropsMiner |
 |---|:---:|:---:|:---:|
-| Chiến dịch Drops: tìm, đào và nhận | ✅ | ❌ ¹ | ✅ |
-| Huy hiệu Twitch: danh sách mọi huy hiệu, huy hiệu của từng tài khoản, Drops huy hiệu và nhiệm vụ Twitch được đào theo thứ tự của bạn (beta) | ✅ | ❌ | một phần ² |
-| Điểm kênh: rương, raid, khoảnh khắc, dự đoán | ✅ | ✅ | ❌ |
-| Spam Points: đổi một phần thưởng tùy chỉnh của kênh nhiều lần liên tiếp | ✅ | ❌ | ❌ |
-| Drops và điểm kênh cùng lúc trên một tài khoản | ✅ | một phần ¹ | ❌ |
+| Chiến dịch Quà tặng: tìm, farm và nhận | ✅ | ❌ ¹ | ✅ |
+| Huy hiệu Twitch: danh sách mọi huy hiệu, huy hiệu của từng tài khoản, Quà tặng huy hiệu và nhiệm vụ Twitch được farm theo thứ tự của bạn (beta) | ✅ | ❌ | một phần ² |
+| Điểm kênh: rương, chuyển luồng người xem, khoảnh khắc, dự đoán | ✅ | ✅ | ❌ |
+| Spam điểm kênh: đổi một phần thưởng tùy chỉnh của kênh nhiều lần liên tiếp | ✅ | ❌ | ❌ |
+| Quà tặng và điểm kênh cùng lúc trên một tài khoản | ✅ | một phần ¹ | ❌ |
 | Bao nhiêu tài khoản tùy bạn trong một ứng dụng | ✅ | ❌ ³ | ❌ |
 | Đổi cài đặt của nhiều tài khoản cùng lúc | ✅ | ❌ | ❌ |
 | Giao diện đồ họa | ✅ máy tính và web ⁴ | ❌ ⁵ | ✅ máy tính |
@@ -253,28 +262,27 @@ So sánh [Twitch Miner](https://github.com/SunkwiBOT/twitch-miner) với [Twitch
 | Giao diện 29 ngôn ngữ | ✅ | ❌ | một phần ⁶ |
 | Cập nhật có chữ ký ngay trong ứng dụng (máy tính) | ✅ | ❌ | ❌ |
 | Trình hướng dẫn thiết lập cho mỗi tài khoản mới | ✅ | ❌ ⁵ | ❌ |
-| Thêm và sửa streamer trong giao diện, từng người hoặc nhiều người cùng lúc | ✅ | ❌ ⁵ | — |
-| Nhập streamer bằng tìm kiếm, danh sách, tài khoản khác hoặc kênh đang theo dõi | ✅ | một phần ⁷ | — |
+| Thêm và sửa kênh trong giao diện, từng kênh hoặc nhiều kênh cùng lúc | ✅ | ❌ ⁵ | — |
+| Nhập kênh bằng tìm kiếm, danh sách, tài khoản khác hoặc kênh đang theo dõi | ✅ | một phần ⁷ | — |
 | Thông báo Discord, Telegram và webhook kèm hình ảnh | ✅ | một phần ⁸ | ❌ |
-| Lịch của mọi chiến dịch Drops, có tìm kiếm | ✅ | ❌ | một phần ⁹ |
-| Thứ tự đào theo chiến dịch, từ khóa loại trừ, bỏ qua chiến dịch hoặc phần thưởng | ✅ | ❌ | ❌ ¹⁰ |
-| Ưu tiên xem các streamer trong danh sách của bạn để lấy Drops của một chiến dịch | ✅ | một phần ¹¹ | ❌ |
+| Lịch của mọi chiến dịch Quà tặng, có tìm kiếm | ✅ | ❌ | một phần ⁹ |
+| Danh sách farm theo loại phần thưởng, chiến dịch đặt thủ công, loại trừ riêng cho Quà tặng, huy hiệu và điểm kênh | ✅ | ❌ | ❌ ¹⁰ |
+| Ưu tiên xem các kênh trong danh sách của bạn để lấy Quà tặng của một chiến dịch | ✅ | một phần ¹¹ | ❌ |
 | Nhật ký sự kiện có bộ lọc và danh sách mọi yêu cầu, ngay trong giao diện | ✅ | ❌ ⁵ | ❌ |
 | Khoảng 3 MB bộ nhớ mỗi tài khoản (máy chủ Docker) | ✅ | — ¹² | — ¹² |
 
-¹ Nó chỉ xem các streamer trong danh sách của mình: nó đẩy tiến độ và nhận Drops từ các buổi phát của họ, nhưng không chọn chiến dịch.\
-² Một tùy chọn để đào hoặc bỏ qua các chiến dịch Drops có phần thưởng là huy hiệu hoặc biểu tượng cảm xúc; không có nhiệm vụ Twitch và không có danh sách huy hiệu.\
+¹ Nó chỉ xem các kênh trong danh sách của mình: nó tích lũy tiến độ và nhận Quà tặng từ các buổi phát trực tiếp của các kênh đó, nhưng không chọn chiến dịch.\
+² Một tùy chọn để farm hoặc bỏ qua các chiến dịch Quà tặng có phần thưởng là huy hiệu hoặc biểu tượng cảm xúc; không có nhiệm vụ Twitch và không có danh sách huy hiệu.\
 ³ Mỗi tài khoản một tiến trình.\
 ⁴ Trên PC của bạn dưới dạng ứng dụng máy tính, và/hoặc trên một máy chủ (VPS, NAS, Raspberry Pi) bằng Docker, máy đó không cần môi trường đồ họa hay trình duyệt: bảng điều khiển mở được trong bất kỳ trình duyệt nào.\
-⁵ Cấu hình trong một tệp Python; trang web của nó hiện biểu đồ điểm và tệp log.\
+⁵ Cấu hình trong một tệp Python; trang web của nó hiển thị biểu đồ điểm và tệp nhật ký.\
 ⁶ 21 ngôn ngữ.\
 ⁷ Nó có thể theo dõi các kênh mà tài khoản đang theo dõi.\
 ⁸ Chỉ có văn bản, không có hình ảnh. Nó còn có Matrix, Pushover và Gotify, những thứ dự án này không có.\
 ⁹ Một danh sách chiến dịch có bộ lọc, không có lịch hay tìm kiếm.\
 ¹⁰ Nó có danh mục ưu tiên và danh mục bị loại trừ, chọn theo tên danh mục.\
-¹¹ Theo mặc định, nó xem trước các streamer trong danh sách có buổi phát mang Drops (mức ưu tiên `DROPS` của nó), nhưng không bao giờ xem kênh khác.\
+¹¹ Theo mặc định, nó xem trước các kênh trong danh sách có buổi phát trực tiếp mang Quà tặng (mức ưu tiên `DROPS` của nó), nhưng không bao giờ xem kênh khác.\
 ¹² Chưa đo.
-
 ## <a name="docker"></a>Docker
 
 Máy chủ hiển thị cùng bảng điều khiển đó trong trình duyệt. Image là `ghcr.io/sunkwibot/twitch-miner`, dành cho `amd64` và `arm64`. Khi có phiên bản mới, bảng điều khiển sẽ báo cho bạn: `docker compose pull`, rồi `docker compose up -d`.
@@ -306,13 +314,15 @@ Mở <http://localhost:8080> (hoặc địa chỉ của máy đó trong mạng c
 
 | Biến | Mặc định | Công dụng |
 |---|---|---|
-| `MINER_PASSWORD` | không có | Mật khẩu bảng điều khiển, bắt buộc: thiếu nó, máy chủ từ chối khởi động. Từ 12 ký tự trở lên (ngắn hơn thì một cảnh báo sẽ hiện khi khởi động). Giá trị mẫu `change-me` bị từ chối. |
+| `MINER_PASSWORD` | không có | Mật khẩu bảng điều khiển, bắt buộc: thiếu nó, máy chủ từ chối khởi động. Từ 12 ký tự trở lên (mật khẩu ngắn hơn sẽ gây cảnh báo khi khởi động). Giá trị mẫu `change-me` bị từ chối. |
 | `MINER_PASSWORD_FILE` | không có | Đọc `MINER_PASSWORD` từ một tệp, chẳng hạn một Docker secret. Chỉ dùng một trong hai, không dùng cả hai. |
-| `MINER_PUBLIC_URL` | không có | Chỉ dùng sau một reverse proxy HTTPS (Caddy, nginx, Traefik, Cloudflare Tunnel…): địa chỉ `https://` của bảng điều khiển, không kèm đường dẫn, như `https://miner.example.com`. Proxy phải chuyển tiếp `X-Forwarded-Proto`, `X-Forwarded-For` và websocket, điều mà các proxy phổ biến làm sẵn theo mặc định, và cổng của container không được truy cập trực tiếp được. Khi đó bảng điều khiển từ chối mọi truy cập không đi qua proxy bằng HTTPS, và khóa một địa chỉ trong 30 giây sau 5 lần nhập sai mật khẩu. Proxy phải chạy trên cùng máy hoặc trong mạng nội bộ của máy: kết nối từ địa chỉ công khai sẽ bị từ chối. |
+| `MINER_PUBLIC_URL` | không có | Chỉ dùng sau một reverse proxy HTTPS (Caddy, nginx, Traefik, Cloudflare Tunnel…): địa chỉ `https://` của bảng điều khiển, không kèm đường dẫn, như `https://miner.example.com`. Proxy phải chuyển tiếp `X-Forwarded-Proto`, `X-Forwarded-For` và websocket, điều mà các proxy phổ biến làm sẵn theo mặc định, và cổng của container không được để truy cập trực tiếp. Khi đó bảng điều khiển từ chối mọi truy cập không đi qua proxy bằng HTTPS, và khóa một địa chỉ trong 30 giây sau 5 lần nhập sai mật khẩu. Proxy phải chạy trên cùng máy hoặc trong mạng nội bộ của máy: kết nối từ địa chỉ công khai sẽ bị từ chối. Khi đó webhook thông báo chỉ tới được địa chỉ mạng nội bộ (Home Assistant, n8n…) nếu bật **Cho phép địa chỉ mạng nội bộ** bên dưới webhook trong **Cài đặt ứng dụng › Thông báo**. |
 | `MINER_TRUSTED_HOPS` | `1` | Chỉ dùng cùng `MINER_PUBLIC_URL`: số proxy thêm một mục vào `X-Forwarded-For`, từ 1 đến 10. Đặt `2` khi có hai proxy nối tiếp nhau, như Cloudflare đứng trước Traefik. |
-| `MINER_PROXY_NETWORKS` | không có | Chỉ dùng với `MINER_PUBLIC_URL`: các mạng mà proxy kết nối từ đó, phân tách bằng dấu phẩy, dấu cách hoặc xuống dòng: một địa chỉ hoặc một mạng như `192.168.1.0/24` hay `2001:db8:1::/64`. Khi đã đặt, proxy chỉ được chấp nhận từ địa chỉ loopback và các mạng này, không còn từ toàn bộ mạng nội bộ riêng nữa. Một giá trị rỗng, `/0` hoặc một mạng có bit host được đặt chỉ dừng khởi động khi `MINER_AUTH_HEADER` cũng được đặt; nếu không, chúng được chấp nhận kèm cảnh báo. |
-| `MINER_AUTH_HEADER` | không có | Forward auth / SSO: tên của header mà proxy đặt thành người dùng đã đăng nhập: `Remote-User` cho Authelia, `X-authentik-username` cho Authentik, `X-Auth-Request-User` cho oauth2-proxy (với `--set-xauthrequest`). Một yêu cầu được chấp nhận qua proxy — từ một địa chỉ trong `MINER_PROXY_NETWORKS`, với `Host` khớp với `MINER_PUBLIC_URL` — có đúng một dòng không rỗng trong header đó sẽ đăng nhập mà không cần `MINER_PASSWORD`. Cần `MINER_PUBLIC_URL` và `MINER_PROXY_NETWORKS` được đặt rõ ràng; chỉ riêng loopback thì không bao giờ đủ. Từ chối một header mà proxy, trình duyệt hoặc client đã ghi sẵn (`X-Forwarded-*`, `Host`, `Cookie`, `Authorization`, `X-Real-IP`, `Forwarded`, `Via`, `User-Agent`, `Accept*`, `Sec-Fetch-*`, `Cache-Control`, `CF-Connecting-IP`, `Priority`, `Connection`, `Origin`, `Referer`, `X-Request-Id`, `Content-Type`…). |
-| `MINER_AUTH_USERS` | không có | Chỉ dùng cùng `MINER_AUTH_HEADER`: các giá trị header được phép đăng nhập, phân tách bằng dấu phẩy, dấu cách hoặc xuống dòng, giống `MINER_PROXY_NETWORKS`. So khớp phân biệt chữ hoa/thường. Một giá trị đã đặt nhưng rỗng sẽ bị từ chối, giống như `MINER_PROXY_NETWORKS` rỗng khi header đã được đặt. Nếu không đặt, bất kỳ giá trị nào proxy đặt vào cũng đăng nhập được — mọi người dùng SSO đã đăng nhập đều là quản trị viên — và máy chủ sẽ cảnh báo điều này khi khởi động; nếu đặt, máy chủ ghi lại số giá trị được nhận diện khi khởi động. |
+| `MINER_PROXY_NETWORKS` | không có | Dùng với `MINER_PUBLIC_URL` hoặc `MINER_AUTH_HEADER`: các mạng mà proxy kết nối từ đó, phân tách bằng dấu phẩy, dấu cách hoặc xuống dòng: một địa chỉ hoặc một mạng như `192.168.1.0/24` hay `2001:db8:1::/64`. Khi đã đặt, proxy chỉ được chấp nhận từ địa chỉ loopback và các mạng này, không còn từ toàn bộ mạng nội bộ riêng nữa. Một giá trị rỗng, `/0` hoặc một mạng có bit host được đặt chỉ dừng khởi động khi `MINER_AUTH_HEADER` cũng được đặt; nếu không, chúng được chấp nhận kèm cảnh báo. |
+| `MINER_AUTH_HEADER` | không có | Forward auth / SSO: tên của header mà proxy đặt thành người dùng đã đăng nhập: `Remote-User` cho Authelia, `X-authentik-username` cho Authentik, `X-Auth-Request-User` cho oauth2-proxy (với `--set-xauthrequest`). Một yêu cầu được chấp nhận qua proxy (từ một địa chỉ trong `MINER_PROXY_NETWORKS`, với `Host` khớp với `MINER_PUBLIC_URL`) có đúng một dòng không rỗng trong header đó sẽ đăng nhập mà không cần `MINER_PASSWORD`. Khi không có `MINER_PUBLIC_URL` (một proxy trên mạng nội bộ, như ứng dụng proxy của Home Assistant), chỉ kết nối có địa chỉ của chính nó nằm trong `MINER_PROXY_NETWORKS` mới có thể mang header này, không bao giờ qua `X-Forwarded-For`, và mọi khách truy cập khác vẫn thấy trang mật khẩu. Cần `MINER_PROXY_NETWORKS` được đặt rõ ràng; chỉ riêng loopback thì không bao giờ đủ. Từ chối một header mà proxy, trình duyệt hoặc client đã ghi sẵn (`X-Forwarded-*`, `Host`, `Cookie`, `Authorization`, `X-Real-IP`, `Forwarded`, `Via`, `User-Agent`, `Accept*`, `Sec-Fetch-*`, `Cache-Control`, `CF-Connecting-IP`, `Priority`, `Connection`, `Origin`, `Referer`, `X-Request-Id`, `Content-Type`…). |
+| `MINER_AUTH_USERS` | không có | Chỉ dùng cùng `MINER_AUTH_HEADER`: các giá trị header được phép đăng nhập, phân tách bằng dấu phẩy, dấu cách hoặc xuống dòng, giống `MINER_PROXY_NETWORKS`. So khớp phân biệt chữ hoa/thường. Một giá trị đã đặt nhưng không nêu tên nào sẽ bị từ chối, giống như `MINER_PROXY_NETWORKS` rỗng khi header đã được đặt. Nếu không đặt, bất kỳ giá trị nào proxy đặt vào cũng đăng nhập được (mọi người dùng SSO đã đăng nhập đều là quản trị viên), và máy chủ sẽ cảnh báo điều này khi khởi động; nếu đặt, máy chủ ghi lại số giá trị được nhận diện khi khởi động. |
+| `MINER_ALLOWED_HOSTS` | không có | Khi không dùng `MINER_PUBLIC_URL`: các tên máy chủ dùng để mở bảng điều khiển, phân tách bằng dấu phẩy, dấu cách hoặc xuống dòng, không kèm cổng, như `miner.example.com`. Địa chỉ IP, `localhost`, tên không có dấu chấm (`nas`) và tên kết thúc bằng `.local`, `.home.arpa` hoặc `.internal` luôn được chấp nhận; mọi tên khác đều bị từ chối nếu không có trong danh sách này, để trang của một trang web khác không thể tiếp cận bảng điều khiển qua trình duyệt của bạn (DNS rebinding). |
+| `MINER_FRAME_ANCESTORS` | không có | Các trang được phép hiển thị bảng điều khiển trong một frame, ngoài địa chỉ của chính nó: chỉ origin (một scheme, một host và một cổng tùy chọn), phân tách bằng dấu phẩy, dấu cách hoặc xuống dòng, như `http://homeassistant.local:8123`. Với thẻ "Webpage" của Home Assistant, xem [bên dưới](#home-assistant-webpage-card). Khi đã đặt, header `X-Frame-Options` không còn được gửi nữa, vì nó không thể nêu tên trang khác. Một giá trị không phải origin sẽ dừng khởi động. |
 | `MINER_VAULT_PASSPHRASE` | không có | Chỉ dành cho thư mục dữ liệu sao chép từ ứng dụng máy tính có mật khẩu ứng dụng: mở khóa thư mục đó khi khởi động. Máy chủ dựng mới từ đầu không bao giờ cần biến này. |
 | `MINER_VAULT_PASSPHRASE_FILE` | không có | Đọc `MINER_VAULT_PASSPHRASE` từ một tệp. Chỉ dùng một trong hai, không dùng cả hai. |
 | `DATA_DIR` | `/data` trong image, nếu không thì `data` trong thư mục làm việc | Cơ sở dữ liệu, tệp khóa và log. |
@@ -322,39 +332,41 @@ Mở <http://localhost:8080> (hoặc địa chỉ của máy đó trong mạng c
 
 Máy chủ đọc và kiểm tra các biến một lần, khi khởi động. Một giá trị không hợp lệ sẽ dừng máy chủ kèm thông báo, thay vì âm thầm dùng giá trị dự phòng.
 
-Phía sau một reverse proxy, hãy đặt `MINER_PUBLIC_URL`: nếu không, yêu cầu đầu tiên đi qua proxy sẽ ghi một cảnh báo vào log, vì lúc đó các lần đăng nhập được đếm theo địa chỉ của proxy, và mật khẩu sai của một người truy cập sẽ khóa tất cả mọi người. Kết nối trực tiếp gửi một ping mỗi 30 giây, để proxy không đóng nó khi không có gì xảy ra. Khi Twitch hoặc mạng gặp lỗi, máy chủ trả về `424`, không bao giờ `502` hay `504`: phía sau Cloudflare, bạn thấy lỗi thật thay vì trang của Cloudflare.
+Thiếu mật khẩu hoặc dùng mật khẩu mẫu (bắt đầu bằng `change-me`) cũng làm nó dừng. Điều bị từ chối, cần đặt gì và ở đâu nằm ở những dòng đầu của log (`docker compose logs miner`, log của container trên NAS, thẻ **Log** của ứng dụng Home Assistant, `journalctl -u twitch-miner` khi không dùng Docker), và được ghi lại mỗi lần container hoặc dịch vụ thử khởi động lại.
+
+Phía sau một reverse proxy, hãy đặt `MINER_PUBLIC_URL`: nếu không, yêu cầu đầu tiên đi qua proxy sẽ ghi một cảnh báo vào log, vì lúc đó các lần đăng nhập được đếm theo địa chỉ của proxy, và mật khẩu sai của một người truy cập sẽ khóa tất cả mọi người. Kết nối thời gian thực gửi một ping mỗi 30 giây, để proxy không đóng nó khi không có gì xảy ra. Khi Twitch hoặc mạng gặp lỗi, máy chủ trả về `424`, không bao giờ `502` hay `504`: phía sau Cloudflare, bạn thấy lỗi thật thay vì trang của Cloudflare.
 
 #### Đăng nhập từ một proxy đáng tin cậy (forward auth / SSO)
 
 _Có từ v1.16.0._
 
-Khi có một lần đăng nhập đứng trước nhiều ứng dụng self-hosted (Authelia, Authentik,
+Khi dùng một hệ thống đăng nhập một lần đứng trước nhiều ứng dụng tự lưu trữ (Authelia, Authentik,
 oauth2-proxy…), `MINER_AUTH_HEADER` bỏ qua mật khẩu riêng của bảng điều khiển: chỉ cần
 đăng nhập ở proxy là đủ. Hãy đặt cả `MINER_AUTH_USERS` thành các giá trị được phép,
 nếu không bất kỳ người dùng SSO nào cũng sẽ đăng nhập với quyền quản trị viên. Router
 bên dưới gửi mọi yêu cầu qua `forwardAuth`, nên trình duyệt truy cập bảng điều khiển
 luôn cần SSO hoạt động trước; hai router khác bỏ qua điều này cho `MINER_PASSWORD`,
-tự xóa trống header thay vì bỏ `forwardAuth` — mở rộng một trong hai quy tắc này
+tự xóa trống header thay vì bỏ `forwardAuth`. Mở rộng một trong hai quy tắc này
 cũng sẽ để lọt một header bị client giả mạo qua đó. Một router chỉ xử lý `POST` và
 `DELETE` trên `/api/auth`, đăng nhập và đăng xuất bằng mật khẩu, dành cho script
 muốn một cookie phiên theo cách thông thường; router còn lại khớp với bất kỳ yêu cầu
-nào mang header `Authorization: Bearer`, trên bất kỳ đường dẫn nào — nhờ vậy một
+nào mang header `Authorization: Bearer`, trên bất kỳ đường dẫn nào, nhờ vậy một
 script gửi `MINER_PASSWORD` theo cách này cũng chạm được tới `/api/snapshot` và mọi
-thứ khác (xem Scripts bên dưới).
+thứ khác (xem phần Script bên dưới).
 
-Proxy phải giữ nguyên `Host` gốc của yêu cầu trên đường tới miner, nếu không
+Proxy phải giữ nguyên `Host` gốc của yêu cầu trên đường tới Twitch Miner, nếu không
 `MINER_PUBLIC_URL` sẽ không bao giờ khớp và header bị âm thầm bỏ qua, kèm một cảnh báo
 trong log ở lần đầu tiên xảy ra: nginx cần `proxy_set_header Host $host;`, Apache cần
 `ProxyPreserveHost On`. Traefik và Caddy giữ nguyên nó theo mặc định, không cần thêm
 gì cho cả hai.
 
 Không sản phẩm nào trong số này loại bỏ một header mà chính client đã gửi: mỗi
-tuyến đường từ proxy đến miner cần quy tắc riêng để ghi đè nó (`forwardAuth` của
+tuyến đường từ proxy đến Twitch Miner cần quy tắc riêng để ghi đè nó (`forwardAuth` của
 Traefik chỉ xóa các header được liệt kê trong `authResponseHeaders`, và chuyển tiếp
-mọi header khác của client mà không thay đổi). Hãy chạy riêng proxy và miner trên một
+mọi header khác của client mà không thay đổi). Hãy chạy riêng proxy và Twitch Miner trên một
 mạng của riêng chúng, với địa chỉ tĩnh cho proxy, và không bao giờ công khai cổng của
-miner: bất cứ thứ gì khác tiếp cận được nó — một container khác, một tiến trình trên
-host — đều có thể tự đặt header đó.
+Twitch Miner: bất cứ thứ gì khác tiếp cận được nó (một container khác, một tiến trình trên
+host) đều có thể tự đặt header đó.
 
 Authelia đứng sau Traefik, cả hai một mình trên `miner-net`, chuyển tiếp người dùng
 đã đăng nhập trong `Remote-User`:
@@ -409,7 +421,7 @@ services:
       traefik.http.routers.miner-api.middlewares: "blank-remote-user@docker"
       # bất kỳ yêu cầu nào mang MINER_PASSWORD dưới dạng bearer token: bỏ qua
       # Authelia trên bất kỳ đường dẫn nào, không chỉ /api/auth, nên GET
-      # /api/snapshot từ script cũng hoạt động — vẫn không bỏ qua việc xóa trống header
+      # /api/snapshot từ script cũng hoạt động; vẫn không bỏ qua việc xóa trống header
       traefik.http.routers.miner-scripts.rule: "Host(`miner.example.com`) && HeaderRegexp(`Authorization`, `^Bearer `)"
       traefik.http.routers.miner-scripts.middlewares: "blank-remote-user@docker"
 
@@ -417,10 +429,17 @@ volumes:
   miner-data:
 ```
 
+Trên mạng nội bộ, ngay cả khi không có `MINER_PUBLIC_URL`, header này vẫn hoạt động:
+bảng điều khiển khi đó chỉ đọc nó từ một kết nối có địa chỉ của chính nó nằm trong
+`MINER_PROXY_NETWORKS`, và mọi thiết bị khác vẫn thấy trang mật khẩu. Tiện ích bổ sung
+proxy của Home Assistant dùng cách này với `MINER_AUTH_HEADER=X-Home-Assistant-User`,
+`MINER_PROXY_NETWORKS` chỉ đặt bằng địa chỉ của Home Assistant (như
+`192.168.1.5/32`) và `MINER_AUTH_USERS` đặt bằng các tên người dùng Home Assistant
+được phép.
 #### Scripts
 
 Một script không bao giờ có phiên SSO riêng, vì vậy hãy đưa cho nó mật khẩu riêng
-của miner, gửi dưới dạng bearer token ở mỗi lần gọi — không chỉ `/api/auth` — để nó
+của Twitch Miner, gửi dưới dạng bearer token ở mỗi lần gọi (không chỉ `/api/auth`) để nó
 cũng tới được các tuyến như `/api/snapshot`, mà `forwardAuth` lẽ ra sẽ chặn lại:
 
 ```bash
@@ -429,27 +448,42 @@ curl -H "Authorization: Bearer $MINER_PASSWORD" https://miner.example.com/api/sn
 
 Được tính như một lần đăng nhập qua form và bị giới hạn theo cùng cách: năm bearer
 token sai liên tiếp sẽ khóa địa chỉ đó trong 30 giây. Một proxy tự xây dựng từ đầu,
-không phải một trong năm ví dụ bên dưới, cần quy tắc riêng cho cách bỏ qua này —
+không phải một trong năm ví dụ bên dưới, cần quy tắc riêng cho cách bỏ qua này:
 xem `README.md` của từng ví dụ.
 
 #### Siết chặt một proxy khác
 
 Không sản phẩm nào trong số này tự loại bỏ bản sao header do client gửi: hãy thêm
 dòng xóa bên dưới trước chỉ thị đặt header đó từ phản hồi của SSO, trên mọi tuyến
-đường tới miner, kể cả tuyến của script.
+đường tới Twitch Miner, kể cả tuyến của script. Traefik, Caddy, nginx, Apache và HAProxy
+dưới đây đều đã được kiểm tra trên một phiên bản thật có kết thúc TLS, với một header
+giả mạo, một header bị lặp đôi, và một biến thể về chữ hoa/thường hoặc dấu gạch dưới;
+Cloudflare Tunnel và Tailscale Serve dựa trên tài liệu và mã nguồn của chính chúng,
+chưa được kiểm thử độc lập ở đây.
 
-- **Caddy**: `request_header -Remote-User` ngay trước `forward_auth`. Dạng mở rộng của
-  nó (`request_header <tên> {rp.header.<tên>}`) chỉ thêm header riêng của gateway,
-  không bao giờ xóa của client.
-- **nginx**: `proxy_set_header Remote-User "";` trước `auth_request`, và
-  `proxy_set_header Host $host;` (bản thân `auth_request` cần build với
-  `--with-http_auth_request_module`). nginx cũng loại bỏ mọi header có tên chứa dấu
-  gạch dưới, trừ khi `underscores_in_headers on;` được đặt; đó là lý do
-  `MINER_AUTH_HEADER` từ chối tên như vậy.
-- **Apache**: `RequestHeader unset Remote-User` trước `RequestHeader set` thêm header
-  thật, và `ProxyPreserveHost On` vì cùng yêu cầu `Host` như trên.
-- **HAProxy**: `http-request del-header Remote-User` trước quy tắc đặt nó từ phản hồi
-  xác thực.
+- **nginx**: `auth_request` chỉ xác thực, nó không bao giờ tự đụng đến header. Một
+  cấu hình gọi nó nhưng không bao giờ đặt `Remote-User` sẽ chuyển tiếp nguyên vẹn dòng
+  header của client (đã chứng minh: một `Remote-User: admin` giả mạo tới được Twitch Miner
+  y nguyên khi thiếu hai dòng tiếp theo). Luôn thêm
+  `auth_request_set $auth_user $upstream_http_remote_user;` rồi
+  `proxy_set_header Remote-User $auth_user;`, dòng này ghi đè nó và không bao giờ là tùy chọn.
+  Thêm cả `proxy_set_header Host $host;`, hoặc `$http_host` nếu `MINER_PUBLIC_URL` chỉ
+  định một cổng không mặc định (`$host` bỏ mất cổng, và khi đó header âm thầm không bao
+  giờ được tin tưởng). nginx cũng loại bỏ mọi header có tên chứa dấu gạch dưới, trừ khi
+  `underscores_in_headers on;` được đặt; đó là lý do `MINER_AUTH_HEADER` từ chối tên như vậy.
+- **Caddy**: `forward_auth` với `copy_headers Remote-User` đã tự ghi đè bản sao của
+  client, đã chứng minh, không cần gì thêm. `request_header -Remote-User` ngay trước nó
+  là một lớp phòng thủ bổ sung vô hại, không phải yêu cầu bắt buộc, khác với Traefik,
+  nơi một router thứ hai bỏ qua hoàn toàn `forwardAuth` thì thực sự cần giá trị rỗng
+  tường minh.
+- **Apache**: `RequestHeader unset Remote-User` vô điều kiện, rồi
+  `RequestHeader set Remote-User "…" env=AUTH_OK` từ thành phần xác thực phiên,
+  và `ProxyPreserveHost On` vì cùng yêu cầu `Host` như trên.
+- **HAProxy**: `http-request del-header Remote-User` vô điều kiện, rồi
+  `http-request set-header Remote-User alice if <valid-session-acl>`. HAProxy cũng
+  không bao giờ tự đụng đến `X-Forwarded-For`: hãy thêm
+  `http-request set-header X-Forwarded-For %[src]`, nếu không một giá trị giả mạo sẽ
+  tới Twitch Miner nguyên vẹn.
 - **Cloudflare Tunnel**: để `httpHostHeader` không đặt (mặc định nó đã chuyển tiếp
   `Host` công khai mà client yêu cầu); đây là một tunnel, không phải proxy dọn dẹp
   header, nên hãy kết hợp nó với một trong các proxy trên cho `MINER_AUTH_HEADER`,
@@ -457,10 +491,10 @@ dòng xóa bên dưới trước chỉ thị đặt header đó từ phản hồ
 - **Tailscale Serve**: `Tailscale-User-Login`. `tailscaled` đã loại bỏ mọi bản sao do
   client gửi trước khi đặt giá trị của riêng nó, không có gì để bạn tự dọn; điều quan
   trọng chỉ là chỉ `tailscale serve`, không bao giờ một kết nối trực tiếp, mới có thể
-  tới được miner — gắn nó vào `127.0.0.1` và chỉ để Serve làm trung gian.
+  tới được Twitch Miner: gắn nó vào `127.0.0.1` và chỉ để Serve làm trung gian.
 
 Dù chọn proxy nào, hãy kiểm tra nó một lần trước khi tin tưởng: sau khi đăng xuất khỏi
-SSO, hãy `curl` trực tiếp đến địa chỉ của chính miner (bỏ qua proxy, từ máy hoặc
+SSO, hãy `curl` trực tiếp đến địa chỉ của chính Twitch Miner (bỏ qua proxy, từ máy hoặc
 container nó đang chạy) với header đặt bằng tay, như
 `curl -H "Remote-User: mallory" http://127.0.0.1:8080/api/snapshot`; nó phải trả về
 `401`, không bao giờ là snapshot.
@@ -470,12 +504,68 @@ thiết lập phổ biến:
 
 | Proxy | Ví dụ | Cho thấy điều gì |
 |---|---|---|
-| Traefik + Authelia | [`docs/reverse-proxy/traefik-authelia/`](docs/reverse-proxy/traefik-authelia/) | Một stack đăng nhập một lần đầy đủ: Authelia thật, backend tệp, forward-auth qua Traefik. |
-| Caddy | [`docs/reverse-proxy/caddy/`](docs/reverse-proxy/caddy/) | `forward_auth` + `copy_headers`, cấu hình ngắn nhất trong năm cái. |
-| nginx | [`docs/reverse-proxy/nginx/`](docs/reverse-proxy/nginx/) | `auth_request`, cùng dòng ghi đè dễ bị bỏ sót — và điều gì xảy ra nếu bạn bỏ sót nó. |
-| Apache httpd | [`docs/reverse-proxy/apache/`](docs/reverse-proxy/apache/) | Không có forward-auth tích hợp sẵn, nên một proxy nhỏ hiểu SSO được đặt xen giữa Apache và miner. |
-| HAProxy | [`docs/reverse-proxy/haproxy/`](docs/reverse-proxy/haproxy/) | Cùng kiểu như Apache, với `http-request del-header` loại bỏ bản sao của riêng client. |
+| Traefik + Authelia | [`docs/reverse-proxy/traefik-authelia/`](../reverse-proxy/traefik-authelia/) | Một stack đăng nhập một lần đầy đủ: Authelia thật, backend tệp, forward-auth qua Traefik. |
+| Caddy | [`docs/reverse-proxy/caddy/`](../reverse-proxy/caddy/) | `forward_auth` + `copy_headers`, cấu hình ngắn nhất trong năm cái. |
+| nginx | [`docs/reverse-proxy/nginx/`](../reverse-proxy/nginx/) | `auth_request`, cùng dòng ghi đè dễ bị bỏ sót, và điều gì xảy ra nếu bạn bỏ sót nó. |
+| Apache httpd | [`docs/reverse-proxy/apache/`](../reverse-proxy/apache/) | Không có forward-auth tích hợp sẵn, nên một proxy nhỏ hiểu SSO được đặt xen giữa Apache và Twitch Miner. |
+| HAProxy | [`docs/reverse-proxy/haproxy/`](../reverse-proxy/haproxy/) | Cùng kiểu như Apache, với `http-request del-header` loại bỏ bản sao của riêng client. |
 
+### NAS và Home Assistant
+
+Khi chạy trên NAS Synology, QNAP, Unraid, TrueNAS Scale hoặc OpenMediaVault: xem
+[`docs/nas/`](../nas/) để có hướng dẫn cho từng nền tảng. Khi chạy với Home Assistant: xem
+[ứng dụng Home Assistant](https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner)
+được hiển thị ngay bên trong Home Assistant qua ingress.
+
+<p align="center">
+  <img src="../media/en/home-assistant.avif" alt="The sidebar entry in Home Assistant, then the Twitch Miner dashboard">
+</p>
+
+#### <a name="home-assistant-integration"></a>Tích hợp Home Assistant
+
+Tích hợp **Twitch Miner**, được kèm trong kho này ở mỗi bản phát hành, đưa từng tài
+khoản vào Home Assistant: trạng thái, kênh và danh mục đang xem, điểm kênh, chiến
+dịch Quà tặng hiện tại và tiếp theo cùng tiến độ, các Quà tặng đã nhận hôm nay và chuỗi
+xem, một thực thể cập nhật cho Twitch Miner, các sự kiện như nhận được Quà tặng hay huy hiệu, rương
+thưởng, chuyển luồng người xem, dự đoán thắng hay thua, hoặc tài khoản bị đăng xuất cho các tự động hóa
+của bạn, cùng các hành động tạm dừng, tiếp tục, làm mới và nhận. Nó đọc
+[API cục bộ](../LOCAL-API.md) của Twitch Miner bằng token và theo dõi luồng sự kiện trực
+tiếp của nó, dù Twitch Miner chạy ở đâu (kể cả ứng dụng). Thêm
+`https://github.com/SunkwiBOT/twitch-miner` làm kho tùy chỉnh loại **Integration**
+trong Marketplace của Home Assistant (hoặc HACS), sau đó xem
+[`docs/HOME-ASSISTANT.md`](../HOME-ASSISTANT.md).
+
+#### <a name="home-assistant-webpage-card"></a>Thẻ "Webpage" của Home Assistant
+
+Ứng dụng không cần gì cho việc này: mục trong thanh bên của nó đã hiển thị
+bảng điều khiển qua ingress. Với một trình đào chạy ở nơi khác (Docker, một NAS, server
+systemd), một thẻ "Webpage" trên bảng điều khiển Home Assistant cũng có thể hiển thị
+nó:
+
+- Thẻ là một iframe do trình duyệt của bạn vẽ, không phải Home Assistant: chính trình
+  duyệt phải truy cập được địa chỉ của Twitch Miner (`http://192.168.1.20:8080`). Một tên
+  khác với địa chỉ IP, `localhost` hoặc tên cục bộ thì đặt vào `MINER_ALLOWED_HOSTS`.
+- Đặt `MINER_FRAME_ANCESTORS` thành địa chỉ Home Assistant như trình duyệt hiển thị,
+  như `http://homeassistant.local:8123` (liệt kê mọi địa chỉ bạn mở Home Assistant).
+  Nếu không, trình duyệt sẽ từ chối hiển thị bảng điều khiển trong thẻ.
+- Một Home Assistant mở qua `https://` không thể hiển thị trình đào `http://`: trình
+  duyệt chặn nội dung hỗn hợp đó. Hãy phục vụ Twitch Miner qua HTTPS luôn (một reverse proxy
+  với `MINER_PUBLIC_URL`, rồi dùng địa chỉ `https://` đó trong thẻ), hoặc mở Home
+  Assistant qua `http://` trên mạng của bạn.
+- Không qua Home Assistant Cloud (Nabu Casa): địa chỉ từ xa của nó chỉ chuyển tiếp
+  chính Home Assistant, nên địa chỉ trình đào trong thẻ không thể truy cập từ bên ngoài
+  mạng của bạn. Khi đó, hãy dùng ứng dụng "Twitch Miner Proxy", ứng dụng hiển thị một
+  trình đào trên máy khác qua ingress.
+- Đăng nhập từ thẻ yêu cầu Home Assistant và Twitch Miner ở cùng một site (cùng tên máy
+  chủ hoặc IP, cùng giao thức): theo thiết kế, trình duyệt không bao giờ giữ cookie phiên
+  mà một trang từ site khác yêu cầu trong khung. Với Twitch Miner qua HTTPS (ở trên) và đặt
+  `MINER_FRAME_ANCESTORS`, bảng điều khiển nới lỏng cookie của nó vừa đủ để hoạt
+  động cả giữa các site; qua HTTP thường thì không thể, dù bạn đặt gì đi nữa, và
+  thẻ chỉ hiển thị lại trang đăng nhập mà không tự giải thích gì ngoài một thông báo
+  nhỏ do bảng điều khiển thêm vào. Đặt Twitch Miner và Home Assistant trên cùng một
+  máy chủ (hoặc ít nhất cùng giao thức và tên) để đăng nhập từ thẻ, hoặc dùng bảng
+  ingress của ứng dụng "Twitch Miner Proxy" thay vào đó, vốn không bao giờ rời khỏi
+  site của chính Home Assistant.
 ### <a name="systemd"></a>Không cần Docker (systemd)
 
 Trên một máy chủ Linux không dùng Docker, bản phát hành cũng có sẵn máy chủ dưới dạng
@@ -524,7 +614,7 @@ sudo systemctl enable --now twitch-miner
 ```
 
 systemd tạo `/var/lib/twitch-miner` cho dữ liệu và chạy máy chủ dưới một người dùng
-riêng của nó, không bao giờ chạy với root. Mở `http://<địa chỉ của máy chủ>:8080`; log
+riêng của nó, không bao giờ chạy dưới quyền root. Mở `http://<địa chỉ của máy chủ>:8080`; log
 nằm trong `journalctl -u twitch-miner`.
 
 Tệp này không tự cập nhật. Khi bảng điều khiển hiển thị phiên bản mới, nó đưa ra các lệnh
@@ -540,80 +630,107 @@ sudo systemctl restart twitch-miner
 
 ## <a name="how-it-works"></a>Cách hoạt động
 
-Cứ mỗi 20 giây, mỗi tài khoản chọn hai kênh của mình: kênh đang phát tốt nhất cho chiến dịch đứng đầu hàng đợi, rồi đến các streamer trong danh sách điểm. Chiến dịch không có kênh đang phát sẽ bị bỏ qua để nhường cho chiến dịch kế tiếp có kênh (“Không có kênh đang phát” trong hàng đợi của nó); các kênh đang phát được kiểm tra lại mỗi 90 giây, và tài khoản quay lại chiến dịch đó ngay khi một streamer của mình bắt đầu phát.
+Cứ mỗi 20 giây, mỗi tài khoản chọn hai kênh của mình: kênh đang phát tốt nhất cho chiến dịch đứng đầu hàng đợi, rồi đến các kênh trong danh sách điểm kênh, theo thứ tự xem của tài khoản. Chiến dịch không có kênh đang phát sẽ bị bỏ qua để nhường cho chiến dịch kế tiếp có kênh ("Không có kênh đang phát trực tiếp" trong hàng đợi của nó); các kênh đang phát được kiểm tra lại mỗi 90 giây, và tài khoản quay lại chiến dịch đó ngay khi một kênh của mình bắt đầu phát.
 
-Twitch chỉ tính **một chiến dịch Drops** và **hai kênh cho điểm** cùng lúc trên mỗi tài khoản. Từ tháng 10 năm 2026, một drop chỉ nhận được khi tài khoản nhà phát hành đã được liên kết. Các chiến dịch chưa liên kết vẫn tăng tiến độ, và bảng điều khiển hiển thị đường dẫn để liên kết.
+Twitch chỉ tính **một chiến dịch Quà tặng** và **hai kênh cho điểm kênh** cùng lúc trên mỗi tài khoản. Từ tháng 10 năm 2026, một Quà tặng chỉ nhận được khi tài khoản nhà phát hành đã được liên kết. Theo mặc định, Twitch Miner không farm chiến dịch chưa liên kết; bảng điều khiển hiển thị
+đường dẫn để bật farm sau khi liên kết tài khoản.
 
-Twitch cũng chỉ giữ một phiên Drops cho mỗi tài khoản, và buổi phát có video được đọc gần nhất sẽ lấy phiên đó. Vì vậy chỉ kênh Drops đọc video; kênh điểm chỉ nhận tín hiệu “phút đã xem” của Twitch. Trong khi một chiến dịch đang được đào, kênh điểm đang phát danh mục của một chiến dịch hay nhiệm vụ khác mà tài khoản vẫn có thể nhận (kể cả chiến dịch bị gạt sang một bên hoặc bị loại trừ) cũng bị bỏ qua để chuyển sang streamer tiếp theo trong danh sách, và hiển thị là tạm dừng trên trang Điểm. Nếu không có streamer nào khác đang live, tài khoản sẽ không xem kênh nào để lấy điểm thay vì mất phút Drops của mình. Cài đặt **Bỏ qua buổi phát có Drops khác** bật theo mặc định; khi tắt, các kênh này vẫn được xem để lấy điểm.
+Điểm kênh đến từ tín hiệu phút đã xem (beacon), hai kênh cùng lúc; số phút của một Quà tặng cũng có thể đến chỉ từ video, và Twitch chuyển phiên Quà tặng duy nhất của tài khoản sang bất kỳ buổi phát nào đang được xem có tải video cho một chiến dịch của riêng nó (ví dụ Recap toàn trang trên Just Chatting). Vì vậy, trong khi một Quà tặng đang được farm, chỉ kênh của Quà tặng đó tải video: các kênh điểm kênh chỉ nhận tín hiệu beacon, bất kể cài đặt. Với **1 chiến dịch + 2 kênh điểm** (mặc định, trong mục **Số kênh xem cùng lúc** của cài đặt tài khoản), một Quà tặng được farm trên kênh nằm ngoài 2 kênh tốt nhất của bạn chỉ nhận video, không có beacon, còn 2 kênh đó nhận beacon: 3 buổi phát, cả hai kênh ở tốc độ đầy đủ và Quà tặng ở tốc độ riêng của nó. Khi kênh của Quà tặng là một trong 2 kênh tốt nhất của bạn, nó giữ cả hai và tài khoản xem thêm một kênh để lấy điểm kênh, như với **1 chiến dịch + 1 kênh điểm**; một nhiệm vụ Twitch cũng giữ cả hai trên kênh của nó. Twitch không bao giờ cho biết khi nào nó ngừng tính một buổi phát, nên Twitch Miner theo dõi những gì được tính: một kênh không nhận được điểm kênh nào trong 15 phút, hoặc một Quà tặng tăng dưới 70 phút trên mỗi 100 phút xem, sẽ đưa tài khoản về lại 2 buổi phát cho đến khi một trong các buổi phát đang xem kết thúc hoặc bắt đầu buổi phát mới. Nhật ký và trang tài khoản cho biết lý do. Trang chủ và trang tài khoản hiển thị vai trò của từng buổi phát: điểm kênh, hoặc "Chỉ video, cho Quà tặng".
 
-Nếu tiến độ của Twitch đối với chiến dịch đứng đầu không nhúc nhích sau 30 phút xem thực sự, nghĩa là nó không tính chiến dịch đó: tài khoản gạt chiến dịch đó sang một bên, chiến dịch xếp hạng kế tiếp chiếm chỗ, và việc thử lại diễn ra tự động 6 giờ sau (1 giờ sau nếu chiến dịch kết thúc trong vòng 24 giờ, và không bao giờ sau khi chiến dịch kết thúc) — sớm hơn nếu tiến độ xuất hiện trở lại trước đó, dù chiến dịch được thử lại vẫn có thể phải chờ sau chiến dịch đang được đào. Bất kỳ tiến độ nào cũng đặt lại thời gian chờ, và điều này áp dụng cho mọi loại chiến dịch (Drops, huy hiệu, nhiệm vụ). Nếu Twitch tính một chiến dịch khác cùng thể loại thay vào đó, và chiến dịch đó hoàn tất hoặc được nhận, việc gạt sang một bên sẽ được gỡ ngay lập tức thay vì chờ hết thời gian chờ. Khởi động lại ứng dụng hoặc máy chủ sẽ quên mọi lần gạt sang một bên: một chiến dịch bị kẹt đơn giản sẽ có 30 phút mới.
+Twitch cũng tính số phút của một chiến dịch cho bất kỳ buổi phát nào đang được xem có tải video của chiến dịch đó, nên kênh phát sóng một chiến dịch mà tài khoản bỏ qua hoặc loại trừ sẽ bị bỏ qua, ngay cả khi không có chiến dịch nào đang được farm: xem kênh đó sẽ farm chiến dịch bị loại trừ. Một mục loại trừ có bật phía **Điểm kênh** cũng bỏ qua kênh phát sóng danh mục của nó, hoặc kênh có tiêu đề buổi phát chứa từ của nó dưới dạng một từ nguyên vẹn; kênh vẫn giữ vị trí và quay lại khi buổi phát của nó thay đổi. Điều này áp dụng cho mọi kênh, các kênh trong danh sách, các kênh đã theo dõi lẫn DropsAlerts.
 
-Danh sách chiến dịch lấy từ dự án [Drops Alerts](https://dropsalerts.com) (làm mới mỗi 5 phút), vì Twitch ẩn danh sách này khỏi client TV.
+Nếu tiến độ của Twitch đối với chiến dịch đứng đầu không nhúc nhích sau 30 phút xem thực sự, nghĩa là Twitch không tính chiến dịch đó: tài khoản gạt chiến dịch đó sang một bên, chiến dịch xếp hạng kế tiếp chiếm chỗ, và việc thử lại diễn ra tự động 6 giờ sau (1 giờ sau nếu chiến dịch kết thúc trong vòng 24 giờ, và không bao giờ sau khi chiến dịch kết thúc), hoặc sớm hơn nếu tiến độ xuất hiện trở lại trước đó, dù chiến dịch được thử lại vẫn có thể phải chờ sau chiến dịch đang được farm. Bất kỳ tiến độ nào cũng đặt lại thời gian chờ, và điều này áp dụng cho mọi loại chiến dịch (Quà tặng, huy hiệu, nhiệm vụ). Nếu Twitch tính một chiến dịch khác cùng danh mục thay vào đó, và chiến dịch đó hoàn tất hoặc được nhận, việc gạt sang một bên sẽ được gỡ ngay lập tức thay vì chờ hết thời gian chờ. Khởi động lại ứng dụng hoặc máy chủ sẽ quên mọi lần gạt sang một bên: một chiến dịch bị kẹt đơn giản sẽ có 30 phút mới.
+
+Danh sách chiến dịch lấy từ dự án [Twitch Alerts](https://twitch-alerts.com) (làm mới mỗi 2 phút khi đã đăng nhập, nếu không thì theo tốc độ ẩn danh của API công khai), vì Twitch ẩn danh sách này khỏi client TV.
 
 ## <a name="faq"></a>Câu hỏi thường gặp
 
 ### Rủi ro và Twitch
 
 **Tài khoản của tôi có thể bị cấm không?**\
-Không ai có thể hứa là không. Dự án này không liên kết với Twitch, và tự động hóa một tài khoản có thể vi phạm điều khoản của Twitch hoặc quy tắc của một chiến dịch. Trình đào xem tối đa hai kênh cho mỗi tài khoản, đúng giới hạn của Twitch, mà không tải video nào. Quyết định là ở bạn.
+Không ai có thể hứa là không. Dự án này không liên kết với Twitch, và tự động hóa một tài khoản có thể vi phạm điều khoản của Twitch hoặc quy tắc của một chiến dịch. Twitch Miner xem tối đa hai kênh cho mỗi tài khoản, đúng giới hạn của Twitch, mà không tải video nào. Quyết định là ở bạn.
 
 **Video có thật sự được xem không?**\
-Không, không có video nào được tải về. Với Drops, cứ mỗi 15 giây trình đào đọc danh sách phát của buổi phát ở chất lượng thấp nhất và chỉ yêu cầu phần header của mỗi phân đoạn mới. Với điểm, nó gửi tín hiệu “phút đã xem” của Twitch mỗi phút. Chỉ kênh Drops đọc danh sách phát, và kênh đó hiển thị số phân đoạn đã yêu cầu.
+Không, không có video nào được tải về. Với Quà tặng, cứ mỗi 15 giây Twitch Miner đọc danh sách phát của buổi phát ở chất lượng thấp nhất và chỉ yêu cầu phần header của mỗi phân đoạn mới. Với điểm kênh, nó gửi tín hiệu “phút đã xem” của Twitch mỗi phút. Mỗi kênh đang xem đều hiển thị số phân đoạn đã yêu cầu.
 
 **Vì sao chỉ tối đa hai kênh?**\
-Đó là giới hạn của Twitch: Twitch chỉ tính hai kênh được xem cùng lúc trên mỗi tài khoản, và chỉ một chiến dịch Drops tại một thời điểm. Ở chế độ **Drops và điểm**, một kênh phục vụ chiến dịch và kênh kia phục vụ các streamer của bạn. Cài đặt “Một kênh”, trong **Cài đặt tài khoản**, kín đáo hơn.
+Đó là giới hạn của Twitch: Twitch chỉ tính hai kênh được xem cùng lúc trên mỗi tài khoản, và chỉ một chiến dịch Quà tặng tại một thời điểm. Trong một chiến dịch, một kênh phục vụ chiến dịch và kênh kia phục vụ các kênh của bạn, hoặc 2 kênh của bạn bên cạnh video của chiến dịch với "1 chiến dịch + 2 kênh điểm". "Chỉ một kênh duy nhất", trong "Số kênh xem cùng lúc" của cài đặt tài khoản, kín đáo hơn.
 
-### Drops
+### Quà tặng
 
-**Một chiến dịch không được đào, hoặc một drop không tăng tiến độ.**\
-Mở trang **Drops** của tài khoản. Trong “Thứ tự đào”, mỗi chiến dịch đang chờ đều ghi lý do: “Không có kênh đang phát” hoặc “Đang chờ (mỗi lần một chiến dịch)”. “Twitch không tính — thử lại sau …” nghĩa là 30 phút xem thực sự không mang lại tiến độ nào về phía Twitch: chiến dịch bị gạt sang một bên và được thử lại tự động trong khoảng thời gian hiển thị, hoặc sớm hơn nếu tiến độ xuất hiện trở lại trước đó. Chiến dịch không xuất hiện trong danh sách đó đã bị gạt ra: do “Đào gì, theo thứ tự”, do cài đặt “Chiến dịch nào”, do một quy tắc trong tab **Loại trừ**, vì không thể hoàn thành kịp, hoặc vì mọi phần thưởng còn lại đều yêu cầu đăng ký kênh. Phần thưởng yêu cầu đăng ký kênh sẽ chờ đến khi bạn đăng ký hoặc tặng một lượt đăng ký trong thời gian chiến dịch, trên một kênh thuộc danh mục (lượt đăng ký đang có, đăng ký Prime hay gia hạn đều không tính), huy hiệu cần xem mỗi ngày sẽ chờ ngày hôm sau, không có gì được đào trước khi chiến dịch bắt đầu, và một drop nối tiếp drop khác sẽ chờ drop đầu tiên xong. Ở chế độ **Chỉ điểm**, trình đào không chọn chiến dịch nào. “Đào trước”, trong chi tiết của một chiến dịch, đưa chiến dịch đó lên đầu; chiến dịch đã bỏ qua có thể quay lại bằng “Đào lại”, trong tab **Loại trừ**. Tab **Chiến dịch** hiển thị cùng lý do trong nhóm **Bị chặn**.
+**Một chiến dịch không được farm, hoặc một Quà tặng không tăng tiến độ.**\
+Mở trang **Quà tặng & huy hiệu** của tài khoản. Trong hàng đợi, mỗi chiến dịch đang chờ đều ghi lý do: "Không có kênh đang phát trực tiếp" hoặc "Đang chờ (mỗi lần một chiến dịch)". "Twitch không tính: thử lại …" nghĩa là 30 phút xem thực sự không mang lại tiến độ nào về phía Twitch: chiến dịch bị gạt sang một bên và được thử lại tự động trong khoảng thời gian hiển thị, hoặc sớm hơn nếu tiến độ xuất hiện trở lại trước đó. Chiến dịch không xuất hiện trong hàng đợi đã bị gạt ra: hãy mở nhóm **Bị chặn** của tab **Chiến dịch**, nơi “Tại sao?” cho biết cài đặt nào đang giữ nó lại: một hàng của “Farm gì, theo thứ tự” bị tắt hoặc chỉ giữ các chiến dịch đã ghim, “Farm Quà tặng” hoặc “Farm huy hiệu” bị tắt, một mục loại trừ (và ở phía nào), vì không thể hoàn thành kịp, hoặc vì mọi phần thưởng còn lại đều yêu cầu gói đăng ký. Phần thưởng yêu cầu gói đăng ký sẽ chờ đến khi bạn đăng ký hoặc tặng một gói đăng ký trong thời gian chiến dịch, trên một kênh thuộc danh mục (gói đăng ký đang có, gói đăng ký Prime hay gia hạn đều không tính), huy hiệu cần xem mỗi ngày sẽ chờ ngày hôm sau, không có gì được farm trước khi chiến dịch bắt đầu, và một Quà tặng nối tiếp Quà tặng khác sẽ chờ Quà tặng đầu tiên xong. Khi tắt cả “Farm Quà tặng” và “Farm huy hiệu”, Twitch Miner không chọn chiến dịch nào. Đặt thủ công một chiến dịch, từ chi tiết của nó hoặc từ hàng đợi, sẽ đưa chiến dịch đó lên trên mọi hàng; chiến dịch đã bỏ qua có thể quay lại từ tab **Loại trừ**. Trong chi tiết của một chiến dịch hoặc trong hàng đợi, “Bỏ qua” có hai lựa chọn: “Bỏ qua chiến dịch này” chỉ bỏ qua chiến dịch đó, nên chiến dịch tiếp theo của danh mục vẫn được farm, còn "Loại trừ danh mục" bỏ qua mọi chiến dịch của danh mục, kể cả sau này. Mỗi mục loại trừ có các phía của nó: Quà tặng, huy hiệu, điểm kênh; tắt phía cuối cùng sẽ xóa mục đó.
 
 **Tôi có cần liên kết tài khoản nhà phát hành không?**\
-Để nhận thì có: từ tháng 10 năm 2026, Twitch chỉ cho nhận drop khi tài khoản nhà phát hành đã được liên kết. Theo mặc định, chiến dịch chưa liên kết vẫn tăng tiến độ và việc nhận sẽ chờ đến khi liên kết. Huy hiệu “Chưa liên kết” đánh dấu điều đó, và “Liên kết tài khoản nhà phát hành”, trong chi tiết chiến dịch, mở trang liên kết. Để chỉ đào danh mục đã liên kết, hãy chọn “Chỉ danh mục đã liên kết tài khoản nhà phát hành”.
-
+Để nhận thì có: từ tháng 10 năm 2026, Twitch chỉ cho nhận Quà tặng khi tài khoản nhà phát hành đã được liên kết. Theo mặc định, Twitch Miner không farm chiến dịch chưa liên kết; ngay khi liên kết tài khoản, hãy bật hàng của nó trong “Farm gì, theo thứ tự”. Nếu một Quà tặng vẫn đạt đến huy hiệu “Chưa liên kết”, việc nhận sẽ chờ đến khi liên kết, và “Liên kết tài khoản nhà phát hành”, trong chi tiết chiến dịch, mở trang liên kết. Để chỉ farm danh mục đã liên kết, hãy tắt hàng “Danh mục chưa liên kết” của “Farm gì, theo thứ tự”.
 ### Cài đặt và dữ liệu
 
 **Ứng dụng máy tính hay Docker?**\
-Ứng dụng máy tính đào khi PC của bạn đang bật, có biểu tượng trong khay hệ thống, mật khẩu tùy chọn và cập nhật chỉ với một cú nhấp. Docker đào cả ngày lẫn đêm trên một máy luôn bật (VPS, NAS, Raspberry Pi); bạn mở nó trong trình duyệt, được bảo vệ bằng `MINER_PASSWORD`. Giao diện thì như nhau.
+Ứng dụng máy tính farm khi PC của bạn đang bật, có biểu tượng trong khay hệ thống, mật khẩu tùy chọn và cập nhật chỉ với một cú nhấp. Docker farm cả ngày lẫn đêm trên một máy luôn bật (VPS, NAS, Raspberry Pi); bạn mở nó trong trình duyệt, được bảo vệ bằng `MINER_PASSWORD`. Giao diện thì như nhau.
 
 **Dữ liệu của tôi ở đâu?**\
-Trong thư mục dữ liệu: `~/.local/share/twitch-miner` trên Linux, `%APPDATA%\twitch-miner` trên Windows, `~/Library/Application Support/twitch-miner` trên macOS, và volume `/data` với Docker. Trên máy tính, **Cài đặt › Máy tính** mở thư mục này chỉ với một cú nhấp. Thư mục chứa `miner.db` (tài khoản, cài đặt, nhật ký), `master.key` (khóa của các phiên, khi không đặt mật khẩu ứng dụng) và log.
+Trong thư mục dữ liệu: `~/.local/share/twitch-miner` trên Linux, `%APPDATA%\twitch-miner` trên
+Windows, `~/Library/Application Support/twitch-miner` trên macOS, và volume `/data` với Docker.
+Trên máy tính, **Cài đặt ứng dụng › Chung** mở thư mục này chỉ với một cú nhấp. Thư mục chứa
+`miner.db` (tài khoản, cài đặt, nhật ký), `master.key` (khóa của các phiên, khi không đặt mật
+khẩu ứng dụng), `settings.key` (niêm phong proxy và thông tin xác thực của thông báo),
+`local-api.key` (băm các token của API cục bộ: thiếu nó, mọi token đều bị đăng xuất), log, và
+`backups/`, các bản sao được giữ lại trước một bản cập nhật lớn. Hãy sao lưu cả thư mục, không
+chỉ `miner.db`: nếu thiếu các tệp khóa của nó, các giá trị đã niêm phong bên trong sẽ không bao
+giờ đọc được nữa, dù bằng ứng dụng này hay bất kỳ bản sao nào khác của ứng dụng.
+Trên Windows, gỡ cài đặt ứng dụng vẫn giữ thư mục này: hãy đánh dấu **Xóa dữ liệu ứng dụng**
+trong trình gỡ cài đặt để xóa cả thư mục, kể cả `backups/`.
 
 **Làm sao để cập nhật?**\
-Ứng dụng máy tính kiểm tra phiên bản mới khi khởi động, rồi mỗi giờ một lần (bạn có thể đổi trong **Cài đặt › Giới thiệu**, và nó có thể báo cho bạn khi tìm thấy phiên bản mới). Nhấp vào huy hiệu “Cập nhật”, rồi “Cài đặt và khởi động lại”. Với Docker, bảng điều khiển sẽ báo cho bạn: chạy `docker compose pull`, rồi `docker compose up -d`. Không dùng Docker, bảng điều khiển cũng báo tương tự: xem [Không cần Docker](#systemd) để thay tệp và khởi động lại dịch vụ. Ứng dụng liệt kê các thay đổi của mọi phiên bản sau phiên bản của bạn, mới nhất trước; ghi chú của từng phiên bản cũng có trên trang phát hành GitHub của nó.
+Ứng dụng máy tính kiểm tra phiên bản mới khi khởi động, rồi mỗi giờ một lần (bạn có thể đổi trong **Cài đặt ứng dụng › Cập nhật**), và có thể báo cho bạn khi tìm thấy phiên bản mới. Nhấp vào huy hiệu “Cập nhật”, rồi “Cài đặt và khởi động lại”. Với Docker, bảng điều khiển sẽ báo cho bạn: chạy `docker compose pull`, rồi `docker compose up -d`. Không dùng Docker, bảng điều khiển cũng báo tương tự: xem [Không cần Docker](#systemd) để thay tệp và khởi động lại dịch vụ. Ứng dụng liệt kê các thay đổi của mọi phiên bản sau phiên bản của bạn, mới nhất trước; ghi chú của từng phiên bản cũng có trên trang phát hành GitHub của nó.
+
+**Máy chủ cập nhật từ 1.x lên 2.0 thay đổi những gì?**\
+Hai cài đặt máy chủ chặt chẽ hơn. `MINER_PASSWORD` bắt đầu bằng `change-me`, như mọi giá trị mẫu trong tài liệu (kể cả `change-me-12-characters-minimum`), giờ sẽ dừng quá trình khởi động: hãy đặt mật khẩu riêng, từ 12 ký tự trở lên, trước khi cập nhật. Không có `MINER_PUBLIC_URL`, bảng điều khiển chỉ trả lời ở địa chỉ IP, `localhost`, tên không có dấu chấm hoặc tên kết thúc bằng `.local`, `.home.arpa`, `.internal`: mọi tên khác bạn dùng để mở nó (`nas.lan`, `*.ts.net`, tên DNS động) cần thêm vào `MINER_ALLOWED_HOSTS`, nếu không bảng điều khiển sẽ trả lời bằng một trang nói điều đó.
+
+**Tôi quay lại phiên bản cũ hơn và nó từ chối thư mục dữ liệu.**\
+Lần đầu một phiên bản có số chính mới (2.0 sau 1.x) mở thư mục dữ liệu, trước tiên nó giữ một
+bản sao của thư mục (cơ sở dữ liệu và các tệp khóa) trong `backups/<phiên bản cũ>-<ngày>` bên
+trong thư mục đó, và log của nó cho biết ở đâu. Để quay lại: đóng ứng dụng, xóa `miner.db-wal`
+và `miner.db-shm` khỏi thư mục dữ liệu nếu có, chép các tệp của `backups/<phiên bản cũ>-<ngày>`
+đè lên các tệp trong thư mục dữ liệu, rồi khởi động lại phiên bản cũ. Với Docker:
+`docker compose down`, rồi
+`docker run --rm -v <volume>:/data busybox sh -c 'rm -f /data/miner.db-wal /data/miner.db-shm && cp /data/backups/1.18.2-*/* /data/'`,
+rồi đặt `image: ghcr.io/sunkwibot/twitch-miner:1.18.2` và `docker compose up -d`. Bản sao giữ
+thư mục đúng như phiên bản cũ đã để lại: những gì bạn làm dưới phiên bản mới (tài khoản đã
+thêm, cài đặt đã đổi, nhật ký) không có trong đó.
+Bản sao giữ dữ liệu của phiên bản đó ở dạng không mã hóa, nên nó tự bị xóa sau 30 ngày.
 
 **Tôi quên mật khẩu ứng dụng.**\
 Không thể khôi phục: chính mật khẩu này mã hóa các phiên Twitch của bạn. Thoát ứng dụng, xóa thư mục dữ liệu, rồi thêm lại tài khoản; cài đặt của chúng cũng phải làm lại từ đầu. Với Docker, mật khẩu bảng điều khiển được đổi trong `MINER_PASSWORD`, rồi chạy `docker compose up -d`.
 
-### Điểm và dự đoán
+### Điểm kênh và dự đoán
 
-**Mỗi giờ được bao nhiêu điểm?**\
-Tùy vào Twitch và từng kênh. Trình đào nhận những gì Twitch trao cho một người xem: điểm theo thời gian xem, rương thưởng (khoảng 15 phút một lần) và thưởng chuỗi xem. Đăng ký kênh sẽ nhân số điểm, từ ×1,2 đến ×2 tùy cấp, và với “Ưu tiên kênh đã đăng ký”, bật theo mặc định, những kênh đó được xem trước phần còn lại của danh sách. Trang chủ hiển thị điểm đã nhận, còn Nhật ký ghi từng lần nhận.
+**Mỗi giờ được bao nhiêu điểm kênh?**\
+Tùy vào Twitch và từng kênh. Twitch Miner kiếm được những gì Twitch trao cho một người xem: điểm kênh theo thời gian xem, rương thưởng (khoảng 15 phút một lần) và thưởng chuỗi xem. Gói đăng ký sẽ nhân số điểm kênh này, từ ×1,2 đến ×2 tùy cấp, và quy tắc “Ưu tiên kênh đã đăng ký” của thứ tự xem, bật theo mặc định, đưa những kênh đó lên trước phần còn lại của danh sách. Trang chủ hiển thị điểm kênh đã nhận, còn Nhật ký ghi từng lần nhận.
 
 **Đặt cược có rủi ro không?**\
-Có, bạn có thể mất điểm. Dự đoán tắt theo mặc định, cho từng streamer. Bạn đặt chiến lược, thời điểm cược, mức cược (mặc định 5% số dư, tối đa 50.000 điểm), số dư tối thiểu và, nếu muốn, một điều kiện, chẳng hạn tỷ lệ cược tối thiểu 1,5. Hãy giữ mức cược nhỏ. Một lượt cược dưới 10 điểm sẽ không bao giờ được đặt.
+Có, bạn có thể mất điểm kênh. Dự đoán tắt theo mặc định, cho từng kênh. Bạn đặt chiến lược, thời điểm cược, mức cược (mặc định 5% số dư, tối đa 50.000 điểm), số dư tối thiểu và, nếu muốn, một điều kiện, chẳng hạn tỷ lệ cược tối thiểu 1,5. Hãy giữ mức cược nhỏ. Một lượt cược dưới 10 điểm sẽ không bao giờ được đặt.
 
-**Một streamer không được xem.**\
-Chỉ những streamer đang bật và đang phát mới được xem, và chỉ trên một kênh còn trống: ở chế độ **Drops và điểm**, một trong hai kênh phục vụ chiến dịch hiện tại; ở chế độ **Chỉ Drops**, không streamer nào được xem; tài khoản đang tạm dừng không xem gì cả. Các vị trí được phân theo thứ tự sau, hiện thành huy hiệu trên mỗi kênh đang xem: “Chuỗi sắp đứt”, “Thưởng chuỗi”, “Đã đăng ký”, rồi “Thứ tự danh sách”. Hãy đưa streamer lên cao hơn trong danh sách, hoặc tắt “Ưu tiên chuỗi xem” và “Ưu tiên kênh đã đăng ký”.
-
+**Một kênh không được xem.**\
+Chỉ những kênh đang bật và đang phát mới được xem, và chỉ ở một vị trí còn trống: trong một chiến dịch, một trong hai kênh phục vụ chiến dịch đó, trừ khi "1 chiến dịch + 2 kênh điểm" dành cho Quà tặng một buổi phát thứ ba riêng, và "Chỉ một kênh duy nhất" chỉ xem một kênh mỗi lúc; khi tắt “Farm điểm kênh”, không kênh nào được xem để lấy điểm kênh; tài khoản đang tạm dừng không xem gì cả. Các vị trí được phân theo **Thứ tự xem**, hiện thành huy hiệu trên mỗi kênh đang xem: một chuỗi xem sắp đứt hoặc phần thưởng của nó, “Đã đăng ký”, “Thứ tự danh sách”, một kênh đã đạt mục tiêu khi mục tiêu đó yêu cầu như vậy, “Kênh đã theo dõi” khi tùy chọn đó được bật, rồi huy hiệu "Ủng hộ" của DropsAlerts. Hãy đưa kênh lên cao hơn trong danh sách, hoặc kéo hay tắt một quy tắc của thứ tự xem.
 ## <a name="related-projects"></a>Dự án liên quan
 
 Các dự án khác của cùng tác giả:
 
-- [**Drops Alerts**](https://dropsalerts.com): API công khai miễn phí về mọi chiến dịch Twitch Drops và chiến dịch phần thưởng đang diễn ra, cập nhật mỗi phút. Ứng dụng này đọc danh mục chiến dịch từ đó.
-- [**Twitch Alerts 🔔**](https://twitch.sunkwi.com): bot Discord thông báo các buổi phát trực tiếp trên Twitch và chiến dịch Drops trong máy chủ của bạn.
-- [**Kick Alerts 🔔**](https://kick.sunkwi.com): bot Discord thông báo các buổi phát trực tiếp trên Kick và chiến dịch Drops trong máy chủ của bạn.
+- [**Twitch Alerts 🔔**](https://twitch-alerts.com): bot Discord thông báo các buổi phát trực tiếp trên Twitch và chiến dịch Quà tặng trong máy chủ của bạn.
+- [**Kick Alerts 🔔**](https://kick-alerts.com): bot Discord thông báo các buổi phát trực tiếp trên Kick và chiến dịch Quà tặng trong máy chủ của bạn.
 
 ## <a name="security"></a>Bảo mật
 
 - Token được niêm phong bằng AES-256-GCM. Khóa hoặc là một `master.key` ngẫu nhiên nằm cạnh cơ sở dữ liệu (mặc định, bạn không cần làm gì), hoặc được dẫn xuất từ mật khẩu ứng dụng bằng Argon2id.
-- Thư mục dữ liệu và thư mục log là riêng tư (`0700`): chỉ người dùng chạy trình đào mới mở được chúng.
+- Proxy và thông tin xác thực của thông báo (webhook Discord, bot Telegram, địa chỉ và `Authorization` của webhook) cũng được niêm phong, bằng một `settings.key` ngẫu nhiên nằm cạnh cơ sở dữ liệu, không bao giờ bằng mật khẩu ứng dụng, nên vẫn dùng được khi ứng dụng bị khóa. Bản sao của `miner.db` không để lộ chúng; bản sao của cả thư mục thì có.
+- Thư mục dữ liệu và thư mục nhật ký là riêng tư (`0700`): chỉ người dùng chạy trình đào mới mở được chúng.
 - Bảng điều khiển HTTP kiểm tra mật khẩu trong thời gian hằng định và dùng cookie HttpOnly, SameSite=Strict (`Secure`, với tiền tố `__Host-`, khi chạy sau HTTPS). Máy chủ chỉ lưu SHA-256 của mỗi phiên. Nó kết thúc một phiên sau 30 ngày hoặc khi đăng xuất. Nó kiểm tra phiên trước khi đọc bất kỳ nội dung yêu cầu nào và giới hạn nội dung ở 256 KiB.
-- Sau 5 lần nhập sai mật khẩu liên tiếp từ một địa chỉ IP (biểu mẫu đăng nhập hoặc bearer), địa chỉ đó phải chờ 30 giây. Máy chủ trả về `429` kèm `Retry-After` mà không xem mật khẩu. Mỗi mật khẩu sai cũng phải chờ nửa giây mới được trả lời. Quá 30 mật khẩu sai trong một phút từ cùng một địa chỉ kết nối, kể cả một proxy dùng chung, địa chỉ đó chỉ được thử một lần mỗi 2 giây: việc đoán chậm lại và không ai bị khóa.
+- Sau 5 lần nhập sai mật khẩu liên tiếp từ một địa chỉ IP (biểu mẫu đăng nhập hoặc bearer), địa chỉ đó phải chờ 30 giây. Máy chủ trả về `429` kèm `Retry-After` mà không xem mật khẩu. Mỗi lần nhập sai mật khẩu cũng mất nửa giây mới được phản hồi. Quá 30 mật khẩu sai trong một phút từ cùng một địa chỉ kết nối, kể cả một proxy dùng chung, địa chỉ đó chỉ được thử một lần mỗi 2 giây: việc đoán chậm lại và không ai bị khóa.
 - Bên ngoài mạng của bạn, hãy đặt bảng điều khiển sau một reverse proxy HTTPS với `MINER_PUBLIC_URL` (xem [Docker](#docker)).
-- Trình đào chỉ liên lạc với `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`, `dropsalerts.com` và các đích thông báo bạn cấu hình. Ứng dụng (bản máy tính và Docker) kiểm tra phiên bản mới và ghi chú của chúng trên `github.com` và `api.github.com`, và ứng dụng máy tính tải chúng từ GitHub releases của dự án. Các phiên bản đều có chữ ký: chỉ phiên bản được hiển thị mới được cài.
+- Twitch Miner chỉ liên lạc với `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`, `twitch-alerts.com`, các đích thông báo bạn cấu hình và Steam: `api.steampowered.com` với khóa Steam Web API của riêng bạn, cùng hình ảnh các game và tài khoản Steam của bạn từ `media.steampowered.com` và `steamstatic.com`. Khi đã đăng nhập twitch-alerts.com, cứ 15 phút một lần, Twitch Miner gửi phiên bản, hệ thống và thời gian chạy của ứng dụng, cùng tên và id Twitch của từng tài khoản kèm trạng thái đồng bộ; với tài khoản bật **Gửi thống kê tới Twitch Alerts**, còn gửi số phút đã xem, số Quà tặng đã nhận và điểm kênh kiếm được theo giờ, cùng kênh và chiến dịch đang được farm Quà tặng, tiến độ của Quà tặng và kênh đang được xem để lấy điểm kênh. Phản hồi của twitch-alerts.com có thể cho ứng dụng biết rằng một trong các tài khoản của bạn cũng đang được một bản cài đặt khác, đăng nhập vào cùng tài khoản twitch-alerts.com, báo cáo ngay lúc này (không bao giờ cho biết là bản nào, chỉ cho biết lần cuối nó được thấy): điều này hiện thành cảnh báo trên trang của tài khoản đó, để bạn biết cần dừng một trong hai. Ứng dụng (bản máy tính và Docker) kiểm tra phiên bản mới và ghi chú của chúng trên `github.com` và `api.github.com`, và ứng dụng máy tính tải chúng từ trang GitHub releases của dự án. Các phiên bản đều có chữ ký: chỉ phiên bản được hiển thị mới được cài. twitch-alerts.com làm gì với dữ liệu này: [chính sách quyền riêng tư của nó](https://twitch-alerts.com/privacy#miner).
 
-## <a name="build"></a>Build từ mã nguồn
+## <a name="build"></a>Biên dịch từ mã nguồn
 
 **Yêu cầu:** Rust, Node.js và [các yêu cầu tiên quyết của Tauri](https://v2.tauri.app/start/prerequisites/) cho hệ thống của bạn.
 
@@ -629,7 +746,6 @@ Kiểm tra mã:
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
-npm run verify         # prettier, oxlint (có nhận biết kiểu), svelte-check và kiểm tra i18n của inlang
 ```
 
 Các kiểu TypeScript của giao diện được sinh từ các kiểu Rust bằng [ts-rs](https://github.com/Aleph-Alpha/ts-rs) vào `ui/src/lib/bindings`. Sau khi thay đổi một kiểu mà giao diện dùng tới, hãy chạy `npm run bindings`.

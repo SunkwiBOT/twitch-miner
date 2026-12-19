@@ -7,4 +7,5 @@ export type CatalogViewType = {
   fetched_at?: string;
   problem?: ErrorApiMessage;
   interval_seconds: number;
+  cadence_seconds: number;
 };

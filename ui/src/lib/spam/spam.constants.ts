@@ -11,7 +11,6 @@ export const SPAM_RESULT_WAIT_MS = 90_000;
 
 export enum BalanceTracking {
   LIVE = "LIVE",
-  PAUSED = "PAUSED",
   FAILING = "FAILING",
 }
 
@@ -31,14 +30,15 @@ export const UNAVAILABLE_STATUSES: ReadonlySet<RewardStatus> = new Set([
 
 export const BALANCE_ICONS: Record<BalanceTracking, IconName> = {
   [BalanceTracking.LIVE]: IconName.RADIO,
-  [BalanceTracking.PAUSED]: IconName.PAUSE,
   [BalanceTracking.FAILING]: IconName.ALERT,
 };
 
 export const BALANCE_ICON_CLASSES: Record<BalanceTracking, string> = {
   [BalanceTracking.LIVE]: "text-success-emphasis",
-  [BalanceTracking.PAUSED]: "text-muted-foreground",
   [BalanceTracking.FAILING]: "text-destructive",
 };
 
 export const SPAM_SKELETON_CARDS = 6;
+
+export const SPAM_ROW_CLASS =
+  "flex min-h-13 items-center gap-3 border-b px-3 py-2 transition-colors last:border-b-0";

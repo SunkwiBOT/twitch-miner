@@ -1,19 +1,19 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::{json, Value};
 
 use super::operations::Operation;
 use super::{gql_error, note_left_out, parse_time, saturated, text, values, TwitchClient};
 use crate::domain::{
-    Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus, ChannelRef, Game, Repeat,
+    Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus, Category, ChannelRef, Repeat,
     TimedDrop,
 };
 use crate::error::{Error, Result};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Award {
-    pub at: DateTime<Utc>,
+    pub at: Timestamp,
     pub count: u32,
 }
 
@@ -37,6 +37,10 @@ pub enum ClaimOutcome {
 pub struct DropSession {
     pub drop_id: String,
     pub channel_id: Option<String>,
+    // ! The credited channel's own names, read with its id: a channel this account does not
+    // know is still told by name.
+    pub channel_login: Option<String>,
+    pub channel_name: Option<String>,
     pub current_minutes: u32,
     pub required_minutes: u32,
 }
@@ -109,6 +113,8 @@ pub(crate) fn parse_drop_session(response: &Value) -> Result<Option<DropSession>
     Ok(Some(DropSession {
         drop_id,
         channel_id: text(&session["channel"]["id"]),
+        channel_login: text(&session["channel"]["name"]),
+        channel_name: text(&session["channel"]["displayName"]),
         current_minutes: saturated(current),
         required_minutes: session["requiredMinutesWatched"]
             .as_u64()
@@ -124,7 +130,7 @@ pub fn parse_inventory(inventory: &Value) -> Inventory {
             Some((
                 text(&v["id"])?,
                 Award {
-                    at: text(&v["lastAwardedAt"])?.parse::<DateTime<Utc>>().ok()?,
+                    at: text(&v["lastAwardedAt"])?.parse::<Timestamp>().ok()?,
                     count: v["totalCount"].as_u64().map_or(1, saturated),
                 },
             ))
@@ -136,7 +142,7 @@ pub fn parse_inventory(inventory: &Value) -> Inventory {
     let records: Vec<&Value> = values(&inventory["dropCampaignsInProgress"]).collect();
     let campaigns: Vec<Campaign> = records
         .iter()
-        .filter_map(|record| parse_campaign(record, true))
+        .filter_map(|record| parse_campaign(record))
         .collect();
 
     note_left_out("inventory campaigns", records.len(), campaigns.len());
@@ -148,7 +154,7 @@ pub fn parse_inventory(inventory: &Value) -> Inventory {
     }
 }
 
-fn parse_status(value: &Value) -> CampaignStatus {
+pub(crate) fn parse_status(value: &Value) -> CampaignStatus {
     match value.as_str().unwrap_or("ACTIVE") {
         "UPCOMING" => CampaignStatus::Upcoming,
         "EXPIRED" => CampaignStatus::Expired,
@@ -175,8 +181,8 @@ pub fn parse_repeat(value: &Value) -> Option<Repeat> {
     })
 }
 
-pub fn parse_category(node: &Value) -> Option<Game> {
-    Some(Game {
+pub fn parse_category(node: &Value) -> Option<Category> {
+    Some(Category {
         id: text(&node["id"])?,
         name: text(&node["displayName"]).or_else(|| text(&node["name"]))?,
         slug: text(&node["slug"]),
@@ -184,16 +190,16 @@ pub fn parse_category(node: &Value) -> Option<Game> {
     })
 }
 
-// ! A campaign with no game of its own counts on its categories: the first
-// stands for its game.
-pub fn parse_campaign(record: &Value, from_inventory: bool) -> Option<Campaign> {
+// ! A campaign of the account's inventory. One with no category of its own
+// counts on its categories: the first stands for its category.
+pub fn parse_campaign(record: &Value) -> Option<Campaign> {
     let id = text(&record["id"])?;
-    let categories: Vec<Game> = values(&record["categories"])
+    let categories: Vec<Category> = values(&record["categories"])
         .filter_map(parse_category)
         .collect();
     let game_node = &record["game"];
-    let game = match text(&game_node["displayName"]).or_else(|| text(&game_node["name"])) {
-        Some(name) => Game {
+    let category = match text(&game_node["displayName"]).or_else(|| text(&game_node["name"])) {
+        Some(name) => Category {
             id: text(&game_node["id"]).unwrap_or_default(),
             name,
             slug: text(&game_node["slug"]),
@@ -217,19 +223,10 @@ pub fn parse_campaign(record: &Value, from_inventory: bool) -> Option<Campaign> 
         })
         .collect();
 
-    // ! The public catalogue holds no account: a `self` block there would mark every user's drops.
-    let account = if from_inventory {
-        &record["self"]
-    } else {
-        &Value::Null
-    };
-    let drops = values(&record["timeBasedDrops"])
+    let account = &record["self"];
+    let drops: Vec<TimedDrop> = values(&record["timeBasedDrops"])
         .filter_map(|d| {
-            let me = if from_inventory {
-                &d["self"]
-            } else {
-                &Value::Null
-            };
+            let me = &d["self"];
 
             Some(TimedDrop {
                 id: text(&d["id"])?,
@@ -267,15 +264,18 @@ pub fn parse_campaign(record: &Value, from_inventory: bool) -> Option<Campaign> 
                 next_period_at: None,
                 evolution: None,
                 lane: None,
+                chest_held: None,
             })
         })
         .collect();
+
+    let needs_link = Campaign::drops_need_link(&drops);
 
     let mut campaign = Campaign {
         id,
         name: text(&record["name"]).unwrap_or_default(),
         kind: CampaignKind::Drops,
-        game,
+        category,
         categories,
         sitewide: false,
         status: parse_status(&record["status"]),
@@ -289,10 +289,11 @@ pub fn parse_campaign(record: &Value, from_inventory: bool) -> Option<Campaign> 
         live_channels: Vec::new(),
         live_channels_read_at: None,
         drops,
-        in_inventory: from_inventory,
+        needs_link,
+        in_inventory: true,
     };
 
-    if !campaign.needs_link() {
+    if !needs_link {
         campaign.linked = None;
         campaign.link_url = None;
     }

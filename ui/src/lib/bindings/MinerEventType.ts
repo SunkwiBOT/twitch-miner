@@ -13,4 +13,5 @@ export type MinerEventType = {
   title: string;
   detail?: string;
   context: EventContextType;
+  silent: boolean;
 };

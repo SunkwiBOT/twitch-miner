@@ -7,6 +7,7 @@ mod events;
 mod lifecycle;
 mod logging;
 mod open_url;
+mod remote_access;
 mod tray;
 mod updates;
 
@@ -15,27 +16,31 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
 use miner_core::api::{
-    AccountStatus, AppInfo, AppInfoResponse, AutostartResponse, BadgeCatalogView, BadgesResponse,
-    CatalogResponse, CatalogView, ChannelBannersResponse, ChannelResponse, ChannelsLookupResponse,
-    CheckPastedTokenResponse, Command, CommandName, DesktopEvent, FollowsResponse,
-    HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse,
+    AccountStatus, AppInfo, AppInfoResponse, AutostartResponse, BadgesResponse, CatalogResponse,
+    ChannelBannersResponse, ChannelResponse, ChannelsLookupResponse, CheckPastedTokenResponse,
+    Command, CreateLocalApiTokenRequest, CreateLocalApiTokenResponse, CreateWebhookRequest,
+    CreateWebhookResponse, DesktopEvent, FollowsResponse, HistoryCurveQuery, HistoryCurveResponse,
     HistoryQuery, HistoryResponse, HistoryStatsQuery, HistoryStatsResponse, ImportTokensResponse,
-    InstallKind, LoginFlowResponse, LogsQuery, LogsReportResponse, LogsResponse, NotificationTest,
-    NotificationTestRequest, PredictionExportQuery, PredictionExportResponse, ProxyTestResponse,
-    ProxyTestTarget, RedeemRequest, RedeemResponse, RefreshResponse, RequestsQuery,
-    RequestsResponse, SearchResponse, Snapshot, SnapshotResponse, SpamBalanceResponse,
-    SpamChannelResponse, StartupProblem, StartupProblemResponse,
+    Installation, LocalApiReach, LocalApiServerStatus, LocalApiTokensResponse, LoginFlowResponse,
+    LogsQuery, LogsResponse, NotificationPreviewRequest, NotificationPreviewResponse,
+    NotificationTest, NotificationTestRequest, PredictionExportQuery, PredictionExportResponse,
+    ProxyTestResponse, ProxyTestTarget, RedeemRequest, RedeemResponse, RefreshResponse,
+    RegenerateWebhookSecretResponse, RemoteAccessMethod, RemoteAccessStatus, RequestsQuery,
+    RequestsResponse, SearchResponse, SnapshotResponse, SpamBalanceResponse, SpamChannelResponse,
+    StartupProblem, StartupProblemResponse, UpdateWebhookRequest, WebhookDeliveriesResponse,
+    WebhookDelivery, WebhooksResponse,
 };
-use miner_core::config::{AccountSettingsPatch, CloseAction, GlobalSettings};
+use miner_core::config::{AccountSettingsPatch, CloseAction, LocalApiSettings};
 use miner_core::error::{ApiError, ErrorCode};
 use miner_core::i18n;
-use miner_core::notifications::desktop::DesktopNotifier;
-use miner_core::release_notes::ReleaseNotes;
-use miner_core::store::VaultStatus;
+use miner_core::notifications::DesktopNotifier;
 use miner_core::Manager;
+use miner_kit::notifications::desktop::Identity;
+use miner_server::local_api::Webhooks;
 use tauri::{AppHandle, Emitter, Manager as _, RunEvent, WindowEvent};
 
 use crate::env::DesktopEnv;
+use crate::remote_access::{LocalApiServerController, RemoteAccessController};
 use crate::tray::TrayView;
 
 use autostart::*;
@@ -45,6 +50,9 @@ use logging::*;
 
 pub struct AppState {
     pub manager: Arc<Manager>,
+    pub webhooks: Arc<Webhooks>,
+    pub remote_access: Arc<RemoteAccessController>,
+    pub local_api_server: Arc<LocalApiServerController>,
     pub stopped: AtomicBool,
 }
 
@@ -96,12 +104,10 @@ fn prepare_linux_display() {
 fn prepare_linux_display() {}
 
 fn main() {
-    // ! See `updates::SELFTEST_ARG`: exits before any window, data folder, or log file is touched.
-    if std::env::args().any(|arg| arg == updates::SELFTEST_ARG) {
+    // ! See the kit's `SELFTEST_ARG`: exits before any window, data folder, or log file is touched.
+    if std::env::args().any(|arg| arg == miner_kit::desktop::updates::SELFTEST_ARG) {
         std::process::exit(0);
     }
-
-    updates::cleanup_stale_backup();
 
     prepare_linux_display();
 
@@ -114,9 +120,11 @@ fn main() {
     };
 
     let dir = env.data_dir.clone();
-    let _ = miner_core::util::private_dir(&dir);
-    let log_buffer = miner_core::logs::LogBuffer::new();
-    let mut file_writer = Some(miner_core::logs::keep_file_writer(init_logging(
+    let api_url = env.api_url;
+    miner_core::account::use_site(env.site_url);
+    let _ = miner_kit::fs::private_dir(&dir);
+    let log_buffer = miner_kit::logs::LogBuffer::new();
+    let mut file_writer = Some(miner_kit::logs::keep_file_writer(init_logging(
         &dir,
         log_buffer.clone(),
     )));
@@ -125,20 +133,34 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             show_main_window(app)
         }))
-        .plugin(tauri_plugin_autostart::init(
-            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            None,
-        ))
+        .plugin(miner_kit::desktop::autostart::plugin())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
-        .manage(updates::PendingUpdate::default())
-        .manage(updates::FoundUpdate::default())
+        .manage(miner_kit::desktop::updates::PendingUpdate::default())
+        .manage(miner_kit::desktop::updates::FoundUpdate::default())
         .invoke_handler(tauri::generate_handler![
             snapshot,
             command,
+            start_account_sign_in,
             catalog,
+            local_api_tokens,
+            create_local_api_token,
+            revoke_local_api_token,
+            local_api_webhooks,
+            create_webhook,
+            update_webhook,
+            delete_webhook,
+            regenerate_webhook_secret,
+            test_webhook,
+            webhook_deliveries,
+            remote_access_status,
+            remote_access_start,
+            remote_access_stop,
+            local_api_server_status,
+            local_api_server_start,
+            local_api_server_stop,
             start_login,
             check_pasted_token,
             import_tokens,
@@ -151,25 +173,26 @@ fn main() {
             spam_balance,
             redeem,
             test_notification,
+            preview_notifications,
             test_proxy,
             history,
-            history_export,
             history_stats,
             history_curve,
             predictions_export,
             badges,
             refresh_badges,
+            steam_library,
             logs,
-            logs_report,
             requests,
-            requests_report,
             close_window,
+            set_window_shown,
             app_info,
             startup_problem,
             quit,
             open_logs_directory,
             open_data_directory,
-            export_csv_file,
+            save_journal_file,
+            save_account_settings_file,
             export_predictions_file,
             open_url::open_url,
             open_url::open_campaign_link,
@@ -183,17 +206,26 @@ fn main() {
             updates::apply_update
         ])
         .setup(move |app| {
-            let autostart = refresh_autostart(app.handle());
+            // ! Here, once this copy is the one instance running: another one
+            // still updating keeps its files.
+            miner_kit::desktop::updates::cleanup_stale_backup();
+
+            let autostart = miner_kit::desktop::autostart::refresh(app.handle());
 
             tracing::info!(
                 version = miner_core::VERSION,
                 exe = %std::env::current_exe().map(|path| path.display().to_string()).unwrap_or_default(),
                 autostart,
-                portable = updates::portable(),
+                install_kind = miner_kit::desktop::updates::install_kind().as_str(),
                 "the app started"
             );
 
-            let opened = Manager::open(&dir, log_buffer.clone(), InstallKind::Desktop);
+            let opened = Manager::open(
+                &dir,
+                log_buffer.clone(),
+                Installation::new(miner_kit::desktop::updates::install_kind()),
+                api_url,
+            );
 
             app.manage(DataFolder {
                 path: dir.clone(),
@@ -216,12 +248,41 @@ fn main() {
                 }
             };
 
+            // ! Both start their own tasks: inside the async runtime, which
+            // `setup` itself does not run in.
+            let (webhooks, controllers) = tauri::async_runtime::block_on(async {
+                let webhooks = miner_server::local_api::webhook_dispatcher(manager.clone())?;
+
+                webhooks.start();
+
+                let controllers = remote_access::controllers(
+                    manager.clone(),
+                    webhooks.clone(),
+                    AppInfo::new(&dir, &logs_dir(&dir)),
+                );
+                let local_api = manager.global_settings().await.local_api;
+
+                // ! Opened again at every start while on; a port taken
+                // meanwhile shows its problem in the settings, still on.
+                if local_api.enabled {
+                    controllers
+                        .local_api_server
+                        .start(local_api.port, local_api.reach)
+                        .await;
+                }
+
+                Ok::<_, miner_kit::local_api::webhooks::WebhookError>((webhooks, controllers))
+            })?;
+
             app.manage(AppState {
                 manager: manager.clone(),
+                webhooks,
+                remote_access: controllers.remote_access,
+                local_api_server: controllers.local_api_server,
                 stopped: AtomicBool::new(false),
             });
             // ! `Manager::open` just built its HTTP clients the same way: this one cannot fail where those did not.
-            app.manage(ReleaseNotes::new(InstallKind::Desktop)?);
+            app.manage(miner_core::updates::release_notes(miner_kit::desktop::updates::install_kind())?);
             app.manage(WindowShown(tokio::sync::watch::channel(false).0));
 
             // ! The window is created hidden (tauri.conf.json) so it never flashes on screen
@@ -251,7 +312,7 @@ fn main() {
                 forward_events(handle, manager, event_receiver, desktop).await;
             });
 
-            tray::install(app.handle(), i18n::resolve(&settings.language))?;
+            tray::TRAY.install(app.handle(), i18n::resolve(&settings.language))?;
 
             if let Some(window) = app.get_webview_window("main") {
                 configure_window(&window);
@@ -285,7 +346,7 @@ fn main() {
                     }
                     CloseAction::Quit => {
                         api.prevent_close();
-                        tauri::async_runtime::spawn(lifecycle::quit(app.clone()));
+                        tauri::async_runtime::spawn(miner_kit::desktop::quit::<AppState, _>(app.clone()));
                     }
                     CloseAction::Ask => {
                         api.prevent_close();
@@ -303,7 +364,7 @@ fn main() {
                 code: None, api, ..
             } => {
                 api.prevent_exit();
-                tauri::async_runtime::spawn(lifecycle::quit(app.clone()));
+                tauri::async_runtime::spawn(miner_kit::desktop::quit::<AppState, _>(app.clone()));
             }
             // ! `run` never returns: the log file's last lines are written here.
             RunEvent::Exit => drop(file_writer.take()),

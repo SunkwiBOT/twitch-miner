@@ -1,4 +1,5 @@
 const TEXTS = self.OFFLINE_TEXTS ?? {};
+const PREFIX = self.STORAGE_PREFIX ?? "";
 
 const recall = (key) => {
   try {
@@ -9,7 +10,7 @@ const recall = (key) => {
 };
 
 const language = (() => {
-  const shown = recall("tm.language");
+  const shown = recall(`${PREFIX}language`);
 
   if (shown && TEXTS[shown]) {
     return shown;
@@ -41,12 +42,10 @@ if (title) {
   document.getElementById("retry").textContent = retry;
 }
 
-try {
-  const { theme } = JSON.parse(recall("tm.preferences") ?? "{}");
+const theme = recall(`${PREFIX}theme`);
 
-  if (theme === "DARK" || theme === "LIGHT") {
-    document.documentElement.dataset.theme = theme;
-  }
-} catch {}
+if (theme) {
+  document.documentElement.dataset.theme = theme;
+}
 
 document.getElementById("retry").addEventListener("click", () => location.reload());

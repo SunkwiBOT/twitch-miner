@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use ts_rs::TS;
@@ -8,7 +8,7 @@ use ts_rs::TS;
 use super::operations::Operation;
 use super::{count, gql_error, note_left_out, parse_time, text, values, TwitchClient};
 use crate::domain::{
-    BadgeRef, Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus, Evolution, Game,
+    BadgeRef, Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus, Category, Evolution,
     Repeat, TimedDrop, TrackLane,
 };
 use crate::error::{Error, Result};
@@ -65,7 +65,7 @@ pub struct QuestGroup {
     #[serde(default)]
     pub current_subs: u32,
     #[serde(default)]
-    pub categories: Vec<Game>,
+    pub categories: Vec<Category>,
     #[serde(default)]
     pub rewards: Vec<QuestReward>,
     #[serde(default)]
@@ -76,10 +76,10 @@ pub struct QuestGroup {
     pub grant_count: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub next_eligible_at: Option<DateTime<Utc>>,
+    pub next_eligible_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub window_ends_at: Option<DateTime<Utc>>,
+    pub window_ends_at: Option<Timestamp>,
     // ! The campaign id of the account's progress, the one its claim names.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -97,6 +97,10 @@ pub struct QuestGroup {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub lane: Option<TrackLane>,
+    // ! Set by `attach_tracks`, as `TimedDrop::chest_held`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub chest_held: Option<bool>,
 }
 
 impl QuestGroup {
@@ -106,7 +110,7 @@ impl QuestGroup {
 
     // ! Twitch's next window, or the end of the current one once its minutes are all in: a group
     // watched every day waits there until it may count again.
-    pub fn waiting_until(&self, now: DateTime<Utc>) -> Option<DateTime<Utc>> {
+    pub fn waiting_until(&self, now: Timestamp) -> Option<Timestamp> {
         self.next_eligible_at.filter(|at| *at > now).or_else(|| {
             self.window_ends_at.filter(|at| {
                 *at > now
@@ -120,7 +124,7 @@ impl QuestGroup {
 
     // ! A repeated group keeps the status of the period it last earned: once
     // the next window Twitch named has opened, that status is the old period's.
-    fn new_period(&self, now: DateTime<Utc>) -> bool {
+    fn new_period(&self, now: Timestamp) -> bool {
         self.status == QuestStatus::Claimed
             && self
                 .repeat
@@ -129,7 +133,7 @@ impl QuestGroup {
     }
 
     // ! Minutes count only inside their window: once it closed, the next watch starts a new one.
-    fn current_minutes(&self, now: DateTime<Utc>) -> u32 {
+    fn current_minutes(&self, now: Timestamp) -> u32 {
         match self.status {
             QuestStatus::Claimable => self.required_minutes,
             _ if self.new_period(now) => 0,
@@ -176,8 +180,8 @@ pub struct Quest {
     pub name: String,
     #[serde(default)]
     pub brand: String,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub image_url: Option<String>,
@@ -189,7 +193,7 @@ pub struct Quest {
     pub sitewide: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub game: Option<Game>,
+    pub category: Option<Category>,
     #[serde(default)]
     pub groups: Vec<QuestGroup>,
     #[serde(default)]
@@ -197,7 +201,7 @@ pub struct Quest {
 }
 
 impl Quest {
-    pub fn active_at(&self, now: DateTime<Utc>) -> bool {
+    pub fn active_at(&self, now: Timestamp) -> bool {
         self.starts_at <= now && now < self.ends_at
     }
 
@@ -236,7 +240,7 @@ impl Quest {
     // Twitch's `completedRewardCampaigns` marks the whole campaign once one
     // of its tracks (subs, say) is done: a sibling group (a watch lane) can
     // still be open, so a group's own state decides.
-    pub fn mined_at(&self, now: DateTime<Utc>) -> bool {
+    pub fn mined_at(&self, now: Timestamp) -> bool {
         self.sitewide && self.active_at(now) && self.groups.iter().any(QuestGroup::open)
     }
 
@@ -246,13 +250,13 @@ impl Quest {
         format!("{user_id}#{campaign}#{}", group.id)
     }
 
-    pub fn to_campaign(&self, user_id: &str, now: DateTime<Utc>) -> Option<Campaign> {
+    pub fn to_campaign(&self, user_id: &str, now: Timestamp) -> Option<Campaign> {
         let lanes: Vec<&QuestGroup> = self
             .lanes()
             .into_iter()
             .filter(|g| !g.categories.is_empty() && g.status != QuestStatus::Unknown)
             .collect();
-        let mut categories: Vec<Game> = Vec::new();
+        let mut categories: Vec<Category> = Vec::new();
 
         for group in &lanes {
             for category in &group.categories {
@@ -262,8 +266,8 @@ impl Quest {
             }
         }
 
-        let game = categories.first().cloned()?;
-        let drops = lanes
+        let category = categories.first().cloned()?;
+        let drops: Vec<TimedDrop> = lanes
             .iter()
             .map(|group| TimedDrop {
                 id: group.id.clone(),
@@ -314,14 +318,17 @@ impl Quest {
                 next_period_at: group.waiting_until(now),
                 evolution: group.evolution.clone(),
                 lane: group.lane.clone(),
+                chest_held: group.chest_held,
             })
             .collect();
+
+        let needs_link = Campaign::drops_need_link(&drops);
 
         Some(Campaign {
             id: self.id.clone(),
             name: self.name.clone(),
             kind: CampaignKind::Quest,
-            game,
+            category,
             categories,
             sitewide: self.sitewide,
             status: CampaignStatus::Active,
@@ -335,6 +342,7 @@ impl Quest {
             live_channels: Vec::new(),
             live_channels_read_at: None,
             drops,
+            needs_link,
             in_inventory: self
                 .groups
                 .iter()
@@ -342,12 +350,22 @@ impl Quest {
         })
     }
 
-    pub fn on_track(&self) -> bool {
-        self.groups.iter().any(|g| g.lane.is_some())
+    // ! A campaign whose progress names a lane, or one the miner may mine: the progress names no
+    // track for a group not begun, and a chest it opens is known before its first watch.
+    pub fn asks_tracks(&self, now: Timestamp) -> bool {
+        self.mined_at(now) || self.groups.iter().any(|g| g.lane.is_some())
+    }
+
+    // ! The open groups Twitch would not grant this account: each opens a chest it does not hold.
+    pub fn unheld_chests(&self) -> impl Iterator<Item = &QuestGroup> {
+        self.groups
+            .iter()
+            .filter(|group| group.open() && group.chest_held == Some(false))
     }
 
     // ! Twitch's own repeat wins over the badge list's; a group keeps its lane
-    // only on a track that offers a choice.
+    // only on a track that offers a choice, and says whether the chest it opens is held once the
+    // chests were read.
     pub fn attach_tracks(&mut self, tracks: &Tracks) {
         for group in &mut self.groups {
             let known = tracks.groups.get(&group.id);
@@ -362,6 +380,10 @@ impl Quest {
                     equipped: tracks.selected.get(track) == Some(lane),
                     refused: false,
                 });
+            group.chest_held = known
+                .and_then(|k| k.chest.as_ref())
+                .zip(tracks.held.as_ref())
+                .map(|(chest, held)| held.contains(chest));
         }
     }
 }
@@ -369,15 +391,17 @@ impl Quest {
 struct GroupTrack {
     lane: Option<(String, String)>,
     repeat: Option<Repeat>,
+    chest: Option<String>,
 }
 
-// ! The tracks of the campaigns read, with every lane each offers and the one
-// the account has equipped on it.
+// ! The tracks of the campaigns read, with every lane each offers, the one
+// the account has equipped on it, and the chests it holds unopened (`None` until read).
 #[derive(Default)]
 pub struct Tracks {
     groups: HashMap<String, GroupTrack>,
     lanes: HashMap<String, HashSet<String>>,
     selected: HashMap<String, String>,
+    held: Option<HashSet<String>>,
 }
 
 impl Tracks {
@@ -405,6 +429,7 @@ impl Tracks {
                     GroupTrack {
                         lane,
                         repeat: parse_repeatable(&group["progressCriteria"]["repeatableConfig"]),
+                        chest: parse_chest(group),
                     },
                 );
             }
@@ -444,10 +469,45 @@ impl Tracks {
 
         Ok(())
     }
+
+    pub fn opens_chests(&self) -> bool {
+        self.groups.values().any(|group| group.chest.is_some())
+    }
+
+    // ! A reward listed with its `pool` is a chest not opened yet: both ids name it.
+    pub fn hold(&mut self, body: &Value) -> Result<()> {
+        let edges = body
+            .pointer("/data/currentUser/inventory/earnedDropRewards/edges")
+            .filter(|edges| edges.is_array())
+            .ok_or_else(|| Error::InvalidResponse("earnedDropRewards missing".into()))?;
+
+        self.held = Some(
+            values(edges)
+                .map(|edge| &edge["node"]["item"])
+                .filter(|item| item["pool"].is_object())
+                .flat_map(|item| [text(&item["id"]), text(&item["pool"]["id"])])
+                .flatten()
+                .collect(),
+        );
+
+        Ok(())
+    }
 }
 
 fn parse_lane(group: &Value) -> Option<(String, String)> {
     Some((text(&group["track"])?, text(&group["lane"])?))
+}
+
+// ! A group on a track without lanes that gives a chest opens one another group gives (Twitch's
+// Poké Ball track opens the ball a subscription gave): Twitch grants it only to its holder.
+fn parse_chest(group: &Value) -> Option<String> {
+    if text(&group["track"]).is_none() || text(&group["lane"]).is_some() {
+        return None;
+    }
+
+    values(&group["rewards"])
+        .find(|reward| reward["distributionType"].as_str() == Some("POOL"))
+        .and_then(|reward| text(&reward["id"]))
 }
 
 // ! A group earned once per window, `repeatableTimes` windows in all.
@@ -466,8 +526,8 @@ pub struct QuestsRead {
     pub selected: Option<BadgeRef>,
 }
 
-fn parse_game(node: &Value) -> Option<Game> {
-    Some(Game {
+fn parse_category(node: &Value) -> Option<Category> {
+    Some(Category {
         id: text(&node["id"])?,
         name: text(&node["displayName"]).or_else(|| text(&node["name"]))?,
         slug: text(&node["slug"]),
@@ -492,8 +552,8 @@ struct GroupProgress {
     current_minutes: u32,
     current_subs: u32,
     grant_count: u32,
-    next_eligible_at: Option<DateTime<Utc>>,
-    window_ends_at: Option<DateTime<Utc>>,
+    next_eligible_at: Option<Timestamp>,
+    window_ends_at: Option<Timestamp>,
     badges: HashMap<String, BadgeRef>,
     lane: Option<(String, String)>,
     repeat: Option<Repeat>,
@@ -561,7 +621,7 @@ pub fn parse_quests(available: &Value, inventory: &Value) -> Vec<Quest> {
                             .saturating_add(count(&needs["turboSubsGoal"]))
                             .saturating_add(count(&needs["eventTriggerGoal"])),
                         categories: values(&group["categories"])
-                            .filter_map(parse_game)
+                            .filter_map(parse_category)
                             .collect(),
                         rewards: values(&group["rewards"])
                             .filter_map(|reward| {
@@ -597,6 +657,7 @@ pub fn parse_quests(available: &Value, inventory: &Value) -> Vec<Quest> {
                                 equipped: false,
                                 refused: false,
                             }),
+                        chest_held: None,
                         id,
                     })
                 })
@@ -618,7 +679,7 @@ pub fn parse_quests(available: &Value, inventory: &Value) -> Vec<Quest> {
                 summary: text(&record["summary"]).unwrap_or_default(),
                 about_url: text(&record["aboutURL"]).or_else(|| text(&record["externalURL"])),
                 sitewide: record["isSitewide"].as_bool().unwrap_or(false),
-                game: parse_game(&record["game"]),
+                category: parse_category(&record["game"]),
                 groups,
                 completed: finished,
                 id,
@@ -681,11 +742,13 @@ impl TwitchClient {
         })
     }
 
-    // ! Asked only for the campaigns whose progress names a track: the others cost nothing more.
+    // ! Asked only for the campaigns that may need it (`Quest::asks_tracks`), in one request; the
+    // chests held are read only once a group opens one. An unread group stays farmed normally.
     async fn tracks(&self, quests: &[Quest]) -> Result<Tracks> {
+        let now = Timestamp::now();
         let asked: Vec<Value> = quests
             .iter()
-            .filter(|quest| quest.on_track())
+            .filter(|quest| quest.asks_tracks(now))
             .map(|quest| json!({"id": quest.id}))
             .collect();
 
@@ -703,6 +766,22 @@ impl TwitchClient {
                 .await?;
 
             tracks.select(&selections)?;
+        }
+
+        if tracks.opens_chests() {
+            match self
+                .gql(Operation::EarnedChests, Value::Null)
+                .await
+                .and_then(|body| tracks.hold(&body))
+            {
+                Ok(()) => {}
+                Err(Error::Unauthorized) => return Err(Error::Unauthorized),
+                Err(error) => tracing::debug!(
+                    login = %self.login,
+                    %error,
+                    "chests held not read: the groups opening one are farmed as before"
+                ),
+            }
         }
 
         Ok(tracks)

@@ -1,5 +1,5 @@
 import type { SpamBalanceType } from "../bindings/SpamBalanceType";
-import { activity } from "../state/activity.svelte";
+import { ActivityPace, startActivityTimer } from "../state/activity.svelte";
 import { sessionEndedBy } from "../state/session";
 import { BalanceTracking, SPAM_POLL_FAILURES_SHOWN, SPAM_POLL_MS } from "./spam.constants";
 
@@ -7,45 +7,23 @@ export class BalanceTracker {
   current = $state<SpamBalanceType | null>(null);
 
   #failures = $state(0);
-  #focused = $state(activity.isActive);
   #reading = false;
   #loads = 0;
-  #polled = false;
   #fetch: () => Promise<SpamBalanceType>;
 
-  readonly tracking = $derived.by((): BalanceTracking => {
-    if (!this.#focused) {
-      return BalanceTracking.PAUSED;
-    }
-
-    return this.#failures >= SPAM_POLL_FAILURES_SHOWN
-      ? BalanceTracking.FAILING
-      : BalanceTracking.LIVE;
-  });
+  readonly tracking = $derived(
+    this.#failures >= SPAM_POLL_FAILURES_SHOWN ? BalanceTracking.FAILING : BalanceTracking.LIVE,
+  );
 
   constructor(fetch: () => Promise<SpamBalanceType>, polling: () => boolean) {
     this.#fetch = fetch;
 
     $effect(() => {
-      this.#focused = activity.isActive;
-    });
-
-    $effect(() => {
-      if (!this.#focused || !polling()) {
+      if (!polling()) {
         return;
       }
 
-      // ! Not on the very first run: a later return to the foreground reads a fresh balance
-      // immediately instead of waiting out the rest of the poll interval.
-      if (this.#polled) {
-        void this.read();
-      }
-
-      this.#polled = true;
-
-      const timer = setInterval(() => void this.read(), SPAM_POLL_MS);
-
-      return () => clearInterval(timer);
+      return startActivityTimer(SPAM_POLL_MS, () => void this.read(), ActivityPace.REFRESH);
     });
   }
 
@@ -78,7 +56,7 @@ export class BalanceTracker {
       if (read.balance !== this.current?.balance || read.changed_at !== this.current.changed_at) {
         this.current = read;
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (!sessionEndedBy(e)) {
         this.#failures += 1;
       }

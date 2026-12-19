@@ -1,5 +1,5 @@
 target
-node_modules
+**/node_modules
 ui/dist
 ui/src/lib/paraglide
 src-tauri/gen
@@ -14,3 +14,9 @@ docs
 .github
 packaging
 *.md
+custom_components
+hacs.json
+tests
+.worktrees
+**/.cache
+**/__pycache__

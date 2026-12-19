@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use tokio::time::Instant;
 
-use crate::util::locked;
+use miner_kit::sync::locked;
 
 // ! A channel without a banner is kept too, so it is not asked again at each
 // page; it may get one, so it is asked again after a while like the others.

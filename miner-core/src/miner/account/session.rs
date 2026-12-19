@@ -42,10 +42,20 @@ impl<T: TwitchApi> AccountMiner<T> {
         );
         self.login_checked_at = Some(tokio::time::Instant::now());
 
-        let event = self.emit(
-            EventKind::SessionExpired,
-            "Twitch session expired, sign in again",
-        );
+        let event = self
+            .emit(
+                EventKind::SessionExpired,
+                "Twitch session expired, sign in again",
+            )
+            .site(SiteEventDetail::ActionNeeded {
+                action: ActionEvent {
+                    reason: ActionReason::SessionExpired,
+                    campaign_id: None,
+                    campaign_name: None,
+                    drop_name: None,
+                    url: None,
+                },
+            });
 
         self.publish(event);
         self.stop_all_slots("sign-in required").await;
@@ -81,7 +91,12 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.set_status(AccountStatus::Starting, None);
 
-        let event = self.emit(EventKind::Info, "Twitch session valid again");
+        let event = self
+            .emit(EventKind::Info, "Twitch session valid again")
+            .context(EventContext {
+                notice: Some(Notice::SessionValidAgain),
+                ..EventContext::default()
+            });
 
         self.publish(event);
 
@@ -100,6 +115,15 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) async fn validate_session(&mut self) -> Result<()> {
+        // ! A renewal not on disk yet is the session to keep: written before
+        // anything else, never renewed a second time over it.
+        if self.credential_unsaved {
+            self.save_credential()?;
+            self.session_valid_at = Some(tokio::time::Instant::now());
+
+            return Ok(());
+        }
+
         match self.client.validate().await? {
             Some(validation) if validation.user_id == self.id => {
                 self.session_valid_at = Some(tokio::time::Instant::now());
@@ -121,17 +145,31 @@ impl<T: TwitchApi> AccountMiner<T> {
             tokens.refresh_token = Some(refresh);
         }
 
+        // ! In use from here on: Twitch may have retired the old pair, and the
+        // client already holds the new token.
         self.credential.tokens = tokens;
-        self.context
-            .store
-            .save_credential(&self.id, &self.credential, &self.context.vault)?;
+        self.credential_unsaved = true;
+        self.close_sockets().await;
+        self.save_credential()?;
         self.session_valid_at = Some(tokio::time::Instant::now());
 
-        let event = self.emit(EventKind::Info, "Twitch session renewed");
+        let event = self
+            .emit(EventKind::Info, "Twitch session renewed")
+            .context(EventContext {
+                notice: Some(Notice::SessionRenewed),
+                ..EventContext::default()
+            });
 
         self.publish(event);
 
-        self.close_sockets().await;
+        Ok(())
+    }
+
+    pub(super) fn save_credential(&mut self) -> Result<()> {
+        self.context
+            .store
+            .save_credential(&self.id, &self.credential, &self.context.vault)?;
+        self.credential_unsaved = false;
 
         Ok(())
     }

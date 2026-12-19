@@ -2,7 +2,7 @@
   import { CommandName } from "../../lib/bindings/CommandName";
   import { untrack, type Snippet } from "svelte";
 
-  import { startLogin } from "../../lib/api/client";
+  import { startLogin } from "../../platform/client";
   import { ImportTokensFlowStatus } from "../../lib/bindings/ImportTokensFlowStatus";
   import { LoginFlowStatus } from "../../lib/bindings/LoginFlowStatus";
   import { describeCode, describeError } from "../../lib/errors/errors.utils";
@@ -13,6 +13,7 @@
   import ActionButton from "../ui/ActionButton.svelte";
   import Dialog from "../ui/Dialog.svelte";
   import Icon from "../ui/Icon.svelte";
+  import LoadingSkeleton from "../ui/LoadingSkeleton.svelte";
   import RichText from "../ui/RichText.svelte";
   import TextButton from "../ui/TextButton.svelte";
   import { ButtonSize, ButtonType, ButtonVariant } from "../ui/button.constants";
@@ -55,7 +56,7 @@
       await startLogin();
       await refresh();
       startError = null;
-    } catch (e: any) {
+    } catch (e: unknown) {
       startError = describeError(e);
     } finally {
       starting = false;
@@ -88,6 +89,13 @@
   );
 
   let finishing = $state(false);
+  let wizardDirty = $state(false);
+  let importDirty = $state(false);
+  let importBusy = $state(false);
+  // ! From the code's request until the code is used, refused or expired.
+  const waiting = $derived(
+    mode === LoginMode.CODE && (starting || flow?.status === LoginFlowStatus.PENDING),
+  );
   let setupActions = $state<Snippet>();
   let importFlowId = $state<string | null>(null);
   let importWizardOpen = $state(false);
@@ -95,7 +103,7 @@
   const close = (): void => {
     app.loginDialog = false;
 
-    if (flow && flow.status !== LoginFlowStatus.PENDING) {
+    if (flow) {
       void run({ command: CommandName.CANCEL_LOGIN });
     }
 
@@ -181,8 +189,9 @@
       ? t.import_tokens_title()
       : t.login_title()}
   wide={newAccount !== null || mode === LoginMode.TOKEN}
-  closable={!finishing}
-  closeOnOutside={true}
+  dismissible={true}
+  dirty={wizardDirty || importDirty}
+  busy={finishing || waiting || importBusy}
   closeLabel={t.common_close()}
   onclose={close}
   footer={newAccount
@@ -203,35 +212,41 @@
       bind:actions={setupActions}
       bind:flowId={importFlowId}
       bind:wizardOpen={importWizardOpen}
+      bind:dirty={importDirty}
+      bind:busy={importBusy}
     />
   {:else if failure !== null}
-    <p class="text-destructive">
+    <p class="text-destructive" role="alert">
       <RichText text={t.login_failed({ error: strong(failure) })} />
     </p>
+    {@render modeToggle()}
   {:else if !shown}
-    <p class="text-hint text-muted-foreground">{t.common_loading()}</p>
+    <LoadingSkeleton rows={3} />
   {:else if shown.status === LoginFlowStatus.PENDING}
     <LoginCode flow={shown} />
     {@render modeToggle()}
   {:else if shown.status === LoginFlowStatus.COMPLETED && newAccount}
     <SetupWizard
       accounts={[newAccount]}
+      fresh={true}
       onclose={close}
       bind:finishing
+      bind:dirty={wizardDirty}
       bind:actions={setupActions}
     />
   {:else if shown.status === LoginFlowStatus.COMPLETED}
-    <p class="flex items-center gap-2 text-success-foreground">
+    <p class="flex items-center gap-2 text-success-foreground" role="status">
       <Icon name={IconName.CHECK} size={18} />
       {t.login_completed()}
     </p>
   {:else}
-    <p class="text-destructive">
+    <p class="text-destructive" role="alert">
       <RichText
         text={shown.status === LoginFlowStatus.EXPIRED
           ? t.login_expired()
           : t.login_failed({ error: shown.problem ? strong(describeCode(shown.problem)) : "" })}
       />
     </p>
+    {@render modeToggle()}
   {/if}
 </Dialog>

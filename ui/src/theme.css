@@ -1,7 +1,10 @@
-/* ! Tokens shared with dropsalerts.com. */
+/* ! Tokens shared with twitch-alerts.com. */
 
 @import "tailwindcss";
 @import "tw-animate-css";
+
+/* ! The shared dashboard's classes: its files live in the vendored kit. */
+@source "../../vendor/miner-kit/ui/src";
 
 @font-face {
   font-family: "text-security-disc";
@@ -35,6 +38,7 @@
 :root[data-theme="DARK"] {
   --brand-discord: #5865f2;
   --brand-telegram: #26a5e4;
+  --brand-topgg: #ff3366;
   --brand-twitch: #9147ff;
 
   color-scheme: dark;
@@ -70,15 +74,37 @@
   --success: #0f2e22;
   --success-foreground: #4dffb2;
   --success-emphasis: #00f593;
-  --warning: #33260f;
-  --warning-foreground: #ffc98f;
-  --warning-emphasis: #ffb86b;
+  --warning: #33280a;
+  --warning-foreground: #ffd37a;
+  --warning-emphasis: #ffb31a;
+  --paused: #3a1f0d;
+  --paused-foreground: #ff9a5c;
+  --paused-emphasis: #ff6f1a;
+  --beta: #0b2e35;
+  --beta-foreground: #67e8f9;
+  --beta-emphasis: #22d3ee;
+  --new: #3a1235;
+  --new-foreground: #ff9ef0;
+  --new-emphasis: #ff75e6;
+  --drops: #101337;
+  --drops-foreground: #8f96ff;
+  --drops-emphasis: #646ef7;
+  --badges: #2f1037;
+  --badges-foreground: #e78fff;
+  --badges-emphasis: #cd3df5;
+  --points: #371020;
+  --points-foreground: #ff8fbc;
+  --points-emphasis: #f53d87;
+  /* ! The « Support » badge (`SupportBadge`): the premium's fluorescent gold. */
+  --support: #2b2507;
+  --support-foreground: #ffd84d;
+  /* ! A reward's type (`BadgeLook.REWARD_KIND`): Twitch's purple under white text, 4.6:1. */
+  --reward-kind: #9146ff;
+  --reward-kind-foreground: #ffffff;
+  --border-strong: #3b3b44;
   --info: #0e2338;
   --info-foreground: #8cc8ff;
   --info-emphasis: #2b9bff;
-  --subscribed: #2b2507;
-  --subscribed-foreground: #ffd84d;
-  --subscribed-emphasis: #f5c400;
   --live: #eb0400;
   --live-foreground: #ffffff;
   --live-emphasis: #ff2a26;
@@ -90,6 +116,16 @@
   --link-hover: #d1b3ff;
   --sparkle: #f7f7f8;
   --sparkle-gold: #ffd24d;
+  /* ! DropsAlerts' premium progress: its lavender to the premium gold. */
+  --progress-premium-from: #bf94ff;
+  --progress-premium-to: #f5c542;
+
+  --chart-1: var(--primary);
+  --chart-2: var(--info-emphasis);
+  --chart-3: var(--success-emphasis);
+  --chart-4: var(--warning-emphasis);
+  --chart-5: var(--link);
+  --chart-6: var(--destructive);
 }
 
 :root[data-theme="LIGHT"] {
@@ -123,16 +159,37 @@
   --destructive-foreground: #a3120f;
   --success: #dff7ec;
   --success-foreground: #006640;
-  --success-emphasis: #00a368;
-  --warning: #fff0db;
-  --warning-foreground: #874600;
-  --warning-emphasis: #e58900;
+  --success-emphasis: #007548;
+  --warning: #fff4cc;
+  --warning-foreground: #6b5000;
+  --warning-emphasis: #d9a000;
+  --paused: #ffe6d5;
+  --paused-foreground: #9a3a00;
+  --paused-emphasis: #f2650c;
+  --beta: #d9f6fb;
+  --beta-foreground: #0e6170;
+  --beta-emphasis: #0aa5bf;
+  --new: #fde3f8;
+  --new-foreground: #9c1680;
+  --new-emphasis: #e63fc4;
+  --drops: #d9dcfc;
+  --drops-foreground: #222877;
+  --drops-emphasis: #202ddf;
+  --badges: #f4d9fc;
+  --badges-foreground: #642277;
+  --badges-emphasis: #b620df;
+  --points: #fcd9e7;
+  --points-foreground: #772244;
+  --points-emphasis: #df206c;
+  --support: #fff4c2;
+  --support-foreground: #6e5600;
+  /* ! Twitch's light purple under black text, 8.9:1. */
+  --reward-kind: #bf94ff;
+  --reward-kind-foreground: #000000;
+  --border-strong: #c8c8d0;
   --info: #e1effd;
   --info-foreground: #0a58a8;
   --info-emphasis: #1f86f0;
-  --subscribed: #fff4c2;
-  --subscribed-foreground: #6e5600;
-  --subscribed-emphasis: #c79a00;
   --live: #eb0400;
   --live-foreground: #ffffff;
   --live-emphasis: #eb0400;
@@ -143,6 +200,16 @@
   --link-hover: #5c16c5;
   --sparkle: #bf94ff;
   --sparkle-gold: #e5a000;
+  --progress-premium-from: #9147ff;
+  --progress-premium-to: #e5a000;
+
+  /* ! The Stats series: the light link is the primary's purple, so a pink stands for it. */
+  --chart-1: var(--primary);
+  --chart-2: var(--info-emphasis);
+  --chart-3: var(--success-emphasis);
+  --chart-4: var(--warning-emphasis);
+  --chart-5: #d6409f;
+  --chart-6: var(--destructive);
 }
 
 @theme inline {
@@ -150,6 +217,7 @@
   --font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
   --color-brand-discord: var(--brand-discord);
   --color-brand-telegram: var(--brand-telegram);
+  --color-brand-topgg: var(--brand-topgg);
   --color-brand-twitch: var(--brand-twitch);
 
   --text-hint: 0.8125rem;
@@ -166,13 +234,15 @@
   /* ! svelte-sonner's TOAST_WIDTH: our own card fills that slot exactly. */
   --container-toast: 356px;
 
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
+  /* ! Every corner is the one radius, as on the product sites: the whole `rounded-*` scale resolves to it. */
+  --radius-xs: var(--radius);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.5);
-  --radius-2xl: calc(var(--radius) * 2);
-  --radius-3xl: calc(var(--radius) * 2.5);
-  --radius-4xl: calc(var(--radius) * 3);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -210,9 +280,31 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-info-emphasis: var(--info-emphasis);
-  --color-subscribed: var(--subscribed);
-  --color-subscribed-foreground: var(--subscribed-foreground);
-  --color-subscribed-emphasis: var(--subscribed-emphasis);
+  --color-paused: var(--paused);
+  --color-paused-foreground: var(--paused-foreground);
+  --color-paused-emphasis: var(--paused-emphasis);
+  --color-beta: var(--beta);
+  --color-beta-foreground: var(--beta-foreground);
+  --color-beta-emphasis: var(--beta-emphasis);
+  --color-new: var(--new);
+  --color-new-foreground: var(--new-foreground);
+  --color-new-emphasis: var(--new-emphasis);
+  --color-drops: var(--drops);
+  --color-drops-foreground: var(--drops-foreground);
+  --color-drops-emphasis: var(--drops-emphasis);
+  --color-badges: var(--badges);
+  --color-badges-foreground: var(--badges-foreground);
+  --color-badges-emphasis: var(--badges-emphasis);
+  --color-points: var(--points);
+  --color-points-foreground: var(--points-foreground);
+  --color-points-emphasis: var(--points-emphasis);
+  --color-support: var(--support);
+  --color-support-foreground: var(--support-foreground);
+  --color-reward-kind: var(--reward-kind);
+  --color-reward-kind-foreground: var(--reward-kind-foreground);
+  --color-premium-from: var(--progress-premium-from);
+  --color-premium-to: var(--progress-premium-to);
+  --color-border-strong: var(--border-strong);
   --color-live: var(--live);
   --color-live-foreground: var(--live-foreground);
   --color-live-emphasis: var(--live-emphasis);
@@ -225,6 +317,12 @@
   --color-primary-soft: color-mix(in oklab, var(--primary) 12%, var(--card));
   --color-sparkle: var(--sparkle);
   --color-sparkle-gold: var(--sparkle-gold);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
 }
 
 /* ! A sparkle grows, turns 150° and shrinks back in `--sparkle-lifetime` (set by `Sparkles.svelte`); a burst's sparkle is already half grown on its first frame.
@@ -269,6 +367,53 @@
   }
 }
 
+/* ! The sites' premium crown (`PremiumCrown`), the same on both themes: it floats 2.44 s, tilted −6° then
+   +6° low and level high, its balls lagging a little. */
+@theme {
+  --color-crown-gold: #ffc83d;
+  --color-crown-bright: #ffd75e;
+  --color-crown-shade: #f2a21c;
+  --color-crown-ink: #26180a;
+  --animate-crown-float: crown-float 2.44s ease-in-out infinite;
+  --animate-crown-lag: crown-lag 2.44s ease-in-out infinite;
+
+  @keyframes crown-float {
+    0%,
+    100% {
+      transform: translateY(3px) rotate(-6deg);
+    }
+
+    25%,
+    75% {
+      transform: translateY(-3.5px) rotate(0deg);
+    }
+
+    50% {
+      transform: translateY(3px) rotate(6deg);
+    }
+  }
+
+  @keyframes crown-lag {
+    0%,
+    25%,
+    50%,
+    75%,
+    100% {
+      transform: translateY(0);
+    }
+
+    12.5%,
+    62.5% {
+      transform: translateY(1.1px);
+    }
+
+    37.5%,
+    87.5% {
+      transform: translateY(-1.1px);
+    }
+  }
+}
+
 /* ! An overflowing badge label (`Badge.svelte` sets the shift and the lap) rests at each end, then scrolls back.
    WCAG 2.2.2: it holds still while its badge, card or row is hovered or focused. */
 @keyframes badge-marquee {
@@ -293,28 +438,6 @@
   )
   [data-marquee] {
   animation-play-state: paused;
-}
-
-/* ! The window lost focus or went to the background (`activity.svelte.ts`): every CSS animation
-   and transition freezes in place instead of spending cycles nobody is watching. */
-:root[data-activity-idle] * {
-  animation-play-state: paused !important;
-  transition: none !important;
-}
-
-/* ! A value in a sentence (`VALUE_CLASSES`) stands two weight steps above the nearest weight set
-   around it: semibold in plain text, bold in a medium label, extra-bold in a semibold title. */
-:root,
-.font-normal {
-  --value-weight: var(--font-weight-semibold);
-}
-
-.font-medium {
-  --value-weight: var(--font-weight-bold);
-}
-
-.font-semibold {
-  --value-weight: var(--font-weight-extrabold);
 }
 
 @layer base {
@@ -393,24 +516,6 @@
 
   ::selection {
     @apply bg-primary text-primary-foreground;
-  }
-
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--input);
-    border: 2px solid transparent;
-    border-radius: 8px;
-    background-clip: padding-box;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--muted-foreground);
-    border: 2px solid transparent;
-    background-clip: padding-box;
   }
 
   /* ! Deliberate: animations ignore "reduce motion", sonner's values put back; a layered !important beats its rule. */

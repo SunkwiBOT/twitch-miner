@@ -1,14 +1,15 @@
 <script lang="ts">
+  import { PictureExemption } from "../../ui/picture.constants";
   import { Button } from "$lib/components/ui/button";
   import { Input } from "$lib/components/ui/input";
   import { cn } from "$lib/utils";
   import type { SpamRewardType } from "../../../lib/bindings/SpamRewardType";
-  import { number } from "../../../lib/format.utils";
-  import { t } from "../../../lib/i18n/i18n.svelte";
+  import { countdown, number } from "../../../lib/format.utils";
+  import { shownName, t } from "../../../lib/i18n/i18n.svelte";
   import { RewardStatus } from "../../../lib/spam/spam.constants";
   import { coreLimits } from "../../../lib/state/limits";
   import { burstKey, burstProgress, runningBursts } from "../../../lib/spam/spam.svelte";
-  import { countdown, maxCount, UNAVAILABLE_BADGES } from "../../../lib/spam/spam.utils";
+  import { maxCount, UNAVAILABLE_BADGES } from "../../../lib/spam/spam.utils";
   import { escapeEmphasis, strong } from "../../../lib/text.utils";
   import Badge from "../../ui/Badge.svelte";
   import RichText from "../../ui/RichText.svelte";
@@ -85,6 +86,7 @@
     style:background-color={reward.background_color}
   >
     <img
+      data-picture-exempt={PictureExemption.IN_TILE}
       class={cn("size-12 object-contain", cooling && "opacity-30")}
       src={reward.image_url}
       alt=""
@@ -119,7 +121,7 @@
   {/if}
   <div class="flex flex-1 flex-col gap-2 p-2.5">
     <h4 id="{uid}-title" class="line-clamp-2 text-hint leading-tight font-semibold">
-      {reward.title}
+      {shownName(reward.title)}
     </h4>
     <div class="flex min-h-8 items-center justify-between gap-2">
       <span class="inline-flex items-center gap-1 text-hint font-semibold tabular-nums">
@@ -128,7 +130,7 @@
         )}
       </span>
       {#if badge}
-        <Badge text={badge.label()} tone={badge.tone} icon={badge.icon} hint={badge.hint()} />
+        <Badge text={badge.label()} meaning={badge.meaning} icon={badge.icon} hint={badge.hint()} />
       {:else}
         <QuantityStepper
           value={quantity}

@@ -1,10 +1,11 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
+use jiff::Timestamp;
 use serde_json::{json, Value};
 
 use super::operations::{directory_variables, Operation};
-use super::{note_left_out, text, values, TwitchClient, TwitchHttp};
-use crate::domain::{Channel, Game};
+use super::{gql_error, note_left_out, parse_time, text, values, TwitchClient, TwitchHttp};
+use crate::domain::{Category, Channel};
 use crate::error::{Error, Result};
 
 pub const DIRECTORY_LIMIT: usize = 30;
@@ -85,6 +86,29 @@ impl TwitchClient {
         Ok(found)
     }
 
+    // ! Only the channels this account is banned or timed out from, each with
+    // the end of its timeout (`None`: a ban, until lifted).
+    pub async fn channel_bans(
+        &self,
+        channel_ids: &[String],
+    ) -> Result<HashMap<String, Option<Timestamp>>> {
+        let mut bans = HashMap::new();
+
+        for chunk in channel_ids.chunks(LOOKUP_BATCH) {
+            let response = self
+                .gql(Operation::ChannelBans, json!({"ids": chunk}))
+                .await?;
+
+            if let Some(error) = gql_error(Operation::ChannelBans, &response) {
+                return Err(error);
+            }
+
+            bans.extend(parse_channel_bans(&response));
+        }
+
+        Ok(bans)
+    }
+
     // ! Twitch leaves names and pictures out of the follow list: they are looked
     // up in batches.
     pub async fn followed_channels(&self, max: usize) -> Result<Vec<Channel>> {
@@ -115,52 +139,30 @@ impl TwitchClient {
     }
 
     pub async fn follows(&self, max: usize) -> Result<Vec<Channel>> {
-        let mut found: Vec<Channel> = Vec::new();
+        let mut walk = FollowsWalk::default();
         let mut cursor = String::new();
 
         loop {
             let response = self
                 .gql(Operation::ChannelFollows, json!({"cursor": cursor}))
                 .await?;
-            let follows = &response["data"]["user"]["follows"];
 
-            if follows.is_null() {
-                return Err(Error::InvalidResponse("follows".into()));
-            }
-
-            let mut last = None;
-
-            let mut edges = 0;
-            let before = found.len();
-
-            for edge in values(&follows["edges"]) {
-                edges += 1;
-
-                if let Some(channel) = parse_follow(&edge["node"]) {
-                    found.push(channel);
-                }
-
-                last = text(&edge["cursor"]);
-            }
-
-            note_left_out("follows", edges, found.len() - before);
-
-            let more = follows["pageInfo"]["hasNextPage"]
-                .as_bool()
-                .unwrap_or(false);
-
-            match last {
-                Some(next) if more && found.len() < max => cursor = next,
-                _ => break,
+            match walk.page(&response["data"]["user"]["follows"], max)? {
+                Some(next) => cursor = next,
+                None => break,
             }
         }
 
-        found.truncate(max);
+        walk.found.truncate(max);
 
-        Ok(found)
+        Ok(walk.found)
     }
 
-    pub async fn game_directory(&self, game: &Game, drops_enabled: bool) -> Result<Vec<Channel>> {
+    pub async fn category_directory(
+        &self,
+        category: &Category,
+        drops_enabled: bool,
+    ) -> Result<Vec<Channel>> {
         let limit = if drops_enabled {
             DIRECTORY_LIMIT
         } else {
@@ -169,24 +171,24 @@ impl TwitchClient {
         let response = self
             .gql(
                 Operation::GameDirectory,
-                directory_variables(&game.slug(), limit, drops_enabled),
+                directory_variables(&category.slug(), limit, drops_enabled),
             )
             .await?;
         let game_node = &response["data"]["game"];
 
         if game_node.is_null() {
             return Err(Error::InvalidResponse(
-                "the directory has no such game".into(),
+                "the directory has no such category".into(),
             ));
         }
 
-        let resolved = Game {
-            id: text(&game_node["id"]).unwrap_or_else(|| game.id.clone()),
+        let resolved = Category {
+            id: text(&game_node["id"]).unwrap_or_else(|| category.id.clone()),
             name: text(&game_node["displayName"])
                 .or_else(|| text(&game_node["name"]))
-                .unwrap_or_else(|| game.name.clone()),
-            slug: text(&game_node["slug"]).or_else(|| game.slug.clone()),
-            box_art_url: game.box_art_url.clone(),
+                .unwrap_or_else(|| category.name.clone()),
+            slug: text(&game_node["slug"]).or_else(|| category.slug.clone()),
+            box_art_url: category.box_art_url.clone(),
         };
 
         let edges: Vec<&Value> = values(&game_node["streams"]["edges"]).collect();
@@ -198,6 +200,68 @@ impl TwitchClient {
         note_left_out("directory channels", edges.len(), channels.len());
 
         Ok(channels)
+    }
+}
+
+// ! Two pages in a row adding no channel end the walk as a failed read.
+const FOLLOWS_IDLE_PAGES_MAX: u8 = 2;
+
+// ! The followed channels page after page: a cursor Twitch gives twice, or
+// pages that add nothing, end it as a failed read (the last good list is
+// kept by the caller) instead of asking forever.
+#[derive(Default)]
+pub(crate) struct FollowsWalk {
+    pub(crate) found: Vec<Channel>,
+    logins: HashSet<String>,
+    cursors: HashSet<String>,
+    idle: u8,
+}
+
+impl FollowsWalk {
+    pub(crate) fn page(&mut self, follows: &Value, max: usize) -> Result<Option<String>> {
+        if follows.is_null() {
+            return Err(Error::InvalidResponse("follows".into()));
+        }
+
+        let (mut edges, mut added, mut last) = (0, 0, None);
+
+        for edge in values(&follows["edges"]) {
+            edges += 1;
+
+            if let Some(channel) = parse_follow(&edge["node"]) {
+                if self.logins.insert(channel.login.clone()) {
+                    self.found.push(channel);
+                    added += 1;
+                }
+            }
+
+            last = text(&edge["cursor"]);
+        }
+
+        note_left_out("follows", edges, added);
+
+        let more = follows["pageInfo"]["hasNextPage"]
+            .as_bool()
+            .unwrap_or(false);
+        let Some(next) = last.filter(|_| more && self.found.len() < max) else {
+            return Ok(None);
+        };
+
+        if !self.cursors.insert(next.clone()) {
+            return Err(Error::InvalidResponse(
+                "follows: a page came back twice".into(),
+            ));
+        }
+
+        self.idle = if added == 0 { self.idle + 1 } else { 0 };
+
+        if self.idle >= FOLLOWS_IDLE_PAGES_MAX {
+            return Err(Error::InvalidResponse(
+                "follows: pages with no new channel".into(),
+            ));
+        }
+
+        Ok(Some(next))
     }
 }
 
@@ -218,6 +282,26 @@ pub async fn lookup_public(
         .body;
 
     read_one(login, &body)
+}
+
+pub(crate) fn parse_channel_bans(response: &Value) -> HashMap<String, Option<Timestamp>> {
+    values(&response["data"]["users"])
+        .filter_map(|user| {
+            let ban = &user["self"]["banStatus"];
+
+            if !ban.is_object() {
+                return None;
+            }
+
+            let until = if ban["isPermanent"].as_bool().unwrap_or(false) {
+                None
+            } else {
+                parse_time(&ban["expiresAt"])
+            };
+
+            Some((text(&user["id"])?, until))
+        })
+        .collect()
 }
 
 fn read_one(login: &str, body: &Value) -> Result<Option<Channel>> {
@@ -327,10 +411,10 @@ fn parse_follow(node: &Value) -> Option<Channel> {
     })
 }
 
-fn parse_game(value: &Value) -> Option<Game> {
+fn parse_category(value: &Value) -> Option<Category> {
     let id = text(&value["id"])?;
 
-    Some(Game {
+    Some(Category {
         id,
         name: text(&value["displayName"]).or_else(|| text(&value["name"]))?,
         slug: text(&value["slug"]),
@@ -350,8 +434,14 @@ fn parse_user(user: &Value, login: &str) -> Channel {
         live,
         broadcast_id: text(&stream["id"]),
         viewers: stream["viewersCount"].as_u64(),
-        game: if live {
-            parse_game(&stream["game"]).or_else(|| parse_game(&user["broadcastSettings"]["game"]))
+        category: if live {
+            parse_category(&stream["game"])
+                .or_else(|| parse_category(&user["broadcastSettings"]["game"]))
+        } else {
+            None
+        },
+        title: if live {
+            text(&user["broadcastSettings"]["title"])
         } else {
             None
         },
@@ -359,7 +449,7 @@ fn parse_user(user: &Value, login: &str) -> Channel {
     }
 }
 
-fn parse_directory_node(node: &Value, game: &Game) -> Option<Channel> {
+fn parse_directory_node(node: &Value, category: &Category) -> Option<Channel> {
     let broadcaster = &node["broadcaster"];
     let login = text(&broadcaster["login"])?;
 
@@ -371,7 +461,8 @@ fn parse_directory_node(node: &Value, game: &Game) -> Option<Channel> {
         live: true,
         broadcast_id: text(&node["id"]),
         viewers: node["viewersCount"].as_u64(),
-        game: Some(parse_game(&node["game"]).unwrap_or_else(|| game.clone())),
+        category: Some(parse_category(&node["game"]).unwrap_or_else(|| category.clone())),
+        title: text(&node["title"]),
         drops_enabled: true,
     })
 }
@@ -412,7 +503,7 @@ async fn banner_batch(
     // ! The logins are written into the query's text: only a plain login may be.
     let (plain, odd): (Vec<&String>, Vec<&String>) = chunk
         .iter()
-        .partition(|login| crate::util::normalize_login(login).as_ref() == Some(*login));
+        .partition(|login| crate::logins::normalize_login(login).as_ref() == Some(*login));
     let mut out: Vec<(String, Option<String>)> =
         odd.into_iter().map(|login| (login.clone(), None)).collect();
 

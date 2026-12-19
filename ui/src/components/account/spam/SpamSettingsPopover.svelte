@@ -34,10 +34,14 @@
 
   const uid = $props.id();
   const delayId = `${uid}-delay`;
+
+  // ! What is typed in the delay until it is committed: a snapshot pushed meanwhile replaces `settings`, and the
+  // field would show the saved delay again under the cursor, its change then never sent.
+  let typed = $state<string | null>(null);
 </script>
 
 <Popover bind:open>
-  <Tip text={t.spam_settings()}>
+  <Tip text={t.spam_settings()} suppressed={open}>
     {#snippet children(tip)}
       <PopoverTrigger {...tip}>
         {#snippet child({ props })}
@@ -55,7 +59,7 @@
     {/snippet}
   </Tip>
   <PopoverContent
-    class="w-[26rem] gap-0 p-4"
+    class="w-[26rem] max-w-[calc(100vw-2rem)] gap-0 p-4"
     align="end"
     collisionPadding={{
       top: MENU_EDGE_GAP,
@@ -94,16 +98,19 @@
             min={coreLimits().spam_delay_min_ms}
             max={coreLimits().spam_delay_max_ms}
             step={SPAM_DELAY_STEP_MS}
-            value={settings.delay_ms}
-            onchange={(event) =>
-              onchange({
-                ...settings,
-                delay_ms: boundNumberInput(
-                  event.currentTarget,
-                  coreLimits().spam_delay_min_ms,
-                  coreLimits().spam_delay_max_ms,
-                ),
-              })}
+            value={typed ?? settings.delay_ms}
+            oninput={(event) => (typed = event.currentTarget.value)}
+            onblur={() => (typed = null)}
+            onchange={(event) => {
+              const delay = boundNumberInput(
+                event.currentTarget,
+                coreLimits().spam_delay_min_ms,
+                coreLimits().spam_delay_max_ms,
+              );
+
+              typed = null;
+              onchange({ ...settings, delay_ms: delay });
+            }}
           />
           <span
             class="pointer-events-none absolute inset-y-0 right-3 grid place-items-center text-muted-foreground"

@@ -5,19 +5,26 @@ use std::{env, fs};
 
 use serde_json::Value;
 
-const PREFIXES: [&str; 4] = ["ev_", "event_kind_", "notify_", "time_in_"];
+const PREFIXES: [&str; 5] = ["ev_", "event_kind_", "notify_", "time_in_", "error_"];
 // ! Read by the desktop shell through the core, whose build does not see its sources.
 const SHELL_PREFIX: &str = "tray_";
 
 fn main() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // ! Read when the script runs, never baked in when it compiles: a script
+    // reused from a target folder built in another checkout would read that
+    // checkout's files, or fail once it is gone.
+    let root = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("set by cargo"));
     let folder = root.join("../messages");
-    let sources = root.join("src");
+    // ! The kit's notifications ask the app for their own words too.
+    let sources = [root.join("src"), root.join("../vendor/miner-kit/src")];
     println!("cargo:rerun-if-changed={}", folder.display());
-    println!("cargo:rerun-if-changed={}", sources.display());
 
     let mut named = BTreeSet::new();
-    named_keys(&sources, &mut named);
+
+    for dir in &sources {
+        println!("cargo:rerun-if-changed={}", dir.display());
+        named_keys(dir, &mut named);
+    }
 
     let mut files: Vec<PathBuf> = fs::read_dir(&folder)
         .expect("the messages folder sits next to miner-core")
@@ -61,7 +68,7 @@ fn main() {
     fs::write(target, out).expect("OUT_DIR is writable");
 }
 
-// ! The dashboard's own texts share these prefixes: only the keys quoted in the core are embedded.
+// ! The dashboard's own texts share these prefixes: only the keys quoted in the core or the kit are embedded.
 fn named_keys(dir: &Path, keys: &mut BTreeSet<String>) {
     for entry in fs::read_dir(dir).expect("a readable source folder") {
         let path = entry.expect("a readable source entry").path();

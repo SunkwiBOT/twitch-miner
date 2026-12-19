@@ -3,12 +3,15 @@ use super::*;
 pub(super) async fn open_desktop_notifier(app: &AppHandle, manager: &Manager) -> DesktopNotifier {
     let data_dir = app.state::<DataFolder>().path.clone();
 
-    DesktopNotifier::open(
+    miner_core::notifications::open_desktop(
         &data_dir,
-        &app.config().identifier,
-        tauri::is_dev(),
-        include_bytes!("../icons/128x128.png"),
+        Identity {
+            identifier: &app.config().identifier,
+            dev: tauri::is_dev(),
+            icon: include_bytes!("../icons/128x128.png"),
+        },
         manager.requests.clone(),
+        manager.install_kind(),
     )
     .await
 }
@@ -25,6 +28,7 @@ pub(super) async fn forward_events(
     let mut held = false;
     let mut sent_unlocked: Option<bool> = None;
     let mut tray_view: Option<TrayView> = None;
+    let mut told = miner_core::notifications::told_lately();
     let mut debounce = tokio::time::interval(std::time::Duration::from_millis(
         miner_core::api::SNAPSHOT_PUSH_DEBOUNCE_MS,
     ));
@@ -52,7 +56,7 @@ pub(super) async fn forward_events(
                 if dirty || shown {
                     dirty = false;
 
-                    let Ok(snapshot) = visible_snapshot(&manager).await else {
+                    let Ok(snapshot) = manager.visible_snapshot().await else {
                         continue;
                     };
                     let view = TrayView {
@@ -64,7 +68,7 @@ pub(super) async fn forward_events(
                     };
 
                     if tray_view != Some(view) {
-                        tray::show(&app, tray_view, view);
+                        tray::TRAY.show(&app, tray_view, view);
                         tray_view = Some(view);
                     }
 
@@ -82,8 +86,13 @@ pub(super) async fn forward_events(
                 Ok(event) => {
                     let settings = manager.global_settings().await;
 
-                    if miner_core::notifications::desktop_wanted(&settings.notifications, event.kind) {
-                        desktop.notify(event.clone(), settings.notification_language());
+                    if miner_core::notifications::desktop_wanted(&settings.notifications, &event)
+                        && miner_core::notifications::told_once(&mut told, &event)
+                    {
+                        desktop.notify(miner_core::notifications::notice(
+                            event.clone(),
+                            settings.notification_language(),
+                        ));
                     }
 
                     if manager.vault_status().await.unlocked {

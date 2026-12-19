@@ -15,7 +15,7 @@ pub(super) struct Held<'a> {
 pub(super) struct Merged {
     pub campaigns: HashMap<String, Campaign>,
     pub claimed_periods: HashMap<String, Award>,
-    pub drop_dates: HashMap<String, DateTime<Utc>>,
+    pub drop_dates: HashMap<String, Timestamp>,
     pub awards: HashMap<String, Award>,
 }
 
@@ -36,7 +36,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     }
                 }
 
-                let now = Utc::now();
+                let now = Timestamp::now();
 
                 self.lane_refused.retain(|_, until| *until > now);
 
@@ -52,13 +52,15 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                 let first = self.badges_read_at.is_none();
                 let before = std::mem::replace(&mut self.quests, read.quests);
+                let owned_before = std::mem::replace(&mut self.owned_badges, read.owned);
 
-                self.owned_badges = read.owned;
                 self.selected_badge = read.selected;
-                self.badges_read_at = Some(Utc::now());
-                self.tell_locked_evolutions();
+                self.badges_read_at = Some(Timestamp::now());
+                self.tell_out_of_reach();
+                self.refresh_daily_goals().await;
 
                 if !first {
+                    self.tell_badges_obtained(&owned_before);
                     self.tell_quest_progress(&before);
                 }
             }
@@ -70,6 +72,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
         }
 
+        let checked = self.checked_claims(&inventory);
         let catalog = self.context.catalog.read().await.campaigns.clone();
         let badges = self.context.badges.read().await;
         let merged = merge_inventory(
@@ -83,7 +86,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 campaigns: &self.campaigns,
                 claims: &self.claims,
             },
-            Utc::now(),
+            Timestamp::now(),
         );
 
         drop(badges);
@@ -101,20 +104,20 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.claims
             .settle_quest_windows(&self.quests, &mut campaigns);
 
-        let now = Utc::now();
-        let excluded = &self.settings.drops.exclude_drop_ids;
+        let now = Timestamp::now();
+        let excluded = &self.settings.ignored_drop_ids();
         // ! A real category id only: quests carry an empty `game.id` and
         // never count as siblings of one another.
         let lifted_categories: HashSet<String> = campaigns
             .values()
-            .filter(|campaign| !campaign.game.id.is_empty())
+            .filter(|campaign| !campaign.category.id.is_empty())
             .filter(|campaign| campaign.finished(now, excluded))
             .filter(|campaign| {
                 self.campaigns
                     .get(&campaign.id)
                     .is_none_or(|previous| !previous.finished(now, excluded))
             })
-            .map(|campaign| campaign.game.id.clone())
+            .map(|campaign| campaign.category.id.clone())
             .collect();
 
         let classic_progress = classic_progress(&self.campaigns, &campaigns);
@@ -129,7 +132,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.campaigns = campaigns;
 
         if watch_credited {
-            self.drop_credit_at = Utc::now();
+            self.drop_credit_at = Timestamp::now();
         }
 
         let stale_quests: HashSet<String> = if quests_read {
@@ -140,19 +143,23 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let mut newly_set_aside_classic: Vec<(String, String)> = Vec::new();
 
-        for (campaign_id, drop_id, retry_at) in setaside::observe_all(
+        for (campaign_id, drop_id, retry_at, notify) in setaside::observe_all(
             &mut self.set_aside,
             &self.campaigns,
             excluded,
-            &self.settings.drops.reward_priority,
+            &self.settings.farm.reward_priority(),
             &stale_quests,
             &lifted_categories,
             now,
         ) {
-            self.set_aside_campaign(&campaign_id, &drop_id, retry_at);
+            self.set_aside_campaign(&campaign_id, &drop_id, retry_at, notify);
 
+            // ! Only a watch that never earned a minute, with no other watched
+            // channel taking the credit, says the account itself is held.
             if let Some(entry) = classic_only(&self.campaigns, &campaign_id) {
-                newly_set_aside_classic.push(entry);
+                if !self.stall_explained.contains(&campaign_id) {
+                    newly_set_aside_classic.push(entry);
+                }
             }
         }
 
@@ -171,6 +178,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             None => {}
         }
 
+        self.settle_checked_claims(checked);
+
         Ok(())
     }
 
@@ -180,11 +189,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             quest_id: String,
             group_id: String,
             text: String,
+            previous: Option<u32>,
             current: u32,
             required: u32,
         }
 
-        let now = Utc::now();
+        let now = Timestamp::now();
         let seen: HashMap<&str, (u32, QuestStatus)> = before
             .iter()
             .flat_map(|quest| &quest.groups)
@@ -218,7 +228,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 if let Some(at) = group.waiting_until(now) {
                     text.push_str(&format!(
                         ", next window at {} UTC",
-                        at.format("%Y-%m-%d %H:%M")
+                        at.strftime("%Y-%m-%d %H:%M")
                     ));
                 }
 
@@ -226,6 +236,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     quest_id: quest.id.clone(),
                     group_id: group.id.clone(),
                     text,
+                    previous: seen.get(group.id.as_str()).map(|(minutes, _)| *minutes),
                     current,
                     required,
                 }
@@ -237,6 +248,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .emit(EventKind::DropProgress, moved.text)
                 .context(EventContext {
                     current: Some(moved.current),
+                    previous_minutes: moved.previous,
                     required: Some(moved.required),
                     ..EventContext::drop(&moved.quest_id, &moved.group_id)
                 });
@@ -245,26 +257,34 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
-    // ! The queue leaves an evolution out of reach aside silently: why is logged once per badge,
-    // and again only once it was reachable in between.
-    fn tell_locked_evolutions(&mut self) {
-        let now = Utc::now();
+    // ! The queue leaves an evolution out of reach, or the opening of a chest the account does not
+    // hold, aside silently: why is logged once per group, and again only once it was reachable in
+    // between.
+    fn tell_out_of_reach(&mut self) {
+        let now = Timestamp::now();
         let owned = OwnedBadges::new(&self.owned_badges);
         let mut locked: Vec<(String, String)> = Vec::new();
 
-        if self.settings.badges.evolutions {
-            for quest in self.quests.iter().filter(|quest| quest.mined_at(now)) {
+        for quest in self.quests.iter().filter(|quest| quest.mined_at(now)) {
+            if self.settings.badges.evolutions {
                 for (badge, evolution) in quest.locked_evolutions(&owned) {
                     locked.push((badge.key(), locked_evolution_text(quest, badge, evolution)));
                 }
             }
+
+            for group in quest
+                .unheld_chests()
+                .filter(|group| !owns_all(&owned, group))
+            {
+                locked.push((group.id.clone(), unheld_chest_text(quest, group)));
+            }
         }
 
-        self.evolutions_told
+        self.out_of_reach_told
             .retain(|key| locked.iter().any(|(locked, _)| locked == key));
 
         for (key, text) in locked {
-            if self.evolutions_told.insert(key) {
+            if self.out_of_reach_told.insert(key) {
                 tracing::info!(account = %self.login, "{text}");
             }
         }
@@ -287,7 +307,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             .map(|drop| drop.periods_done);
 
         self.claims
-            .note_claimed(drop_id, quest_grant, periods_done, Utc::now());
+            .note_claimed(drop_id, quest_grant, periods_done, Timestamp::now());
     }
 }
 
@@ -300,7 +320,32 @@ fn locked_evolution_text(quest: &Quest, badge: &BadgeRef, evolution: &Evolution)
         None => "the badge list does not name the badge it evolves from".to_owned(),
     };
 
-    format!("{} ({}) is not mined: {reason}", badge.title, quest.name)
+    format!("{} ({}) is not farmed: {reason}", badge.title, quest.name)
+}
+
+fn owns_all(owned: &OwnedBadges, group: &QuestGroup) -> bool {
+    let mut badges = group
+        .rewards
+        .iter()
+        .flat_map(|reward| &reward.badges)
+        .peekable();
+
+    badges.peek().is_some() && badges.all(|badge| owned.has_key(&badge.key()))
+}
+
+fn unheld_chest_text(quest: &Quest, group: &QuestGroup) -> String {
+    let chest = group
+        .rewards
+        .iter()
+        .map(|reward| reward.name.as_str())
+        .find(|name| !name.is_empty())
+        .unwrap_or("a chest");
+
+    format!(
+        "{} ({}) is not farmed: it opens {chest}, which this account does not hold (Twitch gives it elsewhere, for a subscription say)",
+        group.label(),
+        quest.name
+    )
 }
 
 // ! Whether any classic (non-Quest) Drops campaign's current minutes moved
@@ -344,7 +389,7 @@ pub(super) fn merge_inventory(
     catalog: Vec<Campaign>,
     inventory: Inventory,
     held: &Held,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Merged {
     let mut merged: HashMap<String, Campaign> = catalog
         .into_iter()
@@ -412,21 +457,15 @@ pub(super) fn merge_inventory(
     }
 
     let mut claimed_periods: HashMap<String, Award> = HashMap::new();
-    let mut drop_dates: HashMap<String, DateTime<Utc>> = HashMap::new();
+    let mut drop_dates: HashMap<String, Timestamp> = HashMap::new();
 
-    // ! A reward id can serve several campaigns: an award counts only out of the inventory and inside the drop's window.
     for campaign in merged
         .values_mut()
         .filter(|c| c.kind != CampaignKind::Quest)
     {
         for drop in &mut campaign.drops {
-            let awarded: Vec<&Award> = drop
-                .benefits
-                .iter()
-                .filter_map(|b| inventory.awards.get(&b.id))
-                .filter(|award| drop.starts_at <= award.at && award.at < drop.ends_at)
-                .collect();
-            let every_benefit = !drop.benefits.is_empty() && awarded.len() == drop.benefits.len();
+            let awarded = awards_in_window(drop, &inventory.awards);
+            let every_benefit = every_benefit_awarded(drop, &awarded);
 
             if let Some(at) = awarded
                 .iter()
@@ -479,16 +518,18 @@ pub(super) fn merge_inventory(
     let mut linked_games: HashMap<String, bool> = HashMap::new();
 
     for campaign in merged.values().filter(|c| c.kind != CampaignKind::Quest) {
-        if let Some(linked) = campaign.linked.filter(|_| !campaign.game.id.is_empty()) {
-            *linked_games.entry(campaign.game.id.clone()).or_default() |= linked;
+        if let Some(linked) = campaign.linked.filter(|_| !campaign.category.id.is_empty()) {
+            *linked_games
+                .entry(campaign.category.id.clone())
+                .or_default() |= linked;
         }
     }
 
     for campaign in merged
         .values_mut()
-        .filter(|c| c.kind != CampaignKind::Quest && c.linked.is_none() && c.needs_link())
+        .filter(|c| c.kind != CampaignKind::Quest && c.linked.is_none() && c.needs_link)
     {
-        campaign.linked = linked_games.get(&campaign.game.id).copied();
+        campaign.linked = linked_games.get(&campaign.category.id).copied();
     }
 
     for campaign in merged
@@ -515,7 +556,7 @@ pub(super) fn settle_period(
     drop: &mut TimedDrop,
     award: Option<&Award>,
     claimed: Option<&Award>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) {
     let Some(repeat) = drop.repeat else {
         return;
@@ -533,7 +574,7 @@ pub(super) fn settle_period(
 
     match repeat
         .every()
-        .and_then(|every| last.at.checked_add_signed(every))
+        .and_then(|every| last.at.checked_add(every).ok())
     {
         Some(next) if next > now => {
             drop.next_period_at = Some(next);
@@ -556,14 +597,14 @@ pub(super) fn close_period(drop: &mut TimedDrop) {
         drop.periods_done += 1;
         drop.next_period_at = repeat
             .every()
-            .and_then(|every| Utc::now().checked_add_signed(every));
+            .and_then(|every| Timestamp::now().checked_add(every).ok());
     }
 }
 
 // ! Twitch's count covers the reward id in every campaign: never more periods than this drop's window held by the award.
 pub(super) fn periods_held(drop: &TimedDrop, repeat: Repeat, award: Award) -> Award {
     let held = repeat.every().map_or(repeat.times, |every| {
-        let spans = (award.at - drop.starts_at).num_seconds() / every.num_seconds().max(1);
+        let spans = award.at.duration_since(drop.starts_at).as_secs() / every.as_secs().max(1);
 
         u32::try_from(spans).unwrap_or(0).saturating_add(1)
     });
@@ -571,5 +612,127 @@ pub(super) fn periods_held(drop: &TimedDrop, repeat: Repeat, award: Award) -> Aw
     Award {
         count: award.count.min(repeat.times).min(held),
         ..award
+    }
+}
+
+// ! Twitch's clock dates the award, the miner's dates the claim: an award
+// this much older than the claim still answers it.
+const CLAIM_CLOCK_SKEW: jiff::SignedDuration = jiff::SignedDuration::from_mins(5);
+
+// ! A reward id can serve several campaigns: an award counts only out of the
+// inventory and inside the drop's window.
+fn awards_in_window<'a>(drop: &TimedDrop, awards: &'a HashMap<String, Award>) -> Vec<&'a Award> {
+    awards_where(drop, awards, |award| in_window(drop, award))
+}
+
+fn awards_where<'a>(
+    drop: &TimedDrop,
+    awards: &'a HashMap<String, Award>,
+    counts: impl Fn(&Award) -> bool,
+) -> Vec<&'a Award> {
+    drop.benefits
+        .iter()
+        .filter_map(|benefit| awards.get(&benefit.id))
+        .filter(|award| counts(award))
+        .collect()
+}
+
+fn in_window(drop: &TimedDrop, award: &Award) -> bool {
+    drop.starts_at <= award.at && award.at < drop.ends_at
+}
+
+fn every_benefit_awarded(drop: &TimedDrop, awarded: &[&Award]) -> bool {
+    !drop.benefits.is_empty() && awarded.len() == drop.benefits.len()
+}
+
+// ! What the inventory read right after a claim says of it: the drop marked
+// claimed in its campaign, or every one of its rewards awarded inside its
+// window or since the claim was sent (a drop earned in time, claimed after
+// its end) once the campaign has left the in-progress list.
+pub(super) fn claim_reached(inventory: &Inventory, drop: &TimedDrop, sent_at: Timestamp) -> bool {
+    let since = sent_at - CLAIM_CLOCK_SKEW;
+
+    inventory
+        .campaigns
+        .iter()
+        .flat_map(|campaign| &campaign.drops)
+        .any(|listed| listed.id == drop.id && listed.claimed)
+        || every_benefit_awarded(
+            drop,
+            &awards_where(drop, &inventory.awards, |award| {
+                in_window(drop, award) || award.at >= since
+            }),
+        )
+}
+
+// ! What the Journal and the site say of a badge new in the collection.
+pub(super) const BADGE_OBTAINED: &str = "BADGE_OBTAINED";
+
+impl<T: TwitchApi> AccountMiner<T> {
+    // ! The channel the badge's campaign or quest was last watched on, when the miner earned it.
+    fn badge_channel(&self, badge: &BadgeRef) -> Option<String> {
+        let key = badge.key();
+        let gives = |badges: &[BadgeRef]| badges.iter().any(|given| given.key() == key);
+        let campaign = self
+            .campaigns
+            .values()
+            .find(|campaign| {
+                campaign
+                    .drops
+                    .iter()
+                    .flat_map(|drop| &drop.benefits)
+                    .any(|benefit| gives(&benefit.badges))
+            })
+            .map(|campaign| campaign.id.as_str())
+            .or_else(|| {
+                self.quests
+                    .iter()
+                    .find(|quest| {
+                        quest
+                            .groups
+                            .iter()
+                            .flat_map(|group| &group.rewards)
+                            .any(|reward| gives(&reward.badges))
+                    })
+                    .map(|quest| quest.id.as_str())
+            })?;
+
+        self.campaign_channels.get(campaign).cloned()
+    }
+
+    // ! A badge in the collection now that was not at the last read: told once, the first read
+    // after a start telling nothing (it only learns what the account already had).
+    fn tell_badges_obtained(&mut self, before: &[BadgeRef]) {
+        let obtained: Vec<BadgeRef> = self
+            .owned_badges
+            .iter()
+            .filter(|badge| !before.iter().any(|old| old.key() == badge.key()))
+            .cloned()
+            .collect();
+
+        for badge in obtained {
+            let site = SiteEventDetail::BadgeObtained {
+                badge: BadgeEvent {
+                    id: badge.key(),
+                    name: badge.title.clone(),
+                    image_url: badge.image_url.clone(),
+                    campaign_id: None,
+                    campaign_name: None,
+                },
+            };
+            let event = self
+                .emit(EventKind::Info, format!("Badge obtained: {}", badge.title))
+                .context(EventContext {
+                    miner: Some(MinerKind::Badges),
+                    badge: Some(badge.title.clone()),
+                    badge_key: Some(badge.key()),
+                    reason: Some(BADGE_OBTAINED.to_owned()),
+                    channel: self.badge_channel(&badge),
+                    ..EventContext::default()
+                })
+                .site(site);
+
+            self.publish(event);
+        }
     }
 }

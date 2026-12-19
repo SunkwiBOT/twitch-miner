@@ -8,6 +8,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+miner-kit = { workspace = true, features = ["ts"] }
 anyhow = { workspace = true }
 thiserror = { workspace = true }
 serde = { workspace = true }
@@ -17,9 +18,7 @@ tokio-util = { workspace = true }
 futures-util = { workspace = true }
 reqwest = { workspace = true }
 reqwest-websocket = { workspace = true }
-chrono = { workspace = true }
-chrono-tz = { workspace = true }
-iana-time-zone = { workspace = true }
+jiff = { workspace = true }
 url = { workspace = true }
 regex = { workspace = true }
 base64 = { workspace = true }
@@ -37,10 +36,10 @@ dirs = { workspace = true }
 semver = { workspace = true }
 ts-rs = { workspace = true }
 sys-locale = { workspace = true }
-notify-rust = { workspace = true, optional = true }
 
 [build-dependencies]
 serde_json = { workspace = true }
 
-[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
-zbus = { workspace = true, optional = true }
+[features]
+notify-rust = ["miner-kit/notify-rust"]
+zbus = ["miner-kit/zbus"]

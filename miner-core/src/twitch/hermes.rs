@@ -1,8 +1,8 @@
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::time::Duration;
 
-use chrono::{SecondsFormat, Utc};
 use futures_util::StreamExt;
+use jiff::Timestamp;
 use serde_json::{json, Value};
 use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
@@ -13,9 +13,24 @@ use super::socket::{send_text, text_frame, Frame, Socket, SocketPlace, SocketSes
 use super::{text, TwitchClient, HERMES_URL};
 use crate::error::{Error, Result};
 use crate::requests::RequestKind;
-use crate::util::sleep_until_some;
+use miner_kit::http::trusted_host;
+use miner_kit::sync::sleep_until_some;
 
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
+// ! Twitch's own reconnect and recovery addresses are used as received:
+// accepted only as a `wss://` address on this suffix, defence in
+// depth should a man in the middle or a parsing bug hand back something
+// else; `authenticate` below still sends the OAuth token to whatever
+// `address()` resolves.
+const TRUSTED_SUFFIXES: [&str; 1] = ["twitch.tv"];
+
+fn trusted_hermes_url(url: String) -> Option<String> {
+    Url::parse(&url)
+        .ok()
+        .filter(|parsed| trusted_host(parsed, "wss", &TRUSTED_SUFFIXES))
+        .map(|_| url)
+}
+
 const SUBSCRIBE_RETRY: Duration = Duration::from_secs(60);
 // ! The site's own client drops a socket with no welcome after 10 s or one silent for 3 s
 // past `keepaliveSec`, and resumes the session only within 60 s of a drop.
@@ -138,7 +153,7 @@ fn message_id() -> String {
 }
 
 async fn send(socket: &mut Socket, mut value: Value) -> Result<()> {
-    value["timestamp"] = json!(Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true));
+    value["timestamp"] = json!(format!("{:.3}", Timestamp::now()));
 
     send_text(socket, &PLACE, value.to_string()).await
 }
@@ -331,7 +346,7 @@ impl HermesSession {
                 recovery_url,
             } = envelope.message
             {
-                self.recovery_url = recovery_url;
+                self.recovery_url = recovery_url.and_then(trusted_hermes_url);
 
                 break (session_id, keepalive);
             }
@@ -449,7 +464,7 @@ impl HermesSession {
                     match envelope.message {
                         Incoming::Reconnect { url } => {
                             tracing::info!(account = %client.login, "Hermes asked to reconnect; resuming the session");
-                            self.reconnect_url = Some(url);
+                            self.reconnect_url = trusted_hermes_url(url);
 
                             return Ok(());
                         }

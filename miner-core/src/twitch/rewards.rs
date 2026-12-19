@@ -1,11 +1,10 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::{json, Value};
 
 use super::operations::Operation;
 use super::{gql_error, text, values, TwitchClient};
 use crate::error::{Error, Result};
 use crate::spam::SpamReward;
-use crate::util::random_hex;
 
 pub const DEFAULT_REWARD_IMAGE: &str =
     "https://static-cdn.jtvnw.net/custom-reward-images/default-4.png";
@@ -41,7 +40,7 @@ impl TwitchClient {
             "prompt": reward.prompt,
             "rewardID": reward.id,
             "title": reward.title,
-            "transactionID": transaction_id(),
+            "transactionID": miner_kit::ids::random_uuid_v4(),
         });
 
         if let Some(text) = text {
@@ -117,7 +116,7 @@ fn custom_reward(item: &Value) -> Option<SpamReward> {
         is_user_input_required: item["isUserInputRequired"].as_bool().unwrap_or(false),
         cooldown_expires_at: item["cooldownExpiresAt"]
             .as_str()
-            .and_then(|at| at.parse::<DateTime<Utc>>().ok()),
+            .and_then(|at| at.parse::<Timestamp>().ok()),
         cooldown_seconds: cooldown["isEnabled"]
             .as_bool()
             .filter(|enabled| *enabled)
@@ -157,17 +156,4 @@ pub fn redemption_answer(response: &Value) -> Result<Option<String>> {
     };
 
     Ok(text(&result["error"]["code"]))
-}
-
-fn transaction_id() -> String {
-    let hex = random_hex(16);
-
-    format!(
-        "{}-{}-4{}-{}-{}",
-        &hex[0..8],
-        &hex[8..12],
-        &hex[13..16],
-        &hex[16..20],
-        &hex[20..32]
-    )
 }

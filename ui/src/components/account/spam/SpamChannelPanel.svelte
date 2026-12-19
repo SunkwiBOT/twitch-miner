@@ -2,30 +2,31 @@
   import { onDestroy, onMount } from "svelte";
 
   import { Card } from "$lib/components/ui/card";
-  import { fetchSpamBalance, fetchSpamChannel } from "../../../lib/api/client";
+  import { fetchSpamBalance, fetchSpamChannel } from "../../../platform/client";
   import type { AccountSnapshotType } from "../../../lib/bindings/AccountSnapshotType";
   import type { SpamPointsSettingsType } from "../../../lib/bindings/SpamPointsSettingsType";
   import type { SpamRewardType } from "../../../lib/bindings/SpamRewardType";
-  import { ensureBanners, knownBanners } from "../../../lib/channels/channels.svelte";
-  import { gameArt, gameUrl } from "../../../lib/catalogue/games.utils";
-  import { describeError } from "../../../lib/errors/errors.utils";
-  import { channelUrl } from "../../../lib/links/twitch.utils";
+  import { ensureBanners, knownBanners } from "../../../platform/banners.svelte";
+  import { categoryArt, categoryPageUrl } from "../../../lib/catalogue/categories.utils";
+  import { ErrorApiMessage } from "../../../lib/bindings/ErrorApiMessage";
+  import { describeError, toApiError } from "../../../lib/errors/errors.utils";
+  import { channelUrl } from "../../../platform/links";
   import { number } from "../../../lib/format.utils";
   import { t } from "../../../lib/i18n/i18n.svelte";
   import { BalanceTracker } from "../../../lib/spam/balance.svelte";
   import { UNAVAILABLE_STATUSES } from "../../../lib/spam/spam.constants";
   import { redeemBurst } from "../../../lib/spam/spam.svelte";
   import type { SpamChannelType, SpamRewardItemType } from "../../../lib/spam/spam.types";
-  import { burstOutcome, rewardStatus, shownUnavailable } from "../../../lib/spam/spam.utils";
+  import { burstSentence, rewardStatus, shownUnavailable } from "../../../lib/spam/spam.utils";
   import { ToastKind } from "../../../lib/state/state.constants";
   import { saveSpamSettings } from "../../../lib/state/preferences.svelte";
   import { isLocked, reportFailure, sessionEndedBy } from "../../../lib/state/session";
-  import { accountImage, toast } from "../../../lib/state/toasts";
-  import { strong } from "../../../lib/text.utils";
+  import { toast } from "../../../lib/state/toasts";
+  import { personMarker, strong } from "../../../lib/text.utils";
   import { secondClock } from "../../../lib/time/clock.svelte";
   import { SECOND_MS } from "../../../lib/time/time.constants";
   import Badge from "../../ui/Badge.svelte";
-  import GameName from "../../ui/GameName.svelte";
+  import CategoryName from "../../ui/CategoryName.svelte";
   import ChannelAvatar from "../../ui/ChannelAvatar.svelte";
   import EmptyState from "../../ui/EmptyState.svelte";
   import LinkPair from "../../ui/LinkPair.svelte";
@@ -34,7 +35,7 @@
   import IconButton from "../../ui/IconButton.svelte";
   import ViewerCount from "../../ui/ViewerCount.svelte";
   import { AvatarSize, ThumbSize } from "../../ui/picture.constants";
-  import { BadgeTone } from "../../../lib/tones.constants";
+  import { BadgeMeaning } from "../../../lib/badge-meanings.constants";
   import { ButtonSize, ButtonVariant } from "../../ui/button.constants";
   import { IconName } from "../../../lib/icons.constants";
   import { LinkMark, LinkSize } from "../../ui/link.constants";
@@ -73,7 +74,7 @@
         balance.loaded(read.balance);
         problem = null;
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (gone) {
         sessionEndedBy(e);
       } else if (rewards) {
@@ -114,13 +115,17 @@
     if (!isLocked()) {
       toast(kind, title, {
         description: text,
-        account: accountImage(account.id, account.login),
+        people: [
+          { name: account.display_name, avatar: account.avatar_url, channel: null },
+          { name: channel.name, avatar: channel.avatar, channel: channel.login },
+        ],
       });
     }
   };
 
   const redeem = async (reward: SpamRewardType, count: number, text: string): Promise<number> => {
     let sent = 0;
+    let repriced = false;
 
     try {
       const burst = await redeemBurst(
@@ -129,6 +134,7 @@
           login: channel.login,
           reward_id: reward.id,
           count,
+          cost: reward.cost,
           text: text || undefined,
         },
         settings.delay_ms,
@@ -139,28 +145,30 @@
         report(
           burst.sent === count ? ToastKind.SUCCESS : ToastKind.ERROR,
           burst.sent === count ? t.spam_sent_title() : t.spam_send_failed_title(),
-          t.spam_toast({
-            rewardCount: strong(number(count)),
-            reward: strong(reward.title),
-            channel: strong(channel.name),
-            result: burstOutcome(count, burst),
-          }),
+          burstSentence(count, burst, reward.title),
         );
       } else {
         report(
           ToastKind.INFO,
           t.spam_result_unknown_title(),
-          t.spam_result_lost({ reward: strong(reward.title) }),
+          t.spam_result_lost({ reward: strong(reward.title), account: personMarker(0) }),
         );
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (!sessionEndedBy(e)) {
         report(ToastKind.ERROR, t.spam_send_failed_title(), describeError(e));
       }
+
+      repriced = toApiError(e).code === ErrorApiMessage.REWARD_PRICE_RAISED;
     }
 
     if (gone) {
       return sent;
+    }
+
+    // ! The card shows the new price before the next click agrees to it.
+    if (repriced) {
+      await load();
     }
 
     if (sent > 0 && reward.cooldown_seconds && rewards) {
@@ -180,7 +188,7 @@
 {#snippet rewardSection(id: string, title: string, items: SpamRewardItemType[])}
   <section class="flex flex-col gap-3" aria-labelledby={id}>
     <h3 {id} class="flex items-center gap-2 text-sm font-semibold">
-      {title}<Badge text={number(items.length)} tone={BadgeTone.NEUTRAL} />
+      {title}<Badge text={strong(number(items.length))} meaning={BadgeMeaning.COUNT} />
     </h3>
     {#if items.length > 0}
       <div class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2.5">
@@ -225,24 +233,28 @@
         />
       </LinkTwin>
       <div class="flex min-w-0 flex-[1_1_12rem] flex-col gap-1">
-        <h2 class="flex min-w-0 text-lg font-semibold">
-          <TextLink
-            text={channel.name}
-            target={{ url: channelUrl(channel.login), mark: LinkMark.END }}
-            size={LinkSize.LG}
-          />
-        </h2>
+        <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+          <h2 class="flex min-w-0 text-lg font-semibold">
+            <TextLink
+              text={channel.name}
+              target={{ url: channelUrl(channel.login), mark: LinkMark.END }}
+              size={LinkSize.LG}
+            />
+          </h2>
+          {#if channel.live && channel.viewers !== undefined}<span class="text-xs">
+              <ViewerCount count={channel.viewers} />
+            </span>{/if}
+        </div>
         <span class="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
           {#if channel.live}
-            {#if channel.game}<GameName
-                name={channel.game.name}
-                url={gameUrl(channel.game.name, channel.game.slug)}
-                art={gameArt(channel.game.name, channel.game.box_art_url)}
+            {#if channel.category}<CategoryName
+                name={channel.category.name}
+                url={categoryPageUrl(channel.category.name, channel.category.slug)}
+                art={categoryArt(channel.category.name, channel.category.box_art_url)}
                 size={ThumbSize.XS}
               />{/if}
-            {#if channel.viewers !== undefined}<ViewerCount count={channel.viewers} />{/if}
           {:else}
-            <span>{t.points_offline_hint()}</span>
+            <span>{t.channel_points_offline_hint()}</span>
           {/if}
         </span>
       </div>

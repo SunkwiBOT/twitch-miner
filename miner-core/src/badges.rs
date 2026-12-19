@@ -1,23 +1,27 @@
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ts_rs::TS;
 
-use crate::api::InstallKind;
+use crate::account::SiteAccount;
 use crate::domain::{
-    BadgeRef, Benefit, BenefitKind, Campaign, CampaignKind, Channel, Evolution, Game, Repeat,
+    BadgeRef, Benefit, BenefitKind, Campaign, CampaignKind, Category, Channel, Evolution, Repeat,
 };
-use crate::drops_api::{parse_campaign_channels, CampaignChannels};
+use crate::drops_api::{
+    parse_campaign_channels, parse_item_version, CampaignChannels, ItemVersion,
+    BADGES_MANUAL_REFRESH_GAP, BADGES_REFRESH_INTERVAL,
+};
 use crate::error::{Error, ErrorCode, Result};
-use crate::feed::{FeedAnswer, FeedClient, MANUAL_REFRESH_GAP, REFRESH_INTERVAL};
-use crate::http::too_large;
 use crate::requests::{RequestKind, RequestLog};
 use crate::twitch::drops::{parse_category, parse_repeat, Award};
 use crate::twitch::quests::{Quest, QuestGroup};
 use crate::twitch::{count, note_left_out, parse_time, text, values};
+use miner_kit::feed::{FeedAnswer, FeedClient, FeedError};
+use miner_kit::http::ReadError;
 
 const MAX_BADGES: usize = 5000;
 
@@ -39,8 +43,8 @@ pub struct BadgeRequirement {
     pub required_subs: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub game_id: Option<String>,
-    pub game_name: String,
+    pub category_id: Option<String>,
+    pub category_name: String,
     #[serde(default)]
     pub channels: Vec<String>,
     #[serde(default)]
@@ -49,13 +53,13 @@ pub struct BadgeRequirement {
     pub live_channels: Vec<Channel>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub live_channels_read_at: Option<DateTime<Utc>>,
+    pub live_channels_read_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub starts_at: Option<DateTime<Utc>>,
+    pub starts_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub ends_at: Option<DateTime<Utc>>,
+    pub ends_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub campaign_id: Option<String>,
@@ -66,7 +70,7 @@ pub struct BadgeRequirement {
     #[ts(optional)]
     pub repeat: Option<Repeat>,
     #[serde(default)]
-    pub categories: Vec<Game>,
+    pub categories: Vec<Category>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub collection: Option<BadgeCollection>,
@@ -88,6 +92,41 @@ pub struct BadgeCollection {
     pub complete_all: bool,
 }
 
+// ! The badge availability data: when the badge can be earned, the badge to own first and the
+// daily watch it asks, each only when its wording was read exactly.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "BadgeAvailabilityType")]
+pub struct BadgeAvailability {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub starts_at: Option<Timestamp>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub ends_at: Option<Timestamp>,
+    // ! A badge key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub evolves_from: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub watch: Option<DailyWatch>,
+}
+
+impl BadgeAvailability {
+    // ! An open end is no end; no start, no start.
+    pub fn open_at(&self, now: Timestamp) -> bool {
+        self.starts_at.is_none_or(|at| at <= now) && self.ends_at.is_none_or(|at| now < at)
+    }
+}
+
+// ! At least `minutes` of watching on each of `days` separate days.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "DailyWatchType")]
+pub struct DailyWatch {
+    pub minutes: u32,
+    pub days: u32,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "GlobalBadgeType")]
 pub struct GlobalBadge {
@@ -102,16 +141,19 @@ pub struct GlobalBadge {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub click_url: Option<String>,
-    // ! From the public catalogue only: its own page on dropsalerts.com.
+    // ! From the public catalogue only: its own page on twitch-alerts.com.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub web_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub first_seen_at: Option<DateTime<Utc>>,
+    pub first_seen_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub requirement: Option<BadgeRequirement>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub availability: Option<BadgeAvailability>,
 }
 
 impl GlobalBadge {
@@ -163,66 +205,98 @@ pub fn badge_key(set_id: &str, version: &str) -> String {
 pub struct BadgeCatalog {
     pub badges: Vec<GlobalBadge>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub read_at: Option<DateTime<Utc>>,
+    pub read_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub updated_at: Option<DateTime<Utc>>,
+    pub updated_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub fetched_at: Option<DateTime<Utc>>,
+    pub fetched_at: Option<Timestamp>,
+    // ! Each badge's `version` and `changedAt`, by `badge_key`.
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub versions: HashMap<String, ItemVersion>,
+    // ! The gap between two reads the API's `ratelimit-policy` last allowed, in seconds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allowance_seconds: Option<u64>,
     #[serde(skip)]
     pub problem: Option<ErrorCode>,
     #[serde(skip)]
-    pub next_refresh_at: Option<DateTime<Utc>>,
+    pub next_refresh_at: Option<Timestamp>,
     #[serde(skip)]
     pub(crate) live_channels: HashMap<String, CampaignChannels>,
+}
+
+impl BadgeCatalog {
+    // ! `None` as soon as one badge has no version.
+    fn item_versions(&self) -> Option<Vec<(String, u32)>> {
+        self.badges
+            .iter()
+            .map(|badge| {
+                let key = badge.key();
+                let version = self.versions.get(&key)?.version;
+
+                Some((key, version))
+            })
+            .collect()
+    }
 }
 
 impl FeedAnswer for BadgeCatalog {
     const NAME: &'static str = "badge list";
     const CACHE_KEY: &'static str = "badges_cache";
-    const KIND: RequestKind = RequestKind::Badges;
-    const REFRESH_INTERVAL: Duration = REFRESH_INTERVAL;
-    const MANUAL_REFRESH_GAP: Duration = MANUAL_REFRESH_GAP;
+    type Kind = RequestKind;
 
-    fn parse(payload: &Value) -> Result<Self> {
-        parse_badges(payload)
+    const KIND: RequestKind = RequestKind::Badges;
+    const REFRESH_INTERVAL: Duration = BADGES_REFRESH_INTERVAL;
+    const MANUAL_REFRESH_GAP: Duration = BADGES_MANUAL_REFRESH_GAP;
+
+    fn parse(payload: &Value) -> std::result::Result<Self, FeedError> {
+        parse_badges(payload).map_err(|error| FeedError::Invalid(error.to_string()))
     }
 
     fn count(&self) -> usize {
         self.badges.len()
     }
 
-    fn fetched_at(&self) -> Option<DateTime<Utc>> {
+    fn fetched_at(&self) -> Option<Timestamp> {
         self.fetched_at
     }
 
-    fn mark_fetched(&mut self, at: DateTime<Utc>) {
+    fn mark_fetched(&mut self, at: Timestamp) {
         self.fetched_at = Some(at);
     }
 
-    fn set_problem(&mut self, problem: Option<ErrorCode>) {
-        self.problem = problem;
+    fn set_problem(&mut self, problem: Option<&FeedError>) {
+        self.problem = problem.map(|problem| Error::from(problem.clone()).code());
     }
 
-    fn mark_next_refresh(&mut self, at: Option<DateTime<Utc>>) {
+    fn allowance(&self) -> Option<Duration> {
+        self.allowance_seconds.map(Duration::from_secs)
+    }
+
+    fn set_allowance(&mut self, allowance: Option<Duration>) {
+        self.allowance_seconds = allowance.map(|allowance| allowance.as_secs());
+    }
+
+    fn mark_next_refresh(&mut self, at: Option<Timestamp>) {
         self.next_refresh_at = at;
     }
 
+    // ! A badge's live channels refresh on their own: its version says
+    // whether the badge itself changed, when every badge has one.
     fn meaningfully_changed(&self, previous: &Self) -> bool {
-        self.badges != previous.badges
+        match (self.item_versions(), previous.item_versions()) {
+            (Some(now), Some(before)) => now != before,
+            _ => self.badges != previous.badges,
+        }
     }
 }
 
 pub type BadgeCatalogClient = FeedClient<BadgeCatalog>;
 
-impl BadgeCatalogClient {
-    pub fn new(requests: RequestLog, install_kind: InstallKind, install_id: &str) -> Result<Self> {
-        Self::with_headers(
-            &crate::drops_api::badges_url(),
-            requests,
-            &crate::user_agent(install_kind),
-            &[("x-install-id", install_id.to_owned())],
-        )
-    }
+pub fn badges_client(
+    requests: RequestLog,
+    site_account: &Arc<SiteAccount>,
+) -> Result<BadgeCatalogClient> {
+    crate::drops_api::feed_client(crate::drops_api::badges_url, requests, site_account)
 }
 
 fn parse_requirement(record: &Value) -> Option<BadgeRequirement> {
@@ -239,8 +313,8 @@ fn parse_requirement(record: &Value) -> Option<BadgeRequirement> {
         watch_time_only: record["watchTimeOnly"].as_bool().unwrap_or(false),
         required_minutes: count(&record["requiredMinutes"]),
         required_subs: count(&record["requiredSubs"]),
-        game_id: text(&record["gameId"]),
-        game_name: text(&record["gameName"]).unwrap_or_default(),
+        category_id: text(&record["gameId"]),
+        category_name: text(&record["gameName"]).unwrap_or_default(),
         channels: values(&record["channels"])
             .filter_map(|c| c.as_str().map(str::to_owned))
             .collect(),
@@ -270,17 +344,39 @@ fn parse_requirement(record: &Value) -> Option<BadgeRequirement> {
     })
 }
 
+fn parse_availability(record: &Value) -> Option<BadgeAvailability> {
+    if !record.is_object() {
+        return None;
+    }
+
+    let watch = &record["watch"];
+
+    Some(BadgeAvailability {
+        starts_at: parse_time(&record["startAt"]),
+        ends_at: parse_time(&record["endAt"]),
+        evolves_from: text(&record["evolvesFrom"]["setId"])
+            .zip(text(&record["evolvesFrom"]["versionId"]))
+            .map(|(set_id, version)| badge_key(&set_id, &version)),
+        watch: Some(DailyWatch {
+            minutes: count(&watch["minutes"]),
+            days: count(&watch["days"]),
+        })
+        .filter(|watch| watch.minutes > 0 && watch.days > 0),
+    })
+}
+
 pub fn parse_badges(payload: &Value) -> Result<BadgeCatalog> {
     let records = payload["badges"]
         .as_array()
         .ok_or_else(|| Error::InvalidResponse("badges must be a list".into()))?;
 
     if records.len() > MAX_BADGES {
-        return Err(too_large());
+        return Err(ReadError::TooLarge.into());
     }
 
     let mut seen: HashSet<String> = HashSet::new();
     let mut live_channels: HashMap<String, CampaignChannels> = HashMap::new();
+    let mut versions: HashMap<String, ItemVersion> = HashMap::new();
     let badges: Vec<GlobalBadge> = records
         .iter()
         .filter_map(|record| {
@@ -295,7 +391,7 @@ pub fn parse_badges(payload: &Value) -> Result<BadgeCatalog> {
                 }
             }
 
-            Some(GlobalBadge {
+            let badge = GlobalBadge {
                 set_id: text(&record["setId"])?,
                 version_id: text(&record["versionId"])?,
                 title: text(&record["title"])?,
@@ -307,20 +403,32 @@ pub fn parse_badges(payload: &Value) -> Result<BadgeCatalog> {
                 web_url: crate::drops_api::valid_web_url(text(&record["webUrl"])),
                 first_seen_at: parse_time(&record["firstSeenAt"]),
                 requirement: requirement.and_then(parse_requirement),
-            })
+                availability: parse_availability(&record["availability"]),
+            };
+
+            if !seen.insert(badge.key()) {
+                return None;
+            }
+
+            if let Some(version) = parse_item_version(record) {
+                versions.insert(badge.key(), version);
+            }
+
+            Some(badge)
         })
-        .filter(|badge| seen.insert(badge.key()))
         .collect();
 
     note_left_out("badges", records.len(), badges.len());
 
-    let now = Utc::now();
+    let now = Timestamp::now();
 
     Ok(BadgeCatalog {
         badges,
         read_at: Some(now),
         updated_at: parse_time(&payload["refreshedAt"]),
         fetched_at: Some(now),
+        versions,
+        allowance_seconds: None,
         problem: None,
         next_refresh_at: None,
         live_channels,
@@ -455,7 +563,7 @@ pub fn attach_badges(campaign: &mut Campaign, badges: &[GlobalBadge]) {
             .iter()
             .flat_map(|drop| drop.benefits.iter().map(|benefit| benefit.name.as_str())),
     );
-    let mut categories: Vec<Game> = Vec::new();
+    let mut categories: Vec<Category> = Vec::new();
 
     for drop in &mut campaign.drops {
         for benefit in &mut drop.benefits {
@@ -554,15 +662,15 @@ pub fn award_dates<'a>(
     campaigns: impl IntoIterator<Item = &'a Campaign>,
     awards: &HashMap<String, Award>,
     names: &HashMap<String, String>,
-) -> HashMap<String, DateTime<Utc>> {
+) -> HashMap<String, Timestamp> {
     let keys: HashSet<String> = owned.iter().map(BadgeRef::key).collect();
     let by_title: HashMap<String, String> = owned
         .iter()
         .map(|badge| (normalized(&badge.title), badge.key()))
         .filter(|(title, _)| !title.is_empty())
         .collect();
-    let mut dates: HashMap<String, DateTime<Utc>> = HashMap::new();
-    let note = |dates: &mut HashMap<String, DateTime<Utc>>, key: &str, at: DateTime<Utc>| {
+    let mut dates: HashMap<String, Timestamp> = HashMap::new();
+    let note = |dates: &mut HashMap<String, Timestamp>, key: &str, at: Timestamp| {
         dates
             .entry(key.to_owned())
             .and_modify(|known| *known = (*known).max(at))
@@ -598,7 +706,7 @@ pub fn award_dates<'a>(
         }
     }
 
-    let mut named: HashMap<String, DateTime<Utc>> = HashMap::new();
+    let mut named: HashMap<String, Timestamp> = HashMap::new();
 
     for (id, name) in names {
         if let (Some(key), Some(award)) = (by_title.get(&normalized(name)), awards.get(id)) {

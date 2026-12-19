@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Placeholder forward-auth service — REPLACE THIS.
+"""Placeholder forward-auth service: REPLACE THIS.
 
 Stand-in for your real SSO (Authentik, oauth2-proxy's /oauth2/auth
 subrequest endpoint, your own session service...). The proxy calls this on
@@ -7,16 +7,15 @@ every request and trusts its answer: any 2xx with a `Remote-User` header
 signs the visitor in as that name; anything else (401 here) keeps them out.
 
 The demo logic below only checks a plain cookie so the example is runnable
-as-is. It ignores any `Remote-User` the client already sent — only your own
+as-is. It ignores any `Remote-User` the client already sent: only your own
 server-side session should ever decide the answer.
 """
 import http.server
 import socketserver
 
 COOKIE_NAME = "demo_session"
-# cookie value -> signed-in user; replace with a real session store lookup.
+# ! cookie value -> signed-in user; replace with a real session store lookup.
 DEMO_USERS = {"demo-valid-session": "alice"}
-
 
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -53,7 +52,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         print("auth-service: " + (fmt % args), flush=True)
-
 
 if __name__ == "__main__":
     with socketserver.ThreadingTCPServer(("0.0.0.0", 9091), Handler) as httpd:

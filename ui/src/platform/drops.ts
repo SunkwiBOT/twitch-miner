@@ -1,0 +1,34 @@
+import type { AccountSnapshotType } from "../lib/bindings/AccountSnapshotType";
+import type { TimedDropType } from "../lib/bindings/TimedDropType";
+import { evolutionBlocked, periodsText } from "../lib/catalogue/campaign.utils";
+
+// ! A repeated drop is done once every period is.
+export const dropDone = (drop: TimedDropType): boolean =>
+  drop.repeat ? drop.periods_done >= drop.repeat.times : drop.claimed;
+
+// ! A repeated drop goes on after a claim made here.
+export const dropRepeats = (drop: TimedDropType): boolean => drop.repeat !== undefined;
+
+export const dropPeriods = (drop: TimedDropType): string | null =>
+  drop.repeat ? periodsText(drop.periods_done, drop.repeat) : null;
+
+// ! A badge reward the account already owns leaves nothing to mine.
+export const dropOwned = (drop: TimedDropType): boolean => drop.badge_owned;
+
+// ! Twitch earns a drop on either its watch time or its subscription count (the core's
+// `TimedDrop::subs_met`): only a drop without watch time waits for Twitch's own count.
+export const dropNeedsSub = (drop: TimedDropType): boolean =>
+  drop.required_minutes === 0 && drop.current_subs < drop.required_subs;
+
+// ! Twitch gives an instance to a drop watched to the end: until it is claimed, it waits.
+export const dropClaimable = (drop: TimedDropType): boolean =>
+  drop.instance_id !== undefined && !drop.claimed;
+
+// ! An evolution off or locked, or a chest the account does not hold, keeps the watch from starting.
+export const dropMinable = (drop: TimedDropType, account: AccountSnapshotType): boolean =>
+  !evolutionBlocked(drop.evolution, account.settings.badges.evolutions) &&
+  drop.chest_held !== false;
+
+// ! The claim date Twitch gave: a reward tile's last detail and the inventory's sort by date.
+export const dropClaimedAt = (account: AccountSnapshotType, dropId: string): string | null =>
+  account.drop_dates[dropId] ?? null;

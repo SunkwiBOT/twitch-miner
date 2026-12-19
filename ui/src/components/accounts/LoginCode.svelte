@@ -1,9 +1,9 @@
 <script lang="ts">
   import { DEMO_MODE } from "../../lib/demo/demo.constants";
   import type { LoginFlowViewType } from "../../lib/bindings/LoginFlowViewType";
-  import { mmss } from "../../lib/format.utils";
+  import { countdown } from "../../lib/format.utils";
   import { t } from "../../lib/i18n/i18n.svelte";
-  import { TWITCH_CONNECTIONS_URL } from "../../lib/partners.constants";
+  import { TWITCH_CONNECTIONS_URL } from "../../platform/platform.constants";
   import { refresh } from "../../lib/state/session";
   import { linkMarker } from "../../lib/text.utils";
   import { secondClock } from "../../lib/time/clock.svelte";
@@ -13,7 +13,7 @@
   import TextLink from "../ui/TextLink.svelte";
   import RichText from "../ui/RichText.svelte";
   import StatusDot from "../ui/StatusDot.svelte";
-  import { BadgeTone } from "../../lib/tones.constants";
+  import { BadgeMeaning } from "../../lib/badge-meanings.constants";
   import { ButtonSize } from "../ui/button.constants";
   import { CopyLayout } from "../ui/ui.constants";
   import { LinkMark, LinkSize } from "../ui/link.constants";
@@ -53,7 +53,7 @@
         {:else}
           <TextLink
             text={shortLink}
-            target={{ url: flow.verification_uri, mark: LinkMark.PUSH }}
+            target={{ url: flow.verification_uri, mark: LinkMark.END }}
             size={LinkSize.MD}
           />
         {/if}
@@ -96,9 +96,9 @@
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center justify-between text-hint text-muted-foreground">
       <span class="flex items-center gap-2">
-        <StatusDot tone={BadgeTone.INFO} />{t.login_waiting()}
+        <StatusDot meaning={BadgeMeaning.PENDING} />{t.login_waiting()}
       </span>
-      <span class="font-mono">{mmss(left)}</span>
+      <span class="font-mono font-semibold text-foreground tabular-nums">{countdown(left)}</span>
     </div>
     <Progress
       value={share}

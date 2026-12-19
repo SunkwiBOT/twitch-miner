@@ -1,56 +1,50 @@
-// Fictional sample data for the public demo (`npm run build:demo`): no real login, token or id.
-// Shapes follow the generated bindings; `demo-backend.ts` ticks the numbers at runtime.
+// ! Sample data for the public demo (`npm run build:demo`): invented accounts, public channels, no
+// token. Shapes follow the generated bindings; `demo-backend.ts` ticks the numbers at runtime.
 import { APP_ICON_URL } from "../partners.constants";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import type { AccountSettingsType } from "../bindings/AccountSettingsType";
-import { BadgeSource } from "../bindings/BadgeSource";
 import { AutoLock } from "../bindings/AutoLock";
-import { BenefitKind } from "../bindings/BenefitKind";
-import type { BenefitType } from "../bindings/BenefitType";
-import type { CampaignType } from "../bindings/CampaignType";
-import { CampaignKind } from "../bindings/CampaignKind";
-import { CampaignStatus } from "../bindings/CampaignStatus";
 import type { ChannelRefType } from "../bindings/ChannelRefType";
 import type { ChannelType } from "../bindings/ChannelType";
 import { ChatPresence } from "../bindings/ChatPresence";
 import { ClockFormat } from "../bindings/ClockFormat";
 import { CloseAction } from "../bindings/CloseAction";
 import { DateFormat } from "../bindings/DateFormat";
-import { DropsOrder } from "../bindings/DropsOrder";
-import { DropsScope } from "../bindings/DropsScope";
+import { BonusChests } from "../bindings/BonusChests";
+import { FarmRowKind } from "../bindings/FarmRowKind";
+import { FarmSort } from "../bindings/FarmSort";
 import { BetTiming } from "../bindings/BetTiming";
-import type { GameType } from "../bindings/GameType";
-import type { GameEntryType } from "../bindings/GameEntryType";
-import type { GlobalBadgeType } from "../bindings/GlobalBadgeType";
+import type { CategoryEntryType } from "../bindings/CategoryEntryType";
 import type { GlobalSettingsType } from "../bindings/GlobalSettingsType";
+import { MilestoneStep } from "../bindings/MilestoneStep";
+import { NotificationMode } from "../bindings/NotificationMode";
 import { HistoryRetention } from "../bindings/HistoryRetention";
-import { MiningLaneKind } from "../bindings/MiningLaneKind";
-import { Mode } from "../bindings/Mode";
+import { PointsRule } from "../bindings/PointsRule";
+import { SlotPurposeKind } from "../bindings/SlotPurposeKind";
+import { SlotsMode } from "../bindings/SlotsMode";
 import type { MinerEventType } from "../bindings/MinerEventType";
 import type { EventCategory } from "../bindings/EventCategory";
 import type { EventKind } from "../bindings/EventKind";
+import { LocalApiReach } from "../bindings/LocalApiReach";
 import { Strategy } from "../bindings/Strategy";
-import type { TimedDropType } from "../bindings/TimedDropType";
 import { Theme } from "../bindings/Theme";
 import { UpdateInterval } from "../bindings/UpdateInterval";
 import type { StreamerSettingsType } from "../bindings/StreamerSettingsType";
 import type { SpamRewardType } from "../bindings/SpamRewardType";
+import { Language } from "../i18n/i18n.constants";
+import { readDemoLocale } from "./demo-locale";
+import demoAccountChannels from "./demo-account-channels.json";
 
-// ! Fictional handles only, the repo is public: never a real login (akvy, sunkwi, …).
-export const DEMO_LOGIN_POOL = [
-  "glimmershade",
-  "duskrunner",
-  "pixelwisp",
-  "emberquill",
-  "frostvale",
-  "novacinder",
-  "cinderwing",
-  "mossveil",
-] as const;
+// ! The demo's own accounts: invented handles, no Twitch or Kick channel by those names, each
+// with a picture drawn from its login (`demo-avatar.ts`). Real channels only ever show as watched
+// streamers (`DEMO_REAL_CHANNELS`). A file of their own: the notification previews' export names
+// them too (`npm run demo:previews`).
+export const DEMO_ACCOUNT_CHANNELS: readonly { login: string; displayName: string }[] =
+  demoAccountChannels;
 
-// ! No remote avatar for a fictional account: a fabricated id is never a real Twitch picture
-// (CSP/ORB would refuse it anyway). `AvatarImage` falls back to the name's initial.
-export const demoAvatar = (): undefined => undefined;
+// ! The channel the core offers in every account's channel list, last and off until turned on
+// (`SUPPORT_LOGIN`).
+export const DEMO_SUPPORT_CHANNEL = "dropsalerts";
 
 export const demoChannel = (id: string, login: string): ChannelRefType => ({
   id,
@@ -61,9 +55,9 @@ export const demoChannel = (id: string, login: string): ChannelRefType => ({
 export type RealChannelType = { id: string; login: string; displayName: string; avatarUrl: string };
 
 // ! Real Twitch channels, chosen because Twitch Miner's own README and demo recordings already
-// show them (`docs/media/en/*.avif`, `tools/miner-videos`): their avatars (fetched once from
-// Twitch's public CDN, `static-cdn.jtvnw.net`, already in drops-web's CSP `img-src`) load for
-// real. Everything beside them (points, viewers, progress) stays fake.
+// show them (`docs/media/en/*.avif`): their avatars, from Twitch's public CDN
+// (`static-cdn.jtvnw.net`), load for real. Everything beside them (points, viewers, progress)
+// stays fake.
 export const DEMO_REAL_CHANNELS: readonly RealChannelType[] = [
   {
     id: "real-kaicenat",
@@ -116,10 +110,10 @@ export const DEMO_REAL_CHANNELS: readonly RealChannelType[] = [
   },
 ] as const;
 
-/** A real channel (`DEMO_REAL_CHANNELS`) as the slots and streamer list draw it. */
+// ! A real channel (`DEMO_REAL_CHANNELS`) as the slots and streamer list draw it.
 export const realChannelType = (
   real: RealChannelType,
-  overrides: Partial<Pick<ChannelType, "live" | "viewers" | "game" | "drops_enabled">> = {},
+  overrides: Partial<Pick<ChannelType, "live" | "viewers" | "category" | "drops_enabled">> = {},
 ): ChannelType => ({
   id: real.id,
   login: real.login,
@@ -128,16 +122,10 @@ export const realChannelType = (
   live: overrides.live ?? true,
   drops_enabled: overrides.drops_enabled ?? false,
   viewers: overrides.viewers,
-  game: overrides.game,
+  category: overrides.category,
 });
 
-export const realChannelRef = (real: RealChannelType): ChannelRefType => ({
-  id: real.id,
-  login: real.login,
-  display_name: real.displayName,
-});
-
-const streamerDefaults: StreamerSettingsType = {
+export const demoNewStreamer: StreamerSettingsType = {
   login: "",
   enabled: true,
   claim_bonus: true,
@@ -159,69 +147,72 @@ const streamerDefaults: StreamerSettingsType = {
     percentage_gap: 5,
     min_bettors: 20,
   },
+  milestones: [],
 };
 
 export const defaultAccountSettings = ({
   proxy = "",
-  mode = Mode.AUTO,
+  campaigns = true,
+  points = true,
   autoClaim = true,
-  priorityGames = [],
+  priorityCategories = [],
   streamers = [],
 }: {
   proxy?: string;
-  mode?: Mode;
+  // ! The master switches: both campaign sides, and channel points.
+  campaigns?: boolean;
+  points?: boolean;
   autoClaim?: boolean;
-  priorityGames?: GameEntryType[];
+  priorityCategories?: CategoryEntryType[];
   streamers?: StreamerSettingsType[];
 } = {}): AccountSettingsType => ({
   enabled: true,
-  mode,
-  slots: 2,
+  slots_mode: SlotsMode.TWO_POINTS_CHANNELS,
+  single_priority: [SlotPurposeKind.DROP, SlotPurposeKind.POINTS],
   proxy,
-  drops: {
-    scope: DropsScope.ALL,
-    mining_order: [
-      { kind: MiningLaneKind.PRIORITY_GAMES, enabled: true },
-      { kind: MiningLaneKind.BADGES, enabled: true },
-      { kind: MiningLaneKind.OTHER_CAMPAIGNS, enabled: true },
-    ],
+  farm: {
+    masters: { drops: campaigns, badges: campaigns },
+    rows: Object.values(FarmRowKind).map((kind) => ({
+      kind,
+      enabled:
+        kind !== FarmRowKind.IN_GAME_ITEMS &&
+        kind !== FarmRowKind.EMOTES &&
+        kind !== FarmRowKind.UNLINKED,
+      pinned_only: false,
+    })),
+    sort: FarmSort.ENDING_SOONEST,
     campaign_order: [],
-    priority_games: priorityGames,
-    linked_first: true,
-    order: DropsOrder.ENDING_SOONEST,
-    exclude_games: [],
-    exclude_names: [],
-    exclude_campaign_ids: [],
-    exclude_drop_ids: [],
-    selection_only: false,
-    selected_campaign_ids: [],
-    auto_claim: autoClaim,
+    pinned_campaign_ids: [],
+    priority_categories: priorityCategories,
     skip_unfinishable: true,
-    mine_points: true,
-    points_followed_only: false,
+  },
+  drops: {
+    auto_claim: autoClaim,
+    bonus_chests: BonusChests.ALWAYS,
     streamers_first: false,
-    reward_priority: [BenefitKind.BADGE, BenefitKind.IN_GAME_ITEM, BenefitKind.EMOTE],
   },
-  badges: {
-    scope: DropsScope.ALL,
-    linked_first: true,
-    order: DropsOrder.ENDING_SOONEST,
-    exclude_games: [],
-    exclude_names: [],
-    selection_only: false,
-    evolutions: true,
-  },
-  points: {
+  badges: { evolutions: true },
+  channel_points: {
+    enabled: points,
     streamers,
+    rule_order: [
+      PointsRule.STREAK,
+      PointsRule.SUBSCRIBED,
+      PointsRule.LIST_ORDER,
+      PointsRule.MILESTONE_REACHED,
+    ],
     streak_priority: true,
     subscriber_priority: true,
-    skip_drops_streams: true,
     prediction_history: false,
-    streamer_defaults: streamerDefaults,
+    follows: { enabled: false, claim_bonus: true, follow_raids: false, claim_moments: true },
+    support_redeem: false,
   },
+  exclusions: { ignored: [], categories: [], words: [] },
+  steam_links: [],
+  sync_account: true,
 });
 
-/** Minutes of day `now` falls in, for a quiet window that already covers the current instant. */
+// ! Minutes of day `now` falls in, for a quiet window that already covers the current instant.
 const minutesOfDay = (at: number): number => {
   const date = new Date(at);
 
@@ -229,20 +220,34 @@ const minutesOfDay = (at: number): number => {
 };
 
 export const defaultGlobalSettings = (now = Date.now()): GlobalSettingsType => ({
-  language: "en",
+  language: readDemoLocale() ?? Language.AUTO,
   default_proxy: "",
-  dropsalerts_proxy: "",
+  account_proxy: "",
   notifications: {
-    discord: { enabled: false, webhook_url: "" },
+    discord: { enabled: false, webhook_url: "", identity: true },
     telegram: { enabled: false, bot_token: "", chat_id: "" },
-    webhook: { enabled: false, url: "", authorization: "" },
+    webhook: { enabled: false, url: "", authorization: "", allow_local: false },
     // ! Neither makes sense in a demo: no real OS notifications, no real version to check for.
     system: false,
     system_update: false,
+    browser: false,
+    site: {
+      badge_obtained: true,
+      campaign_finished: true,
+      action_needed: true,
+      points_gain: true,
+      prediction_started: true,
+      prediction_ended: true,
+      prediction_won: true,
+      prediction_lost: true,
+    },
     events: {
       drop_claimed: true,
       drop_progress: false,
       campaign_set_aside: true,
+      drop_unlinked: true,
+      campaign_unlinked: true,
+      owned_unfinishable: true,
       bonus_claimed: false,
       prediction_placed: false,
       prediction_result: false,
@@ -255,7 +260,10 @@ export const defaultGlobalSettings = (now = Date.now()): GlobalSettingsType => (
       errors: true,
       update_available: true,
     },
-    language: "en",
+    language: Language.AUTO,
+    format: { mode: NotificationMode.NORMAL, show_image: false, templates: {} },
+    drop_milestones: { step: MilestoneStep.EVERY25, custom: [50, 90, 100] },
+    muted_accounts: [],
   },
   close_action: CloseAction.ASK,
   start_minimized: false,
@@ -266,152 +274,18 @@ export const defaultGlobalSettings = (now = Date.now()): GlobalSettingsType => (
   date_format: DateFormat.AUTO,
   clock_format: ClockFormat.AUTO,
   history_retention: HistoryRetention.DAYS90,
-  spam_points: { show_disabled: false, show_out_of_stock: false, delay_ms: 650 },
+  spam_points: { show_disabled: true, show_out_of_stock: true, delay_ms: 50 },
   // ! A window that already started an hour ago and runs for four more: the demo's own quiet
-  // window badge and the two accounts built around it (`emberquill`, `frostvale`) show right away.
+  // window badge and the two accounts built around it (`brindlekite`, `fernquasar`) show right away.
   quiet_window: {
     enabled: true,
     start_minutes: (minutesOfDay(now) - 60 + 1440) % 1440,
     end_minutes: (minutesOfDay(now) + 240) % 1440,
     time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   },
+  steam: { api_key: "", steam_id: "" },
+  local_api: { enabled: true, port: 8090, reach: LocalApiReach.THIS_COMPUTER },
 });
-
-const demoBenefit = (id: string, name: string, imageUrl?: string): BenefitType => ({
-  id,
-  name,
-  kind: BenefitKind.IN_GAME_ITEM,
-  image_url: imageUrl,
-  badges: [],
-});
-
-const demoDrop = (
-  id: string,
-  name: string,
-  requiredMinutes: number,
-  startsAt: string,
-  endsAt: string,
-  imageUrl?: string,
-): TimedDropType => ({
-  id,
-  name,
-  starts_at: startsAt,
-  ends_at: endsAt,
-  required_minutes: requiredMinutes,
-  required_subs: 0,
-  current_subs: 0,
-  current_minutes: 0,
-  claimed: false,
-  preconditions_met: true,
-  precondition_drop_ids: [],
-  benefits: [demoBenefit(`${id}-benefit`, name, imageUrl)],
-  badge_owned: false,
-  after_all: false,
-  periods_done: 0,
-});
-
-// ! Only used while the live read of `/api/twitch/drops` has not resolved yet (or failed): fictional
-// games and channels so the demo is never empty, never a real streamer or campaign.
-export const fallbackCampaigns = (now: number): CampaignType[] => {
-  const starts = new Date(now - 3 * 86_400_000).toISOString();
-  const ends = new Date(now + 4 * 86_400_000).toISOString();
-  const auroraGame: GameType = { id: "demo-game-1", name: "Aurora Drift", slug: "aurora-drift" };
-  const emberGame: GameType = { id: "demo-game-2", name: "Ember & Iron", slug: "ember-and-iron" };
-
-  return [
-    {
-      id: "demo-campaign-aurora",
-      name: "Aurora Drift Launch Drops",
-      kind: CampaignKind.DROPS,
-      game: auroraGame,
-      categories: [auroraGame],
-      sitewide: false,
-      status: CampaignStatus.ACTIVE,
-      image_url: APP_ICON_URL,
-      starts_at: starts,
-      ends_at: ends,
-      allowed_channels: [
-        demoChannel("demo-channel-1", "aurorastudio"),
-        demoChannel("demo-channel-2", "driftqueen"),
-      ],
-      live_channels: [],
-      drops: [
-        demoDrop("demo-drop-1", "Starter Glider Skin", 20, starts, ends),
-        demoDrop("demo-drop-2", "Nebula Badge", 60, starts, ends),
-        demoDrop("demo-drop-3", "Comet Trail Emote", 120, starts, ends),
-      ],
-      in_inventory: false,
-    },
-    {
-      id: "demo-campaign-ember",
-      name: "Ember & Iron Siege Pass",
-      kind: CampaignKind.DROPS,
-      game: emberGame,
-      categories: [emberGame],
-      sitewide: false,
-      status: CampaignStatus.ACTIVE,
-      image_url: APP_ICON_URL,
-      starts_at: starts,
-      ends_at: ends,
-      allowed_channels: [demoChannel("demo-channel-3", "ironforgelive")],
-      live_channels: [],
-      drops: [
-        demoDrop("demo-drop-4", "Forge Hammer Charm", 30, starts, ends),
-        demoDrop("demo-drop-5", "Siege Banner", 90, starts, ends),
-      ],
-      in_inventory: false,
-    },
-  ];
-};
-
-export const fallbackBadges = (now: number): GlobalBadgeType[] => {
-  const seen = new Date(now - 10 * 86_400_000).toISOString();
-
-  return [
-    {
-      set_id: "demo-badge-aurora",
-      version_id: "1",
-      title: "Aurora Drift Fan",
-      description: "Awarded for watching Aurora Drift during its launch week.",
-      image_url: APP_ICON_URL,
-      first_seen_at: seen,
-      requirement: {
-        source: BadgeSource.DROPS,
-        watch_time_only: true,
-        required_minutes: 180,
-        required_subs: 0,
-        game_name: "Aurora Drift",
-        channels: [],
-        channel_count: 0,
-        live_channels: [],
-        campaign_id: "demo-campaign-aurora",
-        campaign_name: "Aurora Drift Launch Drops",
-        categories: [],
-      },
-    },
-    {
-      set_id: "demo-badge-ember",
-      version_id: "1",
-      title: "Siege Veteran",
-      description: "Awarded for watching Ember & Iron's siege event.",
-      image_url: APP_ICON_URL,
-      first_seen_at: seen,
-      requirement: {
-        source: BadgeSource.DROPS,
-        watch_time_only: true,
-        required_minutes: 240,
-        required_subs: 0,
-        game_name: "Ember & Iron",
-        channels: [],
-        channel_count: 0,
-        live_channels: [],
-        campaign_id: "demo-campaign-ember",
-        campaign_name: "Ember & Iron Siege Pass",
-        categories: [],
-      },
-    },
-  ];
-};
 
 export const demoJournalEvent = (
   id: number,
@@ -431,27 +305,30 @@ export const demoJournalEvent = (
   category,
   title,
   context,
+  silent: false,
 });
 
 export const emptyAccountExtras: Pick<
   AccountSnapshotType,
   | "left_out"
   | "other_campaigns"
-  | "quests"
   | "owned_badges"
   | "owned_badge_dates"
   | "drop_dates"
   | "refused_claims"
   | "spam_channels"
+  | "daily_watches"
+  | "duplicate_elsewhere"
 > = {
   left_out: [],
   other_campaigns: [],
-  quests: [],
   owned_badges: [],
   owned_badge_dates: {},
   drop_dates: {},
   refused_claims: [],
   spam_channels: [],
+  daily_watches: [],
+  duplicate_elsewhere: false,
 };
 
 export const demoSpamReward = (

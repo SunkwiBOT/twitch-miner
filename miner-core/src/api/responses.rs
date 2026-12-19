@@ -1,20 +1,29 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::{AvailableUpdate, ImportTokensFlowView, LoginFlowView, Snapshot, TokenCheck};
+use super::{
+    AccountSignIn, AvailableUpdate, ImportTokensFlowView, LocalApiPermission, LoginFlowView,
+    NotificationPreviewEntry, NotificationTarget, Snapshot, TokenCheck,
+};
 use crate::badges::GlobalBadge;
 use crate::domain::{Campaign, Channel};
 use crate::error::ErrorCode;
 use crate::events::MinerEvent;
-use crate::logs::LogLine;
 use crate::requests::RequestEntry;
 use crate::spam::{SpamBalance, SpamChannelView};
+use miner_kit::logs::LogLine;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(rename = "SnapshotResponseType")]
 pub struct SnapshotResponse {
     pub snapshot: Snapshot,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "AccountSignInResponseType")]
+pub struct AccountSignInResponse {
+    pub sign_in: AccountSignIn,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -30,13 +39,17 @@ pub struct HistoryResponse {
 // caller's own `day_boundaries` (DST-safe, see `HistoryStatsQuery`), the
 // UI formats its label in its own zone rather than parsing a server date
 // string; `reason` is Twitch's own `reason_code` on the `PointsEarned` row,
-// the single source of earned points.
+// the single source of earned points. `channels` are the first channels it
+// came from by points (`HISTORY_STATS_DAY_CHANNELS_MAX`), `channel_count`
+// how many there were in all.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "PointsByDayType")]
 pub struct PointsByDay {
-    pub day_start: DateTime<Utc>,
+    pub day_start: Timestamp,
     pub reason: String,
     pub points: i64,
+    pub channels: Vec<StreamerPoints>,
+    pub channel_count: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
@@ -102,8 +115,8 @@ pub struct HistoryCurveResponse {
     pub events: Vec<MinerEvent>,
     // ! What the query was clamped to (`history_retention`, the hard span
     // cap): the curve's X domain follows this, not the client's request.
-    pub since: DateTime<Utc>,
-    pub until: DateTime<Utc>,
+    pub since: Timestamp,
+    pub until: Timestamp,
 }
 
 // ! Not in the snapshot pushed at every change: the interface asks again when `read_at` moves.
@@ -117,6 +130,21 @@ pub struct BadgesResponse {
 #[ts(rename = "CatalogResponseType")]
 pub struct CatalogResponse {
     pub campaigns: Vec<Campaign>,
+}
+
+// ! Every owned game of each Steam account, a few thousand at most: not in
+// the snapshot, asked by the Steam tab.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "SteamLibraryResponseType")]
+pub struct SteamLibraryResponse {
+    pub links: Vec<SteamLinkGames>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "SteamLinkGamesType")]
+pub struct SteamLinkGames {
+    pub steam_id: String,
+    pub games: Vec<crate::steam::SteamOwnedGame>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -166,10 +194,10 @@ pub struct UpdateCheckResponse {
     pub check: UpdateCheck,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(rename = "LogsReportResponseType")]
-pub struct LogsReportResponse {
-    pub report: String,
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(rename = "LogFilesResponseType")]
+pub struct LogFilesResponse {
+    pub files: Vec<miner_kit::logs::LogFile>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -199,7 +227,7 @@ pub struct ChannelResponse {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
 #[ts(rename = "SearchResponseType")]
 pub struct SearchResponse {
-    pub games: Vec<crate::domain::SearchGame>,
+    pub categories: Vec<crate::domain::SearchCategory>,
     pub channels: Vec<crate::domain::SearchChannel>,
 }
 
@@ -223,15 +251,6 @@ pub struct FollowsResponse {
     pub channels: Vec<Channel>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[ts(repr(enum = name))]
-pub enum NotificationTarget {
-    Discord,
-    Telegram,
-    Webhook,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "NotificationTestType")]
 pub struct NotificationTest {
@@ -239,6 +258,12 @@ pub struct NotificationTest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub problem: Option<ErrorCode>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(rename = "NotificationPreviewResponseType")]
+pub struct NotificationPreviewResponse {
+    pub previews: Vec<NotificationPreviewEntry>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -291,6 +316,12 @@ pub struct AuthStatus {
     // same person in the Settings card, never anyone else's.
     pub header_user: Option<String>,
     pub header_name: Option<String>,
+    // ! The Home Assistant app's `MINER_INGRESS_TRUST`: inside Home Assistant its own
+    // sign-in replaces the dashboard password.
+    pub ingress_trust: bool,
+    // ! What this credential may do: `ADMIN` for the dashboard's own
+    // sign-in, a `mkt_…` token's own list, nothing when not authorized.
+    pub permissions: Vec<LocalApiPermission>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -306,6 +337,19 @@ pub struct AppInfo {
     pub version: String,
     pub platform: String,
     pub data_dir: String,
+    pub logs_dir: String,
+}
+
+impl AppInfo {
+    pub fn new(data_dir: &std::path::Path, logs_dir: &std::path::Path) -> Self {
+        Self {
+            name: crate::APP_NAME.to_owned(),
+            version: crate::VERSION.to_owned(),
+            platform: std::env::consts::OS.to_owned(),
+            data_dir: data_dir.to_string_lossy().into_owned(),
+            logs_dir: logs_dir.to_string_lossy().into_owned(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -326,6 +370,7 @@ pub struct StartupProblem {
     pub code: ErrorCode,
     pub detail: String,
     pub data_dir: String,
+    pub version: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

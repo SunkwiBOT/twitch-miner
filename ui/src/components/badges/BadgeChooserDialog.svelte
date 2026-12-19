@@ -5,14 +5,13 @@
   import { t } from "../../lib/i18n/i18n.svelte";
   import { app } from "../../lib/state/app.svelte";
   import { ticker } from "../../lib/state/ticker.svelte";
-  import { BadgeTone } from "../../lib/tones.constants";
-  import { IconName } from "../../lib/icons.constants";
+  import { BadgeMeaning } from "../../lib/badge-meanings.constants";
   import Badge from "../ui/Badge.svelte";
   import Dialog from "../ui/Dialog.svelte";
   import List from "../ui/List.svelte";
   import ListRow from "../ui/ListRow.svelte";
   import Thumb from "../ui/Thumb.svelte";
-  import { ThumbShape, ThumbSize } from "../ui/picture.constants";
+  import { PictureKind, ThumbSize } from "../ui/picture.constants";
 
   // ! A stacked calendar row names several badges of the same category or collection: picking one
   // opens its own details, the same as a single-badge row would have opened directly.
@@ -25,15 +24,16 @@
   let { group, onopen, onclose }: BadgeChooserDialogPropsType = $props();
 
   const accounts = $derived(app.snapshot?.accounts ?? []);
-  const title = $derived(group?.[0]?.requirement?.game_name ?? group?.[0]?.title ?? "");
+  const title = $derived(group?.[0]?.requirement?.category_name ?? group?.[0]?.title ?? "");
 </script>
 
 <Dialog
   open={group !== null}
   {title}
   wide={false}
-  closable={true}
-  closeOnOutside={true}
+  dismissible={true}
+  dirty={false}
+  busy={false}
   closeLabel={t.common_close()}
   {onclose}
 >
@@ -54,16 +54,14 @@
           {#snippet lead()}
             <Thumb
               src={badge.image_url}
-              round={false}
-              contain={true}
+              kind={PictureKind.TILE}
               size={ThumbSize.MD}
-              shape={ThumbShape.SQUARE}
-              fallback={IconName.AWARD}
+              fallback={{ name: badge.title }}
             />
           {/snippet}
           {#snippet badges()}
             {#if badgeOwnedByAny(badge, accounts)}
-              <Badge text={t.campaigns_filter_in_progress()} tone={BadgeTone.ACCENT} />
+              <Badge text={t.campaigns_filter_in_progress()} meaning={BadgeMeaning.PENDING} />
             {/if}
           {/snippet}
         </ListRow>

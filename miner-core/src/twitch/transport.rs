@@ -6,18 +6,27 @@ use tokio::time::Instant;
 
 use super::hermes::{self, HermesSession};
 use super::pubsub::{self, PubSubEvent, PubSubSession, HERMES_RETRY};
-use super::socket::{Socket, SocketPlace, SocketSession, WARN_AFTER_TRIES};
+use super::socket::{LogOnce, Socket, SocketPlace, SocketSession, STEADY_AFTER, WARN_AFTER_TRIES};
 use super::TwitchClient;
 use crate::error::{Error, Result};
 
+static FELL_BACK: LogOnce = LogOnce::new();
+
 // ! One shard's topics: over Hermes, or over the legacy PubSub once Hermes refused a topic or
-// failed as many times in a row as a socket takes before it warns.
+// failed as many times in a row as a socket takes before it warns. A fallback is only a Hermes
+// failure once PubSub opens: when PubSub cannot connect either, the network is down and the
+// shard goes back to Hermes under the same backoff.
 pub(super) struct ShardSession {
     login: String,
     events: mpsc::Sender<PubSubEvent>,
     hermes: HermesSession,
     pubsub: PubSubSession,
     hermes_at: Option<Instant>,
+    // ! Why the shard left Hermes, until a PubSub socket opens and confirms it.
+    unconfirmed: Option<String>,
+    // ! Hermes itself turned a topic away: PubSub failing too changes nothing to that.
+    refused: bool,
+    tries: u32,
 }
 
 impl ShardSession {
@@ -28,6 +37,9 @@ impl ShardSession {
             pubsub: PubSubSession::new(events.clone()),
             events,
             hermes_at: None,
+            unconfirmed: None,
+            refused: false,
+            tries: 0,
         }
     }
 
@@ -35,14 +47,25 @@ impl ShardSession {
         self.hermes_at.is_none()
     }
 
-    async fn fall_back(&mut self, reason: String) {
+    fn fall_back(&mut self, reason: String) {
         self.hermes_at = Some(Instant::now() + HERMES_RETRY);
-        tracing::warn!(
-            account = %self.login,
-            %reason,
-            retry_in_min = HERMES_RETRY.as_secs() / 60,
-            "Hermes failed; this socket's topics go over PubSub until Hermes is tried again"
-        );
+        self.unconfirmed = Some(reason);
+        self.tries = 0;
+    }
+
+    pub(super) async fn pubsub_opened(&mut self) {
+        let Some(reason) = self.unconfirmed.take() else {
+            return;
+        };
+
+        if FELL_BACK.due(HERMES_RETRY) {
+            tracing::warn!(
+                account = %self.login,
+                %reason,
+                retry_in_min = HERMES_RETRY.as_secs() / 60,
+                "Hermes failed; live updates go over PubSub until Hermes is tried again"
+            );
+        }
 
         if !std::mem::replace(&mut self.hermes.returning, true) {
             let _ = self
@@ -55,13 +78,16 @@ impl ShardSession {
     fn hermes_due(&mut self) {
         if self.hermes_at.is_some_and(|at| at <= Instant::now()) {
             self.hermes_at = None;
+            self.unconfirmed = None;
+            self.refused = false;
             tracing::info!(account = %self.login, "trying Hermes again");
         }
     }
 
-    async fn hermes_ended(&mut self) {
+    pub(super) fn hermes_ended(&mut self) {
         if let Some(refusal) = self.hermes.refusal.take() {
-            self.fall_back(format!("topic refused: {refusal}")).await;
+            self.fall_back(format!("topic refused: {refusal}"));
+            self.refused = true;
         }
     }
 }
@@ -92,18 +118,30 @@ impl SocketSession for ShardSession {
         desired: &mut watch::Receiver<BTreeSet<String>>,
         reconnected: bool,
     ) -> Result<()> {
-        let Some(hermes_at) = self.hermes_at else {
-            let result = self.hermes.run(client, socket, desired, reconnected).await;
+        let started = Instant::now();
+        let result = match self.hermes_at {
+            None => {
+                let result = self.hermes.run(client, socket, desired, reconnected).await;
 
-            self.hermes_ended().await;
+                self.hermes_ended();
 
-            return result;
+                result
+            }
+            Some(hermes_at) => {
+                self.pubsub_opened().await;
+
+                tokio::select! { biased;
+                    result = self.pubsub.run(client, socket, desired, reconnected) => result,
+                    _ = tokio::time::sleep_until(hermes_at) => Ok(()),
+                }
+            }
         };
 
-        tokio::select! { biased;
-            result = self.pubsub.run(client, socket, desired, reconnected) => result,
-            _ = tokio::time::sleep_until(hermes_at) => Ok(()),
+        if started.elapsed() > STEADY_AFTER {
+            self.tries = 0;
         }
+
+        result
     }
 
     async fn refused(&mut self, client: &TwitchClient) -> Duration {
@@ -114,14 +152,30 @@ impl SocketSession for ShardSession {
         }
     }
 
-    async fn failed(&mut self, error: &Error, failures: u32) -> bool {
-        if !self.on_hermes() || failures < WARN_AFTER_TRIES {
+    // ! The backoff keeps growing across a switch: an outage that fails both transports is
+    // asked no more often than one that fails Hermes alone.
+    async fn failed(&mut self, error: &Error) -> bool {
+        if self.on_hermes() {
+            self.tries = self.tries.saturating_add(1);
+
+            if self.tries <= WARN_AFTER_TRIES {
+                return false;
+            }
+
+            self.fall_back(format!("{} failed connections: {error}", self.tries));
+
+            return true;
+        }
+
+        if self.refused || self.unconfirmed.is_none() {
             return false;
         }
 
-        self.fall_back(format!("{} failed connections: {error}", failures + 1))
-            .await;
+        tracing::debug!(account = %self.login, %error, "PubSub cannot connect either; back to Hermes");
+        self.hermes_at = None;
+        self.unconfirmed = None;
+        self.tries = 0;
 
-        true
+        false
     }
 }

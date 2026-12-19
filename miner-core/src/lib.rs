@@ -1,31 +1,29 @@
+pub mod account;
 pub mod api;
 pub mod badges;
 pub mod catalog;
 pub mod config;
+pub mod daily_watch;
 pub mod domain;
 pub(crate) mod drops_api;
 pub mod error;
 pub mod events;
-pub mod feed;
-pub mod http;
 pub mod i18n;
 pub mod links;
+pub mod logins;
 pub mod logs;
 pub mod miner;
 pub mod notifications;
-pub mod prediction_history;
-pub mod predictions;
-pub mod release_notes;
 pub mod requests;
 pub mod scheduler;
 pub mod spam;
+pub mod steam;
 pub mod store;
 pub mod twitch;
 pub mod updates;
-pub mod util;
 
 pub use error::{Error, Result};
-pub use miner::manager::Manager;
+pub use miner::manager::{AuthenticatedToken, Manager};
 
 pub const APP_NAME: &str = "Twitch Miner";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -54,17 +52,16 @@ pub fn data_folder_name(name: &str, release: bool) -> String {
 }
 
 // ! What the app tells the services it calls besides Twitch (to Twitch it
-// stays the TV client): the kind of install, the system and the processor.
+// stays the TV client): its version, the kind of install and the system.
 pub fn user_agent(install_kind: api::InstallKind) -> String {
-    let kind = match install_kind {
-        api::InstallKind::Desktop => "desktop",
-        api::InstallKind::Docker => "docker",
-        api::InstallKind::Binary => "server",
-    };
+    miner_kit::install::user_agent("TwitchMiner", VERSION, install_kind, REPOSITORY_URL)
+}
 
-    format!(
-        "TwitchMiner/{VERSION} ({kind}; {}; {}; +{REPOSITORY_URL})",
-        std::env::consts::OS,
-        std::env::consts::ARCH
-    )
+pub fn app(install_kind: api::InstallKind) -> miner_kit::App {
+    miner_kit::App {
+        name: APP_NAME,
+        version: VERSION,
+        repository_url: REPOSITORY_URL,
+        user_agent: user_agent(install_kind),
+    }
 }

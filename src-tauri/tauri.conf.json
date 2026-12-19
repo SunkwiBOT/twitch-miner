@@ -36,7 +36,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: https://static-cdn.jtvnw.net https://*.jtvnw.net; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'"
+      "csp": "default-src 'self'; img-src 'self' data: https://static-cdn.jtvnw.net https://*.jtvnw.net https://media.steampowered.com https://*.steamstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'; form-action 'self'"
     }
   },
   "bundle": {
@@ -57,21 +57,17 @@
       "icons/icon.ico"
     ],
     "category": "Utility",
-    "shortDescription": "Mine Twitch Drops, badges and channel points on as many accounts as you want",
-    "longDescription": "Watches Twitch streams without video for you, on as many accounts as you want: mines timed Drops, badges and channel points, with priorities per category and per streamer, auto-claim, predictions, Discord and Telegram notifications. No browser needed: sign in with a code on twitch.tv/activate.",
+    "shortDescription": "Farm Twitch Drops, badges and channel points on as many accounts as you want",
+    "longDescription": "Watches Twitch streams without video for you, on as many accounts as you want: farms timed Drops, badges and channel points, with priorities per category and per channel, auto-claim, predictions, Discord and Telegram notifications. No browser needed: sign in with a code on twitch.tv/activate.",
     "linux": {
       "appimage": { "bundleMediaFramework": false },
       "deb": {
-        "desktopTemplate": "../packaging/twitch-miner.desktop",
-        "conflicts": ["twitch-drops-points-miner"],
-        "replaces": ["twitch-drops-points-miner"]
+        "desktopTemplate": "../packaging/twitch-miner.desktop"
       },
       "rpm": {
         "epoch": 0,
         "release": "1",
-        "desktopTemplate": "../packaging/twitch-miner.desktop",
-        "conflicts": ["twitch-drops-points-miner"],
-        "obsoletes": ["twitch-drops-points-miner"]
+        "desktopTemplate": "../packaging/twitch-miner.desktop"
       }
     },
     "windows": {

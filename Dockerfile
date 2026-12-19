@@ -2,7 +2,7 @@
 
 FROM --platform=$BUILDPLATFORM docker.io/tonistiigi/xx:1.10.0@sha256:40fe21f44bb8cddf1eb1226db190d0a984118f62ee02a91b77d99448d28264a6 AS xx
 
-FROM --platform=$BUILDPLATFORM docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS dashboard
+FROM --platform=$BUILDPLATFORM docker.io/library/node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS dashboard
 
 WORKDIR /build
 
@@ -14,10 +14,12 @@ COPY vite.config.js ./
 COPY project.inlang ./project.inlang
 COPY messages ./messages
 COPY ui ./ui
+COPY vendor/miner-kit/ui ./vendor/miner-kit/ui
 
 RUN npm run build
 
-FROM --platform=$BUILDPLATFORM docker.io/library/rust:1.99-alpine@sha256:44819b27be4c97b0e4d7203bd2e02c4820f97700211b6a37fb4c246a2de59383 AS build
+# ! Rust 1.100.1, the version rust-toolchain.toml pins: change both together.
+FROM --platform=$BUILDPLATFORM docker.io/library/rust:1.100-alpine@sha256:68c96a48cf7f805dc474b7f73379b03b79753d9894bf35d2fbdfa5c59b06e8b0 AS build
 
 COPY --from=xx / /
 
@@ -33,6 +35,7 @@ WORKDIR /build
 COPY Cargo.toml Cargo.lock ./
 COPY messages ./messages
 COPY miner-core ./miner-core
+COPY vendor ./vendor
 COPY miner-server ./miner-server
 COPY src-tauri/Cargo.toml ./src-tauri/Cargo.toml
 
@@ -52,9 +55,14 @@ RUN xx-apk add --no-cache \
     musl-dev \
     gcc
 
+# ! The target cache outlives this build and cargo trusts file times: a source older than the
+# artifacts there (an archive or checkout of an older commit) would ship another commit's binary.
+# Every source is made newer first, so this tree's own crates always build from it; the
+# dependencies' artifacts stay cached.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target,id=target-$TARGETPLATFORM \
-    xx-cargo build --release --locked -p miner-server \
+    find . -path ./target -prune -o -type f -exec touch {} + \
+    && xx-cargo build --release --locked -p miner-server \
     && xx-verify --static "target/$(xx-cargo --print-target-triple)/release/twitch-miner" \
     && cp "target/$(xx-cargo --print-target-triple)/release/twitch-miner" /twitch-miner
 

@@ -8,14 +8,16 @@ pub fn allowed_hosts() -> Vec<String> {
         "discord.gg",
         "twitch.tv",
         "www.twitch.tv",
-        "twitch.sunkwi.com",
-        "kick.sunkwi.com",
+        "kick-alerts.com",
+        // ! The bots' vote pages, from « Support DropsAlerts ».
+        "top.gg",
+        "steamcommunity.com",
     ]
     .into_iter()
     .map(str::to_owned)
     .collect();
 
-    if let Some(host) = drops_api::base_host() {
+    if let Some(host) = drops_api::site_host() {
         hosts.push(host);
     }
 

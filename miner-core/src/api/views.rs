@@ -1,14 +1,19 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
+use miner_kit::account::status::AccountState;
+use miner_kit::updates::AvailableUpdate;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::config::{AccountSettings, AccountSettingsPatch, GlobalSettings};
+use crate::config::{AccountSettings, AccountSettingsPatch, GlobalSettings, StreamerSettings};
+use crate::daily_watch::DailyWatchGoal;
 use crate::domain::{BadgeRef, Campaign, Channel, PointsState};
 use crate::error::ErrorCode;
 use crate::events::{MinerEvent, MinerKind};
-use crate::scheduler::{LeftOutCampaign, PointsPause, QueueItem, SlotPurpose};
+use crate::scheduler::{
+    BesideFallback, ExcludedBy, LeftOutCampaign, PointsPause, QueueItem, SlotPurpose, WatchSignals,
+};
 use crate::spam::SpamChannelEntry;
 use crate::store::{AccountSource, VaultStatus};
 use crate::twitch::identity::ClientPersona;
@@ -26,12 +31,38 @@ pub enum AccountStatus {
     LoginRequired,
 }
 
+impl AccountStatus {
+    // ! An error stops the account until the user acts, even paused; any other problem is a
+    // warning.
+    pub fn state(self, problem: Option<ErrorCode>) -> AccountState {
+        match (self, problem) {
+            (Self::LoginRequired, _) => AccountState::Error,
+            (_, Some(code)) if code.stops_account() => AccountState::Error,
+            (_, Some(_)) => AccountState::Warning,
+            (Self::Starting, None) => AccountState::Starting,
+            (Self::Mining, None) => AccountState::Running,
+            (Self::Idle, None) => AccountState::Idle,
+            (Self::Paused, None) => AccountState::Paused,
+        }
+    }
+}
+
+// ! Where the account's live updates (points, drops, raids, predictions) come from:
+// Hermes, or PubSub while Hermes fails for at least one of its sockets.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum LiveTransport {
+    Hermes,
+    Pubsub,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(rename = "DropProgressViewType")]
 pub struct DropProgressView {
     pub campaign_id: String,
     pub campaign_name: String,
-    pub game: String,
+    pub category: String,
     pub drop_id: String,
     pub drop_name: String,
     pub current_minutes: u32,
@@ -46,12 +77,14 @@ pub struct DropProgressView {
 pub struct SlotView {
     pub channel: Channel,
     pub purpose: SlotPurpose,
+    #[serde(default)]
+    pub signals: WatchSignals,
     // ! A Drops slot watching for a badge says Badges.
     pub miner: MinerKind,
-    pub since: DateTime<Utc>,
+    pub since: Timestamp,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub last_beacon_at: Option<DateTime<Utc>>,
+    pub last_beacon_at: Option<Timestamp>,
     #[serde(default)]
     pub segments_requested: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -77,6 +110,59 @@ pub struct StreamerView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub paused: Option<PointsPause>,
+    // ! The exclusion behind an `EXCLUDED` pause: its list, on the channel points side.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub paused_by: Option<ExcludedBy>,
+    // ! The streamer's milestones already reached, kept until changed or removed.
+    #[serde(default)]
+    pub milestones_reached: Vec<ReachedMilestone>,
+}
+
+// ! Every Steam account the app reads (each one linked on the site, and the
+// user's own key), how often, and what kept the site's list from being read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
+#[ts(rename = "SteamViewType")]
+pub struct SteamView {
+    pub links: Vec<SteamLinkView>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub problem: Option<crate::steam::SteamProblem>,
+    // ! How often each library is read again by itself (`LIBRARY_REFRESH`).
+    pub refresh_minutes: u32,
+    // ! The site's page where the user signs in through Steam to link one more account.
+    pub connect_url: String,
+}
+
+// ! One Steam account as last read: where from, how many games it owns, those
+// the product API knows on Twitch, and what kept it from being read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "SteamLinkViewType")]
+pub struct SteamLinkView {
+    pub steam_id: String,
+    pub source: crate::steam::SteamSource,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub persona_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub avatar_url: Option<String>,
+    pub owned: u32,
+    pub twitch_games: Vec<crate::steam::SteamGame>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub read_at: Option<Timestamp>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub problem: Option<crate::steam::SteamProblem>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "ReachedMilestoneType")]
+pub struct ReachedMilestone {
+    pub kind: crate::config::MilestoneKind,
+    pub value: u32,
+    pub reached_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
@@ -105,7 +191,11 @@ pub struct AccountSnapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub problem: Option<ErrorCode>,
+    // ! `status` and `problem` read as the app and the site show them (`AccountStatus::state`).
+    pub state: AccountState,
     pub slots: Vec<SlotView>,
+    // ! How many channels the account may watch right now, `slots` included.
+    pub capacity: u32,
     pub queue: Vec<QueueItem>,
     // ! From the same plan as `queue`: every running campaign out of it, with why.
     #[serde(default)]
@@ -120,18 +210,18 @@ pub struct AccountSnapshot {
     pub owned_badges: Vec<BadgeRef>,
     // ! By badge key: when Twitch last awarded the reward that gives it, when known.
     #[serde(default)]
-    pub owned_badge_dates: HashMap<String, DateTime<Utc>>,
+    pub owned_badge_dates: HashMap<String, Timestamp>,
     // ! By drop id: when Twitch awarded a claimed drop's rewards, inside its window.
     #[serde(default)]
-    pub drop_dates: HashMap<String, DateTime<Utc>>,
+    pub drop_dates: HashMap<String, Timestamp>,
     // ! The drops whose claim Twitch refused, until their link state changes.
     #[serde(default)]
     pub refused_claims: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub badges_read_at: Option<DateTime<Utc>>,
+    pub badges_read_at: Option<Timestamp>,
     pub stats: AccountStats,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
     #[serde(default)]
     pub spam_channels: Vec<SpamChannelEntry>,
     // ! Set once this account's Drops are held: how many classic campaigns
@@ -139,6 +229,33 @@ pub struct AccountSnapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub drops_held: Option<u32>,
+    // ! Unset while the account has no live sockets open (starting, signed out, stopped).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub live_transport: Option<LiveTransport>,
+    // ! The badges earned by watching any stream some minutes a day, with this account's days.
+    #[serde(default)]
+    pub daily_watches: Vec<DailyWatchGoal>,
+    // ! Set while the account went back to two streams until the next broadcast.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub beside_fallback: Option<BesideFallbackView>,
+    // ! The site's own live-status answer: another installation also reports this platform
+    // account online (`miner_kit::account::status::ElsewhereNotice`, never named). Set centrally
+    // in `Manager::snapshot`, from `SiteAccount::elsewhere`, never by the account's own task.
+    #[serde(default)]
+    pub duplicate_elsewhere: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "BesideFallbackType")]
+pub struct BesideFallbackView {
+    pub reason: BesideFallback,
+    pub since: Timestamp,
+    // ! The points channel that stopped earning.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub channel: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -173,7 +290,7 @@ pub struct DropState {
     pub periods_done: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub next_period_at: Option<DateTime<Utc>>,
+    pub next_period_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default, TS)]
@@ -181,17 +298,21 @@ pub struct DropState {
 pub struct CatalogView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub read_at: Option<DateTime<Utc>>,
+    pub read_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub updated_at: Option<DateTime<Utc>>,
+    pub updated_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub fetched_at: Option<DateTime<Utc>>,
+    pub fetched_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub problem: Option<ErrorCode>,
+    // ! How often the catalogue is read now: the miner's own pace, or longer
+    // when the API's allowance for this caller (anonymous, signed out) is.
     pub interval_seconds: u64,
+    // ! The miner's own pace, what signing in to the site gives.
+    pub cadence_seconds: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default, TS)]
@@ -199,26 +320,26 @@ pub struct CatalogView {
 pub struct BadgeCatalogView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub read_at: Option<DateTime<Utc>>,
+    pub read_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub updated_at: Option<DateTime<Utc>>,
+    pub updated_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub fetched_at: Option<DateTime<Utc>>,
+    pub fetched_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub problem: Option<ErrorCode>,
     pub interval_seconds: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub next_refresh_at: Option<DateTime<Utc>>,
+    pub next_refresh_at: Option<Timestamp>,
     // ! The manual refresh button's own cooldown, always set: unlike `next_refresh_at`,
     // which only carries the auto-retry schedule shown while a problem is active.
-    pub next_manual_refresh_at: DateTime<Utc>,
+    pub next_manual_refresh_at: Timestamp,
 }
 
-// ! Only present for `InstallKind::Binary`, built from the one shared prefix constant
+// ! Only present for `InstallKind::Server`, built from the one shared prefix constant
 // and the running server's own processor (see `binary_asset_arch`): the exact file to install.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "BinaryAssetType")]
@@ -227,51 +348,22 @@ pub struct BinaryAsset {
     pub arch: String,
 }
 
-// ! Markdown written for one release.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(rename = "VersionNotesType")]
-pub struct VersionNotes {
-    pub version: String,
-    pub notes: String,
-}
-
-impl VersionNotes {
-    pub fn new(version: &str, notes: Option<&str>) -> Option<Self> {
-        notes
-            .map(str::trim)
-            .filter(|notes| !notes.is_empty())
-            .map(|notes| Self {
-                version: version.to_owned(),
-                notes: notes.to_owned(),
-            })
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(rename = "AvailableUpdateType")]
-pub struct AvailableUpdate {
-    pub version: String,
-    // ! Every version from the installed one (excluded) up to this one, newest first.
-    pub notes: Vec<VersionNotes>,
-}
-
-impl AvailableUpdate {
-    // ! Only this version's notes, from its release's `latest.json`.
-    pub fn new(version: String, notes: Option<&str>) -> Self {
-        let notes = VersionNotes::new(&version, notes).into_iter().collect();
-
-        Self { version, notes }
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(rename = "SnapshotType")]
 pub struct Snapshot {
     pub version: String,
     pub install_kind: super::InstallKind,
+    // ! A server whose dashboard has a public address: the notification webhook reaches the
+    // local network only when the user allows it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub public_dashboard: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub binary_asset: Option<BinaryAsset>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub home_assistant_slug: Option<String>,
     // ! The dashboard's interface build: a tab that loaded another one reloads, even when the version is the same.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -281,9 +373,13 @@ pub struct Snapshot {
     pub update_available: Option<AvailableUpdate>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub update_checked_at: Option<DateTime<Utc>>,
+    pub update_checked_at: Option<Timestamp>,
     // ! Due 48 h after the first start, until the window is closed once.
     pub star_prompt: bool,
+    // ! The version run before an update, until its « What's new » window is seen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub whats_new_since: Option<String>,
     pub accounts: Vec<AccountSnapshot>,
     pub catalog: CatalogView,
     pub badges: BadgeCatalogView,
@@ -307,10 +403,55 @@ pub struct Snapshot {
     pub import: Option<ImportTokensFlowView>,
     // ! The core's own limits, so the UI shows and checks them without a copy.
     pub limits: CoreLimits,
+    // ! The channel « Support DropsAlerts » watches, kept in every points list.
+    pub support_channel: String,
+    pub support_reward: SupportReward,
+    pub steam: SteamView,
     // ! Built from `AccountSettings::default()`, see
     // `AccountSettingsPatch::defaults()`.
     pub import_default_patch: AccountSettingsPatch,
+    // ! What a channel the user adds starts with, built from
+    // `StreamerSettings::default()` so the UI keeps no copy of it.
+    pub new_streamer: StreamerSettings,
+    pub site_account: AccountView,
+    // ! The product site every link of the dashboard is built from
+    // (`account::site_address`): the real one, or a test site on this machine.
+    pub site_url: String,
 }
+
+impl Snapshot {
+    // ! The proxies' and notification targets' credentials, and a pending
+    // twitch-alerts.com sign-in code (whoever enters it first links the miner
+    // to their own account), stay with the readers allowed to change the
+    // settings (`settings:write`): a narrower local API token gets them blank.
+    pub fn hide_secrets(&mut self) {
+        self.settings.hide_secrets();
+        self.site_account.sign_in = None;
+
+        for account in &mut self.accounts {
+            account.settings.proxy.clear();
+        }
+    }
+
+    // ! A pending sign-in's device code lets whoever enters it on twitch.tv
+    // add that Twitch account to the miner: only a reader allowed to add
+    // accounts (`accounts:write`) ever sees it.
+    pub fn hide_login_flow(&mut self) {
+        self.login = None;
+        self.import = None;
+    }
+
+    // ! The journal entries the snapshot carries: `logs:read` only, like the
+    // journal itself.
+    pub fn hide_journal(&mut self) {
+        self.recent_events.clear();
+    }
+}
+
+pub use miner_kit::account::link::{AccountConnection, AccountProfile, AccountSignInStatus};
+
+pub type AccountSignIn = miner_kit::account::link::AccountSignIn<ErrorCode>;
+pub type AccountView = miner_kit::account::link::AccountView<ErrorCode>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "CoreLimitsType")]
@@ -326,6 +467,8 @@ pub struct CoreLimits {
     pub spam_redeem_text_max_chars: u32,
     pub requests_bucket_minutes: u32,
     pub max_watched_channels: u32,
+    // ! The most lines a bug report holds, per source: the logs, the requests.
+    pub report_lines_max: u32,
     pub bet_percentage_min: u32,
     pub bet_percentage_max: u32,
     pub bet_points_min: u32,
@@ -338,8 +481,35 @@ pub struct CoreLimits {
     pub bet_gap_percent_max: u32,
     pub bet_min_bettors_min: u32,
     pub bet_min_bettors_max: u32,
+    pub milestones_max: u32,
+    pub milestone_points_max: u32,
+    pub milestone_streak_max: u32,
     #[ts(as = "Vec<crate::config::ProxyScheme>")]
     pub proxy_schemes: [crate::config::ProxyScheme; 6],
+    pub notify_template_max_chars: u32,
+    pub drop_milestones_max: u32,
+    pub notify_preview_samples_max: u32,
+    pub snapshot_push_ms: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "SupportRewardType")]
+pub struct SupportReward {
+    pub title: String,
+    pub cost: i64,
+    pub days: u32,
+    pub servers: u32,
+}
+
+impl SupportReward {
+    pub fn current() -> Self {
+        Self {
+            title: crate::config::SUPPORT_REWARD_TITLE.to_owned(),
+            cost: crate::config::SUPPORT_REWARD_COST,
+            days: crate::config::SUPPORT_REWARD_DAYS,
+            servers: crate::config::SUPPORT_REWARD_SERVERS,
+        }
+    }
 }
 
 impl CoreLimits {
@@ -355,10 +525,11 @@ impl CoreLimits {
         spam_redeem_text_max_chars: crate::spam::REDEEM_TEXT_MAX_CHARS as u32,
         requests_bucket_minutes: crate::requests::BUCKET_MINUTES as u32,
         max_watched_channels: crate::config::MAX_WATCHED_CHANNELS as u32,
+        report_lines_max: miner_kit::requests::REPORT_MAX as u32,
         bet_percentage_min: *crate::config::BET_PERCENTAGE.start() as u32,
         bet_percentage_max: *crate::config::BET_PERCENTAGE.end() as u32,
         bet_points_min: crate::config::BET_POINTS_MIN,
-        bet_points_max: crate::predictions::MAX_PREDICTION_POINTS as u32,
+        bet_points_max: miner_kit::predictions::MAX_PREDICTION_POINTS as u32,
         bet_delay_seconds_min: *crate::config::BET_DELAY_SECONDS.start(),
         bet_delay_seconds_max: *crate::config::BET_DELAY_SECONDS.end(),
         bet_timing_percent_min: *crate::config::BET_TIMING_PERCENT.start() as u32,
@@ -367,7 +538,14 @@ impl CoreLimits {
         bet_gap_percent_max: *crate::config::BET_GAP_PERCENT.end() as u32,
         bet_min_bettors_min: *crate::config::BET_MIN_BETTORS.start(),
         bet_min_bettors_max: *crate::config::BET_MIN_BETTORS.end(),
+        milestones_max: crate::config::MILESTONES_MAX as u32,
+        milestone_points_max: *crate::config::MILESTONE_POINTS.end(),
+        milestone_streak_max: *crate::config::MILESTONE_STREAK.end(),
         proxy_schemes: crate::config::ProxyScheme::ALL,
+        notify_template_max_chars: miner_kit::notifications::format::TEMPLATE_MAX_CHARS as u32,
+        drop_milestones_max: miner_kit::notifications::format::MILESTONES_MAX as u32,
+        notify_preview_samples_max: miner_kit::notifications::PREVIEW_SAMPLES_MAX as u32,
+        snapshot_push_ms: crate::api::SNAPSHOT_PUSH_DEBOUNCE_MS as u32,
     };
 }
 
@@ -377,8 +555,8 @@ pub struct LoginFlowView {
     pub flow_id: String,
     pub user_code: String,
     pub verification_uri: String,
-    pub issued_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
+    pub issued_at: Timestamp,
+    pub expires_at: Timestamp,
     pub status: LoginFlowStatus,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -439,4 +617,25 @@ pub enum ImportTokenOutcome {
     Checking,
     Imported { account_id: String },
     Failed { problem: ErrorCode },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum ImportTokenOutcomeKind {
+    Pending,
+    Checking,
+    Imported,
+    Failed,
+}
+
+impl ImportTokenOutcome {
+    pub fn kind(&self) -> ImportTokenOutcomeKind {
+        match self {
+            Self::Pending => ImportTokenOutcomeKind::Pending,
+            Self::Checking => ImportTokenOutcomeKind::Checking,
+            Self::Imported { .. } => ImportTokenOutcomeKind::Imported,
+            Self::Failed { .. } => ImportTokenOutcomeKind::Failed,
+        }
+    }
 }

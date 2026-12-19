@@ -2,7 +2,7 @@ use super::*;
 
 impl<T: TwitchApi> AccountMiner<T> {
     pub(super) fn push_snapshot(&mut self) {
-        let now = Utc::now();
+        let now = Timestamp::now();
         let slots = self
             .slots
             .iter()
@@ -18,7 +18,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                             .map(|d| DropProgressView {
                                 campaign_id: c.id.clone(),
                                 campaign_name: c.name.clone(),
-                                game: c.game.name.clone(),
+                                category: c.category.name.clone(),
                                 drop_id: d.id.clone(),
                                 drop_name: d.name.clone(),
                                 current_minutes: d.current_minutes,
@@ -36,6 +36,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 SlotView {
                     channel: slot.channel.clone(),
                     purpose: slot.purpose.clone(),
+                    signals: slot.signals,
                     miner: miner_of(&slot.purpose, &self.campaigns),
                     since: slot.since,
                     last_beacon_at: slot.last_beacon_at,
@@ -51,7 +52,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             .collect();
         let streamers = self
             .settings
-            .points
+            .channel_points
             .streamers
             .iter()
             .map(|s| {
@@ -60,6 +61,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                     .get(&s.login)
                     .cloned()
                     .unwrap_or_default();
+                let paused = self
+                    .points_paused
+                    .iter()
+                    .find(|paused| paused.login == s.login);
 
                 StreamerView {
                     login: s.login.clone(),
@@ -70,11 +75,13 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .is_some_and(|streak| streak.at_risk(now)),
                     points,
                     watching: self.slots.iter().any(|slot| slot.channel.login == s.login),
-                    paused: self
-                        .points_paused
+                    paused: paused.map(|paused| paused.pause),
+                    paused_by: paused.and_then(|paused| paused.excluded_by),
+                    milestones_reached: s
+                        .milestones
                         .iter()
-                        .find(|paused| paused.login == s.login)
-                        .map(|paused| paused.pause),
+                        .filter_map(|milestone| self.reached(&s.login, milestone).copied())
+                        .collect(),
                 }
             })
             .collect();
@@ -104,7 +111,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             settings: self.settings.clone(),
             status: self.status,
             problem: self.problem,
+            state: self.status.state(self.problem),
             slots,
+            capacity: self.last_capacity,
             queue: self.last_queue.clone(),
             left_out: self.last_left_out.clone(),
             streamers,
@@ -120,9 +129,21 @@ impl<T: TwitchApi> AccountMiner<T> {
             updated_at: now,
             spam_channels: vec![],
             drops_held: self.drops_hold.count(),
+            live_transport: self.pubsub.as_ref().map(|_| {
+                if self.pubsub_fallbacks > 0 {
+                    LiveTransport::Pubsub
+                } else {
+                    LiveTransport::Hermes
+                }
+            }),
+            daily_watches: self.daily_goals.clone(),
+            beside_fallback: self.beside.fallback_view(),
+            // ! Overwritten centrally by `Manager::snapshot`: the account's own task never
+            // talks to the site account directly.
+            duplicate_elsewhere: false,
         };
 
-        let _ = self.snapshot.send(snapshot);
+        publish_changed(&self.snapshot, snapshot);
     }
 }
 
@@ -153,7 +174,7 @@ pub(super) fn progress_over(catalog: &Campaign, account: &Campaign) -> Option<Ca
         id,
         name,
         kind,
-        game,
+        category,
         categories,
         sitewide,
         status,
@@ -169,13 +190,14 @@ pub(super) fn progress_over(catalog: &Campaign, account: &Campaign) -> Option<Ca
         live_channels: _,
         live_channels_read_at: _,
         drops,
+        needs_link,
         in_inventory,
     } = account;
 
     let same = *id == catalog.id
         && *name == catalog.name
         && *kind == catalog.kind
-        && *game == catalog.game
+        && *category == catalog.category
         && *categories == catalog.categories
         && *sitewide == catalog.sitewide
         && *status == catalog.status
@@ -183,6 +205,7 @@ pub(super) fn progress_over(catalog: &Campaign, account: &Campaign) -> Option<Ca
         && *starts_at == catalog.starts_at
         && *ends_at == catalog.ends_at
         && *allowed_channels == catalog.allowed_channels
+        && *needs_link == catalog.needs_link
         && drops.len() == catalog.drops.len();
 
     if !same {
@@ -213,6 +236,7 @@ pub(super) fn progress_over(catalog: &Campaign, account: &Campaign) -> Option<Ca
             next_period_at,
             evolution,
             lane,
+            chest_held,
         } = drop;
 
         let same = *id == known.id
@@ -226,7 +250,8 @@ pub(super) fn progress_over(catalog: &Campaign, account: &Campaign) -> Option<Ca
             && *repeat == known.repeat
             && *after_all == known.after_all
             && *evolution == known.evolution
-            && *lane == known.lane;
+            && *lane == known.lane
+            && *chest_held == known.chest_held;
 
         if !same {
             return None;
@@ -273,4 +298,26 @@ pub(super) fn over<T: Clone + PartialEq>(mine: &Option<T>, known: &Option<T>) ->
         Some(value) => Some(Some(value.clone())),
         None => None,
     }
+}
+
+// ! Every pass rebuilds the snapshot: only one that differs in more than its time reaches the
+// dashboards, so a paused or idle account sends nothing.
+pub(super) fn publish_changed(
+    sender: &watch::Sender<AccountSnapshot>,
+    mut snapshot: AccountSnapshot,
+) {
+    sender.send_if_modified(|current| {
+        let updated_at = snapshot.updated_at;
+
+        snapshot.updated_at = current.updated_at;
+
+        if *current == snapshot {
+            return false;
+        }
+
+        snapshot.updated_at = updated_at;
+        *current = snapshot;
+
+        true
+    });
 }

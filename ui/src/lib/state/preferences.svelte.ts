@@ -13,7 +13,7 @@ import { applyTimePreferences } from "../time/time.svelte";
 import { app } from "./app.svelte";
 import { refresh, reportFailure, run } from "./session";
 import { ToastKind } from "./state.constants";
-import { KEY_STORAGE_PREFERENCES } from "./storage.constants";
+import { KEY_STORAGE_PREFERENCES, STORAGE_PREFIX } from "./storage.constants";
 import { recall, remember } from "./storage.utils";
 import { toast } from "./toasts";
 
@@ -23,18 +23,27 @@ type ViewerPreferencesType = Partial<
   Pick<GlobalSettingsType, "language" | "theme" | "time_zone" | "date_format" | "clock_format">
 >;
 
+// ! The theme last shown, in every mode: the page's boot script (`theme.js`, written by the build
+// with this key) sets it before the stylesheet, so a light theme never starts dark.
+const KEY_STORAGE_THEME = `${STORAGE_PREFIX}theme`;
+
 const pending: PreferencesType = {};
 
 let pendingSpam: SpamPointsSettingsType | null = null;
 
 let serverPreferences: ViewerPreferencesType = {};
 
-const perViewer = (): boolean => !isTauri();
+export const perViewer = (): boolean => !isTauri();
+
+// ! The language the miner sends its notifications in when they follow the app: the server's
+// own setting where each viewer keeps their own app language, `AUTO` included.
+export const notificationAppLanguage = (draft: GlobalSettingsType): string =>
+  perViewer() ? (serverPreferences.language ?? draft.language) : draft.language;
 
 const isChoice = (choices: Record<string, string>, value: string | undefined): boolean =>
   value === undefined || Object.values(choices).includes(value);
 
-const viewerPreferences = (): ViewerPreferencesType => {
+export const viewerPreferences = (): ViewerPreferencesType => {
   try {
     const saved = JSON.parse(recall(KEY_STORAGE_PREFERENCES) ?? "{}") as ViewerPreferencesType;
 
@@ -51,7 +60,7 @@ const viewerPreferences = (): ViewerPreferencesType => {
     }
 
     return saved;
-  } catch (e: any) {
+  } catch (e: unknown) {
     return {};
   }
 };
@@ -72,10 +81,11 @@ const switchLanguage = (preference: string): void => {
   });
 };
 
-const applyTheme = (theme: Theme): void => {
+export const applyTheme = (theme: Theme): void => {
   const root = document.documentElement;
 
   root.dataset.theme = theme;
+  remember(KEY_STORAGE_THEME, theme);
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", getComputedStyle(root).getPropertyValue("--background").trim());
@@ -176,7 +186,7 @@ export const setPreference = async (change: PreferencesType): Promise<void> => {
 
   try {
     await sendCommand({ command: CommandName.SET_GLOBAL_SETTINGS, settings });
-  } catch (e: any) {
+  } catch (e: unknown) {
     delete pending.theme;
     delete pending.language;
     reportFailure(e);
@@ -198,22 +208,11 @@ export const saveSpamSettings = async (spam: SpamPointsSettingsType): Promise<vo
       command: CommandName.SET_GLOBAL_SETTINGS,
       settings: perViewer() ? { ...settings, ...serverPreferences } : settings,
     });
-  } catch (e: any) {
+  } catch (e: unknown) {
     pendingSpam = null;
 
     if (reportFailure(e)) {
       await refresh();
     }
-  }
-};
-
-export const toggleTheme = (): Promise<void> =>
-  setPreference({ theme: app.snapshot?.settings.theme === Theme.LIGHT ? Theme.DARK : Theme.LIGHT });
-
-export const applySavedTheme = (): void => {
-  const theme = perViewer() ? viewerPreferences().theme : undefined;
-
-  if (theme) {
-    applyTheme(theme);
   }
 };

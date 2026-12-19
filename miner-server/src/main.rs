@@ -1,33 +1,39 @@
-mod access;
-mod attempts;
-mod env;
-mod feed;
-mod routes;
-mod sessions;
-mod updates;
-
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Context;
-use miner_core::api::ApiRoute;
+use miner_core::api::{ApiRoute, AppInfo, InstallKind};
 use miner_core::Manager;
-use tracing_subscriber::EnvFilter;
 
-use crate::access::Access;
-use crate::attempts::SignInAttempts;
-use crate::env::ServerEnv;
-use crate::feed::SnapshotFeed;
-use crate::routes::AppState;
-use crate::sessions::Sessions;
-use crate::updates::Releases;
+use miner_kit::server::access::Access;
+use miner_kit::server::attempts::SignInAttempts;
+use miner_kit::server::sessions::Sessions;
+use miner_kit::server::supervisor::SupervisorDiscovery;
+use miner_server::env::ServerEnv;
+use miner_server::routes::{self, AppState};
 
 const HEALTHCHECK_TIMEOUT: Duration = Duration::from_secs(4);
+// ! The `twitch_miner` custom component's `manifest.json` `domain`: the
+// Supervisor rejects a discovery message naming any other service.
+const DISCOVERY_SERVICE: &str = "twitch_miner";
+// ! How long shutdown waits, after ending every session (so every SSE and
+// WebSocket loop closes itself at once), before forcing anything still
+// open closed: a connection with no session on it (rare) past this point.
+const SERVER_SHUTDOWN_GRACE: Duration = Duration::from_secs(2);
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let env = ServerEnv::from_env()?;
+    // ! A refused start exits with its reason, once, and a container's or
+    // unit's restart policy shows it again at each try: a server that stayed
+    // up without serving would look running.
+    let env = match ServerEnv::from_env() {
+        Ok(env) => env,
+        Err(error) => {
+            eprintln!("{}", miner_server::env::refusal(&error));
+            std::process::exit(1);
+        }
+    };
 
     if std::env::args().nth(1).as_deref() == Some("healthcheck") {
         let host = match env.address.ip() {
@@ -55,72 +61,86 @@ async fn main() -> anyhow::Result<()> {
     }
 
     for dir in [&env.data_dir, &env.log_dir] {
-        miner_core::util::private_dir(dir)
+        miner_kit::fs::private_dir(dir)
             .with_context(|| format!("cannot create the folder {}", dir.display()))?;
     }
 
-    let file = miner_core::logs::daily_files(&env.log_dir)
+    let file = miner_kit::logs::daily_files(&env.log_dir)
         .with_context(|| format!("cannot write the logs in {}", env.log_dir.display()))?;
     let (file, guard) = tracing_appender::non_blocking(file);
-    let _file_writer = miner_core::logs::keep_file_writer(guard);
-    let filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("info,hyper=warn,reqwest=warn"));
+    let _file_writer = miner_kit::logs::keep_file_writer(guard);
+    let log_buffer = miner_kit::logs::LogBuffer::new();
 
-    use tracing_subscriber::layer::SubscriberExt;
-    use tracing_subscriber::util::SubscriberInitExt;
-    let log_buffer = miner_core::logs::LogBuffer::new();
-
-    tracing_subscriber::registry()
-        .with(filter)
-        .with(
-            tracing_subscriber::fmt::layer()
-                .with_target(false)
-                .with_writer(miner_core::logs::Redacted(std::io::stdout)),
-        )
-        .with(
-            tracing_subscriber::fmt::layer()
-                .with_ansi(false)
-                .with_writer(miner_core::logs::Redacted(file)),
-        )
-        .with(miner_core::logs::LogLayer {
-            buffer: log_buffer.clone(),
-        })
-        .init();
+    miner_core::logs::install(log_buffer.clone(), Some(file)).context("cannot start the logs")?;
 
     tracing::info!(
         version = miner_core::VERSION,
+        install_kind = env.installation.kind.as_str(),
         "starting {}",
         miner_core::APP_NAME
     );
 
-    let manager = Manager::open(&env.data_dir, log_buffer, env.install_kind)
-        .with_context(|| format!("cannot open the data in {}", env.data_dir.display()))?;
+    miner_core::account::use_site(env.site_url.clone());
+
+    let manager = Manager::open(
+        &env.data_dir,
+        log_buffer,
+        env.installation.clone(),
+        env.api_url.clone(),
+    )
+    .with_context(|| format!("cannot open the data in {}", env.data_dir.display()))?;
+
+    manager.set_public_dashboard(env.access.is_public());
 
     // ! Before any account starts: a busy port would end the process with every account just signed in to Twitch, at each restart of the container.
     let listener = tokio::net::TcpListener::bind(env.address)
         .await
         .with_context(|| format!("cannot listen on {}", env.address))?;
-    let releases = Releases::new(env.install_kind)?;
+    let releases = miner_core::updates::releases(env.installation.kind)?;
 
-    if let Some(passphrase) = &env.vault_passphrase {
-        if let Err(error) = manager.unlock(passphrase).await {
-            tracing::warn!(%error, "vault passphrase from the environment was refused");
-        }
-    }
-
-    manager.start().await;
+    let webhooks = miner_server::local_api::start_miner(&manager, env.vault_passphrase.as_deref())
+        .await
+        .with_context(|| "cannot start the webhook dispatcher")?;
 
     for warning in &env.warnings {
         tracing::warn!("{warning}");
     }
 
-    if let Access::Public {
-        auth_header: Some(_),
-        proxy_networks,
-        auth_users,
-        ..
-    } = &env.access
-    {
+    if !env.frame_ancestors.is_empty() {
+        tracing::info!(
+            "the dashboard may also be framed by: {}",
+            env.frame_ancestors.origins().join(", ")
+        );
+    }
+
+    if let Some(supervisor_access) = env.supervisor_access.clone() {
+        if env.installation.kind != InstallKind::HomeAssistant {
+            tracing::warn!(
+                "SUPERVISOR_SOCKET or SUPERVISOR_TOKEN is set but MINER_CONTAINER is not home-assistant: not announcing this app for discovery"
+            );
+        } else if !env.supervisor_discovery {
+            tracing::info!(
+                "MINER_SUPERVISOR_DISCOVERY is off: not announcing this app for discovery"
+            );
+        } else if let Some(host) = env.home_assistant_hostname.clone() {
+            let discovery =
+                SupervisorDiscovery::new(&env.data_dir, supervisor_access, DISCOVERY_SERVICE);
+            let announcing = manager.clone();
+            let port = env.address.port();
+
+            tokio::spawn(async move {
+                if let Err(error) = discovery.announce(&*announcing, &host, port).await {
+                    tracing::warn!(%error, "could not announce this app to the Home Assistant Supervisor for discovery");
+                }
+            });
+        } else {
+            tracing::warn!(
+                "SUPERVISOR_SOCKET or SUPERVISOR_TOKEN is set but the container's hostname did not validate: cannot announce this app for discovery"
+            );
+        }
+    }
+
+    if let Some((proxy_networks, auth_users)) = env.access.trusted_header_sources() {
         let shown: Vec<String> = proxy_networks.iter().map(ToString::to_string).collect();
         tracing::info!(
             "the trusted proxy header is read only from: {}",
@@ -135,26 +155,36 @@ async fn main() -> anyhow::Result<()> {
         }
     }
 
-    let snapshots = SnapshotFeed::new(manager.clone());
+    let snapshots = miner_server::feed::snapshot_feed(manager.clone());
 
     snapshots.start();
 
+    let cookie_name = routes::session_cookie_name(manager.install_id(), env.access.is_public());
     let state = Arc::new(AppState {
         manager: manager.clone(),
         snapshots,
         access: env.access,
+        cookie_name,
         sessions: Sessions::default(),
         attempts: SignInAttempts::default(),
+        token_attempts: SignInAttempts::default(),
+        webhooks,
         releases,
+        frame_ancestors: env.frame_ancestors,
+        hidden_snapshots: Default::default(),
+        info: AppInfo::new(&env.data_dir, &env.log_dir),
+        tokens_only: false,
     });
 
     let watched = state.clone();
 
-    tokio::spawn(async move { watched.sessions.end_idle(&watched.manager).await });
+    tokio::spawn(async move { watched.end_idle_sessions().await });
+
+    tokio::spawn(state.end_revoked_token_sessions());
 
     let checking = state.clone();
 
-    tokio::spawn(async move { checking.releases.check_regularly(&checking.manager).await });
+    tokio::spawn(async move { checking.releases.check_regularly(&*checking.manager).await });
 
     match &state.access {
         Access::Local { .. } => tracing::info!(
@@ -168,13 +198,42 @@ async fn main() -> anyhow::Result<()> {
         ),
     }
 
-    let app = routes::router(state);
-    axum::serve(
-        listener,
-        app.into_make_service_with_connect_info::<SocketAddr>(),
-    )
-    .with_graceful_shutdown(shutdown_signal())
-    .await?;
+    let app = routes::router(state.clone());
+    let (notify_shutdown, shutdown_rx) = tokio::sync::oneshot::channel();
+    let mut server = tokio::spawn(async move {
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .with_graceful_shutdown(async {
+            let _ = shutdown_rx.await;
+        })
+        .await
+    });
+
+    shutdown_signal().await;
+    let _ = notify_shutdown.send(());
+
+    // ! Ends every open session at once (sign-out, idle and token revoke
+    // already do the same, see `Sessions::end_all`): every SSE and
+    // WebSocket loop selecting on its lease closes itself immediately,
+    // instead of graceful shutdown waiting on it. The grace below is only
+    // a safety net for a connection with no session on it.
+    state.sessions.end_all().await;
+
+    tokio::select! {
+        result = &mut server => {
+            if let Ok(Err(error)) = result {
+                tracing::warn!(%error, "the server stopped with an error");
+            }
+        }
+        () = tokio::time::sleep(SERVER_SHUTDOWN_GRACE) => {
+            tracing::warn!(
+                "a client kept the server open past the shutdown grace period; forcing it closed"
+            );
+            server.abort();
+        }
+    }
 
     manager.shutdown().await;
 

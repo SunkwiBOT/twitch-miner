@@ -25,4 +25,5 @@ export type TimedDropType = {
   next_period_at?: string;
   evolution?: EvolutionType;
   lane?: TrackLaneType;
+  chest_held?: boolean;
 };

@@ -1,0 +1,254 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter un Twitch Miner",
+        "description": "Créez un jeton dans le tableau de bord du miner, sous **Paramètres de l’app › Sécurité & proxy › API locale**. Le préréglage **Lecture seule** suffit pour les capteurs et les événements ; choisissez **Contrôle** pour aussi mettre en pause, reprendre et actualiser les comptes et récupérer les Drops depuis Home Assistant.\n\nVous faites déjà tourner l’app Twitch Miner sur ce Home Assistant ? Elle se propose comme « Découverte » (**Paramètres › Appareils et services**) une fois démarrée, sans adresse ni jeton à saisir.",
+        "data": {
+          "url": "Adresse du miner",
+          "api_token": "Jeton de l’API locale"
+        },
+        "data_description": {
+          "url": "L’adresse à laquelle répond le tableau de bord du miner, par exemple `http://192.168.1.20:8080`.",
+          "api_token": "Commence par `mkt_` ; il n’est affiché qu’une fois, à sa création."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Se reconnecter au miner",
+        "description": "Le miner à {url} a refusé le jeton : il a été révoqué, il a expiré ou il n’autorise pas l’adresse de ce Home Assistant. Créez-en un nouveau sous **Paramètres de l’app › Sécurité & proxy › API locale**.",
+        "data": {
+          "api_token": "Jeton de l’API locale"
+        },
+        "data_description": {
+          "api_token": "Commence par `mkt_` ; il n’est affiché qu’une fois, à sa création."
+        }
+      },
+      "reconfigure": {
+        "title": "Changer l’adresse ou le jeton du miner",
+        "data": {
+          "url": "Adresse du miner",
+          "api_token": "Jeton de l’API locale"
+        },
+        "data_description": {
+          "url": "L’adresse à laquelle répond le tableau de bord du miner, par exemple `http://192.168.1.20:8080`.",
+          "api_token": "Commence par `mkt_` ; il n’est affiché qu’une fois, à sa création."
+        }
+      },
+      "hassio_confirm": {
+        "title": "Twitch Miner découvert",
+        "description": "Home Assistant a trouvé une app Twitch Miner sur ce système, à l’adresse {url}. Elle a déjà créé un jeton en lecture seule pour Home Assistant : ajoutez-la pour voir ses comptes ici. Pour l’interrupteur Farm et les actions, créez plutôt un jeton Contrôle dans Twitch Miner sous Paramètres de l’app › Sécurité & proxy › API locale, puis reconfigurez cette intégration."
+      }
+    },
+    "error": {
+      "invalid_url": "Saisissez une adresse commençant par http:// ou https://.",
+      "cannot_connect": "Le miner n’a pas répondu à cette adresse.",
+      "invalid_auth": "Le miner a refusé le jeton : inconnu, révoqué, expiré ou non autorisé depuis cette adresse.",
+      "missing_permission": "Le jeton n’a pas la permission accounts:read : créez-en un avec le préréglage Lecture seule ou Contrôle.",
+      "host_not_allowed": "Le miner a refusé l’adresse de Home Assistant : ajoutez-la à MINER_ALLOWED_HOSTS.",
+      "not_twitch_miner": "Cette adresse ne répond pas comme un Twitch Miner.",
+      "kick_miner": "C’est un Kick Miner : ajoutez-le avec l’intégration Kick Miner.",
+      "local_api_disabled": "L’API locale du miner est désactivée : activez-la dans Paramètres de l’app › Sécurité & proxy › API locale de Twitch Miner."
+    },
+    "abort": {
+      "already_configured": "Ce miner est déjà configuré.",
+      "reauth_successful": "Le nouveau jeton fonctionne.",
+      "reconfigure_successful": "L’adresse et le jeton du miner sont enregistrés."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options de Twitch Miner",
+        "data": {
+          "accounts": "Comptes",
+          "channel_points": "Capteurs de points de chaîne par compte"
+        },
+        "data_description": {
+          "accounts": "Les comptes affichés dans Home Assistant. Les comptes ajoutés plus tard au miner sont affichés tant que vous ne les retirez pas ici.",
+          "channel_points": "Un capteur pour chacune des chaînes où le compte a le plus de points (0 pour le total seul)."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "Le miner doit être joignable pour changer ces options."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "problem": {
+        "name": "Problème"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Actualiser"
+      }
+    },
+    "event": {
+      "events": {
+        "name": "Événements"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Statut",
+        "state": {
+          "starting": "Démarrage",
+          "mining": "En farm",
+          "idle": "Inactif",
+          "paused": "En pause",
+          "signed_out": "Déconnecté"
+        }
+      },
+      "watched_channel": {
+        "name": "Chaîne regardée"
+      },
+      "category": {
+        "name": "Catégorie"
+      },
+      "points": {
+        "name": "Points de chaîne"
+      },
+      "channel_points": {
+        "name": "Points {channel}"
+      },
+      "drop_campaign": {
+        "name": "Campagne de Drops"
+      },
+      "drop_progress": {
+        "name": "Progression du Drop"
+      },
+      "next_drop": {
+        "name": "Prochaine campagne de Drops"
+      },
+      "drops_claimed_today": {
+        "name": "Drops récupérés aujourd’hui"
+      },
+      "claimable_drops": {
+        "name": "Drops à récupérer"
+      },
+      "drops_needing_link": {
+        "name": "Drops en attente d’un compte lié"
+      },
+      "watch_streak": {
+        "name": "Plus longue série de visionnage"
+      },
+      "live_transport": {
+        "name": "Mises à jour en direct",
+        "state": {
+          "hermes": "Hermes",
+          "pubsub": "PubSub"
+        }
+      },
+      "active_accounts": {
+        "name": "Comptes en farm"
+      }
+    },
+    "switch": {
+      "mining": {
+        "name": "Farm"
+      }
+    },
+    "update": {
+      "update": {
+        "name": "Mise à jour"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "drop_claimed": "Un Drop a été récupéré",
+      "badge_earned": "Un badge a été obtenu",
+      "bonus_claimed": "Un coffre bonus a été récupéré",
+      "raid_joined": "Un raid a été rejoint",
+      "prediction_won": "Une prédiction a été gagnée",
+      "prediction_lost": "Une prédiction a été perdue",
+      "signed_out": "Le compte a été déconnecté",
+      "integrity_refused": "Twitch a refusé une récupération à cause de son contrôle d’intégrité"
+    }
+  },
+  "issues": {
+    "read_only_token": {
+      "title": "Le jeton de Twitch Miner est en lecture seule",
+      "description": "Ce jeton ne fait que lire Twitch Miner : l’interrupteur Farm, le bouton Actualiser et les actions pause/reprise/actualisation/récupération restent cachés. Créez un jeton avec le préréglage Contrôle dans Twitch Miner sous Paramètres de l’app › Sécurité & proxy › API locale, puis utilisez Paramètres › Appareils et services › Twitch Miner › Reconfigurer pour en changer."
+    },
+    "login_required": {
+      "title": "{account} doit se reconnecter sur Twitch",
+      "description": "Twitch a déconnecté {account} de Twitch Miner. Ouvrez Twitch Miner et reconnectez le compte. Ceci se résout tout seul dès que le compte reprend le farm."
+    },
+    "local_api_disabled": {
+      "title": "API locale désactivée dans Paramètres de l’app",
+      "description": "L’API locale de Twitch Miner est désactivée : elle refuse tout jeton, celui de Home Assistant compris. Dans Twitch Miner, activez Paramètres de l’app › Sécurité & proxy › API locale › API locale. Ce message disparaît dès que le miner répond à nouveau."
+    }
+  },
+  "exceptions": {
+    "missing_permission": {
+      "message": "Le jeton du miner n’a pas la permission {permission} : créez-en un avec le préréglage Contrôle."
+    },
+    "invalid_auth": {
+      "message": "Le miner a refusé le jeton."
+    },
+    "command_failed": {
+      "message": "Le miner n’a pas pu le faire : {error}."
+    },
+    "not_an_account": {
+      "message": "L’appareil {device_id} n’est pas un compte d’un Twitch Miner chargé."
+    },
+    "nothing_to_claim": {
+      "message": "{account} n’a aucun Drop en attente de récupération."
+    },
+    "local_api_disabled": {
+      "message": "API locale désactivée dans Paramètres de l’app"
+    }
+  },
+  "services": {
+    "pause_account": {
+      "name": "Mettre des comptes en pause",
+      "description": "Met en pause le farm de comptes Twitch, jusqu’à la reprise ou pour un temps.",
+      "fields": {
+        "device_id": {
+          "name": "Comptes",
+          "description": "Les comptes Twitch à mettre en pause."
+        },
+        "duration": {
+          "name": "Durée",
+          "description": "Durée de la pause ; sans elle, jusqu’à la reprise."
+        }
+      }
+    },
+    "resume_account": {
+      "name": "Reprendre des comptes",
+      "description": "Reprend le farm de comptes Twitch en pause.",
+      "fields": {
+        "device_id": {
+          "name": "Comptes",
+          "description": "Les comptes Twitch à reprendre."
+        }
+      }
+    },
+    "refresh_account": {
+      "name": "Actualiser des comptes",
+      "description": "Relit auprès de Twitch les chaînes, les points et les Drops des comptes.",
+      "fields": {
+        "device_id": {
+          "name": "Comptes",
+          "description": "Les comptes Twitch à actualiser."
+        }
+      }
+    },
+    "claim_drop": {
+      "name": "Récupérer des Drops",
+      "description": "Récupère les Drops en attente de récupération sur des comptes Twitch.",
+      "fields": {
+        "device_id": {
+          "name": "Comptes",
+          "description": "Les comptes Twitch pour lesquels récupérer."
+        },
+        "drop_id": {
+          "name": "Drop",
+          "description": "Seulement ce Drop (un identifiant listé par le capteur Drops à récupérer) ; sans lui, tous les Drops en attente."
+        }
+      }
+    }
+  }
+}

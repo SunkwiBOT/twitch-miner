@@ -2,40 +2,16 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
-import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { uiOverlay } from "./vendor/miner-kit/ui/overlay.js";
+import { buildVersion } from "./vendor/miner-kit/ui/build-version.mjs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const devHost = process.env.TAURI_DEV_HOST;
 const repoRoot = fileURLToPath(new URL(".", import.meta.url));
-const packageVersion = JSON.parse(
-  readFileSync(new URL("./package.json", import.meta.url), "utf8"),
-).version;
-
-// ! The demo shows the latest published release, not this branch's own `package.json` (the
-// release workflow writes the real version only into the tagged commit, never merged back):
-// read it from the repo's own tags instead of a hand-copied number.
-const latestReleaseVersion = () => {
-  try {
-    execFileSync("git", ["fetch", "--tags", "--quiet"], { cwd: repoRoot, stdio: "ignore" });
-  } catch {
-    // Offline or no remote: fall through to whatever tags are already local.
-  }
-
-  try {
-    const latest = execFileSync("git", ["tag", "--list", "v*", "--sort=-v:refname"], {
-      cwd: repoRoot,
-      encoding: "utf8",
-    })
-      .split("\n")
-      .map((line) => line.trim())
-      .find(Boolean);
-
-    return latest ? latest.replace(/^v/, "") : packageVersion;
-  } catch {
-    return packageVersion;
-  }
-};
+// ! The app's storage keys, as `storage.constants.ts` builds them from `BINARY_NAME`, the package's name.
+const STORAGE_PREFIX = `${JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")).name}.`;
 
 const offlineTexts = () => ({
   name: "offline-texts",
@@ -49,7 +25,7 @@ const offlineTexts = () => ({
 
           return [
             file.slice(0, -".json".length),
-            [messages.offline_title, messages.offline_text, messages.offline_retry],
+            [messages.offline_title, messages.offline_text, messages.common_retry],
           ];
         }),
     );
@@ -57,17 +33,41 @@ const offlineTexts = () => ({
     this.emitFile({
       type: "asset",
       fileName: "offline-texts.js",
-      source: `self.OFFLINE_TEXTS = ${JSON.stringify(texts)};\n`,
+      source: `self.OFFLINE_TEXTS = ${JSON.stringify(texts)};\nself.STORAGE_PREFIX = ${JSON.stringify(STORAGE_PREFIX)};\n`,
     });
   },
 });
 
+// ! The theme last shown, set before the stylesheet: a light theme never starts dark. A file, not an
+// inline script, for the page's CSP; at the page's base like every asset.
+const themeBoot = () => {
+  let base = "./";
+
+  return {
+    name: "theme-boot",
+    configResolved(config) {
+      base = config.base;
+    },
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "theme.js",
+        source: `try {\n  const theme = localStorage.getItem(${JSON.stringify(`${STORAGE_PREFIX}theme`)});\n\n  if (theme) {\n    document.documentElement.dataset.theme = theme;\n  }\n} catch {}\n`,
+      });
+    },
+    transformIndexHtml: () => [
+      { tag: "script", attrs: { src: `${base}theme.js` }, injectTo: "head-prepend" },
+    ],
+  };
+};
+
 // ! `manifest.webmanifest` is a static `public/` file, copied as-is: its own absolute paths
 // (`icons[].src`, `start_url`, `scope`, `id`) need the base path too, fixed up after the copy.
+// `writeBundle` runs only once the build is written: a failed build reports its own error.
 const fixManifestBase = (base) => ({
   name: "fix-manifest-base",
   apply: "build",
-  closeBundle() {
+  writeBundle() {
     if (base === "/") {
       return;
     }
@@ -84,13 +84,43 @@ const fixManifestBase = (base) => ({
   },
 });
 
+// ! `vite preview` serves the page with no `<base>`, unlike `miner-server` (`routes/assets.rs`):
+// a deep SPA route loaded or reloaded directly there resolves `./assets/…` against the route
+// itself, so each extra leading segment is tried away in turn until the real file is found. The
+// app itself then sits at the origin root (`basePathOf`, `http.utils.ts`), as preview serves it.
+const deepLinkAssets = () => ({
+  name: "deep-link-assets",
+  configurePreviewServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      const [path, query = ""] = (req.url ?? "").split("?");
+      const parts = path.split("/").filter(Boolean);
+
+      for (let drop = 0; drop < parts.length; drop++) {
+        const candidate = `/${parts.slice(drop).join("/")}`;
+
+        if (existsSync(join(repoRoot, "ui/dist", candidate))) {
+          req.url = query ? `${candidate}?${query}` : candidate;
+          break;
+        }
+      }
+
+      next();
+    });
+  },
+});
+
 export default defineConfig(({ mode }) => ({
   root: "ui",
   // ! `npm run build:demo` only (`vite build --mode demo`, `ui/.env.demo`): the public demo is
-  // served by drops-web under this sub-path; every other mode keeps the app at the domain root.
-  base: mode === "demo" ? "/twitch-miner/demo/" : "/",
+  // served by twitch-alerts.com under this sub-path. Every other mode (Tauri, Docker, the bare server
+  // binary) uses a relative base instead of a fixed absolute one: unknown at build time where a
+  // reverse proxy or Home Assistant's ingress (`/api/hassio_ingress/<token>/`, a token picked at
+  // install time) serves it under. The miner server writes the app's own root into each page's
+  // `<base>` (`routes/assets.rs`), so a deep link's relative assets resolve there; `vite preview`
+  // has no `<base>`, so `deepLinkAssets` below finds them by retrying shorter paths instead.
+  base: mode === "demo" ? "/twitch-miner/demo/" : "./",
   define: {
-    __APP_VERSION__: JSON.stringify(mode === "demo" ? latestReleaseVersion() : packageVersion),
+    __APP_VERSION__: JSON.stringify(buildVersion(repoRoot, mode)),
   },
   plugins: [
     paraglideVitePlugin({
@@ -100,28 +130,35 @@ export default defineConfig(({ mode }) => ({
       outputStructure: "locale-modules",
       emitTsDeclarations: true,
     }),
+    uiOverlay([
+      fileURLToPath(new URL("./ui/src", import.meta.url)),
+      fileURLToPath(new URL("./vendor/miner-kit/ui/src", import.meta.url)),
+    ]),
     tailwindcss(),
     svelte(),
     offlineTexts(),
-    fixManifestBase(mode === "demo" ? "/twitch-miner/demo/" : "/"),
+    themeBoot(),
+    fixManifestBase(mode === "demo" ? "/twitch-miner/demo/" : "./"),
+    deepLinkAssets(),
   ],
   resolve: {
     alias: {
-      $lib: fileURLToPath(new URL("./ui/src/lib", import.meta.url)),
       // ! Swapped at the module-resolution level, not behind a runtime check: the real demo
       // backend (fixtures, live-API mapping) and banner then never enter the normal or Tauri
       // build's module graph at all, guaranteed regardless of what the minifier can prove dead.
       "$demo-runtime": fileURLToPath(
         new URL(
-          mode === "demo" ? "./ui/src/lib/demo/demo-backend.ts" : "./ui/src/lib/demo/demo-noop.ts",
+          mode === "demo"
+            ? "./ui/src/lib/demo/demo-backend.ts"
+            : "./vendor/miner-kit/ui/src/lib/demo/demo-noop.ts",
           import.meta.url,
         ),
       ),
       "$demo-banner": fileURLToPath(
         new URL(
           mode === "demo"
-            ? "./ui/src/components/layout/DemoBanner.svelte"
-            : "./ui/src/components/layout/NoopBanner.svelte",
+            ? "./vendor/miner-kit/ui/src/components/layout/DemoBanner.svelte"
+            : "./vendor/miner-kit/ui/src/components/layout/NoopBanner.svelte",
           import.meta.url,
         ),
       ),

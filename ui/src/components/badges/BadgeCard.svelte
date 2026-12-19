@@ -12,31 +12,32 @@
   import type { GlobalBadgeType } from "../../lib/bindings/GlobalBadgeType";
   import { categoryUrl, watchText } from "../../lib/catalogue/campaign.utils";
   import { catalogueCampaign } from "../../lib/catalogue/catalogue.svelte";
-  import { gameArt } from "../../lib/catalogue/games.utils";
+  import { categoryArt } from "../../lib/catalogue/categories.utils";
   import { ensureChannels, knownChannels } from "../../lib/channels/channels.svelte";
   import { minutes } from "../../lib/format.utils";
-  import { t } from "../../lib/i18n/i18n.svelte";
-  import { strong } from "../../lib/text.utils";
+  import { shownName, t } from "../../lib/i18n/i18n.svelte";
+  import { nameText, strong } from "../../lib/text.utils";
   import { formatDate } from "../../lib/time/time.utils";
   import { openCampaignSheet } from "../../lib/state/sheets";
   import Badge from "../ui/Badge.svelte";
   import RichText from "../ui/RichText.svelte";
+  import Tip from "../ui/Tip.svelte";
   import SubRequiredBadge from "../catalogue/SubRequiredBadge.svelte";
   import TextButton from "../ui/TextButton.svelte";
   import TextLink from "../ui/TextLink.svelte";
   import ChannelLink from "../ui/ChannelLink.svelte";
-  import GameName from "../ui/GameName.svelte";
+  import CategoryName from "../ui/CategoryName.svelte";
   import OverflowNames from "../ui/OverflowNames.svelte";
   import { CARD_NAMES_SHOWN } from "../ui/name-list.constants";
   import { NEW_VIEW } from "../../lib/badge-views.constants";
   import { badgeProps } from "../../lib/badge-views.utils";
   import Thumb from "../ui/Thumb.svelte";
-  import { BadgeTone } from "../../lib/tones.constants";
+  import { BadgeMeaning } from "../../lib/badge-meanings.constants";
   import { ButtonSize, ButtonType, ButtonVariant } from "../ui/button.constants";
   import { CARD_LIFT_CLASSES, RAISED_CLASSES, STRETCHED_BUTTON_CLASSES } from "../ui/ui.constants";
   import { IconName } from "../../lib/icons.constants";
   import { LinkSize, LinkTone } from "../ui/link.constants";
-  import { ThumbShape, ThumbSize } from "../ui/picture.constants";
+  import { PictureKind, ThumbSize } from "../ui/picture.constants";
 
   type BadgeCardPropsType = {
     badge: GlobalBadgeType;
@@ -64,21 +65,24 @@
   >
     <Thumb
       src={badge.image_url}
-      round={false}
-      contain={true}
+      kind={PictureKind.TILE}
       size={ThumbSize.XL}
-      shape={ThumbShape.SQUARE}
-      fallback={IconName.AWARD}
+      fallback={{ name: badge.title }}
     />
     <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-      <h3 class="truncate text-sm font-semibold" title={badge.title}>
-        <button
-          class={[STRETCHED_BUTTON_CLASSES, "after:rounded-lg"]}
-          type="button"
-          onclick={onopen}
-        >
-          {badge.title}
-        </button>
+      <h3 class="flex min-w-0 text-sm font-semibold">
+        <Tip text={nameText(badge.title)} whenCut={true}>
+          {#snippet children(props)}
+            <button
+              {...props}
+              class={[STRETCHED_BUTTON_CLASSES, "min-w-0 truncate after:rounded-lg"]}
+              type="button"
+              onclick={onopen}
+            >
+              {shownName(badge.title)}
+            </button>
+          {/snippet}
+        </Tip>
       </h3>
       <TextButton
         label={t.campaign_details()}
@@ -95,7 +99,7 @@
         {#if badgeMinable(badge, now)}
           <Badge
             text={t.badges_minable()}
-            tone={BadgeTone.SUCCESS}
+            meaning={BadgeMeaning.ACTIVE}
             icon={IconName.CHECK}
             hint={t.badge_hint_badge_minable()}
           />
@@ -106,19 +110,19 @@
         {#if evolvesFrom}
           <Badge
             text={t.badge_evolution({ badge: strong(evolvesFrom) })}
-            tone={BadgeTone.INFO}
+            meaning={BadgeMeaning.LABEL}
             hint={t.badge_hint_evolution({ badge: strong(evolvesFrom) })}
           />
         {/if}
         {#if requirement?.ends_at && ended}
-          <Badge text={t.campaign_ended()} tone={BadgeTone.MUTED} />
+          <Badge text={t.campaign_ended()} meaning={BadgeMeaning.ENDED} />
         {/if}
         {#if badgeIsNew(badge, now)}
           <Badge {...badgeProps(NEW_VIEW)} />
         {/if}
       </div>
       {#if badge.description}
-        <p class="line-clamp-2 text-xs text-muted-foreground">{badge.description}</p>
+        <p class="line-clamp-2 text-xs text-muted-foreground">{shownName(badge.description)}</p>
       {/if}
       {#if requirement}
         <div class="flex flex-col gap-0.5 text-xs">
@@ -139,10 +143,10 @@
                 itemClass={cn(RAISED_CLASSES, "inline-flex max-w-full min-w-0")}
               >
                 {#snippet item(category)}
-                  <GameName
+                  <CategoryName
                     name={category.name}
                     url={categoryUrl(category.name, category.slug)}
-                    art={gameArt(category.name, category.box_art_url)}
+                    art={categoryArt(category.name, category.box_art_url)}
                     size={ThumbSize.XS}
                   />
                 {/snippet}
@@ -202,7 +206,9 @@
                 />
               </span>
             {:else}
-              <span class="truncate text-muted-foreground">{requirement.campaign_name}</span>
+              <span class="truncate text-muted-foreground">
+                {shownName(requirement.campaign_name)}
+              </span>
             {/if}
           {/if}
           {#if requirement.ends_at && !ended}

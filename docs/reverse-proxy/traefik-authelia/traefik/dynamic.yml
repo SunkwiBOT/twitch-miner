@@ -10,7 +10,7 @@ http:
       tls: {}
 
     # MINER_PASSWORD still works for scripts that sign in directly with
-    # POST /api/auth, without an Authelia session — never through a browser.
+    # POST /api/auth, without an Authelia session, never through a browser.
     # Scoped to exactly this call, not the whole /api tree: a wider
     # PathPrefix(`/api`) here would also catch GET /api/auth, /api/snapshot,
     # /api/events, ... and the dashboard could never sign in via the header
@@ -25,7 +25,7 @@ http:
       tls: {}
 
     # Scripts' route: any request carrying Authorization: Bearer skips
-    # Authelia entirely and reaches the miner with Remote-User blanked —
+    # Authelia entirely and reaches the miner with Remote-User blanked:
     # the miner's own MINER_PASSWORD check (rate-limited) decides from
     # there. Matches every path, unlike miner-login above, so a script's
     # GET /api/snapshot works too.
@@ -46,7 +46,7 @@ http:
     # None of these products strip a header a client sent itself: every
     # route to the miner needs its own rule that overwrites it. Traefik's
     # forwardAuth only deletes the headers listed in authResponseHeaders,
-    # and forwards any other client header unchanged — this router has no
+    # and forwards any other client header unchanged; this router has no
     # forwardAuth at all, so it must blank Remote-User itself instead.
     blank-remote-user:
       headers:

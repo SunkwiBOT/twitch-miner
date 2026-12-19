@@ -1,10 +1,23 @@
 use std::fmt;
 
+use miner_kit::feed::{FeedError, NetworkFailure};
+use miner_kit::http::ReadError;
+use miner_kit::notifications;
+use miner_kit::requests::{Failure, RequestFailure};
+use miner_kit::server::access::Refusal;
+use miner_kit::sql::DatabaseError;
+use miner_kit::updates::Unreachable;
+use miner_kit::vault::VaultError;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use ts_rs::TS;
 
 pub type Result<T> = std::result::Result<T, Error>;
+
+// ! The exact refusal string `twitch::gql_refusal` reports for an integrity
+// check failure: shared so `Error::code()` recognizes it without a second,
+// hand-copied literal.
+pub(crate) const INTEGRITY_CHECK_FAILED: &str = "integrity check failed";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NetworkErrorKind {
@@ -71,10 +84,14 @@ pub enum Error {
     UnknownReward(String),
     #[error("the reward cannot be redeemed now: {0}")]
     RewardNotRedeemable(String),
+    #[error("the reward now costs {0} points each, more than the price agreed")]
+    RewardPriceRaised(i64),
     #[error("a burst of this reward is still running")]
     BurstRunning,
     #[error("invalid proxy: {0}")]
     InvalidProxy(String),
+    #[error("a proxy is saved but the settings key cannot open it")]
+    ProxyUnreadable,
     #[error("invalid streamer login: {0}")]
     InvalidStreamerLogin(String),
     #[error("set a password before locking the app")]
@@ -87,12 +104,26 @@ pub enum Error {
     NotSupported,
     #[error("invalid request: {0}")]
     InvalidRequest(String),
+    #[error("invalid notification template: {0}")]
+    InvalidTemplate(String),
     #[error("notification error: {0}")]
     Notification(String),
+    #[error("the webhook points to a local network address, refused on a public dashboard")]
+    WebhookLocalAddress,
     #[error("too many tries in a row: wait a moment")]
     ActionRateLimited,
     #[error("the pasted token is invalid or expired")]
     InvalidToken,
+    #[error("the token lacks the {0} permission")]
+    MissingPermission(String),
+    #[error("unknown, expired or not-allowed-from-here local API token")]
+    TokenRejected,
+    #[error("twitch-alerts.com could not be reached")]
+    AccountUnreachable,
+    #[error("not signed in to twitch-alerts.com")]
+    AccountSignedOut,
+    #[error("twitch-alerts.com refused the request: {0}")]
+    AccountRefused(String),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
@@ -104,6 +135,7 @@ pub enum ErrorCode {
     SessionExpired,
     InvalidResponse,
     TwitchRejected,
+    IntegrityCheckFailed,
     DeviceCodeExpired,
     StorageError,
     NewerData,
@@ -114,13 +146,17 @@ pub enum ErrorCode {
     UnknownChannel,
     UnknownReward,
     RewardNotRedeemable,
+    RewardPriceRaised,
     BurstRunning,
     InvalidProxy,
+    ProxyUnreadable,
     InvalidStreamerLogin,
     PassphraseRequired,
     NotificationFailed,
+    WebhookLocalAddress,
     BeaconBlocked,
     BeaconUnreachable,
+    VideoUnavailable,
     CatalogRateLimited,
     NotSupported,
     Unauthorized,
@@ -129,10 +165,12 @@ pub enum ErrorCode {
     HttpsRequired,
     ForwardedForRequired,
     ProxyNotLocal,
+    HostNotAllowed,
     CrossSiteRequest,
     UpdateSignatureRefused,
     UpdateInstallFailed,
     InvalidRequest,
+    InvalidTemplate,
     NotFound,
     ServerUnreachable,
     UnknownError,
@@ -140,6 +178,26 @@ pub enum ErrorCode {
     InvalidToken,
     OpenUrlRefused,
     OpenUrlFailed,
+    MissingPermission,
+    AppOnly,
+    AccountUnreachable,
+    AccountSignedOut,
+    AccountRefused,
+}
+
+impl ErrorCode {
+    // ! Twitch refused the session or its integrity check, or the account's proxy cannot be
+    // used: nothing progresses until the user acts. Any other problem leaves the account
+    // farming, or is retried on the next pass.
+    pub fn stops_account(self) -> bool {
+        matches!(
+            self,
+            Self::SessionExpired
+                | Self::IntegrityCheckFailed
+                | Self::InvalidProxy
+                | Self::ProxyUnreadable
+        )
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -161,7 +219,11 @@ impl Error {
             Error::Status(_) => ErrorCode::TwitchUnavailable,
             Error::Unauthorized => ErrorCode::SessionExpired,
             Error::InvalidResponse(_) => ErrorCode::InvalidResponse,
-            Error::Gql { .. } | Error::ClaimRefused(_) => ErrorCode::TwitchRejected,
+            Error::ClaimRefused(_) => ErrorCode::TwitchRejected,
+            Error::Gql { code, .. } if code == INTEGRITY_CHECK_FAILED => {
+                ErrorCode::IntegrityCheckFailed
+            }
+            Error::Gql { .. } => ErrorCode::TwitchRejected,
             Error::DeviceCodeExpired => ErrorCode::DeviceCodeExpired,
             Error::Storage(_) => ErrorCode::StorageError,
             Error::NewerData(_) => ErrorCode::NewerData,
@@ -172,17 +234,26 @@ impl Error {
             Error::UnknownChannel(_) => ErrorCode::UnknownChannel,
             Error::UnknownReward(_) => ErrorCode::UnknownReward,
             Error::RewardNotRedeemable(_) => ErrorCode::RewardNotRedeemable,
+            Error::RewardPriceRaised(_) => ErrorCode::RewardPriceRaised,
             Error::BurstRunning => ErrorCode::BurstRunning,
             Error::InvalidRequest(_) => ErrorCode::InvalidRequest,
+            Error::InvalidTemplate(_) => ErrorCode::InvalidTemplate,
             Error::InvalidProxy(_) => ErrorCode::InvalidProxy,
+            Error::ProxyUnreadable => ErrorCode::ProxyUnreadable,
             Error::InvalidStreamerLogin(_) => ErrorCode::InvalidStreamerLogin,
             Error::PassphraseRequired => ErrorCode::PassphraseRequired,
             Error::CatalogRateLimited => ErrorCode::CatalogRateLimited,
             Error::TooManyAttempts => ErrorCode::TooManyAttempts,
             Error::NotSupported => ErrorCode::NotSupported,
             Error::Notification(_) => ErrorCode::NotificationFailed,
+            Error::WebhookLocalAddress => ErrorCode::WebhookLocalAddress,
             Error::ActionRateLimited => ErrorCode::ActionRateLimited,
             Error::InvalidToken => ErrorCode::InvalidToken,
+            Error::MissingPermission(_) => ErrorCode::MissingPermission,
+            Error::TokenRejected => ErrorCode::Unauthorized,
+            Error::AccountUnreachable => ErrorCode::AccountUnreachable,
+            Error::AccountSignedOut => ErrorCode::AccountSignedOut,
+            Error::AccountRefused(_) => ErrorCode::AccountRefused,
         }
     }
 
@@ -197,17 +268,45 @@ impl Error {
                 | Error::UnknownChannel(_)
                 | Error::UnknownReward(_)
                 | Error::RewardNotRedeemable(_)
+                | Error::RewardPriceRaised(_)
                 | Error::BurstRunning
                 | Error::InvalidProxy(_)
+                | Error::ProxyUnreadable
                 | Error::InvalidStreamerLogin(_)
                 | Error::PassphraseRequired
                 | Error::CatalogRateLimited
                 | Error::TooManyAttempts
                 | Error::NotSupported
                 | Error::InvalidRequest(_)
+                | Error::InvalidTemplate(_)
                 | Error::ActionRateLimited
                 | Error::InvalidToken
+                | Error::MissingPermission(_)
+                | Error::WebhookLocalAddress
+                | Error::TokenRejected
+                | Error::AccountSignedOut
         )
+    }
+}
+
+impl From<VaultError> for Error {
+    fn from(error: VaultError) -> Self {
+        match error {
+            VaultError::Invalid => Self::InvalidVault,
+            VaultError::WrongPassphrase => Self::WrongPassphrase,
+            VaultError::Storage(detail) => Self::Storage(detail),
+        }
+    }
+}
+
+impl From<Refusal> for ErrorCode {
+    fn from(refusal: Refusal) -> Self {
+        match refusal {
+            Refusal::HostNotAllowed => Self::HostNotAllowed,
+            Refusal::ProxyNotLocal | Refusal::PeerNotLocal => Self::ProxyNotLocal,
+            Refusal::HttpsRequired => Self::HttpsRequired,
+            Refusal::ForwardedForRequired => Self::ForwardedForRequired,
+        }
     }
 }
 
@@ -222,6 +321,71 @@ impl From<Error> for ApiError {
         }
 
         Self { code }
+    }
+}
+
+impl RequestFailure for Error {
+    fn failure(&self) -> Failure {
+        match self {
+            Error::Status(status) => Failure::Answered(*status),
+            Error::Unauthorized => Failure::Answered(reqwest::StatusCode::UNAUTHORIZED),
+            Error::Transport(NetworkErrorKind::Timeout) => Failure::Timeout,
+            Error::Transport(NetworkErrorKind::Connect) => Failure::Connect,
+            Error::Transport(NetworkErrorKind::Other) => Failure::Network(None),
+            Error::Gql { code, .. } => Failure::Graphql(code.clone()),
+            other => Failure::Network(Some(other.to_string())),
+        }
+    }
+}
+
+impl From<Unreachable> for ErrorCode {
+    fn from(_: Unreachable) -> Self {
+        Self::NetworkError
+    }
+}
+
+impl From<DatabaseError> for Error {
+    fn from(error: DatabaseError) -> Self {
+        match error {
+            DatabaseError::Sql(error) => error.into(),
+            DatabaseError::Unreadable { .. } => crate::store::foreign_data_error(&error),
+            DatabaseError::Vault(error) => error.into(),
+        }
+    }
+}
+
+impl From<notifications::Error> for Error {
+    fn from(error: notifications::Error) -> Self {
+        match error {
+            notifications::Error::Failed(message) => Self::Notification(message),
+            notifications::Error::Network(kind) => Self::Network(kind.to_owned()),
+            notifications::Error::LocalAddress => Self::WebhookLocalAddress,
+        }
+    }
+}
+
+impl From<FeedError> for Error {
+    fn from(error: FeedError) -> Self {
+        match error {
+            FeedError::RateLimited => Self::CatalogRateLimited,
+            FeedError::Status(status) => Self::Status(status),
+            FeedError::Network(failure) => Self::Transport(match failure {
+                NetworkFailure::Connect => NetworkErrorKind::Connect,
+                NetworkFailure::Timeout => NetworkErrorKind::Timeout,
+                NetworkFailure::Other => NetworkErrorKind::Other,
+            }),
+            FeedError::Invalid(message) => Self::InvalidResponse(message),
+            FeedError::ProxyUnusable => Self::ProxyUnreadable,
+        }
+    }
+}
+
+impl From<ReadError> for Error {
+    fn from(error: ReadError) -> Self {
+        match error {
+            ReadError::TooLarge => Self::InvalidResponse(error.to_string()),
+            ReadError::Transport(error) => error.into(),
+        }
     }
 }
 

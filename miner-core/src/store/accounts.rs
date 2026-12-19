@@ -1,18 +1,20 @@
 use std::collections::HashMap;
 use std::fmt;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use zeroize::Zeroizing;
 
-use super::vault::{Sealed, Vault};
+use miner_kit::settings_key::OpenedFields;
+
 use super::{foreign_data, json_error, Store};
 use crate::config::AccountSettings;
 use crate::error::{Error, Result};
 use crate::twitch::auth::TokenSet;
 use crate::twitch::identity::AccountIdentity;
+use miner_kit::vault::{Row, Sealed, Vault};
 
 const MASKED: &str = "[redacted]";
 
@@ -50,7 +52,7 @@ pub struct AccountRecord {
     pub avatar_url: Option<String>,
     pub settings: AccountSettings,
     pub position: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     #[serde(default)]
     pub source: AccountSource,
 }
@@ -104,10 +106,15 @@ impl AccountRow {
     }
 
     fn record(self, source: AccountSource) -> Result<AccountRecord> {
-        let settings = serde_json::from_str(&self.settings)
+        let mut settings: AccountSettings = serde_json::from_str(&self.settings)
             .map_err(|error| foreign_data("the settings of an account", json_error(&error)))?;
-        let created_at = DateTime::from_timestamp(self.created_at, 0)
-            .ok_or_else(|| foreign_data("the creation date of an account", "out of range"))?;
+
+        // ! Every reader sees DropsAlerts in the list, the page included: an account added or
+        // carried over from 1.x keeps the settings it was stored with until its first save.
+        settings.channel_points.offer_support();
+
+        let created_at = Timestamp::from_second(self.created_at)
+            .map_err(|_| foreign_data("the creation date of an account", "out of range"))?;
 
         Ok(AccountRecord {
             id: self.id,
@@ -144,6 +151,31 @@ fn account_sources(connection: &Connection) -> Result<HashMap<String, AccountSou
 
 impl Store {
     pub fn accounts(&self) -> Result<Vec<AccountRecord>> {
+        Ok(self
+            .account_records()?
+            .into_iter()
+            .map(|(account, _)| account)
+            .collect())
+    }
+
+    // ! Each account alongside its proxy with Manager::spawn_all_accounts: a
+    // proxy that does not open with the settings key must still start
+    // paused, and named once in the journal, without this leaking the
+    // store's own `OpenedFields` type.
+    pub fn accounts_with_status(&self) -> Result<Vec<(AccountRecord, bool)>> {
+        Ok(self
+            .account_records()?
+            .into_iter()
+            .map(|(account, status)| {
+                let unreadable = !status.unreadable.is_empty();
+
+                (account, unreadable)
+            })
+            .collect())
+    }
+
+    // ! Each account with its proxy's sealed fields.
+    pub(super) fn account_records(&self) -> Result<Vec<(AccountRecord, OpenedFields)>> {
         let connection = self.lock();
         let mut statement = connection
             .prepare(
@@ -159,14 +191,50 @@ impl Store {
         for row in rows {
             let row = row.map_err(|error| foreign_data("an account", error))?;
             let source = sources.get(&row.id).copied().unwrap_or_default();
+            let mut account = row.record(source)?;
+            let status = self
+                .settings_key
+                .open_fields(account.settings.secrets_mut());
 
-            accounts.push(row.record(source)?);
+            // ! Never mine on the real address because the proxy was lost to
+            // a wrong settings key: paused in memory only, so the
+            // user's own `enabled` choice on disk is untouched for when the
+            // right key comes back.
+            if !status.unreadable.is_empty() {
+                account.settings.enabled = false;
+            }
+
+            accounts.push((account, status));
         }
 
         Ok(accounts)
     }
 
+    pub fn creation_rank(&self, id: &str) -> Result<usize> {
+        let connection = self.lock();
+        let mut statement = connection
+            .prepare("SELECT id FROM account ORDER BY created_at, id")
+            .map_err(|error| foreign_data("the account table", error))?;
+        let ids = statement
+            .query_map([], |row| row.get::<_, String>(0))
+            .map_err(|error| foreign_data("the account table", error))?;
+
+        for (rank, row) in ids.enumerate() {
+            if row.map_err(|error| foreign_data("an account", error))? == id {
+                return Ok(rank);
+            }
+        }
+
+        Ok(0)
+    }
+
     pub fn account(&self, id: &str) -> Result<Option<AccountRecord>> {
+        Ok(self.account_with_status(id)?.map(|(account, _)| account))
+    }
+
+    // ! Whether this key could not open the account's own proxy: set but
+    // unusable, its task must not start on another address.
+    pub fn account_with_status(&self, id: &str) -> Result<Option<(AccountRecord, bool)>> {
         let row = self
             .lock()
             .query_row(
@@ -180,8 +248,17 @@ impl Store {
             return Ok(None);
         };
         let source = self.get_account_source(id)?.unwrap_or_default();
+        let mut account = row.record(source)?;
+        let status = self
+            .settings_key
+            .open_fields(account.settings.secrets_mut());
+        let unreadable = !status.unreadable.is_empty();
 
-        row.record(source).map(Some)
+        if unreadable {
+            account.settings.enabled = false;
+        }
+
+        Ok(Some((account, unreadable)))
     }
 
     fn get_account_source(&self, id: &str) -> Result<Option<AccountSource>> {
@@ -197,42 +274,39 @@ impl Store {
     }
 
     pub fn upsert_account(&self, record: &AccountRecord) -> Result<()> {
-        let connection = self.lock();
+        let settings = self.sealed_account_settings(&record.id, &record.settings)?;
 
-        connection.execute(
-            "INSERT INTO account(id, login, display_name, avatar_url, settings, position, created_at)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7)
-             ON CONFLICT(id) DO UPDATE SET login = excluded.login, display_name = excluded.display_name,
-                 avatar_url = excluded.avatar_url, settings = excluded.settings, position = excluded.position",
-            params![
-                record.id,
-                record.login,
-                record.display_name,
-                record.avatar_url,
-                serde_json::to_string(&record.settings)?,
-                record.position,
-                record.created_at.timestamp(),
-            ],
-        )?;
+        write_account(&self.lock(), record, &settings)
+    }
 
-        // ! Updated on every login (device code or a pasted token): the
-        // most recent credential decides how `remove_account` treats a
-        // removal, not however the account was first added.
-        connection.execute(
-            "INSERT INTO account_source(account_id, source) VALUES(?1, ?2)
-             ON CONFLICT(account_id) DO UPDATE SET source = excluded.source",
-            params![record.id, record.source.as_str()],
-        )?;
+    // ! The account, the way its token came and the token itself in one
+    // transaction: a failed write leaves the previous three as they were,
+    // never a token labelled with another origin or an account without one.
+    pub fn save_signed_in(
+        &self,
+        record: &AccountRecord,
+        credential: &Credential,
+        vault: &Vault,
+    ) -> Result<()> {
+        let settings = self.sealed_account_settings(&record.id, &record.settings)?;
+        let sealed = seal_credential(&record.id, credential, vault)?;
+        let mut connection = self.lock();
+        let transaction = connection.transaction()?;
+
+        write_account(&transaction, record, &settings)?;
+        write_credential(&transaction, &record.id, &sealed)?;
+        transaction.commit()?;
 
         Ok(())
     }
 
     pub fn save_account_settings(&self, id: &str, settings: &AccountSettings) -> Result<()> {
+        let sealed = self.sealed_account_settings(id, settings)?;
         let mut connection = self.lock();
         let transaction = connection.transaction()?;
         let changed = transaction.execute(
             "UPDATE account SET settings = ?2 WHERE id = ?1",
-            params![id, serde_json::to_string(settings)?],
+            params![id, sealed],
         )?;
 
         if changed == 0 {
@@ -248,7 +322,12 @@ impl Store {
             .collect::<rusqlite::Result<_>>()?;
 
         for login in balances_only {
-            if !settings.points.streamers.iter().any(|s| s.login == login) {
+            if !settings
+                .channel_points
+                .streamers
+                .iter()
+                .any(|s| s.login == login)
+            {
                 transaction.execute(
                     "DELETE FROM spam_channel WHERE account_id = ?1 AND login = ?2",
                     params![id, login],
@@ -288,6 +367,7 @@ impl Store {
             "DELETE FROM request WHERE id IN (SELECT id FROM request WHERE account_id = ?1 LIMIT ?2)",
             &id,
         )?;
+        self.delete_setting(&crate::daily_watch::store_key(id))?;
         // ! `account_source` and `credential` are declared `ON DELETE
         // CASCADE` on `account.id`, so this delete removes them too.
         Ok(())
@@ -299,16 +379,9 @@ impl Store {
         credential: &Credential,
         vault: &Vault,
     ) -> Result<()> {
-        let plain = Zeroizing::new(serde_json::to_vec(credential)?);
-        let sealed = vault.seal(&plain)?;
+        let sealed = seal_credential(account_id, credential, vault)?;
 
-        self.lock().execute(
-            "INSERT INTO credential(account_id, nonce, ciphertext) VALUES(?1, ?2, ?3)
-             ON CONFLICT(account_id) DO UPDATE SET nonce = excluded.nonce, ciphertext = excluded.ciphertext",
-            params![account_id, sealed.nonce, sealed.ciphertext],
-        )?;
-
-        Ok(())
+        write_credential(&self.lock(), account_id, &sealed)
     }
 
     pub fn load_credential(&self, account_id: &str, vault: &Vault) -> Result<Option<Credential>> {
@@ -328,10 +401,63 @@ impl Store {
         let Some(sealed) = sealed else {
             return Ok(None);
         };
-        let plain = vault.open(&sealed)?;
+        let plain = vault.open(credential_row(account_id), &sealed)?;
 
         Ok(Some(
             serde_json::from_slice(&plain).map_err(|_| Error::InvalidVault)?,
         ))
+    }
+}
+
+fn seal_credential(account_id: &str, credential: &Credential, vault: &Vault) -> Result<Sealed> {
+    let plain = Zeroizing::new(serde_json::to_vec(credential)?);
+
+    Ok(vault.seal(credential_row(account_id), &plain)?)
+}
+
+fn write_credential(connection: &Connection, account_id: &str, sealed: &Sealed) -> Result<()> {
+    connection.execute(
+        "INSERT INTO credential(account_id, nonce, ciphertext) VALUES(?1, ?2, ?3)
+         ON CONFLICT(account_id) DO UPDATE SET nonce = excluded.nonce, ciphertext = excluded.ciphertext",
+        params![account_id, sealed.nonce, sealed.ciphertext],
+    )?;
+
+    Ok(())
+}
+
+fn write_account(connection: &Connection, record: &AccountRecord, settings: &str) -> Result<()> {
+    connection.execute(
+        "INSERT INTO account(id, login, display_name, avatar_url, settings, position, created_at)
+         VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7)
+         ON CONFLICT(id) DO UPDATE SET login = excluded.login, display_name = excluded.display_name,
+             avatar_url = excluded.avatar_url, settings = excluded.settings, position = excluded.position",
+        params![
+            record.id,
+            record.login,
+            record.display_name,
+            record.avatar_url,
+            settings,
+            record.position,
+            record.created_at.as_second(),
+        ],
+    )?;
+
+    // ! Updated on every login (device code or a pasted token): the
+    // most recent credential decides how `remove_account` treats a
+    // removal, not however the account was first added.
+    connection.execute(
+        "INSERT INTO account_source(account_id, source) VALUES(?1, ?2)
+         ON CONFLICT(account_id) DO UPDATE SET source = excluded.source",
+        params![record.id, record.source.as_str()],
+    )?;
+
+    Ok(())
+}
+
+pub(super) fn credential_row(account_id: &str) -> Row<'_> {
+    Row {
+        table: "credential",
+        column: "credential",
+        key: account_id,
     }
 }

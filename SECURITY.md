@@ -4,7 +4,7 @@
 
 Only the latest release gets security fixes: the desktop app and the Docker image
 (`:latest`). Please check that the problem still happens on it before reporting. The
-desktop app offers new versions in **Settings › About**; on Docker, run
+desktop app offers new versions in **App settings › Update › About**; on Docker, run
 `docker compose pull`, then `docker compose up -d`.
 
 ## Reporting a vulnerability
@@ -17,13 +17,13 @@ the report, and it stays private until its advisory is published.
 
 ## What to include
 
-- The version (**Settings › About**, or the first line of the logs copied from the
-  **Technical logs** page) and where it runs: the desktop app and its system, or the
+- The version (**App settings › Update › About**, or the first line of the logs copied
+  from the Journal's **Technical logs** tab) and where it runs: the desktop app and its system, or the
   Docker image, over plain HTTP or behind an HTTPS reverse proxy (and which proxy).
 - The part concerned, for example the dashboard sign-in and sessions, the HTTP API, the
   token storage, the updates or the notifications.
 - The steps to reproduce it, or a proof of concept, and what an attacker gains.
-- Logs when they help: **Technical logs › Copy for a bug report** gives a redacted copy.
+- Logs when they help: **Copy logs**, in the Journal's **Technical logs** tab, gives a redacted copy.
 
 Never send real tokens, passwords, the `master.key` file or the database.
 

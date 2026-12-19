@@ -1,0 +1,475 @@
+use super::*;
+
+use jiff::Timestamp;
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::config::{
+    AccountSettings, ExclusionList, ExclusionSide, PointsRule, StreamerSettings, SUPPORT_LOGIN,
+};
+use crate::domain::{Campaign, CampaignKind, Channel, PointsState};
+
+// ! Declared in rank order: the derived `Ord` ranks the reasons.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum PointsReason {
+    StreakAtRisk,
+    StreakBonus,
+    Subscribed,
+    ListOrder,
+    // ! A listed streamer one of whose reached milestones lowers it.
+    MilestoneReached,
+    // ! A followed channel, only for a slot no listed streamer takes.
+    Followed,
+    // ! DropsAlerts at the end of the list: after everything else.
+    Support,
+}
+
+impl PointsReason {
+    pub fn describe(self) -> &'static str {
+        match self {
+            Self::StreakAtRisk => "streak at risk",
+            Self::StreakBonus => "streak bonus",
+            Self::Subscribed => "subscribed",
+            Self::ListOrder => "list order",
+            Self::MilestoneReached => "milestone reached",
+            Self::Followed => "followed channel",
+            Self::Support => "supporting DropsAlerts",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum PointsPause {
+    // ! An exclusion's channel points side covers the stream: its category, a
+    // whole word of its live title, or a campaign it streams that is ignored there.
+    Excluded,
+}
+
+impl PointsPause {
+    pub fn describe(self) -> &'static str {
+        match self {
+            Self::Excluded => "an exclusion covers it on the channel points side",
+        }
+    }
+}
+
+// ! A live points channel left unwatched for this plan only: it keeps its
+// place in the list and comes back once its stream changes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PausedStreamer {
+    pub login: String,
+    // ! The campaign the stream carries, when one is the cause.
+    pub campaign_id: Option<String>,
+    pub pause: PointsPause,
+    // ! The exclusion behind an `EXCLUDED` pause.
+    pub excluded_by: Option<ExcludedBy>,
+    // ! The excluded category's name or word the stream matched.
+    pub matched: Option<String>,
+}
+
+// ! Twitch pays the watch streak bonus a few minutes into the watch of a new
+// broadcast.
+pub const STREAK_BONUS_WINDOW: jiff::SignedDuration = jiff::SignedDuration::from_mins(10);
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StreakBonus {
+    pub broadcast_id: String,
+    pub watched_since: Option<Timestamp>,
+    pub settled: bool,
+}
+
+impl StreakBonus {
+    pub fn new(broadcast_id: impl Into<String>) -> Self {
+        Self {
+            broadcast_id: broadcast_id.into(),
+            watched_since: None,
+            settled: false,
+        }
+    }
+
+    pub fn window_passed(&self, now: Timestamp) -> bool {
+        self.watched_since
+            .is_some_and(|since| now.duration_since(since) >= STREAK_BONUS_WINDOW)
+    }
+
+    pub fn pending(&self, now: Timestamp) -> bool {
+        !self.settled && !self.window_passed(now)
+    }
+
+    // ! `None` once the window already passed or settled: nothing pending left to show a wait for.
+    pub fn remaining_minutes(&self, now: Timestamp) -> Option<u32> {
+        if !self.pending(now) {
+            return None;
+        }
+
+        let watched_since = self.watched_since?;
+        let elapsed = now
+            .duration_since(watched_since)
+            .max(jiff::SignedDuration::ZERO);
+        let left = (STREAK_BONUS_WINDOW - elapsed).max(jiff::SignedDuration::ZERO);
+
+        // ! Rounded up: a bonus still pending in its last minute never reads as 0 left.
+        Some(left.as_secs().unsigned_abs().div_ceil(60) as u32)
+    }
+}
+
+// ! Where a channel stands in the points order: every listed streamer comes
+// before a followed one, whatever its reason.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WatchTier {
+    Listed,
+    // ! A reached goal set to `LAST`: the « Goal reached » rule ranks it.
+    Lowered,
+    // ! A reached goal set to `ALONE`: watched only while no other
+    // channel of the list is live.
+    Alone,
+    // ! A reached milestone set to `STOP`: not watched for its points.
+    Stopped,
+    Followed,
+    Support,
+}
+
+#[derive(Debug, Clone)]
+pub struct StreamerState<'a> {
+    pub settings: &'a StreamerSettings,
+    pub tier: WatchTier,
+    pub channel: Option<&'a Channel>,
+    pub points: &'a PointsState,
+    pub streak_bonus: Option<&'a StreakBonus>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct CurrentDrop<'a> {
+    pub campaign_id: &'a str,
+    pub channel_id: &'a str,
+}
+
+// ! Shared with the account's stall tracking (`slots.rs`): a channel only
+// credits a campaign if Twitch marked it drops-enabled, or the campaign
+// names its channels directly.
+pub fn credits_drops(channel: &Channel, campaign: &Campaign) -> bool {
+    channel.drops_enabled || !campaign.allowed_channels.is_empty()
+}
+
+// ! Twitch credits drop minutes on a stream of the campaign's categories, or
+// on a channel of its allow list whose own offer lists the campaign (marked
+// drops-enabled by the account).
+pub(super) fn streams_for(campaign: &Campaign, channel: &Channel) -> bool {
+    campaign.accepts_channel(&channel.id)
+        && (channel.category.as_ref().is_some_and(|g| campaign.plays(g))
+            || (!campaign.allowed_channels.is_empty() && channel.drops_enabled))
+}
+
+// ! Twitch's view, not the queue's: a Drops campaign or a quest set aside,
+// excluded or held by the miner still takes the session while one of its
+// drops is open.
+fn takes_drops_session(campaign: &Campaign, channel: &Channel, now: Timestamp) -> bool {
+    campaign.active_at(now)
+        && streams_for(campaign, channel)
+        && campaign
+            .drops
+            .iter()
+            .any(|d| d.required_minutes > 0 && d.active_at(now) && !d.earned_for_now(now))
+}
+
+// ! Whether the channel points side keeps this channel's points unwatched for
+// an exclusion: its category, a whole word of its live title, or a campaign
+// it streams that is ignored there. Shared with predictions
+// (`bets::place_due_bets`): a bet never goes where this side would not watch
+// either.
+pub fn channel_points_excluded<'a>(
+    settings: &AccountSettings,
+    campaigns: impl IntoIterator<Item = &'a Campaign>,
+    channel: &Channel,
+    now: Timestamp,
+) -> bool {
+    stream_excluded(settings, channel).is_some()
+        || campaigns.into_iter().any(|campaign| {
+            takes_drops_session(campaign, channel, now)
+                && ignored_on(settings, campaign, ExclusionSide::ChannelPoints)
+        })
+}
+
+// ! Why a live points channel stays unwatched: an exclusion's channel points
+// side covers its stream (its category, a whole word of its title, or a
+// campaign it streams ignored there). Listed, followed or DropsAlerts alike.
+pub(super) fn points_pause(
+    settings: &AccountSettings,
+    campaigns: &[Campaign],
+    channel: &Channel,
+    now: Timestamp,
+) -> Option<PausedStreamer> {
+    let paused = |campaign_id: Option<&str>, pause, by: Option<(ExclusionList, Option<&str>)>| {
+        PausedStreamer {
+            login: channel.login.clone(),
+            campaign_id: campaign_id.map(str::to_owned),
+            pause,
+            excluded_by: by.map(|(list, _)| ExcludedBy {
+                list,
+                side: ExclusionSide::ChannelPoints,
+            }),
+            matched: by.and_then(|(_, matched)| matched.map(str::to_owned)),
+        }
+    };
+
+    if let Some((list, matched)) = stream_excluded(settings, channel) {
+        return Some(paused(
+            None,
+            PointsPause::Excluded,
+            Some((list, Some(matched))),
+        ));
+    }
+
+    // ! Every campaign this channel streams right now, the mined one
+    // included: an exclusion covers it whether or not it is being farmed.
+    let streaming = || {
+        campaigns
+            .iter()
+            .filter(move |campaign| takes_drops_session(campaign, channel, now))
+    };
+
+    streaming()
+        .find(|campaign| ignored_on(settings, campaign, ExclusionSide::ChannelPoints))
+        .map(|campaign| {
+            paused(
+                Some(&campaign.id),
+                PointsPause::Excluded,
+                Some((ExclusionList::Ignored, None)),
+            )
+        })
+}
+
+// ! Why the mined campaign's watch moves to another of its streams.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum ChannelSwitch {
+    // ! The watched stream is no longer among the campaign's live channels.
+    Gone,
+    // ! A channel the account is subscribed to, for a reward behind subscriptions.
+    Subscribed,
+    // ! A channel of the streamer list, with "My streamers first" on.
+    Listed,
+    Support,
+    // ! Twitch marks the other stream drops-enabled, not the watched one.
+    DropsEnabled,
+}
+
+struct ChannelFit<'a> {
+    settings: &'a AccountSettings,
+    campaign: &'a Campaign,
+    subscribed: &'a [&'a str],
+    behind_subs: bool,
+    support: bool,
+}
+
+impl<'a> ChannelFit<'a> {
+    fn new(
+        settings: &'a AccountSettings,
+        campaign: &'a Campaign,
+        subscribed: &'a [&'a str],
+    ) -> Self {
+        // ! A reward behind subscriptions is watched on a channel the account is
+        // subscribed to, as far as the channel points already read tell.
+        let behind_subs = campaign
+            .drops
+            .iter()
+            .any(|d| d.required_subs > 0 && d.subs_counted() && !d.complete());
+
+        Self {
+            settings,
+            campaign,
+            subscribed,
+            behind_subs,
+            support: settings.channel_points.support_enabled(),
+        }
+    }
+
+    fn eligible(&self, channel: &Channel) -> bool {
+        channel.live && streams_for(self.campaign, channel)
+    }
+
+    fn rank(&self, channel: &Channel) -> (bool, bool, bool, bool) {
+        let marked = (self.campaign.kind == CampaignKind::Quest && self.campaign.sitewide)
+            || credits_drops(channel, self.campaign);
+        let listed = self.settings.drops.streamers_first
+            && marked
+            && channel.login != SUPPORT_LOGIN
+            && self
+                .settings
+                .channel_points
+                .streamers
+                .iter()
+                .any(|s| s.enabled && s.login == channel.login);
+        let subscriber = self.behind_subs && self.subscribed.contains(&channel.login.as_str());
+        let support = self.support && marked && channel.login == SUPPORT_LOGIN;
+
+        (subscriber, listed, support, marked)
+    }
+}
+
+// ! The watched stream stays while it is eligible and ranks as high as the
+// best one: a stream of the same rank never takes its place, and a fallback
+// stream gives way only to one of the streamer list.
+pub(super) fn pick_channel<'a>(
+    settings: &AccountSettings,
+    campaign: &Campaign,
+    live: &'a [Channel],
+    watching: Option<&str>,
+    subscribed: &[&str],
+    spread_rank: usize,
+) -> Option<&'a Channel> {
+    let fit = ChannelFit::new(settings, campaign, subscribed);
+    let eligible: Vec<&Channel> = live.iter().filter(|c| fit.eligible(c)).collect();
+    let best_rank = eligible.iter().map(|c| fit.rank(c)).max()?;
+    let tied: Vec<&Channel> = eligible
+        .iter()
+        .copied()
+        .filter(|c| fit.rank(c) == best_rank)
+        .collect();
+    let best = *tied.get(super::spread::spread_start_index(spread_rank, tied.len()))?;
+
+    watching
+        .and_then(|id| eligible.iter().copied().find(|c| c.id == id))
+        .filter(|current| fit.rank(current) == best_rank)
+        .or(Some(best))
+}
+
+pub(super) fn channel_switch(
+    settings: &AccountSettings,
+    campaign: &Campaign,
+    live: &[Channel],
+    watched: &str,
+    next: &Channel,
+    subscribed: &[&str],
+) -> ChannelSwitch {
+    let fit = ChannelFit::new(settings, campaign, subscribed);
+    let Some(current) = live.iter().find(|c| c.id == watched && fit.eligible(c)) else {
+        return ChannelSwitch::Gone;
+    };
+    let (subscriber, listed, support, _) = fit.rank(current);
+    let (next_subscriber, next_listed, next_support, _) = fit.rank(next);
+
+    if next_subscriber && !subscriber {
+        ChannelSwitch::Subscribed
+    } else if next_listed && !listed {
+        ChannelSwitch::Listed
+    } else if next_support && !support {
+        ChannelSwitch::Support
+    } else {
+        ChannelSwitch::DropsEnabled
+    }
+}
+
+// ! The reason a rule of the viewing order takes a listed channel for, if it does.
+fn rule_takes(
+    rule: PointsRule,
+    settings: &AccountSettings,
+    streamer: &StreamerState<'_>,
+    bonus: bool,
+    now: Timestamp,
+) -> Option<PointsReason> {
+    let points = &settings.channel_points;
+
+    match rule {
+        PointsRule::Streak if points.streak_priority && streamer.settings.watch_streak => {
+            let at_risk = streamer
+                .points
+                .streak
+                .as_ref()
+                .is_some_and(|streak| streak.at_risk(now));
+
+            if at_risk {
+                Some(PointsReason::StreakAtRisk)
+            } else {
+                bonus.then_some(PointsReason::StreakBonus)
+            }
+        }
+        PointsRule::Subscribed if points.subscriber_priority && streamer.points.subscribed => {
+            Some(PointsReason::Subscribed)
+        }
+        PointsRule::Streak
+        | PointsRule::Subscribed
+        | PointsRule::ListOrder
+        | PointsRule::MilestoneReached => None,
+    }
+}
+
+// ! (the taking rule's place, its reason, a bonus not watched yet, the list place).
+type StreamerKey = (usize, PointsReason, bool, usize);
+
+// ! The live channels to watch for points, best first: a listed channel
+// ranks by the first rule of `rule_order` that takes it (`ListOrder` takes
+// the ones no other rule does), then by its place in the list. Followed
+// channels, then DropsAlerts, come after every listed one.
+pub fn rank_streamers<'a>(
+    settings: &AccountSettings,
+    streamers: &[StreamerState<'a>],
+    now: Timestamp,
+) -> Vec<(&'a Channel, PointsReason)> {
+    let order = &settings.channel_points.rule_order;
+    let after_rules = order.len();
+    let live_channel = |s: &StreamerState<'a>| s.channel.filter(|c| c.live && s.settings.enabled);
+    let others_live = streamers.iter().any(|s| {
+        matches!(s.tier, WatchTier::Listed | WatchTier::Lowered) && live_channel(s).is_some()
+    });
+    let mut live: Vec<(StreamerKey, &Channel)> = streamers
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| match s.tier {
+            WatchTier::Stopped => false,
+            WatchTier::Alone => !others_live,
+            _ => true,
+        })
+        .filter_map(|(index, s)| {
+            let channel = live_channel(s)?;
+            let bonus = s.streak_bonus.filter(|bonus| {
+                channel.broadcast_id.as_deref() == Some(bonus.broadcast_id.as_str())
+                    && bonus.pending(now)
+            });
+
+            let (place, reason) = match s.tier {
+                WatchTier::Alone | WatchTier::Stopped => {
+                    (after_rules, PointsReason::MilestoneReached)
+                }
+                WatchTier::Followed => (after_rules, PointsReason::Followed),
+                WatchTier::Support => (after_rules + 1, PointsReason::Support),
+                // ! A reached goal lowering the channel is its own rule: no
+                // streak, subscription or list place lifts it above it.
+                WatchTier::Lowered => (
+                    order
+                        .iter()
+                        .position(|rule| *rule == PointsRule::MilestoneReached)
+                        .unwrap_or(after_rules),
+                    PointsReason::MilestoneReached,
+                ),
+                WatchTier::Listed => order
+                    .iter()
+                    .enumerate()
+                    .find_map(|(place, rule)| {
+                        rule_takes(*rule, settings, s, bonus.is_some(), now)
+                            .map(|reason| (place, reason))
+                    })
+                    .unwrap_or_else(|| {
+                        let place = order.iter().position(|rule| *rule == PointsRule::ListOrder);
+
+                        (place.unwrap_or(after_rules), PointsReason::ListOrder)
+                    }),
+            };
+
+            let waiting = reason == PointsReason::StreakBonus
+                && bonus.is_some_and(|bonus| bonus.watched_since.is_none());
+
+            Some(((place, reason, waiting, index), channel))
+        })
+        .collect();
+
+    live.sort_by_key(|(key, _)| *key);
+
+    live.into_iter()
+        .map(|((_, reason, _, _), channel)| (channel, reason))
+        .collect()
+}

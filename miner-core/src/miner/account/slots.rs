@@ -1,50 +1,46 @@
 use super::*;
 
-// ! One real minute of Drops progress, accumulated from playback polls that
-// returned segments: independent of the beacon timer, which can back off to
-// once every 10 minutes while still blocked.
-const WATCHED_MINUTE: Duration = Duration::from_secs(60);
+use std::borrow::Cow;
 
 impl<T: TwitchApi> AccountMiner<T> {
-    pub(super) async fn apply_plan(&mut self, now: DateTime<Utc>) {
+    pub(super) async fn apply_plan(&mut self, now: Timestamp) {
         self.settle_streak_bonuses(now);
+        self.check_milestones(now);
 
         let campaigns: Vec<Campaign> = self.campaigns.values().cloned().collect();
         setaside::expire(&mut self.set_aside, now);
         let aside = setaside::active(&self.set_aside, now);
-        let empty = PointsState::default();
-        let states: Vec<StreamerState<'_>> = self
-            .settings
-            .points
-            .streamers
-            .iter()
-            .map(|s| StreamerState {
-                settings: s,
-                channel: self.streamer_channels.get(&s.login),
-                points: self.streamer_points.get(&s.login).unwrap_or(&empty),
-                streak_bonus: self.streak_bonuses.get(&s.login),
-            })
-            .collect();
-        let current = self.slots.iter().find_map(|s| match &s.purpose {
-            SlotPurpose::Drop { campaign_id, .. } => Some(scheduler::CurrentDrop {
-                campaign_id,
-                channel_id: &s.channel.id,
-            }),
-            SlotPurpose::Points { .. } => None,
+        // ! A cooldown that ends while the channel watched instead is still
+        // earning minutes is kept: the plan would otherwise leave a working
+        // channel for the higher-ranked one that never credited.
+        let crediting_campaign = self
+            .drop_minute_at
+            .filter(|at| now.duration_since(*at).as_mins() < i64::from(CHANNEL_STALL_MINUTES))
+            .and_then(|_| {
+                self.slots.iter().find_map(|slot| match &slot.purpose {
+                    SlotPurpose::Drop { campaign_id, .. } => Some(campaign_id.clone()),
+                    SlotPurpose::Points { .. } => None,
+                })
+            });
+        self.cooled_channels.retain(|(campaign_id, _), until| {
+            *until > now || crediting_campaign.as_ref() == Some(campaign_id)
         });
-        let holds = scheduler::Holds {
-            aside: &aside,
-            drops_held: self.drops_hold.flagged(),
+        self.forget_lapsed_bans(now);
+        self.lift_beside_fallback();
+
+        let mut plan = loop {
+            let plan = self.plan_for(&campaigns, &aside, now);
+            let starting: Vec<Channel> = plan
+                .slots
+                .iter()
+                .filter(|wanted| !self.slots.iter().any(|s| s.channel.id == wanted.channel.id))
+                .map(|wanted| wanted.channel.clone())
+                .collect();
+
+            if !self.note_bans(&starting, now).await {
+                break plan;
+            }
         };
-        let mut plan = scheduler::plan(
-            &self.settings,
-            &campaigns,
-            &holds,
-            &self.live_by_campaign,
-            &states,
-            current,
-            now,
-        );
 
         for item in &mut plan.queue {
             if item.blocked == Some(scheduler::QueueBlock::SetAside) {
@@ -52,10 +48,14 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
         }
 
+        self.tell_owned_unfinishable(&campaigns, now);
+        self.tell_campaigns_unlinked(&campaigns, &plan.left_out);
         self.last_queue = plan.queue.clone();
         self.last_left_out = plan.left_out.clone();
+        self.last_capacity = plan.capacity;
         self.tell_passed_over(&plan.passed_over);
         self.tell_points_paused(&plan.points_paused);
+        self.tell_daily_missed(!plan.slots.is_empty(), now);
         self.equip_for(&plan).await;
 
         // ! Twitch pays the streak bonus to a Drops watch too: the bonus window counts
@@ -82,7 +82,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     self.slots[index].channel = wanted.channel.clone();
                     self.slots[index].channel.live &= live;
                     self.slots[index].purpose = wanted.purpose.clone();
-                    self.slots[index].follow_purpose();
+                    self.set_signals(index, wanted.signals);
 
                     if told {
                         if let SlotPurpose::Drop {
@@ -109,11 +109,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                             .streamer_channels
                             .get(&watched.channel.login)
                             .is_none_or(|channel| channel.live);
-                    let gone = self
-                        .watch_lost
-                        .as_ref()
-                        .filter(|(id, _)| *id == watched.channel.id)
-                        .map(|(_, lost)| *lost);
+                    let gone = self.watch_gone(watched);
                     let reason = stop_reason(watched, live, &plan, &campaigns, now, gone);
                     let slot = self.slots.remove(index);
                     let event = self
@@ -152,13 +148,14 @@ impl<T: TwitchApi> AccountMiner<T> {
             self.publish(event);
 
             let playback = slot
-                .purpose
-                .fetches_video()
+                .signals
+                .video()
                 .then(|| Playback::new(&slot.channel.login));
 
             self.slots.push(ActiveSlot {
                 channel: slot.channel,
                 purpose: slot.purpose,
+                signals: slot.signals,
                 since: now,
                 beacon: None,
                 last_beacon_at: None,
@@ -166,11 +163,157 @@ impl<T: TwitchApi> AccountMiner<T> {
                 playback,
                 next_playback: tokio::time::Instant::now(),
                 beacon_failures: 0,
+                not_found_streak: 0,
+                playback_failures: 0,
+                failed_playback: Duration::ZERO,
                 playback_accumulated: Duration::ZERO,
+                credit_mark: None,
             });
         }
     }
 
+    fn plan_for(
+        &self,
+        campaigns: &[Campaign],
+        aside: &HashMap<String, Timestamp>,
+        now: Timestamp,
+    ) -> scheduler::Plan {
+        let live: HashMap<String, Vec<Channel>> = self
+            .live_by_campaign
+            .iter()
+            .map(|(campaign_id, list)| {
+                let kept = list
+                    .iter()
+                    .filter(|channel| {
+                        !self
+                            .cooled_channels
+                            .contains_key(&(campaign_id.clone(), channel.id.clone()))
+                            && !self.banned_from(&channel.id)
+                    })
+                    .cloned()
+                    .collect();
+
+                (campaign_id.clone(), kept)
+            })
+            .collect();
+        let empty = PointsState::default();
+        let followed: Vec<(&Channel, StreamerSettings)> = if self.follows_fallback() {
+            self.followed_live
+                .iter()
+                .filter(|channel| !self.banned_from(&channel.id))
+                .map(|channel| {
+                    (
+                        channel,
+                        self.settings
+                            .channel_points
+                            .follows
+                            .streamer(&channel.login),
+                    )
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let states: Vec<StreamerState<'_>> = self
+            .settings
+            .channel_points
+            .streamers
+            .iter()
+            .map(|s| StreamerState {
+                settings: s,
+                tier: if s.login == SUPPORT_LOGIN && self.settings.channel_points.support_last() {
+                    WatchTier::Support
+                } else {
+                    self.watch_tier(s)
+                },
+                channel: self
+                    .streamer_channels
+                    .get(&s.login)
+                    .filter(|channel| !self.banned_from(&channel.id)),
+                points: self.streamer_points.get(&s.login).unwrap_or(&empty),
+                streak_bonus: self.streak_bonuses.get(&s.login),
+            })
+            .chain(followed.iter().map(|(channel, settings)| StreamerState {
+                settings,
+                tier: WatchTier::Followed,
+                channel: Some(*channel),
+                points: &empty,
+                streak_bonus: None,
+            }))
+            .collect();
+        let current = self.slots.iter().find_map(|s| match &s.purpose {
+            SlotPurpose::Drop { campaign_id, .. } => Some(scheduler::CurrentDrop {
+                campaign_id,
+                channel_id: &s.channel.id,
+            }),
+            SlotPurpose::Points { .. } => None,
+        });
+        // ! `SlotsMode::SingleChannel` only: the login the single slot currently watches for
+        // points, so its pending streak bonus can keep the slot before a Drop reclaims it.
+        let watched_points = self.slots.iter().find_map(|s| match &s.purpose {
+            SlotPurpose::Points { .. } => Some(s.channel.login.as_str()),
+            SlotPurpose::Drop { .. } => None,
+        });
+        let holds = scheduler::Holds {
+            aside,
+            drops_held: self.drops_hold.flagged(),
+        };
+
+        let owned = self.owned_games();
+        let settings = self.split_settings(Cow::Borrowed(&self.settings));
+        let watching = scheduler::Watching {
+            drop: current,
+            points: watched_points,
+        };
+        let plan = scheduler::plan(
+            &scheduler::FarmInput::new(&settings, &owned, self.context.spread_rank),
+            campaigns,
+            &holds,
+            &live,
+            &states,
+            watching,
+            now,
+        );
+
+        // ! A daily watch badge counts any stream: an account farming badges, with channel points
+        // off and nothing to farm, still watches one channel of its list while today asks minutes.
+        if !plan.slots.is_empty()
+            || settings.farms_points()
+            || !settings.farm.masters.badges
+            || !daily_watch::due(&self.daily_goals, self.settings.badges.evolutions)
+        {
+            return plan;
+        }
+
+        let mut points = settings.into_owned();
+
+        points.farm.masters = FarmMasters {
+            drops: false,
+            badges: false,
+        };
+        points.channel_points.enabled = true;
+
+        let mut fallback = scheduler::plan(
+            &scheduler::FarmInput::new(&points, &owned, self.context.spread_rank),
+            campaigns,
+            &holds,
+            &live,
+            &states,
+            watching,
+            now,
+        );
+
+        fallback.slots.truncate(1);
+
+        scheduler::Plan {
+            slots: fallback.slots,
+            ..plan
+        }
+    }
+
+    // ! Silent: the account only ever hears about a stalled campaign once,
+    // when it first gets set aside (`set_aside_campaign`); the retries that
+    // follow, successful or not, stay in the journal only.
     fn retry_campaign(&mut self, campaign_id: &str, drop_id: &str) {
         let name = self
             .campaigns
@@ -182,16 +325,20 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let event = self
             .emit(EventKind::CampaignRetried, format!("Retrying {name}"))
-            .context(EventContext::drop(campaign_id, drop_id));
+            .context(EventContext::drop(campaign_id, drop_id))
+            .silent();
 
         self.publish(event);
     }
 
+    // ! `notify`: false past the stall's first notification, while its own
+    // retry delay keeps doubling (`setaside::observe`); still journaled.
     pub(super) fn set_aside_campaign(
         &mut self,
         campaign_id: &str,
         drop_id: &str,
-        retry_at: DateTime<Utc>,
+        retry_at: Timestamp,
+        notify: bool,
     ) {
         let name = self
             .campaigns
@@ -206,12 +353,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             "campaign set aside: no progress in {PROGRESS_STALL_MINUTES} real minutes",
         );
 
-        let event = self
+        let mut event = self
             .emit(
                 EventKind::CampaignSetAside,
                 format!(
                     "{name} is set aside: no progress in {PROGRESS_STALL_MINUTES} minutes, retrying at {} UTC",
-                    retry_at.format("%Y-%m-%d %H:%M"),
+                    retry_at.strftime("%Y-%m-%d %H:%M"),
                 ),
             )
             .context(EventContext {
@@ -219,6 +366,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                 set_aside_until: Some(retry_at),
                 ..EventContext::drop(campaign_id, drop_id)
             });
+
+        if !notify {
+            event = event.silent();
+        }
 
         self.publish(event);
     }
@@ -244,16 +395,19 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .unwrap_or_default();
             let title = match block {
                 QueueBlock::NoLiveChannel => {
-                    format!("{name} is not mined: none of its channels is live in its category")
+                    format!("{name} is not farmed: none of its channels is live in its category")
                 }
                 QueueBlock::OneCampaignAtATime => {
-                    format!("{name} waits: only one campaign is mined at a time")
+                    format!("{name} waits: only one campaign is farmed at a time")
                 }
                 QueueBlock::DropsHeld => {
                     format!("{name} waits: this account's Drops are held by Twitch")
                 }
                 // ! Already told by its own event.
                 QueueBlock::SetAside => continue,
+                // ! Never reached here: `plan.passed_over` only follows an actual Drop slot, and
+                // `SingleChannel` never assigns one while channel points keep the single slot.
+                QueueBlock::SinglePointsPriority => continue,
             };
             let event = self.emit(EventKind::Info, title).context(EventContext {
                 queue_block: Some(*block),
@@ -277,11 +431,13 @@ impl<T: TwitchApi> AccountMiner<T> {
             login,
             campaign_id,
             pause,
+            excluded_by,
+            matched,
         } in fresh
         {
-            let name = self
-                .campaigns
-                .get(&campaign_id)
+            let name = campaign_id
+                .as_ref()
+                .and_then(|id| self.campaigns.get(id))
                 .map(|c| c.name.clone())
                 .unwrap_or_default();
 
@@ -289,589 +445,67 @@ impl<T: TwitchApi> AccountMiner<T> {
                 account = %self.login,
                 channel = %login,
                 campaign_id,
-                "points channel paused: it would take the Drops session",
+                "points channel paused: {}",
+                pause.describe(),
             );
 
-            let event = self
-                .emit(
-                    EventKind::Info,
-                    format!("Points paused on {login}: watching it would send the Drops minutes to {name}"),
-                )
-                .context(EventContext {
-                    points_pause: Some(pause),
-                    campaign_id: Some(campaign_id),
-                    ..EventContext::channel(login)
-                });
-
-            self.publish(event);
-        }
-    }
-
-    // ! Twitch counts an evolution only while the badge it evolves from is equipped, and a group on
-    // a track only while its lane is the one equipped in the Drops panel. The old badge is never
-    // put back; another lane is equipped only once the equipped one has nothing left to earn.
-    pub(super) async fn equip_for(&mut self, plan: &scheduler::Plan) {
-        let Some((campaign_id, drop)) = plan.slots.iter().find_map(|slot| match &slot.purpose {
-            SlotPurpose::Drop {
+            let list = excluded_by.map(|by| by.list);
+            let (category, word) = match list {
+                Some(ExclusionList::Category) => (matched.clone(), None),
+                Some(ExclusionList::Word) => (None, matched.clone()),
+                _ => (None, None),
+            };
+            let matched = matched.unwrap_or_default();
+            let text = match (pause, list) {
+                (PointsPause::Excluded, Some(ExclusionList::Category)) => format!(
+                    "Channel points paused on {login}: it streams {matched}, which this account excludes from channel points"
+                ),
+                (PointsPause::Excluded, Some(ExclusionList::Word)) => format!(
+                    "Channel points paused on {login}: its live title holds \"{matched}\", which this account excludes from channel points"
+                ),
+                (PointsPause::Excluded, _) => format!(
+                    "Channel points paused on {login}: it streams {name}, which this account ignores for channel points"
+                ),
+            };
+            let event = self.emit(EventKind::Info, text).context(EventContext {
+                points_pause: Some(pause),
+                excluded_by,
+                category,
+                word,
                 campaign_id,
-                drop_id,
-            } => {
-                let drop = self
-                    .campaigns
-                    .get(campaign_id)?
-                    .drops
-                    .iter()
-                    .find(|d| &d.id == drop_id)?;
-
-                Some((campaign_id.clone(), drop.clone()))
-            }
-            SlotPurpose::Points { .. } => None,
-        }) else {
-            return;
-        };
-        let badge = drop
-            .evolution
-            .as_ref()
-            .and_then(|evolution| evolution.from.clone())
-            .filter(|_| self.settings.badges.evolutions);
-
-        if let Some(badge) = badge {
-            if !self.equip_badge(&campaign_id, &drop, badge).await {
-                return;
-            }
-        }
-
-        if let Some(lane) = drop.lane.clone().filter(|l| !l.equipped && !l.refused) {
-            self.equip_lane(&campaign_id, &drop, lane).await;
-        }
-    }
-
-    // ! `false` once the session was refused: nothing else is sent for it.
-    async fn equip_badge(&mut self, campaign_id: &str, drop: &TimedDrop, badge: BadgeRef) -> bool {
-        let key = badge.key();
-        let now = tokio::time::Instant::now();
-
-        if self.selected_badge.as_ref().is_some_and(|b| b.key() == key)
-            || self
-                .equip_tried
-                .get(&key)
-                .is_some_and(|at| now.duration_since(*at) < EQUIP_RETRY)
-        {
-            return true;
-        }
-
-        self.equip_tried.insert(key.clone(), now);
-
-        let drop_name = &drop.name;
-        let context = EventContext {
-            badge: Some(badge.title.clone()),
-            badge_key: Some(key.clone()),
-            drop_name: Some(drop_name.clone()),
-            miner: Some(MinerKind::Badges),
-            ..EventContext::drop(campaign_id, &drop.id)
-        };
-        let event = match self.client.select_badge(&badge).await {
-            Ok(Some(selected)) if selected.key() == key => {
-                self.selected_badge = Some(selected);
-
-                self.emit(
-                    EventKind::Info,
-                    format!("Equipped the {} badge to evolve {drop_name}", badge.title),
-                )
-                .context(context)
-            }
-            Ok(_) => self
-                .emit(
-                    EventKind::Error,
-                    format!("Twitch did not equip the {} badge", badge.title),
-                )
-                .context(context),
-            Err(Error::Unauthorized) => {
-                self.session_refused().await;
-
-                return false;
-            }
-            Err(error) => self
-                .emit(
-                    EventKind::Error,
-                    format!("The {} badge could not be equipped: {error}", badge.title),
-                )
-                .context(context),
-        };
-
-        self.publish(event);
-
-        true
-    }
-
-    // ! Twitch's answer, a refusal or an error in its reply, keeps the lane out for a while; a
-    // request that never got its answer is tried again on the next equip turn.
-    async fn equip_lane(&mut self, campaign_id: &str, drop: &TimedDrop, lane: TrackLane) {
-        let now = tokio::time::Instant::now();
-
-        if self
-            .equip_tried
-            .get(&lane.lane)
-            .is_some_and(|at| now.duration_since(*at) < EQUIP_RETRY)
-        {
-            return;
-        }
-
-        self.equip_tried.insert(lane.lane.clone(), now);
-
-        let drop_name = &drop.name;
-        let context = EventContext {
-            lane: Some(lane.lane.clone()),
-            drop_name: Some(drop_name.clone()),
-            miner: Some(MinerKind::Badges),
-            ..EventContext::drop(campaign_id, &drop.id)
-        };
-        let refusal = match self.client.select_lane(&lane).await {
-            Ok(None) => {
-                self.note_lane(&lane, true);
-
-                let event = self
-                    .emit(
-                        EventKind::Info,
-                        format!("Equipped {drop_name} in the Drops panel"),
-                    )
-                    .context(context);
-
-                self.publish(event);
-
-                return;
-            }
-            Ok(Some(code)) => code,
-            Err(Error::Gql { code, .. }) => code,
-            Err(Error::Unauthorized) => {
-                self.session_refused().await;
-
-                return;
-            }
-            Err(error) => {
-                let event = self
-                    .emit(
-                        EventKind::Error,
-                        format!("{drop_name} could not be equipped in the Drops panel: {error}"),
-                    )
-                    .context(context);
-
-                self.publish(event);
-
-                return;
-            }
-        };
-
-        self.lane_refused
-            .insert(lane.lane.clone(), Utc::now() + LANE_REFUSED_RETRY);
-        self.note_lane(&lane, false);
-
-        let event = self
-            .emit(
-                EventKind::Error,
-                format!("Twitch did not equip {drop_name} in the Drops panel ({refusal})"),
-            )
-            .context(EventContext {
-                reason: Some(refusal),
-                ..context
+                ..EventContext::channel(login)
             });
 
-        self.publish(event);
-    }
-
-    // ! Equipped, a lane becomes its track's only one; refused, it alone is kept out.
-    fn note_lane(&mut self, chosen: &TrackLane, equipped: bool) {
-        let lanes = self
-            .quests
-            .iter_mut()
-            .flat_map(|quest| &mut quest.groups)
-            .filter_map(|group| group.lane.as_mut())
-            .chain(
-                self.campaigns
-                    .values_mut()
-                    .flat_map(|campaign| &mut campaign.drops)
-                    .filter_map(|drop| drop.lane.as_mut()),
-            )
-            .filter(|lane| lane.track == chosen.track);
-
-        for lane in lanes {
-            if equipped {
-                lane.equipped = lane.lane == chosen.lane;
-            } else if lane.lane == chosen.lane {
-                lane.refused = true;
-            }
+            self.publish(event);
         }
     }
 
-    pub(super) fn watch_started(&mut self, channel: &Channel, purpose: &SlotPurpose) -> MinerEvent {
-        let title = match purpose {
-            SlotPurpose::Drop { campaign_id, .. } => {
-                self.drop_credit_at = Utc::now();
-
-                let name = self
-                    .campaigns
-                    .get(campaign_id)
-                    .map(|c| c.name.clone())
-                    .unwrap_or_default();
-
-                format!("Watching {} for {}", channel.display_name, name)
-            }
-            SlotPurpose::Points { reason } => {
-                format!(
-                    "Watching {} for channel points ({})",
-                    channel.display_name,
-                    reason.describe()
-                )
-            }
+    // ! Why the Drops watch's stream left its campaign's live channels, as far
+    // as this account confirmed it.
+    fn watch_gone(&self, slot: &ActiveSlot) -> Option<String> {
+        let SlotPurpose::Drop { campaign_id, .. } = &slot.purpose else {
+            return None;
         };
 
-        self.emit(EventKind::WatchStarted, title)
-            .context(match purpose {
-                SlotPurpose::Drop {
-                    campaign_id,
-                    drop_id,
-                } => EventContext {
-                    channel: Some(channel.login.clone()),
-                    miner: Some(drops_miner(self.campaigns.get(campaign_id), Some(drop_id))),
-                    ..EventContext::drop(campaign_id, drop_id)
-                },
-                SlotPurpose::Points { reason } => EventContext {
-                    miner: Some(MinerKind::Points),
-                    watch_reason: Some(*reason),
-                    ..EventContext::channel(&channel.login)
-                },
-            })
-    }
-
-    pub(super) fn next_slot_at(&self) -> Option<tokio::time::Instant> {
-        self.slots
-            .iter()
-            .flat_map(|slot| {
-                std::iter::once(slot.next_beacon)
-                    .chain(slot.playback.is_some().then_some(slot.next_playback))
-            })
-            .min()
-    }
-
-    pub(super) async fn pump_slots(&mut self) -> bool {
-        let now = tokio::time::Instant::now();
-        let mut errors: Vec<Error> = Vec::new();
-        let mut timeouts: Vec<Error> = Vec::new();
-        let mut minutes = 0u64;
-
-        for index in 0..self.slots.len() {
-            if self.slots[index].next_playback <= now {
-                let mut progressed = false;
-
-                if let Some(mut playback) = self.slots[index].playback.take() {
-                    match self.client.poll_playback(&mut playback).await {
-                        Ok(count) => progressed = count > 0,
-                        Err(Error::Status(status)) if status == StatusCode::NOT_FOUND => {
-                            self.slots[index].channel.live = false;
-                        }
-                        Err(Error::Unauthorized) => errors.push(Error::Unauthorized),
-                        Err(error) => {
-                            tracing::debug!(account = %self.login, %error, "playback poll failed")
-                        }
-                    }
-
-                    self.slots[index].playback = Some(playback);
-                }
-
-                self.slots[index].next_playback = after(
-                    self.slots[index].next_playback,
-                    playback::POLL_INTERVAL,
-                    now,
-                );
-
-                if progressed {
-                    self.slots[index].playback_accumulated += playback::POLL_INTERVAL;
-                }
-
-                // ! Counted from accumulated playback polls that returned segments,
-                // not from the beacon timer: a DNS-blocked beacon still lets Drops
-                // progress through the video playlist, and that timer can back off
-                // to once every 10 minutes.
-                while self.slots[index].playback_accumulated >= WATCHED_MINUTE {
-                    self.slots[index].playback_accumulated -= WATCHED_MINUTE;
-
-                    if let SlotPurpose::Drop { campaign_id, .. } = &self.slots[index].purpose {
-                        let campaign_id = campaign_id.clone();
-                        let credited = self.campaigns.get(&campaign_id).is_some_and(|campaign| {
-                            scheduler::credits_drops(&self.slots[index].channel, campaign)
-                        });
-
-                        if credited {
-                            setaside::record_minute(&mut self.set_aside, &campaign_id);
-                        }
-                    }
-                }
-            }
-
-            if self.slots[index].next_beacon <= now {
-                let mut retry_soon = false;
-
-                if self.slots[index].beacon.is_none() {
-                    match self
-                        .client
-                        .resolve_beacon(&self.slots[index].channel.login)
-                        .await
-                    {
-                        Ok(url) => self.slots[index].beacon = Some(url),
-                        Err(error) => {
-                            self.slots[index].beacon_failures += 1;
-
-                            // ! Without its beacon a slot earns no points: a page Twitch changed must show, not be read again every minute.
-                            if self.slots[index].beacon_failures >= BEACON_UNREACHABLE_AFTER {
-                                errors.push(error);
-                            } else {
-                                tracing::debug!(account = %self.login, %error, "beacon lookup failed");
-                            }
-                        }
-                    }
-                }
-
-                if let Some(beacon) = self.slots[index].beacon.clone() {
-                    match self
-                        .client
-                        .send_minute_watched(&beacon, &self.slots[index].channel)
-                        .await
-                    {
-                        Ok(true) => {
-                            self.slots[index].last_beacon_at = Some(Utc::now());
-                            self.slots[index].beacon_failures = 0;
-                            self.beacon_connect_failures = 0;
-                            self.beacon_problem = None;
-                            minutes += 1;
-                        }
-                        Ok(false) => {
-                            self.slots[index].beacon_failures += 1;
-
-                            if self.slots[index].beacon_failures >= 3 {
-                                self.slots[index].beacon = None;
-                            }
-                        }
-                        Err(Error::Transport(NetworkErrorKind::Connect)) => {
-                            self.slots[index].beacon_failures += 1;
-                            self.beacon_connect_failures += 1;
-                            self.beacon_unreachable(&beacon).await;
-                            // ! Only a DNS block stays until the user acts; any other refused connection is retried every minute so the banner clears soon after the network is back.
-                            retry_soon = self.beacon_problem != Some(ErrorCode::BeaconBlocked);
-                        }
-                        Err(error @ Error::Transport(NetworkErrorKind::Timeout)) => {
-                            self.slots[index].beacon_failures += 1;
-
-                            if self.slots[index].beacon_failures >= BEACON_UNREACHABLE_AFTER {
-                                timeouts.push(error);
-                            } else {
-                                tracing::debug!(account = %self.login, %error, "beacon timed out, retried next minute");
-                            }
-                        }
-                        Err(error) => errors.push(error),
-                    }
-                }
-
-                let backoff = if self.slots[index].beacon_failures >= 3 && !retry_soon {
-                    BEACON_INTERVAL * 10
-                } else {
-                    BEACON_INTERVAL
-                };
-
-                self.slots[index].next_beacon = after(self.slots[index].next_beacon, backoff, now);
-            }
-        }
-
-        self.stats.minutes_watched += minutes;
-
-        for error in errors {
-            self.handle_error(error).await;
-        }
-
-        for error in timeouts {
-            self.report(error, false);
-        }
-
-        let mut index = 0;
-        let mut removed = false;
-
-        while index < self.slots.len() {
-            if !self.slots[index].channel.live {
-                let slot = self.slots.remove(index);
-                removed = true;
-
-                self.channels_at = None;
-                self.seen_offline_or_refused
-                    .insert(slot.channel.id.clone(), Utc::now());
-
-                if let Some(channel) = self.streamer_channels.get_mut(&slot.channel.login) {
-                    channel.live = false;
-                }
-
-                for list in self.live_by_campaign.values_mut() {
-                    list.retain(|c| c.id != slot.channel.id);
-                }
-
-                let event = self
-                    .emit(
-                        EventKind::WatchStopped,
-                        format!("{} went offline", slot.channel.display_name),
-                    )
-                    .context(EventContext {
-                        avatar: slot.channel.avatar_url.clone(),
-                        miner: Some(miner_of(&slot.purpose, &self.campaigns)),
-                        ..EventContext::channel(&slot.channel.login)
-                    });
-
-                self.publish(event);
-            } else {
-                index += 1;
-            }
-        }
-
-        if self.slots.is_empty() {
-            self.beacon_problem = None;
-            self.beacon_connect_failures = 0;
-        }
-
-        if let Some(code) = self.beacon_problem {
-            self.problem = Some(code);
-        }
-
-        let progressed = self.read_drop_session(now).await;
-
-        removed || progressed
-    }
-
-    // ! Twitch's own counter for the watched drop, once a minute: it covers a
-    // progress message pubsub left out, and names the drop Twitch credits when
-    // several campaigns share a category. A failed read changes nothing and
-    // waits its minute like any other.
-    pub(super) async fn read_drop_session(&mut self, now: tokio::time::Instant) -> bool {
-        if self
-            .drop_session_at
-            .is_some_and(|at| now.duration_since(at) < DROP_SESSION_INTERVAL)
+        if let Some((_, lost)) = self
+            .watch_lost
+            .as_ref()
+            .filter(|(id, _)| *id == slot.channel.id)
         {
-            return false;
+            return Some(lost.describe());
         }
 
-        let watched = self.slots.iter().find_map(|slot| match &slot.purpose {
-            SlotPurpose::Drop { campaign_id, .. }
-                if self
-                    .campaigns
-                    .get(campaign_id)
-                    .is_some_and(|campaign| campaign.kind == CampaignKind::Drops) =>
-            {
-                Some(slot.channel.id.clone())
-            }
-            _ => None,
-        });
-        let Some(channel_id) = watched else {
-            return false;
-        };
-
-        self.drop_session_at = Some(now);
-
-        match self.client.drop_session(&channel_id).await {
-            // ! The session may be one left from an earlier watch on another
-            // channel: only the watched channel's counter is taken.
-            Ok(Some(session))
-                if session
-                    .channel_id
-                    .as_ref()
-                    .is_none_or(|id| *id == channel_id) =>
-            {
-                self.drop_progress(
-                    &session.drop_id,
-                    session.current_minutes,
-                    session.required_minutes,
-                )
-            }
-            Ok(_) => false,
-            Err(error) => {
-                tracing::debug!(account = %self.login, %error, "drop session read failed");
-
-                false
-            }
-        }
-    }
-
-    // ! Channel points are not credited while the beacon is blocked or
-    // unreachable; drops still progress, through the video playlist.
-    pub(super) async fn beacon_unreachable(&mut self, beacon: &Url) {
-        let spade = BeaconHost::Spade.name();
-        let (code, message) = match self.client.beacon_blocked_by(beacon).await {
-            Some(address) => (
-                ErrorCode::BeaconBlocked,
-                format!(
-                    "{spade} is blocked by your DNS (it answers {address}): allowing {spade} alone is not enough, also allow the names it points to ({} and {}), otherwise channel points are not credited",
-                    BeaconHost::SpadeScience.name(),
-                    BeaconHost::ScienceEdge.name(),
-                ),
-            ),
-            None if self.beacon_connect_failures >= BEACON_UNREACHABLE_AFTER => (
-                ErrorCode::BeaconUnreachable,
-                format!(
-                    "{spade} could not be reached {BEACON_UNREACHABLE_AFTER} times in a row: check this account's proxy, your firewall or your connection, otherwise channel points are not credited"
-                ),
-            ),
-            None => {
-                tracing::debug!(
-                    account = %self.login,
-                    failures = self.beacon_connect_failures,
-                    "beacon connection failed, retried next minute"
-                );
-
-                return;
-            }
-        };
-
-        self.beacon_problem = Some(code);
-
-        if self.beacon_reported.insert(code) {
-            let event = self
-                .emit(EventKind::Error, message)
-                .detail("Drops still progress through the video playlist.");
-
-            self.publish(event);
-        }
-    }
-
-    pub(super) async fn stop_all_slots(&mut self, reason: &str) {
-        let stopped: Vec<(String, String, MinerKind)> = self
-            .slots
-            .iter()
-            .map(|s| {
-                (
-                    s.channel.login.clone(),
-                    s.channel.display_name.clone(),
-                    miner_of(&s.purpose, &self.campaigns),
-                )
-            })
-            .collect();
-
-        self.slots.clear();
-
-        for (login, name, miner) in stopped {
-            let event = self
-                .emit(
-                    EventKind::WatchStopped,
-                    format!("Stopped watching {name} ({reason})"),
-                )
-                .context(EventContext {
-                    miner: Some(miner),
-                    ..EventContext::channel(login)
-                });
-
-            self.publish(event);
+        if self
+            .cooled_channels
+            .contains_key(&(campaign_id.clone(), slot.channel.id.clone()))
+        {
+            return Some(format!(
+                "it was credited no Drops minute for {CHANNEL_STALL_MINUTES} minutes"
+            ));
         }
 
-        if let Some(pubsub) = &mut self.pubsub {
-            pubsub.set_topics(Vec::new());
-        }
-
-        if let Some(chat) = &self.chat {
-            chat.set_channels(BTreeSet::new());
-        }
+        self.banned_from(&slot.channel.id)
+            .then(|| "the account is banned or timed out there".to_owned())
     }
 }
 
@@ -880,8 +514,8 @@ pub(super) fn stop_reason(
     live: bool,
     plan: &scheduler::Plan,
     campaigns: &[Campaign],
-    now: DateTime<Utc>,
-    gone: Option<WatchLost>,
+    now: Timestamp,
+    gone: Option<String>,
 ) -> String {
     if !live {
         return "the stream ended".to_owned();
@@ -892,12 +526,12 @@ pub(super) fn stop_reason(
         drop_id,
     } = &slot.purpose
     else {
-        if plan
+        if let Some(paused) = plan
             .points_paused
             .iter()
-            .any(|paused| paused.login == slot.channel.login)
+            .find(|paused| paused.login == slot.channel.login)
         {
-            return "watching it would take the Drops session".to_owned();
+            return paused.pause.describe().to_owned();
         }
 
         // ! Points watches no campaign: a replacement is only true once the new
@@ -934,7 +568,7 @@ pub(super) fn stop_reason(
     {
         let at = drop
             .next_period_at
-            .map(|at| at.format("%Y-%m-%d %H:%M").to_string())
+            .map(|at| at.strftime("%Y-%m-%d %H:%M").to_string())
             .unwrap_or_default();
 
         return match drop.repeat {
@@ -951,7 +585,7 @@ pub(super) fn stop_reason(
         .iter()
         .find(|item| &item.campaign_id == campaign_id)
     else {
-        return "the campaign left the mining order: done, ignored or out of time".to_owned();
+        return "the campaign left the farming order: done, ignored or out of time".to_owned();
     };
 
     if item.blocked == Some(scheduler::QueueBlock::SetAside) {
@@ -970,34 +604,26 @@ pub(super) fn stop_reason(
                 next.display_name
             ),
             Some(scheduler::ChannelSwitch::Listed) => {
-                format!("{} of the streamer list is live", next.display_name)
+                format!("{} of the channel list is live", next.display_name)
             }
-            Some(scheduler::ChannelSwitch::DropsEnabled) => format!(
-                "Twitch shows Drops on {}, not on this stream",
-                next.display_name
-            ),
-            Some(scheduler::ChannelSwitch::Gone) | None => gone.map_or_else(
-                || "the stream left the campaign's live channels".to_owned(),
-                WatchLost::describe,
-            ),
-        },
-        // ! A watch the refresh confirmed lost stopped for that reason, whatever the
-        // plan watches instead.
-        Some((id, _)) => gone.map_or_else(
-            || {
+            Some(scheduler::ChannelSwitch::DropsEnabled)
+            | Some(scheduler::ChannelSwitch::Support) => {
                 format!(
-                    "{} comes first",
-                    campaigns
-                        .iter()
-                        .find(|c| &c.id == id)
-                        .map_or(id.as_str(), |c| c.name.as_str())
+                    "Twitch shows Drops on {}, not on this stream",
+                    next.display_name
                 )
-            },
-            WatchLost::describe,
+            }
+            Some(scheduler::ChannelSwitch::Gone) | None => {
+                gone.unwrap_or_else(|| "the stream left the campaign's live channels".to_owned())
+            }
+        },
+        Some((id, _)) => format!(
+            "{} comes first",
+            campaigns
+                .iter()
+                .find(|c| &c.id == id)
+                .map_or(id.as_str(), |c| c.name.as_str())
         ),
-        None => gone.map_or_else(
-            || "no live channel offers the campaign".to_owned(),
-            WatchLost::describe,
-        ),
+        None => "no live channel offers the campaign".to_owned(),
     }
 }

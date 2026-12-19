@@ -1,0 +1,543 @@
+mod filters;
+mod queue;
+mod rank;
+mod spread;
+mod streams;
+
+pub use filters::*;
+pub use queue::*;
+pub use rank::*;
+pub use spread::spread_start_index;
+pub use streams::*;
+
+use std::collections::HashMap;
+
+use jiff::Timestamp;
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::config::SlotsMode;
+use crate::domain::{Campaign, CampaignKind, Category, Channel};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(rename = "SlotPurposeType")]
+pub enum SlotPurpose {
+    Drop {
+        campaign_id: String,
+        drop_id: String,
+    },
+    Points {
+        reason: PointsReason,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum SlotPurposeKind {
+    Drop,
+    Points,
+}
+
+impl SlotPurpose {
+    pub fn kind(&self) -> SlotPurposeKind {
+        match self {
+            Self::Drop { .. } => SlotPurposeKind::Drop,
+            Self::Points { .. } => SlotPurposeKind::Points,
+        }
+    }
+
+    pub fn same_watch(&self, other: &Self) -> bool {
+        match (self, other) {
+            (
+                Self::Drop {
+                    campaign_id: mine, ..
+                },
+                Self::Drop {
+                    campaign_id: theirs,
+                    ..
+                },
+            ) => mine == theirs,
+            (Self::Points { reason: mine }, Self::Points { reason: theirs }) => mine == theirs,
+            _ => false,
+        }
+    }
+
+    pub fn keeps_stream(&self, next: &Self) -> bool {
+        match (self, next) {
+            (
+                Self::Drop {
+                    campaign_id: mine, ..
+                },
+                Self::Drop {
+                    campaign_id: theirs,
+                    ..
+                },
+            ) => mine == theirs,
+            _ => true,
+        }
+    }
+}
+
+// ! What a watched stream sends Twitch. Twitch credits two watch sessions
+// per account, carried by the minute beacon; a Drop's minutes also come from
+// the video alone (measured). Splitting the two lets the account
+// earn points on its two best channels while a third stream carries the
+// Drop: the Drop channel then gets the video only, never the beacon, or
+// Twitch drops one points channel and halves the Drop.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum WatchSignals {
+    #[default]
+    Full,
+    BeaconOnly,
+    VideoOnly,
+}
+
+impl WatchSignals {
+    pub fn beacon(self) -> bool {
+        self != Self::VideoOnly
+    }
+
+    pub fn video(self) -> bool {
+        self != Self::BeaconOnly
+    }
+}
+
+// ! The watch sessions Twitch credits at once per account, one per beacon.
+pub const SPADE_SESSIONS: usize = crate::config::MAX_WATCHED_CHANNELS as usize;
+
+// ! Why an account went back to its two streams for this broadcast: Twitch
+// stopped crediting one of the points channels, or slowed the Drop down.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum BesideFallback {
+    PointsFlat,
+    DropSlow,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Slot {
+    pub channel: Channel,
+    pub purpose: SlotPurpose,
+    pub signals: WatchSignals,
+}
+
+// ! What currently keeps a campaign from being tried right now: its own
+// set-aside retry, or (once this account's Drops are held) everything but
+// the single probe campaign.
+pub struct Holds<'a> {
+    pub aside: &'a HashMap<String, Timestamp>,
+    pub drops_held: bool,
+}
+
+// ! What the slots watch when the plan is made: the Drop being mined, and the login the single
+// channel slot watches for points, only read to give its pending streak bonus a window before a
+// Drop reclaims the slot (`SlotsMode::SingleChannel`).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Watching<'a> {
+    pub drop: Option<CurrentDrop<'a>>,
+    pub points: Option<&'a str>,
+}
+
+// ! `SlotsMode::SingleChannel` hysteresis: a Drop this close to done finishes
+// before the slot changes side, and (the other way) a points channel with a
+// pending streak bonus keeps it for that long before a Drop takes it back.
+const SINGLE_HYSTERESIS_FINISH_MINUTES: u32 = 5;
+
+pub fn plan(
+    input: &FarmInput<'_>,
+    campaigns: &[Campaign],
+    holds: &Holds,
+    live_by_campaign: &HashMap<String, Vec<Channel>>,
+    streamers: &[StreamerState<'_>],
+    watching: Watching<'_>,
+    now: Timestamp,
+) -> Plan {
+    let Watching {
+        drop: current,
+        points: watched_points,
+    } = watching;
+    let settings = input.settings;
+    let aside = holds.aside;
+    let slots = settings.slots();
+    let mut plan = Plan {
+        capacity: slots as u32,
+        ..Plan::default()
+    };
+    let mut used: Vec<String> = Vec::new();
+
+    let (mut ranked, left_out) = rank_standings(input, campaigns, now);
+    // ! The single probe campaign kept while Drops are held (`DropsHold`):
+    // every other classic campaign is forced out of the queue instead of
+    // being tried in turn.
+    let probe_id: Option<&str> = holds
+        .drops_held
+        .then(|| {
+            ranked
+                .iter()
+                .find(|(c, _, _)| c.kind != CampaignKind::Quest)
+                .map(|(c, _, _)| c.id.as_str())
+        })
+        .flatten();
+
+    // ! `SingleChannel` with channel points first: whether a live, unpaused points channel is
+    // actually there to take the one slot right now, decided once before the campaign block runs
+    // so campaigns below are blocked by it instead of silently racing it for the same slot.
+    let points_first = settings.slots_mode == SlotsMode::SingleChannel
+        && settings.farms_points()
+        && settings.single_priority_first() == SlotPurposeKind::Points;
+    // ! The channel the points side would take the single slot with, not the one it watches now:
+    // once a Drop holds the slot nothing is watched for points, and comparing against that would
+    // hand the slot back and forth on every plan.
+    let points_channel = points_first
+        .then(|| {
+            rank_streamers(settings, streamers, now)
+                .into_iter()
+                // ! DropsAlerts and followed channels are fillers only, tried once nothing on the
+                // account's own list is farmable: they never take the single channel from Drops.
+                .filter(|(_, reason)| {
+                    !matches!(reason, PointsReason::Followed | PointsReason::Support)
+                })
+                .find(|(channel, _)| points_pause(settings, campaigns, channel, now).is_none())
+                .map(|(channel, _)| channel.login.as_str())
+        })
+        .flatten();
+    // ! `SingleChannel` the other way: no Drop is mining yet, and the channel the single slot
+    // currently watches for points has a streak bonus pending that this account farms: it keeps
+    // the slot for that bonus's window before a Drop reclaims it, whichever side
+    // `single_priority` favors.
+    let streak_bonus_remaining_minutes = (settings.slots_mode == SlotsMode::SingleChannel
+        && settings.farms_points()
+        && settings.channel_points.streak_priority
+        && current.is_none())
+    .then(|| {
+        watched_points.and_then(|login| {
+            streamers
+                .iter()
+                .find(|s| s.settings.login == login && s.settings.watch_streak)
+                .and_then(|s| s.streak_bonus)
+                .and_then(|bonus| bonus.remaining_minutes(now))
+        })
+    })
+    .flatten();
+    let points_hysteresis = streak_bonus_remaining_minutes.is_some();
+    let single_channel_takeover = points_channel.is_some() || points_hysteresis;
+    // ! Never against the Drop's own channel when it is the one the points side would watch:
+    // nothing is lost switching its purpose there, the stream keeps playing and still earns points.
+    let points_take = |login: &str| {
+        points_channel.is_some_and(|points| points != login)
+            || (points_hysteresis && watched_points != Some(login))
+    };
+
+    plan.left_out = left_out;
+
+    let subscribed: Vec<&str> = streamers
+        .iter()
+        .filter(|s| s.points.subscribed)
+        .map(|s| s.settings.login.as_str())
+        .collect();
+
+    let watching = |campaign: &Campaign| {
+        current
+            .filter(|current| current.campaign_id == campaign.id)
+            .map(|current| current.channel_id)
+    };
+    let minable = |campaign: &Campaign| {
+        let live = live_by_campaign
+            .get(&campaign.id)
+            .map(Vec::as_slice)
+            .unwrap_or(&[]);
+
+        !aside.contains_key(&campaign.id)
+            && campaign
+                .next_drop(
+                    now,
+                    &campaign_ignored(input, campaign, now),
+                    &input.priority,
+                )
+                .is_some()
+            && pick_channel(
+                settings,
+                campaign,
+                live,
+                None,
+                &subscribed,
+                input.spread_rank,
+            )
+            .is_some()
+    };
+
+    let natural: Vec<(&Campaign, Standing)> = ranked.iter().map(|(c, _, s)| (*c, *s)).collect();
+
+    // ! The campaign being mined keeps the slot over the ones of equal
+    // standing ranked above it: an automatic order changing, or another
+    // campaign of its category, never interrupts it.
+    if let Some(current) = current {
+        let viable = ranked
+            .iter()
+            .position(|(c, _, _)| c.id == current.campaign_id)
+            .filter(|&index| {
+                let (campaign, _, standing) = &ranked[index];
+                let live = live_by_campaign
+                    .get(&campaign.id)
+                    .map(Vec::as_slice)
+                    .unwrap_or(&[]);
+
+                !aside.contains_key(current.campaign_id)
+                    && pick_channel(
+                        settings,
+                        campaign,
+                        live,
+                        watching(campaign),
+                        &subscribed,
+                        input.spread_rank,
+                    )
+                    .is_some()
+                    && !ranked[..index]
+                        .iter()
+                        .any(|(c, _, above)| above < standing && minable(c))
+            });
+
+        if let Some(index) = viable {
+            let item = ranked.remove(index);
+            ranked.insert(0, item);
+        }
+    }
+
+    let mut mining = false;
+    let mut held: u32 = 0;
+
+    for (campaign, reason, _) in ranked {
+        let live = live_by_campaign
+            .get(&campaign.id)
+            .map(Vec::as_slice)
+            .unwrap_or(&[]);
+        let ignored = &campaign_ignored(input, campaign, now);
+        let mut item = QueueItem {
+            campaign_id: campaign.id.clone(),
+            name: campaign.name.clone(),
+            category: campaign.category.clone(),
+            reason,
+            farmed_for: farmed_for(
+                settings,
+                campaign,
+                CampaignSides::of(campaign, now, &input.ignored),
+            ),
+            live_channels: live.iter().filter(|c| c.live).count(),
+            remaining_minutes: campaign.remaining_minutes(now, ignored),
+            ends_at: campaign.ends_at,
+            linked: campaign.linked,
+            blocked: None,
+            set_aside_until: None,
+            set_aside_stall_minutes: None,
+            expected_start: None,
+            single_channel_finish_in: None,
+            streak_bonus_finish_in: None,
+        };
+
+        if campaign.kind != CampaignKind::Quest && probe_id.is_some_and(|id| id != campaign.id) {
+            item.blocked = Some(QueueBlock::DropsHeld);
+            plan.queue.push(item);
+
+            continue;
+        }
+
+        if let Some(retry_at) = aside.get(&campaign.id).copied() {
+            item.blocked = Some(QueueBlock::SetAside);
+            item.set_aside_until = Some(retry_at);
+            plan.queue.push(item);
+
+            continue;
+        }
+
+        let chosen = pick_channel(
+            settings,
+            campaign,
+            live,
+            watching(campaign),
+            &subscribed,
+            input.spread_rank,
+        );
+
+        // ! This Drop is already mining and this close to done: single-channel hysteresis
+        // finishes it before the slot changes side, whichever side would otherwise take it.
+        let finishing = watching(campaign).is_some_and(|_| {
+            campaign
+                .next_drop(now, ignored, &input.priority)
+                .is_some_and(|drop| drop.remaining_minutes() <= SINGLE_HYSTERESIS_FINISH_MINUTES)
+        });
+
+        match (
+            mining,
+            chosen,
+            campaign.next_drop(now, ignored, &input.priority),
+        ) {
+            (false, Some(channel), Some(_))
+                if !finishing && points_take(channel.login.as_str()) =>
+            {
+                // ! The single slot's channel-points side already has something live and
+                // unpaused, or still holds a pending streak bonus: it takes the slot this
+                // time, same as `OneCampaignAtATime` below for a later campaign once one is
+                // mining, but for the whole single slot instead of a campaign.
+                mining = true;
+                held = campaign.hold_minutes(now, ignored);
+                item.blocked = Some(QueueBlock::SinglePointsPriority);
+                item.streak_bonus_finish_in = streak_bonus_remaining_minutes;
+            }
+            (false, Some(channel), Some(drop)) => {
+                mining = true;
+                held = campaign.hold_minutes(now, ignored);
+                used.push(channel.id.clone());
+
+                if single_channel_takeover && finishing {
+                    item.single_channel_finish_in = Some(drop.remaining_minutes());
+                }
+
+                if let Some(watched) = watching(campaign).filter(|id| *id != channel.id) {
+                    plan.switch = Some(channel_switch(
+                        settings,
+                        campaign,
+                        live,
+                        watched,
+                        channel,
+                        &subscribed,
+                    ));
+                }
+
+                plan.slots.push(Slot {
+                    channel: channel.clone(),
+                    purpose: SlotPurpose::Drop {
+                        campaign_id: campaign.id.clone(),
+                        drop_id: drop.id.clone(),
+                    },
+                    signals: WatchSignals::Full,
+                });
+            }
+            (true, Some(_), _) => {
+                item.blocked = Some(QueueBlock::OneCampaignAtATime);
+                item.expected_start = Some(now + jiff::SignedDuration::from_mins(i64::from(held)));
+                held = held.saturating_add(campaign.hold_minutes(now, ignored));
+            }
+            (true, None, _) => item.blocked = Some(QueueBlock::OneCampaignAtATime),
+            (false, _, _) => item.blocked = Some(QueueBlock::NoLiveChannel),
+        }
+
+        plan.queue.push(item);
+    }
+
+    let mined = plan.slots.iter().find_map(|slot| match &slot.purpose {
+        SlotPurpose::Drop { campaign_id, .. } => Some(campaign_id.as_str()),
+        SlotPurpose::Points { .. } => None,
+    });
+
+    // ! Only a campaign of a higher standing is told: those of equal standing wait their turn by design.
+    if let Some(mined) = mined.and_then(|id| natural.iter().find(|(c, _)| c.id == id)) {
+        plan.passed_over = natural
+            .iter()
+            .filter(|(c, standing)| standing < &mined.1 && live_by_campaign.contains_key(&c.id))
+            .map(|(c, _)| PassedOver {
+                campaign_id: c.id.clone(),
+                block: if c.kind != CampaignKind::Quest && probe_id.is_some_and(|id| id != c.id) {
+                    QueueBlock::DropsHeld
+                } else if aside.contains_key(&c.id) {
+                    QueueBlock::SetAside
+                } else if minable(c) {
+                    QueueBlock::OneCampaignAtATime
+                } else {
+                    QueueBlock::NoLiveChannel
+                },
+            })
+            .collect();
+    }
+
+    if settings.farms_points() {
+        let drop_slot = plan.slots.iter().find_map(|slot| match &slot.purpose {
+            SlotPurpose::Drop { campaign_id, .. } => {
+                Some((campaign_id.clone(), slot.channel.id.clone()))
+            }
+            SlotPurpose::Points { .. } => None,
+        });
+        // ! Only a classic Drop was measured on the video alone: a quest
+        // keeps both signals on its channel.
+        let beside = settings.beside_drop()
+            && slots >= SPADE_SESSIONS
+            && drop_slot.as_ref().is_some_and(|(campaign_id, _)| {
+                campaigns
+                    .iter()
+                    .any(|c| &c.id == campaign_id && c.kind == CampaignKind::Drops)
+            });
+        let mut points_channels = 0;
+        let mut drop_counted = false;
+
+        for (channel, reason) in rank_streamers(settings, streamers, now) {
+            let full = if beside {
+                points_channels >= SPADE_SESSIONS
+            } else {
+                plan.slots.len() >= slots
+            };
+
+            if full {
+                break;
+            }
+
+            if used.contains(&channel.id) {
+                // ! The Drop's own channel is one of the best points
+                // channels: it keeps both signals and counts as one of them.
+                if drop_slot.as_ref().is_some_and(|(_, id)| *id == channel.id) {
+                    points_channels += 1;
+                    drop_counted = true;
+                }
+
+                continue;
+            }
+
+            if let Some(paused) = points_pause(settings, campaigns, channel, now) {
+                plan.points_paused.push(paused);
+
+                continue;
+            }
+
+            used.push(channel.id.clone());
+            points_channels += 1;
+            plan.slots.push(Slot {
+                channel: channel.clone(),
+                purpose: SlotPurpose::Points { reason },
+                signals: WatchSignals::Full,
+            });
+        }
+
+        // ! Next to a Drop, two points channels make three watched streams,
+        // two when the Drop's own channel counts as one of them.
+        if beside {
+            plan.capacity = (SPADE_SESSIONS + usize::from(!drop_counted)) as u32;
+        }
+
+        let points_slots = plan
+            .slots
+            .iter()
+            .filter(|slot| slot.purpose.kind() == SlotPurposeKind::Points)
+            .count();
+        // ! With fewer points channels than Twitch credits, the Drop's channel
+        // keeps its beacon and earns points itself, as without the split.
+        let split = beside && points_slots == SPADE_SESSIONS;
+
+        // ! Twitch hands the account's single Drops session to whichever
+        // watched stream fetches video for an eligible campaign: while a Drop
+        // is mined, only its own channel fetches video.
+        if drop_slot.is_some() {
+            for slot in &mut plan.slots {
+                slot.signals = match slot.purpose {
+                    SlotPurpose::Drop { .. } if split => WatchSignals::VideoOnly,
+                    SlotPurpose::Drop { .. } => WatchSignals::Full,
+                    SlotPurpose::Points { .. } => WatchSignals::BeaconOnly,
+                };
+            }
+        }
+    }
+
+    plan
+}

@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>twitch-miner</Name>
+  <Repository>ghcr.io/sunkwibot/twitch-miner:latest</Repository>
+  <Registry>https://ghcr.io/sunkwibot/twitch-miner</Registry>
+  <Network>bridge</Network>
+
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+
+  <Icon>https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/main/ui/public/app-icon.png</Icon>
+
+  <!-- NOTE: The port in the entry ALWAYS refers to the container port, not the host port -->
+  <WebUI>http://[IP]:[PORT:8080]</WebUI>
+
+  <Overview>Farm Twitch Drops, badges and channel points on as many accounts as you want, with no browser and no Twitch tab open. Each account uses about 3 MB of memory and almost no CPU. Set a dashboard password (12 characters or more, never the example "change-me") before you start it, and point the data path at a folder you have already given to UID/GID 65532 (the image's own fixed non-root user). This repository's docs/nas/unraid.md gives the exact command.</Overview>
+
+  <Support>https://github.com/SunkwiBOT/twitch-miner/issues/new</Support>
+  <Project>https://github.com/SunkwiBOT/twitch-miner</Project>
+
+  <TemplateURL>https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/main/docs/nas/unraid/twitch-miner.xml</TemplateURL>
+  <ReadMe>https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/main/README.md</ReadMe>
+
+  <Category>Tools:Utilities Network:Web</Category>
+  <ExtraSearchTerms>twitch drops channel points farming dashboard</ExtraSearchTerms>
+  <Requires>A data folder already owned by UID/GID 65532: see docs/nas/unraid.md in the project's own repository before the first start.</Requires>
+
+  <Date>2026-11-28</Date>
+
+  <MinVer>6.9</MinVer>
+
+  <License>MIT</License>
+
+  <!-- Web interface port -->
+  <Config Name="WebUI" Target="8080" Default="8080" Mode="tcp" Description="HTTP port for the dashboard." Type="Port" Display="always" Required="true" Mask="false"/>
+
+  <!-- Persistent data: accounts, settings, farming history, logs. Must already be owned
+       by UID/GID 65532 (chown -R 65532:65532 on the host path) before the first start;
+       this image has a fixed non-root user, never PUID/PGID. -->
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/twitch-miner" Mode="rw" Description="Persistent data (accounts, settings, history, logs). Create this folder and run `chown -R 65532:65532` on it before the first start." Type="Path" Display="always" Required="true" Mask="false"/>
+
+  <!-- Dashboard password, required, 12 characters or more. -->
+  <Config Name="MINER_PASSWORD" Target="MINER_PASSWORD" Default="" Description="Dashboard password, 12 characters or more. Required: the server refuses to start without one, and refuses the example value &quot;change-me&quot;." Type="Variable" Display="always" Required="true" Mask="true"/>
+
+</Container>

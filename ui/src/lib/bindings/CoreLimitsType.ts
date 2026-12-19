@@ -13,6 +13,7 @@ export type CoreLimitsType = {
   spam_redeem_text_max_chars: number;
   requests_bucket_minutes: number;
   max_watched_channels: number;
+  report_lines_max: number;
   bet_percentage_min: number;
   bet_percentage_max: number;
   bet_points_min: number;
@@ -25,5 +26,12 @@ export type CoreLimitsType = {
   bet_gap_percent_max: number;
   bet_min_bettors_min: number;
   bet_min_bettors_max: number;
+  milestones_max: number;
+  milestone_points_max: number;
+  milestone_streak_max: number;
   proxy_schemes: Array<ProxyScheme>;
+  notify_template_max_chars: number;
+  drop_milestones_max: number;
+  notify_preview_samples_max: number;
+  snapshot_push_ms: number;
 };
