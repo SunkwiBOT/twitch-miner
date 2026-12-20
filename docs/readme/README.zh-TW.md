@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">試用展示</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">試用展示</a></h3>
 
 <p align="center">
   <strong>領取 Twitch 掉寶、徽章和忠誠點數，想用多少帳號都可以，不需要瀏覽器，也不必開著 Twitch 分頁。</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>下載</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">試用展示</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">試用展示</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">回報錯誤</a>
 </p>
@@ -156,7 +156,7 @@ macOS 版本未經 Apple 公證。第一次執行時，先開啟應用程式：m
 
 - **支持 DropsAlerts。** DropsAlerts 是 Twitch Alerts、Kick Alerts 和 Tickets 機器人背後團隊經營的全天候掉寶新聞頻道，位於你頻道清單的最後，在你開啟之前保持關閉。開啟後，它只會在你追隨的頻道之後，佔用一個沒有其他頻道使用的忠誠點數欄位；它的忠誠點數可以免費為這三個機器人解鎖進階通行證天數，最多可用於你選擇的 3 個伺服器。移除它之前會先詢問：改用它的開關即可將它關閉。
 
-- **用追隨的頻道填補空閒欄位。** 預設為關閉：開啟**觀看順序**中的規則「在沒有清單頻道占用的位置觀看追隨的頻道」後，清單中沒有頻道填補的欄位，會觀看該帳號在 Twitch 上追隨且正在直播的頻道。一組選項（獎勵寶箱、揪團、重要時刻）位於帳號設定**忠誠點數**區段的**追隨的頻道**下，適用於所有這些頻道。
+- **用追隨的頻道填補空閒欄位。** 預設為關閉：開啟頻道清單上方「當清單中沒有頻道在直播時」中的「在沒有清單頻道占用的位置觀看追隨的頻道」後，清單中沒有頻道填補的欄位，會觀看該帳號在 Twitch 上追隨且正在直播的頻道。一組選項（獎勵寶箱、揪團、重要時刻）在開啟後顯示於其開關下方，適用於所有這些頻道。
 
 - **忠誠點數洗頻。** 將某個頻道的自訂獎勵連續兌換多次。從你的清單中選擇頻道，或透過 Twitch 搜尋找到任何頻道：它的獎勵會和帳號的餘額一起顯示，餘額即時讀取。設定數量（最多 25 次，且不超過餘額），再按「兌換」。連發結束時會顯示結果，每次連發都會在「紀錄」中留下一筆。
 
@@ -164,7 +164,7 @@ macOS 版本未經 Apple 公證。第一次執行時，先開啟應用程式：m
 
 ### 掉寶與徽章
 
-- **所有進行中的掉寶活動與徽章。** **掉寶與徽章**頁面以月曆或卡片呈現每個活動，分為掉寶或徽章，並提供搜尋和篩選。每個活動都有自己的詳細資料：獎勵、發行商帳號連結、它在每個帳號中的位置。清單來自 [Twitch Alerts](https://twitch-alerts.com) 專案，登入 twitch-alerts.com 後每 2 分鐘更新一次，否則依其公開 API 允許匿名讀取的頻率更新（目前為每 15 分鐘）；頁面和橫幅會顯示目前是哪一種。
+- **所有進行中的掉寶活動與徽章。** **掉寶與徽章**頁面以月曆或卡片呈現每個活動，分為掉寶或徽章，並提供搜尋和篩選。每個活動都有自己的詳細資料：獎勵、發行商帳號連結、它在每個帳號中的位置。清單來自 [Twitch Alerts](https://ttv-alerts.com) 專案，登入 ttv-alerts.com 後每 2 分鐘更新一次，否則依其公開 API 允許匿名讀取的頻率更新（目前為每 15 分鐘）；頁面和橫幅會顯示目前是哪一種。
 
   <img src="../media/zh-TW/drops-catalogue.avif" alt="以月曆呈現的掉寶與徽章頁面、搜尋和某個活動的詳細資料">
 
@@ -174,7 +174,7 @@ macOS 版本未經 Apple 公證。第一次執行時，先開啟應用程式：m
 
 - **排除，分方設定。** 可以忽略某個活動、某個掉寶或某個徽章，排除某個分類或關鍵字，並為每一項選擇它要停止的方面：掉寶、徽章、忠誠點數。若從忠誠點數中排除，直播標題中出現該分類或關鍵字時，帳號會略過該頻道，改看你清單上的下一個頻道。每個被排除的活動都會說明原因，以及是哪一項排除造成的。
 
-- **你的 Steam 遊戲優先。** 在 twitch-alerts.com 上連結一個或多個 Steam 帳號（每個網站帳號可連結多個），並在「擁有的 Steam 遊戲」列下選擇哪些要計入每個帳號。若是私人個人檔案，請改為輸入你自己的 Steam Web API 金鑰和 SteamID64；金鑰除了傳給 Steam 外絕不會離開 Twitch Miner。每個遊戲庫每 6 小時重新讀取一次；當某個已擁有遊戲的活動已無法在結束前完成時，會發出通知。
+- **你的 Steam 遊戲優先。** 在 ttv-alerts.com 上連結一個或多個 Steam 帳號（每個網站帳號可連結多個），並在「擁有的 Steam 遊戲」列下選擇哪些要計入每個帳號。若是私人個人檔案，請改為輸入你自己的 Steam Web API 金鑰和 SteamID64；金鑰除了傳給 Steam 外絕不會離開 Twitch Miner。每個遊戲庫每 6 小時重新讀取一次；當某個已擁有遊戲的活動已無法在結束前完成時，會發出通知。
 
 - **庫存與「全部領取」。** 每個帳號的**Twitch 庫存**頁面把獎勵分成「待領取」「等待連結發行商帳號」和「已領取」三類。可以逐一領取、一次全部領取，或開啟「自動領取掉寶」。按下「連結發行商帳號」後，回到應用程式時會立即重新讀取帳號，連結狀態馬上就會顯示。
 
@@ -201,7 +201,7 @@ macOS 版本未經 Apple 公證。第一次執行時，先開啟應用程式：m
 - **匯出。** 「紀錄」的每個分頁都能匯出它目前顯示的項目，並套用其篩選條件：CSV 每個項目一列，或 JSON，欄位相同，另含 ID 和原始資料。桌面應用程式透過儲存對話框儲存檔案，網頁儀表板則直接下載。統計頁面會顯示依分類領取的掉寶。
 - **預測紀錄。** 看到的每個預測，無論是否下注，都會記錄各選項在下注時與截止時的點數、參與人數與賠率，可在統計頁面匯出為 CSV 或 JSON。預設關閉，可在每個帳號設定的**忠誠點數**區段中開啟。
 
-- **你的 twitch-alerts.com 帳號（選用）。** 從橫幅或**應用程式設定 › Twitch Alerts › Twitch Alerts 帳號** 登入：只需登入一次，使用代碼或 QR 碼，和在應用程式其他地方登入的方式相同。登入後可每 2 分鐘取得活動目錄、取得你 Steam 遊戲庫中遊戲的活動、在 twitch-alerts.com 上遠端查看你的統計、在手機、電腦和擴充功能上查看 Twitch Miner 的即時狀態，並透過 Twitch Alerts 在手機、電腦和擴充功能上接收通知；登入畫面會列出這些功能。在登入之前，應用程式頂端會顯示一行橫幅提供登入，若 twitch-alerts.com 要求你重新登入，橫幅也會再次出現。未登入或無法連線到 twitch-alerts.com 時，應用程式會繼續使用公開目錄領取。在你想在 [twitch-alerts.com](https://twitch-alerts.com) 上追蹤的每個帳號設定中開啟**將統計傳送到 Twitch Alerts**：依小時統計的觀看分鐘數、獲得的點數和已領取的掉寶，可遠端查看，之後也會用於你的年度回顧；以及每 15 分鐘它正在領取的內容（掉寶的頻道和活動、掉寶進度、為賺取忠誠點數而觀看的頻道）。預設為關閉；「在 twitch-alerts.com 管理我的資料」會開啟刪除已傳送統計的頁面。**應用程式設定 › 通知 › 透過 Twitch Alerts 傳送**可選擇 Twitch Alerts 要轉為通知的事件：獲得徽章、活動結束、帳號需要你處理、大量獲得忠誠點數、預測開始、結束、獲勝或失敗。
+- **你的 ttv-alerts.com 帳號（選用）。** 從橫幅或**應用程式設定 › Twitch Alerts › Twitch Alerts 帳號** 登入：只需登入一次，使用代碼或 QR 碼，和在應用程式其他地方登入的方式相同。登入後可每 2 分鐘取得活動目錄、取得你 Steam 遊戲庫中遊戲的活動、在 ttv-alerts.com 上遠端查看你的統計、在手機、電腦和擴充功能上查看 Twitch Miner 的即時狀態，並透過 Twitch Alerts 在手機、電腦和擴充功能上接收通知；登入畫面會列出這些功能。在登入之前，應用程式頂端會顯示一行橫幅提供登入，若 ttv-alerts.com 要求你重新登入，橫幅也會再次出現。未登入或無法連線到 ttv-alerts.com 時，應用程式會繼續使用公開目錄領取。在你想在 [ttv-alerts.com](https://ttv-alerts.com) 上追蹤的每個帳號設定中保持開啟**將統計傳送到 Twitch Alerts**：依小時統計的觀看分鐘數、獲得的點數和已領取的掉寶，可遠端查看，之後也會用於你的年度回顧；以及每 15 分鐘它正在領取的內容（掉寶的頻道和活動、掉寶進度、為賺取忠誠點數而觀看的頻道）。預設對新帳號開啟（之前已關閉的帳號維持關閉），且只在登入時傳送；「在 ttv-alerts.com 管理我的資料」會開啟刪除已傳送統計的頁面。**應用程式設定 › 通知 › 透過 Twitch Alerts 傳送**可選擇 Twitch Alerts 要轉為通知的事件：獲得徽章、活動結束、帳號需要你處理、大量獲得忠誠點數、預測開始、結束、獲勝或失敗。
 
 ### 桌面或伺服器
 
@@ -221,7 +221,7 @@ macOS 版本未經 Apple 公證。第一次執行時，先開啟應用程式：m
 
 ### 此外
 
-- 與其他掛機工具一樣：獎勵寶箱、揪團、重要時刻、社群目標、預測（策略、下注時機、條件）、連續觀賞和已訂閱頻道優先、聊天室在線（可關閉）、附圖片並每個都配有「測試」按鈕的 Discord、Telegram 和 Webhook 通知：使用各自的語言、可依帳號開啟或關閉、在 Discord 上以各帳號的名稱和頭像發送、每個事件可選完整、精簡或自訂訊息（以格式按鈕、連結和變數撰寫，並從通知語言的現成範本開始）、在你選擇的里程碑通知掉寶進度，以及依 Discord 和 Telegram 的顯示方式即時預覽每則訊息、輪流套用你的各個帳號；全域或個別帳號的代理伺服器，以及在你所在地區無法連上 twitch-alerts.com 時用於 twitch-alerts.com 所有流量（活動與徽章目錄、登入、統計與即時狀態）的代理伺服器，帳號的 Twitch 流量維持不變。
+- 與其他掛機工具一樣：獎勵寶箱、揪團、重要時刻、社群目標、預測（策略、下注時機、條件）、連續觀賞和已訂閱頻道優先、聊天室在線（可關閉）、附圖片並每個都配有「測試」按鈕的 Discord、Telegram 和 Webhook 通知：使用各自的語言、可依帳號開啟或關閉、在 Discord 上以各帳號的名稱和頭像發送、每個事件可選完整、精簡或自訂訊息（以格式按鈕、連結和變數撰寫，並從通知語言的現成範本開始）、在你選擇的里程碑通知掉寶進度，以及依 Discord 和 Telegram 的顯示方式即時預覽每則訊息、輪流套用你的各個帳號；全域或個別帳號的代理伺服器，以及在你所在地區無法連上 ttv-alerts.com 時用於 ttv-alerts.com 所有流量（活動與徽章目錄、登入、統計與即時狀態）的代理伺服器，帳號的 Twitch 流量維持不變。
 - 29 種語言、深色和淺色主題、桌面通知、系統匣圖示、隨系統啟動。在伺服器上，**瀏覽器通知**會在儀表板開啟時於瀏覽器中顯示所選事件；瀏覽器只允許透過 HTTPS（反向代理）或在 localhost 上使用此功能。
 
   <img src="../media/zh-TW/basics.avif" alt="多種語言、淺色和深色主題、一則桌面通知和系統匣圖示">
@@ -606,7 +606,7 @@ Twitch 也會把活動的觀看分鐘計入任何擷取其影片的觀看中直�
 
 如果 Twitch 本身對排名最前面的活動的進度，在 30 分鐘真實觀看後仍未變動，表示它沒有計入這個活動：帳號會把它先擱置一旁，排名居次的活動遞補上這個名額，並在 6 小時後（如果活動在 24 小時內結束則為 1 小時後，且絕不晚於活動結束）自動重試；如果進度先恢復，則會更早重試，不過被重試的活動仍可能排在正在領取的那個活動之後。任何進度都會重設這段等待時間，且適用於每一種活動類型（掉寶、徽章、任務）。如果 Twitch 改為計入同一分類的另一個活動，並且該活動完成或被領取，擱置會立即解除，而不必等滿整段等待時間。重新啟動應用程式或伺服器會清除所有擱置狀態：卡住的活動只會重新獲得 30 分鐘。
 
-活動清單來自 [Twitch Alerts](https://twitch-alerts.com) 專案（登入時每 2 分鐘更新一次，否則依公開 API 的匿名頻率更新），因為 Twitch 對 TV 用戶端隱藏了這份清單。
+活動清單來自 [Twitch Alerts](https://ttv-alerts.com) 專案（登入時每 2 分鐘更新一次，否則依公開 API 的匿名頻率更新），因為 Twitch 對 TV 用戶端隱藏了這份清單。
 ## <a name="faq"></a>常見問題
 
 ### 風險與 Twitch
@@ -679,7 +679,7 @@ macOS 上是 `~/Library/Application Support/twitch-miner`，Docker 則是 `/data
 
 同一位作者的其他專案：
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com)：一個 Discord 機器人，會在你的伺服器中通知 Twitch 直播和掉寶活動。
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com)：一個 Discord 機器人，會在你的伺服器中通知 Twitch 直播和掉寶活動。
 - [**Kick Alerts 🔔**](https://kick-alerts.com)：一個 Discord 機器人，會在你的伺服器中通知 Kick 直播和掉寶活動。
 
 ## <a name="security"></a>安全性
@@ -690,7 +690,7 @@ macOS 上是 `~/Library/Application Support/twitch-miner`，Docker 則是 `/data
 - HTTP 儀表板使用固定時間的密碼比對，以及 HttpOnly、SameSite=Strict 的 Cookie（透過 HTTPS 時另加 `Secure` 和 `__Host-` 前綴）。伺服器只儲存每個工作階段的 SHA-256 雜湊值。工作階段會在 30 天後或登出時結束。伺服器會先檢查工作階段，才讀取任何請求內容，並將請求內容限制在 256 KiB 以內。
 - 同一個 IP 位址連續輸錯 5 次密碼後（登入表單或 bearer），該位址必須等待 30 秒。伺服器會直接回傳 `429` 和 `Retry-After`，不會檢查密碼。每次輸錯密碼，回應也會延遲半秒。同一個連線位址（包括共用的代理伺服器）在一分鐘內輸錯密碼超過 30 次後，該位址每 2 秒只能嘗試一次：猜測會變慢，且不會有人被鎖在外面。
 - 在你的網路以外使用時，請把儀表板放在 HTTPS 反向代理伺服器後方，並設定 `MINER_PUBLIC_URL`（請參閱 [Docker](#docker)）。
-- Twitch Miner 只會與 `twitch.tv`、`ttvnw.net`、`jtvnw.net`、`twitchcdn.net`、`twitch-alerts.com`、你設定的通知目標以及 Steam 通訊：透過你自己的 Steam Web API 金鑰連線 `api.steampowered.com`，並從 `media.steampowered.com` 和 `steamstatic.com` 取得你的 Steam 遊戲和帳號的圖片。登入 twitch-alerts.com 後，它每 15 分鐘會傳送應用程式的版本、系統與執行時間，以及每個帳號的 Twitch 名稱、ID 和是否同步；對於開啟「將統計傳送到 Twitch Alerts」的帳號，還會傳送依小時統計的觀看分鐘數、已領取的掉寶和獲得的忠誠點數，以及為了掉寶而領取的頻道和活動、掉寶進度，和為了忠誠點數而觀看的頻道。twitch-alerts.com 的回應可能會告訴應用程式，你的某個帳號目前也由另一個登入同一 twitch-alerts.com 帳號的安裝回報（絕不透露是哪一個，只告知最後一次出現的時間）：這會在該帳號的頁面上顯示為警告，讓你知道要停止其中一個。應用程式（桌面版和 Docker 版）會在 `github.com` 和 `api.github.com` 檢查新版本及其說明，桌面版會從本專案的 GitHub releases 下載新版本。新版本都經過簽章：只會安裝畫面上顯示的那個版本。twitch-alerts.com 如何處理這些資料，請見[其隱私權政策](https://twitch-alerts.com/privacy#miner)。
+- Twitch Miner 只會與 `twitch.tv`、`ttvnw.net`、`jtvnw.net`、`twitchcdn.net`、`ttv-alerts.com`、你設定的通知目標以及 Steam 通訊：透過你自己的 Steam Web API 金鑰連線 `api.steampowered.com`，並從 `media.steampowered.com` 和 `steamstatic.com` 取得你的 Steam 遊戲和帳號的圖片。登入 ttv-alerts.com 後，它每 15 分鐘會傳送應用程式的版本、系統與執行時間，以及每個帳號的 Twitch 名稱、ID 和是否同步；對於開啟「將統計傳送到 Twitch Alerts」的帳號，還會傳送依小時統計的觀看分鐘數、已領取的掉寶和獲得的忠誠點數，以及為了掉寶而領取的頻道和活動、掉寶進度，和為了忠誠點數而觀看的頻道。ttv-alerts.com 的回應可能會告訴應用程式，你的某個帳號目前也由另一個登入同一 ttv-alerts.com 帳號的安裝回報（絕不透露是哪一個，只告知最後一次出現的時間）：這會在該帳號的頁面上顯示為警告，讓你知道要停止其中一個。應用程式（桌面版和 Docker 版）會在 `github.com` 和 `api.github.com` 檢查新版本及其說明，桌面版會從本專案的 GitHub releases 下載新版本。新版本都經過簽章：只會安裝畫面上顯示的那個版本。ttv-alerts.com 如何處理這些資料，請見[其隱私權政策](https://ttv-alerts.com/privacy#miner)。
 
 ## <a name="build"></a>從原始碼建置
 

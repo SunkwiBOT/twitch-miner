@@ -51,11 +51,13 @@ pub(crate) fn parse(body: &Value) -> (Vec<SearchCategory>, Vec<SearchChannel>) {
                 });
             }
             Some("SearchSuggestionChannel") => {
-                let Some(login) = text(&content["login"]) else {
+                let (Some(id), Some(login)) = (text(&content["id"]), text(&content["login"]))
+                else {
                     continue;
                 };
 
                 channels.push(SearchChannel {
+                    id,
                     login,
                     display_name: name,
                     avatar_url: text(&content["profileImageURL"])
@@ -84,6 +86,7 @@ pub(crate) fn exact_first(
     let found = match channels.iter().position(|c| c.login == exact.login) {
         Some(at) => channels.remove(at),
         None => SearchChannel {
+            id: exact.id,
             login: exact.login,
             display_name: exact.display_name,
             avatar_url: exact.avatar_url,

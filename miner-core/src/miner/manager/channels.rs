@@ -74,6 +74,12 @@ impl Manager {
         );
         let (categories, channels) = suggested?;
 
+        self.box_arts.remember(
+            categories
+                .iter()
+                .map(|category| (category.id.as_str(), category.box_art_url.as_deref())),
+        );
+
         Ok(crate::api::SearchResponse {
             categories,
             channels: crate::twitch::search::exact_first(channels, read),
@@ -104,7 +110,8 @@ impl Manager {
 
         within_lookup_max(wanted.len())?;
 
-        let read = crate::twitch::channels::lookup_public_many(&*self.http()?, &wanted).await?;
+        let mut read = crate::twitch::channels::lookup_public_many(&*self.http()?, &wanted).await?;
+        self.box_arts.fill(&mut read.channels);
         let known: HashSet<&str> = read
             .channels
             .iter()

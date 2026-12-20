@@ -36,11 +36,14 @@ const FREE_WITH_SUPPORT: Record<FreeReason, (count: CountedType) => string> = {
   [FreeReason.OFFLINE]: (count) => t.overview_free_offline_support(count),
 };
 
-// ! DropsAlerts' login, as the core sends it.
-export const supportChannel = (): string | null => app.snapshot?.support_channel ?? null;
+export const supportChannelOf = (account: AccountSnapshotType): string | null =>
+  app.snapshot && account.id !== app.snapshot.support_channel_id
+    ? app.snapshot.support_channel
+    : null;
 
 export const PLATFORM_SUPPORT_SLOT: SupportSlotType | null = {
   hint: (follows) => (follows ? t.support_slot_hint_follows() : t.support_slot_hint()),
+  keep: () => t.support_slot_keep(),
 };
 
 export const PLATFORM_POINTS_BANNERS: Component<PointsBannerPropsType>[] = [SupportBanner];
@@ -54,7 +57,7 @@ export const PLATFORM_SUPPORT_BADGE: SupportBadgeType | null = {
 
 // ! An account that does not watch DropsAlerts: the tip of an idle points slot offers it.
 export const supportOffer: SupportOfferOfType | null = (account: AccountSnapshotType) => {
-  const login = app.snapshot?.support_channel;
+  const login = supportChannelOf(account);
 
   return login && !supportOn(account, login)
     ? {

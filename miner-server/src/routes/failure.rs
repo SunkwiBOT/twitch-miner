@@ -28,6 +28,7 @@ pub(super) fn status_of(code: ErrorCode) -> StatusCode {
         | ErrorCode::AccountSignedOut => StatusCode::CONFLICT,
         ErrorCode::InvalidProxy
         | ErrorCode::InvalidStreamerLogin
+        | ErrorCode::OwnChannel
         | ErrorCode::InvalidToken
         | ErrorCode::InvalidTemplate
         | ErrorCode::WebhookLocalAddress => StatusCode::UNPROCESSABLE_ENTITY,

@@ -1,8 +1,12 @@
+use std::collections::HashMap;
+use std::sync::{Arc, RwLock};
+
 use jiff::Timestamp;
+use miner_kit::sync::{read_locked, write_locked};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-// ! Where twitch-alerts.com lists a game's campaigns.
+// ! Where ttv-alerts.com lists a game's campaigns.
 pub(crate) const GAME_PAGES: &str = "/drops/";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
@@ -23,6 +27,60 @@ impl Category {
         self.slug
             .clone()
             .unwrap_or_else(|| miner_kit::text::category_slug(&self.name))
+    }
+}
+
+// ! Twitch's stream read names a game without its box art, whose address the id alone cannot give
+// (an IGDB game's carries `_IGDB`): it comes from the other answers that hold it.
+#[derive(Debug, Clone, Default)]
+pub struct BoxArts(Arc<RwLock<HashMap<String, String>>>);
+
+impl BoxArts {
+    pub fn remember<'a>(&self, pairs: impl IntoIterator<Item = (&'a str, Option<&'a str>)>) {
+        let mut known = pairs
+            .into_iter()
+            .filter_map(|(id, url)| Some((id, url?)))
+            .filter(|(id, _)| !id.is_empty())
+            .peekable();
+
+        if known.peek().is_none() {
+            return;
+        }
+
+        let mut arts = write_locked(&self.0);
+
+        for (id, url) in known {
+            if arts.get(id).map(String::as_str) != Some(url) {
+                arts.insert(id.to_owned(), url.to_owned());
+            }
+        }
+    }
+
+    pub fn remember_categories<'a>(&self, categories: impl IntoIterator<Item = &'a Category>) {
+        self.remember(
+            categories
+                .into_iter()
+                .map(|category| (category.id.as_str(), category.box_art_url.as_deref())),
+        );
+    }
+
+    pub fn fill<'a>(&self, channels: impl IntoIterator<Item = &'a mut Channel>) {
+        self.fill_categories(
+            channels
+                .into_iter()
+                .filter_map(|channel| channel.category.as_mut()),
+        );
+    }
+
+    pub fn fill_categories<'a>(&self, categories: impl IntoIterator<Item = &'a mut Category>) {
+        let arts = read_locked(&self.0);
+
+        for category in categories
+            .into_iter()
+            .filter(|category| category.box_art_url.is_none())
+        {
+            category.box_art_url = arts.get(&category.id).cloned();
+        }
     }
 }
 
@@ -221,15 +279,24 @@ pub struct TimedDrop {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub chest_held: Option<bool>,
+    // ! Twitch's `EVENT_TRIGGERED` group: earned when something happens in a stream (a broken
+    // Piñata), never by watching. It carries no watch time nor subscription, so its zeros must not
+    // read as a drop already done or one to farm.
+    #[serde(default)]
+    pub event_triggered: bool,
 }
 
 impl TimedDrop {
-    // ! A drop without watch time is earned by its subscriptions alone, not by its zero minutes.
+    // ! A drop without watch time is earned by its subscriptions alone, not by its zero minutes, and
+    // an event drop only by Twitch's own claim.
     pub fn complete(&self) -> bool {
         match self.repeat {
             Some(repeat) => self.periods_done >= repeat.times,
             None => {
-                self.claimed || (self.current_minutes >= self.required_minutes && self.subs_met())
+                self.claimed
+                    || (!self.event_triggered
+                        && self.current_minutes >= self.required_minutes
+                        && self.subs_met())
             }
         }
     }
@@ -245,7 +312,7 @@ impl TimedDrop {
     pub fn earned_for_now(&self, now: Timestamp) -> bool {
         self.complete()
             || self.claimed
-            || self.current_minutes >= self.required_minutes
+            || (!self.event_triggered && self.current_minutes >= self.required_minutes)
             || self.waiting(now)
     }
 
@@ -294,7 +361,8 @@ impl TimedDrop {
     }
 
     pub fn minable(&self, excluded: &[String]) -> bool {
-        self.subs_met()
+        !self.event_triggered
+            && self.subs_met()
             && !self.badge_owned
             && self.evolution.as_ref().is_none_or(Evolution::ready)
             && self.lane.as_ref().is_none_or(|lane| !lane.refused)
@@ -364,7 +432,7 @@ pub struct Campaign {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub image_url: Option<String>,
-    // ! From the public catalogue only: its game's page on twitch-alerts.com, anchored to the campaign.
+    // ! From the public catalogue only: its game's page on ttv-alerts.com, anchored to the campaign.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub web_url: Option<String>,
@@ -555,7 +623,7 @@ impl Campaign {
             }
     }
 
-    // ! Its page on twitch-alerts.com: the badge a drop gives, else its game's, as the public
+    // ! Its page on ttv-alerts.com: the badge a drop gives, else its game's, as the public
     // catalogue addresses it, else as the site writes a game's name.
     pub fn site_page(&self, drop_id: Option<&str>) -> String {
         let badge = drop_id
@@ -628,6 +696,7 @@ pub struct SearchCategory {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "SearchChannelType")]
 pub struct SearchChannel {
+    pub id: String,
     pub login: String,
     pub display_name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]

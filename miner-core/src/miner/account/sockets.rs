@@ -536,14 +536,9 @@ impl<T: TwitchApi> AccountMiner<T> {
         chat.set_channels(wanted);
     }
 
-    pub(super) fn sync_pubsub(&mut self) {
-        if self.pubsub.is_none() {
-            self.pubsub = Some(
-                self.client
-                    .start_pubsub(self.pubsub_sender.clone(), self.cancel.child_token()),
-            );
-        }
-
+    // ! The channels asking for live updates, in the order they get them: the ones watched, then
+    // the list's channels turned on. Only the first `pubsub::MAX_CHANNELS` get any.
+    pub(super) fn live_update_channels(&self) -> Vec<String> {
         let mut channels: Vec<String> = self.slots.iter().map(|s| s.channel.id.clone()).collect();
 
         for streamer in &self.settings.channel_points.streamers {
@@ -554,6 +549,18 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
         }
 
+        channels
+    }
+
+    pub(super) fn sync_pubsub(&mut self) {
+        if self.pubsub.is_none() {
+            self.pubsub = Some(
+                self.client
+                    .start_pubsub(self.pubsub_sender.clone(), self.cancel.child_token()),
+            );
+        }
+
+        let channels = self.live_update_channels();
         let left_out = channels.len().saturating_sub(pubsub::MAX_CHANNELS);
         if left_out != self.pubsub_left_out {
             self.pubsub_left_out = left_out;

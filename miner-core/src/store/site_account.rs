@@ -46,7 +46,7 @@ pub(super) fn reseal(
     }
 }
 
-// ! One sealed row holds the whole twitch-alerts.com token pair: a refresh
+// ! One sealed row holds the whole ttv-alerts.com token pair: a refresh
 // token works once, so the pair is always replaced in one write.
 impl LinkStore for Store {
     fn sealed_tokens(&self) -> std::result::Result<Option<Sealed>, StoreError> {

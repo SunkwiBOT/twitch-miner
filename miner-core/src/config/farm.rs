@@ -40,11 +40,11 @@ impl FarmRowKind {
         matches!(self, Self::Badges | Self::Linked | Self::Unlinked)
     }
 
-    const fn enabled_by_default(self) -> bool {
+    pub(crate) const fn enabled_by_default(self) -> bool {
         // ! A campaign waiting for the game account to be linked is not farmed
         // until the user links it (the « Drop waiting for account linking »
         // alert still fires so they know to).
-        !matches!(self, Self::InGameItems | Self::Emotes | Self::Unlinked)
+        !matches!(self, Self::Unlinked)
     }
 
     // ! The reward kind a row stands for, when it stands for one: their order

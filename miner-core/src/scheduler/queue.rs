@@ -87,6 +87,7 @@ pub enum LeftOutReason {
     EvolutionsOff,
     Filtered,
     SubRequired,
+    EventTriggered,
     EvolutionLocked,
     ChestNotHeld,
     EquipRefused,
@@ -184,4 +185,6 @@ pub struct Plan {
     // ! How many channels the account may watch with this plan.
     #[serde(default)]
     pub capacity: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub own_channel_skipped: Option<String>,
 }

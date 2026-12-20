@@ -289,6 +289,7 @@ export const newAccount = (
     mining: status === AccountStatus.MINING,
     progress: new Map(),
     watchSince: iso(now()),
+    inventoryReadAt: now(),
     streakBonusUntil:
       options.streakBonusMinutes === undefined
         ? undefined

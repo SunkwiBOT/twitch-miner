@@ -10,7 +10,7 @@ use crate::domain::{BadgeRef, Category, Channel, TrackLane, WatchStreak};
 use crate::error::Result;
 use crate::spam::SpamReward;
 use crate::twitch::auth::{self, TokenSet, Validation};
-use crate::twitch::channels::BatchRead;
+use crate::twitch::channels::{BatchRead, Profile};
 use crate::twitch::chat::Chat;
 use crate::twitch::drops::{ClaimOutcome, DropSession, Inventory};
 use crate::twitch::playback::Playback;
@@ -25,6 +25,10 @@ pub(crate) trait TwitchApi {
     async fn validate(&self) -> Result<Option<Validation>>;
 
     async fn refresh_tokens(&self, refresh_token: &str) -> Result<TokenSet>;
+
+    async fn profile(&self) -> Result<Profile>;
+
+    fn set_login(&mut self, login: &str);
 
     async fn inventory(&self) -> Result<Inventory>;
 
@@ -112,6 +116,14 @@ impl TwitchApi for TwitchClient {
         self.set_token(tokens.access_token.clone()).await;
 
         Ok(tokens)
+    }
+
+    async fn profile(&self) -> Result<Profile> {
+        TwitchClient::profile(self).await
+    }
+
+    fn set_login(&mut self, login: &str) {
+        login.clone_into(&mut self.login);
     }
 
     async fn inventory(&self) -> Result<Inventory> {

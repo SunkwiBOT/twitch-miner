@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Checkbox } from "$lib/components/ui/checkbox";
+  import { supportChannelOf } from "../../../platform/support";
   import type { StreamerBadgePropsType } from "../../../lib/accounts/streamer-slots.types";
   import type { AccountSettingsType } from "../../../lib/bindings/AccountSettingsType";
   import { number } from "../../../lib/format.utils";
@@ -36,7 +37,7 @@
   };
 </script>
 
-{#if reward && login === app.snapshot?.support_channel}
+{#if reward && login === supportChannelOf(account)}
   <!-- ! Under the row, across its whole width (`PLATFORM_STREAMER_FOOTERS`), apart from it. -->
   <div class="flex flex-col gap-2 pt-3 pb-1" data-support-progress>
     <ProgressLine

@@ -332,7 +332,7 @@ impl RedeemRequest {
 }
 
 // ! What a proxy test reaches: Twitch for the accounts' proxies,
-// twitch-alerts.com for the catalogue's own.
+// ttv-alerts.com for the catalogue's own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[ts(repr(enum = name))]

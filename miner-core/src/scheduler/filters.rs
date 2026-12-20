@@ -201,6 +201,29 @@ pub fn side_open(settings: &AccountSettings, campaign: &Campaign, side: Exclusio
     master && excluded_by(settings, campaign, side).is_none()
 }
 
+// ! « Unlinked categories » is a filter, not only a row: off, or on with « Only my pinned
+// campaigns » for a campaign not pinned, a Drops campaign whose publisher account is not linked is
+// not farmed for its Drops side, whatever other row would take it, unless it is placed by hand. Its
+// badge, which Twitch hands out itself, still is.
+fn unlinked_refusal(settings: &AccountSettings, campaign: &Campaign) -> Option<LeftOutReason> {
+    if campaign.kind != CampaignKind::Drops
+        || campaign.link_standing() != LinkStanding::NotLinked
+        || settings.farm.campaign_order.contains(&campaign.id)
+    {
+        return None;
+    }
+
+    let row = settings.farm.row(FarmRowKind::Unlinked)?;
+
+    if !row.enabled {
+        Some(LeftOutReason::NotLinked)
+    } else if row.pinned_only && !settings.farm.pinned(&campaign.id) {
+        Some(LeftOutReason::NotPinned)
+    } else {
+        None
+    }
+}
+
 // ! For a campaign with both sides, the ones it is farmed for.
 pub fn farmed_for(
     settings: &AccountSettings,
@@ -212,7 +235,8 @@ pub fn farmed_for(
     }
 
     match (
-        side_open(settings, campaign, ExclusionSide::Drops),
+        side_open(settings, campaign, ExclusionSide::Drops)
+            && unlinked_refusal(settings, campaign).is_none(),
         side_open(settings, campaign, ExclusionSide::Badges),
     ) {
         (true, false) => Some(FarmedFor::Drops),
@@ -361,7 +385,9 @@ pub(super) fn idle_reason(
 
     let blocked = |test: fn(&TimedDrop) -> bool| open.iter().copied().any(test);
 
-    if blocked(|d| !d.badge_owned && !d.subs_met()) {
+    if blocked(|d| d.event_triggered) {
+        LeftOutReason::EventTriggered
+    } else if blocked(|d| !d.badge_owned && !d.subs_met()) {
         LeftOutReason::SubRequired
     } else if blocked(|d| !d.badge_owned && d.evolution.as_ref().is_some_and(|e| !e.ready())) {
         LeftOutReason::EvolutionLocked
@@ -437,15 +463,25 @@ pub(super) fn row_fit(
     }
 }
 
-// ! The first enabled row taking the campaign, with its position and the
-// campaign's place within it; else the refusal of the first enabled row
-// meant for it, `NotLinked` when only the unlinked row would take it, or
-// `RowOff`. The Steam row takes nothing while the account has no Steam account.
+// ! The refusal of `unlinked_refusal` for a campaign it leaves without a badge to farm; else the first
+// enabled row taking the campaign, with its position and the campaign's place within it; else the
+// refusal of the first enabled row meant for it, `NotLinked` when only the unlinked row would take
+// it, or `RowOff`. The Steam row takes nothing while the account has no Steam account.
 pub fn row_of(
     input: &FarmInput<'_>,
     campaign: &Campaign,
     now: Timestamp,
 ) -> Result<(FarmRowKind, usize, i64), LeftOutReason> {
+    let settings = input.settings;
+
+    if let Some(refusal) = unlinked_refusal(settings, campaign) {
+        if !(CampaignSides::of(campaign, now, &input.ignored).badges
+            && side_open(settings, campaign, ExclusionSide::Badges))
+        {
+            return Err(refusal);
+        }
+    }
+
     let mut refusal = None;
     let mut unlinked_off = false;
 

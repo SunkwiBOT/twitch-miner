@@ -212,6 +212,8 @@ api_routes! {
     HistoryStats => "/api/history/stats" [Get],
     HistoryCurve => "/api/history/curve" [Get],
     PredictionsExport => "/api/predictions/export" [Get],
+    ViewState => "/api/view-state" [Get],
+    ViewStateUpdate => "/api/view-state/update" [Post],
     Badges => "/api/badges" [Get],
     BadgesRefresh => "/api/badges/refresh" [Post],
     SteamLibrary => "/api/steam/library" [Get],

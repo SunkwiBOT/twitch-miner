@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Vyzkoušet demo</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Vyzkoušet demo</a></h3>
 
 <p align="center">
   <strong>Farmí Twitch Drops, odznaky a body kanálu na tolika účtech, kolik chcete, bez prohlížeče a bez otevřené karty Twitche.</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>Stáhnout</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">Vyzkoušet demo</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">Vyzkoušet demo</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Nahlásit chybu</a>
 </p>
@@ -184,12 +184,11 @@ Data jsou uložena ve složce s uživatelskými daty:
 
 - **Podpořit DropsAlerts.** DropsAlerts, nepřetržitý zpravodajský kanál o Drops od týmu botů Twitch Alerts, Kick Alerts a Tickets, je na konci vašeho seznamu kanálů, vypnutý, dokud ho nezapnete. Když je zapnutý, zabírá jen slot pro body kanálu, který nic jiného nevyužívá, až po vašich sledovaných kanálech; jeho body kanálu zdarma odemykají dny prémiového pasu pro všechny tři boty, až na 3 serverech podle vašeho výběru. Odebrání vyžaduje potvrzení: místo toho ho můžete vypnout jeho přepínačem.
 
-- **Sledované kanály ve volných slotech.** Ve výchozím stavu vypnuto: s pravidlem
+- **Sledované kanály ve volných slotech.** Ve výchozím stavu vypnuto: s volbou
   „Sledovat sledovaný kanál na místě, které žádný kanál ze seznamu neobsadí“
-  v **Pořadí sledování** sleduje slot, který nezaplní žádný kanál z vašeho seznamu,
+  v části „Když žádný kanál ze seznamu není živě“ nad seznamem kanálů sleduje slot, který nezaplní žádný kanál z vašeho seznamu,
   vysílající kanál, který účet sleduje na Twitchi. Pro všechny platí jedna sada možností
-  (bonusové truhly, raidy, momenty) v části **Sledované kanály** v sekci **Body kanálu**
-  nastavení účtu.
+  (bonusové truhly, raidy, momenty), zobrazená pod tímto přepínačem, když je zapnutý.
 
 - **Spam bodů kanálu.** Uplatněte vlastní odměnu kanálu několikrát za sebou. Vyberte kanál ze
   svého seznamu, nebo jakýkoli kanál nalezený vyhledáváním na Twitchi: jeho odměny se
@@ -203,8 +202,8 @@ Data jsou uložena ve složce s uživatelskými daty:
 - **Všechny probíhající kampaně Drops a odznaky.** Stránka **Drops & odznaky** ukazuje všechny
   kampaně jako kalendář nebo jako karty, Drops nebo odznaky, s vyhledáváním a filtry. Každá kampaň
   má vlastní podrobnosti: odměny, propojení účtu vydavatele, její místo u každého účtu. Seznam
-  pochází z projektu [Twitch Alerts](https://twitch-alerts.com) a obnovuje se každé 2 minuty,
-  jakmile se přihlásíte na twitch-alerts.com, jinak tak často, jak jeho veřejné API dovolí
+  pochází z projektu [Twitch Alerts](https://ttv-alerts.com) a obnovuje se každé 2 minuty,
+  jakmile se přihlásíte na ttv-alerts.com, jinak tak často, jak jeho veřejné API dovolí
   anonymnímu čtenáři (dnes každých 15 minut); stránka a bannery uvádějí, který případ platí.
 
   <img src="../media/cs/drops-catalogue.avif" alt="Stránka Drops a odznaky jako kalendář, vyhledávání a podrobnosti kampaně">
@@ -225,7 +224,7 @@ Data jsou uložena ve složce s uživatelskými daty:
   nebo slovo v názvu živého vysílání vyloučeno z bodů kanálu, účet takový kanál přeskočí a přejde
   na další z vašeho seznamu. Každá vynechaná kampaň uvádí proč a kvůli kterému vyloučení.
 
-- **Nejdřív vaše hry ze Steamu.** Propojte jeden nebo více účtů Steam na twitch-alerts.com (několik
+- **Nejdřív vaše hry ze Steamu.** Propojte jeden nebo více účtů Steam na ttv-alerts.com (několik
   na jeden účet webu) a pod řádkem „Vlastněné hry na Steamu“ zvolte, které se počítají pro každý
   účet. U soukromého profilu místo toho zadejte vlastní klíč Steam Web API a SteamID64; klíč
   Twitch Miner neposílá nikam jinam než na Steam. Každá knihovna se znovu načítá každých 6 hodin;
@@ -299,19 +298,19 @@ Data jsou uložena ve složce s uživatelskými daty:
   stránky Statistiky. Ve výchozím stavu vypnutá; zapíná se pro každý účet v sekci
   **Body kanálu** jeho nastavení.
 
-- **Váš účet twitch-alerts.com (volitelný).** Přihlaste se z banneru nebo v **Nastavení aplikace ›
+- **Váš účet ttv-alerts.com (volitelný).** Přihlaste se z banneru nebo v **Nastavení aplikace ›
   Twitch Alerts › Účet Twitch Alerts**: jedno přihlášení, kódem nebo QR kódem, stejné jako odkudkoli jinde
   v aplikaci. Přináší katalog každé 2 minuty, kampaně her z vašich knihoven Steam, vaše
-  statistiky zobrazitelné na dálku na twitch-alerts.com, živý stav Twitch Miner
+  statistiky zobrazitelné na dálku na ttv-alerts.com, živý stav Twitch Miner
   na telefonu, PC a v rozšíření a oznámení na telefonu, PC a v rozšíření přes
   Twitch Alerts; přihlášení je vypíše. Do té doby ho nabízí jednořádkový banner v horní části
-  aplikace a vrátí se, pokud vás twitch-alerts.com požádá o nové přihlášení. Když jste odhlášeni
-  nebo je twitch-alerts.com nedostupný, aplikace dál farmí s veřejným katalogem. Zapněte
-  **Posílat statistiky do Twitch Alerts** v nastavení každého účtu, který chcete sledovat na
-  [twitch-alerts.com](https://twitch-alerts.com): jeho statistiky sledovaných minut, získaných
+  aplikace a vrátí se, pokud vás ttv-alerts.com požádá o nové přihlášení. Když jste odhlášeni
+  nebo je ttv-alerts.com nedostupný, aplikace dál farmí s veřejným katalogem. Nechte
+  **Posílat statistiky do Twitch Alerts** zapnuté v nastavení každého účtu, který chcete sledovat na
+  [ttv-alerts.com](https://ttv-alerts.com): jeho statistiky sledovaných minut, získaných
   bodů a vyzvednutých Dropů po hodinách, k prohlížení na dálku a brzy i pro shrnutí
   vašeho roku, a každých 15 minut, co farmí (kanál a kampaň pro Drops, postup
-  Dropu, kanál sledovaný pro body kanálu). Ve výchozím stavu vypnuto; „Spravovat moje data na twitch-alerts.com“ otevře stránku, kde se už odeslané statistiky mažou. **Nastavení aplikace › Oznámení › Posílat přes Twitch Alerts** vybírá
+  Dropu, kanál sledovaný pro body kanálu). Ve výchozím stavu zapnuto u nových účtů (účet vypnutý dříve zůstává vypnutý) a odesílá se jen po přihlášení; „Spravovat moje data na ttv-alerts.com“ otevře stránku, kde se už odeslané statistiky mažou. **Nastavení aplikace › Oznámení › Posílat přes Twitch Alerts** vybírá
   události, které Twitch Alerts promění v oznámení: získaný odznak, dokončená kampaň,
   účet, který vás potřebuje, velký zisk bodů kanálu, zahájená, ukončená, vyhraná nebo prohraná předpověď.
 ### Na počítači nebo na serveru
@@ -361,8 +360,8 @@ Data jsou uložena ve složce s uživatelskými daty:
   formátování, odkazů a proměnných z hotové předlohy v jazyce oznámení), postup dropů u
   zvolených milníků a živý náhled každé zprávy tak, jak ji zobrazí Discord a Telegram,
   postupně s vašimi účty, globální proxy nebo proxy pro každý účet, a proxy pro veškerý
-  provoz na twitch-alerts.com (katalogy kampaní a odznaků, přihlášení, statistiky a živý
-  stav), když je u vás twitch-alerts.com blokovaný; provoz účtů na Twitchi tím zůstává
+  provoz na ttv-alerts.com (katalogy kampaní a odznaků, přihlášení, statistiky a živý
+  stav), když je u vás ttv-alerts.com blokovaný; provoz účtů na Twitchi tím zůstává
   beze změny.
 - 29 jazyků, tmavý a světlý motiv, oznámení na ploše, ikona v liště, spouštění se systémem.
   Na serveru zobrazují **Oznámení prohlížeče** zvolené události v prohlížeči, dokud je
@@ -830,7 +829,7 @@ skončí nebo je vyzvednuta, odložení se zruší okamžitě, místo aby čekal
 Restart aplikace nebo serveru zapomene všechny odložené kampaně:
 uvízlá kampaň prostě dostane nových 30 minut.
 
-Seznam kampaní pochází z projektu [Twitch Alerts](https://twitch-alerts.com) (obnovuje
+Seznam kampaní pochází z projektu [Twitch Alerts](https://ttv-alerts.com) (obnovuje
 se každé 2 minuty po přihlášení, jinak tempem anonymního přístupu k veřejnému API), protože
 ho Twitch před klientem pro TV skrývá.
 
@@ -961,7 +960,7 @@ pořadí sledování.
 
 Další projekty stejného autora:
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com): bot pro Discord, který na vašem serveru
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com): bot pro Discord, který na vašem serveru
   oznamuje živá vysílání na Twitchi a kampaně Drops.
 - [**Kick Alerts 🔔**](https://kick-alerts.com): bot pro Discord, který na vašem serveru
   oznamuje živá vysílání na Kicku a kampaně Drops.
@@ -989,19 +988,19 @@ Další projekty stejného autora:
 - Mimo svou síť umístěte ovládací panel za reverzní proxy HTTPS s `MINER_PUBLIC_URL`
   (viz [Docker](#docker)).
 - Twitch Miner komunikuje jen s `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
-  `twitch-alerts.com`, s cíli oznámení, které nastavíte, a se Steamem: `api.steampowered.com`
+  `ttv-alerts.com`, s cíli oznámení, které nastavíte, a se Steamem: `api.steampowered.com`
   s vaším vlastním klíčem Steam Web API a obrázky vašich her a účtů Steam z
-  `media.steampowered.com` a `steamstatic.com`. Po přihlášení k twitch-alerts.com
+  `media.steampowered.com` a `steamstatic.com`. Po přihlášení k ttv-alerts.com
   posílá každých 15 minut verzi, systém a dobu běhu aplikace a jméno a id na Twitchi každého
   účtu s tím, zda se synchronizuje; u účtu se zapnutým **Posílat statistiky do Twitch Alerts** také sledované minuty, vyzvednuté dropy a získané body kanálu po hodinách
-  a kanál a kampaň farmené pro Drops, postup Dropu a kanál sledovaný pro body kanálu. Odpověď twitch-alerts.com může aplikaci sdělit, že jeden z vašich
-  účtů právě teď hlásí i jiná instalace přihlášená ke stejnému účtu twitch-alerts.com (nikdy
+  a kanál a kampaň farmené pro Drops, postup Dropu a kanál sledovaný pro body kanálu. Odpověď ttv-alerts.com může aplikaci sdělit, že jeden z vašich
+  účtů právě teď hlásí i jiná instalace přihlášená ke stejnému účtu ttv-alerts.com (nikdy
   která, jen kdy byla naposledy viděna): zobrazí se jako varování na stránce tohoto účtu, abyste
   věděli, že jednu z nich máte zastavit. Aplikace (desktopová i v Dockeru) kontroluje nové verze a
   jejich poznámky na `github.com` a `api.github.com` a desktopová aplikace je stahuje z
   vydání projektu na GitHubu. Jsou podepsané: nainstaluje se jen zobrazená verze.
-  Co twitch-alerts.com s těmito daty dělá:
-  [jeho zásady ochrany osobních údajů](https://twitch-alerts.com/privacy#miner).
+  Co ttv-alerts.com s těmito daty dělá:
+  [jeho zásady ochrany osobních údajů](https://ttv-alerts.com/privacy#miner).
 
 ## <a name="build"></a>Sestavení ze zdrojového kódu
 

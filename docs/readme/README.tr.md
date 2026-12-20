@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Demoyu dene</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Demoyu dene</a></h3>
 
 <p align="center">
   <strong>Twitch Drops, rozet ve Kanal Puanlarını istediğiniz kadar hesapta, tarayıcı ve açık bir Twitch sekmesi olmadan toplar.</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>İndir</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">Demoyu dene</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">Demoyu dene</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Hata bildir</a>
 </p>
@@ -156,7 +156,7 @@ Veriler kullanıcı veri klasöründe bulunur:
 
 - **DropsAlerts'i destekleyin.** Twitch Alerts, Kick Alerts ve Tickets botlarının ekibinin 7/24 Drops haber kanalı DropsAlerts, kanal listenizin sonunda yer alır ve siz açana kadar kapalıdır. Açıkken yalnızca başka hiçbir şeyin kullanmadığı bir Kanal Puanı yuvasını, takip ettiğiniz kanallardan sonra kullanır; kazandığı Kanal Puanları üç botun hepsi için ücretsiz Premium Pas günleri açar, seçtiğiniz en fazla 3 sunucuda. Kaldırmadan önce onay istenir: onu kaldırmak yerine anahtarıyla kapatabilirsiniz.
 
-- **Boş yuvalarda takip edilen kanallar.** Varsayılan olarak kapalıdır: **İzleme sırası**'nın bir kuralı olan “Listedeki hiçbir kanalın doldurmadığı bir yerde takip edilen bir kanalı izle” ile listenizdeki hiçbir kanalın doldurmadığı bir yuva, hesabın Twitch'te takip ettiği yayındaki bir kanalı izler. Hesap ayarlarının **Kanal Puanı** bölümünde **Takip edilen kanallar** altındaki tek bir seçenek grubu (bonus sandıkları, baskınlar, anlar) hepsini kapsar.
+- **Boş yuvalarda takip edilen kanallar.** Varsayılan olarak kapalıdır: kanal listesinin üstündeki “Listedeki hiçbir kanal canlı değilken” bölümündeki “Listedeki hiçbir kanalın doldurmadığı bir yerde takip edilen bir kanalı izle” ile listenizdeki hiçbir kanalın doldurmadığı bir yuva, hesabın Twitch'te takip ettiği yayındaki bir kanalı izler. Bu seçenek açıkken anahtarının altında görünen tek bir seçenek grubu (bonus sandıkları, baskınlar, anlar) hepsini kapsar.
 
 - **Kanal Puanı spam'i.** Bir kanalın özel ödülünü art arda birkaç kez kullanın. Listenizden bir kanal ya da Twitch aramasıyla bulunan herhangi bir kanal seçin: ödülleri, canlı olarak yeniden okunan hesap bakiyesiyle birlikte görünür. Adedi ayarlayın (bakiyenin yettiği kadar, en fazla 25), ardından “Kullan” düğmesine basın. Sonuç seri bittiğinde görünür ve her serinin “Günlük”te kendi satırı olur.
 
@@ -164,7 +164,7 @@ Veriler kullanıcı veri klasöründe bulunur:
 
 ### Drops & rozetler
 
-- **Süren tüm Drops kampanyaları ve rozetler.** **Drops & rozetler** sayfası her kampanyayı takvim ya da kart olarak, Drop'lar veya rozetler halinde, arama ve filtrelerle gösterir. Her kampanyanın kendi ayrıntıları vardır: ödüller, yayımcı hesabı bağlama, her hesaptaki yeri. Liste [Twitch Alerts](https://twitch-alerts.com) projesinden gelir ve twitch-alerts.com'a giriş yaptığınızda 2 dakikada bir, aksi halde herkese açık API'sinin anonim bir okuyucuya izin verdiği sıklıkta (bugün 15 dakikada bir) yenilenir; sayfa ve bantlar hangisinin geçerli olduğunu belirtir.
+- **Süren tüm Drops kampanyaları ve rozetler.** **Drops & rozetler** sayfası her kampanyayı takvim ya da kart olarak, Drop'lar veya rozetler halinde, arama ve filtrelerle gösterir. Her kampanyanın kendi ayrıntıları vardır: ödüller, yayımcı hesabı bağlama, her hesaptaki yeri. Liste [Twitch Alerts](https://ttv-alerts.com) projesinden gelir ve ttv-alerts.com'a giriş yaptığınızda 2 dakikada bir, aksi halde herkese açık API'sinin anonim bir okuyucuya izin verdiği sıklıkta (bugün 15 dakikada bir) yenilenir; sayfa ve bantlar hangisinin geçerli olduğunu belirtir.
 
   <img src="../media/tr/drops-catalogue.avif" alt="Takvim görünümündeki Drops ve rozetler sayfası, arama ve bir kampanyanın ayrıntıları">
 
@@ -174,7 +174,7 @@ Veriler kullanıcı veri klasöründe bulunur:
 
 - **Hariç tutmalar, yan yana.** Bir kampanyayı, bir Drop'u ya da bir rozeti yok sayın, bir kategoriyi veya bir kelimeyi hariç tutun ve her biri için durdurduğu tarafları seçin: Drop'lar, Rozetler, Kanal Puanı. Kanal Puanı'ndan hariç tutulan bir kategori ya da canlı yayın başlığındaki bir kelime, hesabın o kanalı atlayıp listenizdeki bir sonrakine geçmesini sağlar. Dışarıda bırakılan her kampanya nedenini ve hangi hariç tutma yüzünden olduğunu söyler.
 
-- **Önce Steam oyunlarınız.** twitch-alerts.com'da bir veya daha fazla Steam hesabı bağlayın (site hesabı başına birkaç tane) ve “Sahip olunan Steam oyunları” satırının altında her hesap için hangilerinin sayılacağını seçin. Gizli bir profil için bunun yerine kendi Steam Web API anahtarınızı ve SteamID64'ünüzü girin; anahtar Twitch Miner'dan Steam dışında hiçbir yere çıkmaz. Her kütüphane 6 saatte bir yeniden okunur; sahip olunan bir oyunun kampanyası bitmeden artık tamamlanamayacaksa bir bildirim bunu haber verir.
+- **Önce Steam oyunlarınız.** ttv-alerts.com'da bir veya daha fazla Steam hesabı bağlayın (site hesabı başına birkaç tane) ve “Sahip olunan Steam oyunları” satırının altında her hesap için hangilerinin sayılacağını seçin. Gizli bir profil için bunun yerine kendi Steam Web API anahtarınızı ve SteamID64'ünüzü girin; anahtar Twitch Miner'dan Steam dışında hiçbir yere çıkmaz. Her kütüphane 6 saatte bir yeniden okunur; sahip olunan bir oyunun kampanyası bitmeden artık tamamlanamayacaksa bir bildirim bunu haber verir.
 
 - **Envanter ve “Tümünü al”.** Her hesabın **Twitch Envanteri** sayfası ödülleri “Alınacaklar”, “Yayımcı hesabının bağlanması bekleniyor” ve “Alınanlar” olarak ayırır. Ödülleri tek tek ya da hepsini birden alın veya “Drop'ları otomatik al” seçeneğini açın. “Yayımcı hesabını bağla”dan sonra uygulamaya döner dönmez hesap yeniden okunur, böylece bağlantı hemen görünür.
 
@@ -204,7 +204,7 @@ Veriler kullanıcı veri klasöründe bulunur:
   CSV veya JSON olarak dışa aktarılır. Varsayılan olarak kapalı; her hesap için ayarlarının
   **Kanal Puanı** bölümünden açılır.
 
-- **twitch-alerts.com hesabınız (isteğe bağlı).** Banttan veya **Uygulama ayarları › Twitch Alerts › Twitch Alerts hesabı** bölümünden giriş yapın: uygulamanın her yerindekiyle aynı, bir kod veya QR kodla tek bir giriş. Size her 2 dakikada bir katalog, Steam kütüphanelerinizdeki oyunların kampanyaları, twitch-alerts.com üzerinde uzaktan görüntülenebilen istatistikleriniz, telefonunuzda, bilgisayarınızda ve eklentide Twitch Miner'ın canlı durumu ve Twitch Alerts aracılığıyla telefonunuzda, bilgisayarınızda ve eklentide bildirimler sağlar; giriş ekranı bunları listeler. O zamana kadar uygulamanın üstündeki tek satırlık bir bant bunu önerir ve twitch-alerts.com sizden yeniden giriş yapmanızı isterse geri gelir. Oturum kapalıyken veya twitch-alerts.com'a ulaşılamadığında uygulama herkese açık katalogla toplamaya devam eder. [twitch-alerts.com](https://twitch-alerts.com) üzerinde izlemek istediğiniz her hesabın ayarlarında **İstatistikleri Twitch Alerts'e gönder** seçeneğini açın: izlenen dakika, kazanılan puan ve alınan Drops istatistikleri saat saat, uzaktan görüntülemek ve yakında yılınızın bir özeti için; her 15 dakikada bir de ne topladığı (Drops için kanal ve kampanya, Drop'un ilerlemesi, Kanal Puanı için izlenen kanal). Varsayılan olarak kapalıdır; “twitch-alerts.com üzerindeki verilerimi yönet”, zaten gönderilmiş istatistiklerin silindiği sayfayı açar. **Uygulama ayarları › Bildirimler › Twitch Alerts üzerinden gönder**, Twitch Alerts'in bildirime dönüştürdüğü olayları seçer: alınan bir rozet, biten bir kampanya, size ihtiyaç duyan bir hesap, büyük bir Kanal Puanı kazancı, başlayan, biten, kazanılan veya kaybedilen bir tahmin.
+- **ttv-alerts.com hesabınız (isteğe bağlı).** Banttan veya **Uygulama ayarları › Twitch Alerts › Twitch Alerts hesabı** bölümünden giriş yapın: uygulamanın her yerindekiyle aynı, bir kod veya QR kodla tek bir giriş. Size her 2 dakikada bir katalog, Steam kütüphanelerinizdeki oyunların kampanyaları, ttv-alerts.com üzerinde uzaktan görüntülenebilen istatistikleriniz, telefonunuzda, bilgisayarınızda ve eklentide Twitch Miner'ın canlı durumu ve Twitch Alerts aracılığıyla telefonunuzda, bilgisayarınızda ve eklentide bildirimler sağlar; giriş ekranı bunları listeler. O zamana kadar uygulamanın üstündeki tek satırlık bir bant bunu önerir ve ttv-alerts.com sizden yeniden giriş yapmanızı isterse geri gelir. Oturum kapalıyken veya ttv-alerts.com'a ulaşılamadığında uygulama herkese açık katalogla toplamaya devam eder. [ttv-alerts.com](https://ttv-alerts.com) üzerinde izlemek istediğiniz her hesabın ayarlarında **İstatistikleri Twitch Alerts'e gönder** seçeneğini açık bırakın: izlenen dakika, kazanılan puan ve alınan Drops istatistikleri saat saat, uzaktan görüntülemek ve yakında yılınızın bir özeti için; her 15 dakikada bir de ne topladığı (Drops için kanal ve kampanya, Drop'un ilerlemesi, Kanal Puanı için izlenen kanal). Varsayılan olarak yeni hesaplarda açıktır (daha önce kapatılmış bir hesap kapalı kalır) ve yalnızca oturum açıkken gönderilir; “ttv-alerts.com üzerindeki verilerimi yönet”, zaten gönderilmiş istatistiklerin silindiği sayfayı açar. **Uygulama ayarları › Bildirimler › Twitch Alerts üzerinden gönder**, Twitch Alerts'in bildirime dönüştürdüğü olayları seçer: alınan bir rozet, biten bir kampanya, size ihtiyaç duyan bir hesap, büyük bir Kanal Puanı kazancı, başlayan, biten, kazanılan veya kaybedilen bir tahmin.
 
 ### Masaüstünde veya bir sunucuda
 
@@ -225,7 +225,7 @@ Veriler kullanıcı veri klasöründe bulunur:
 
 ### Ve ayrıca
 
-- Diğer farm araçlarında olduğu gibi: bonus sandıkları, baskınlar, anlar, topluluk hedefleri, tahminler (stratejiler, bahis zamanı, koşullar), önce izleme serileri ve abone olunan kanallar, sohbette bulunma (kapatılabilir), resimli, her biri için bir “Test et” düğmesine sahip, kendi dillerinde, hesap başına açılıp kapatılan, Discord'da her hesabın adı ve resmiyle gönderilen, olay başına tam, kısa ya da kendi mesajınızla (biçimlendirme düğmeleri, bağlantılar ve değişkenlerle, bildirimlerin dilindeki hazır bir mesajdan yola çıkarak yazılır) Discord, Telegram ve webhook bildirimleri, seçtiğiniz kilometre taşlarında drop ilerlemesi ve her mesajın Discord ile Telegram'da görüneceği hâliyle, hesaplarınızı sırayla kullanan canlı önizlemesi, genel veya hesap başına proxy ve bulunduğunuz yerde engellendiğinde tüm twitch-alerts.com trafiği (kampanya ve rozet katalogları, giriş, istatistikler ve canlı durum) için bir proxy; hesaplarınızın Twitch trafiği olduğu gibi kalır.
+- Diğer farm araçlarında olduğu gibi: bonus sandıkları, baskınlar, anlar, topluluk hedefleri, tahminler (stratejiler, bahis zamanı, koşullar), önce izleme serileri ve abone olunan kanallar, sohbette bulunma (kapatılabilir), resimli, her biri için bir “Test et” düğmesine sahip, kendi dillerinde, hesap başına açılıp kapatılan, Discord'da her hesabın adı ve resmiyle gönderilen, olay başına tam, kısa ya da kendi mesajınızla (biçimlendirme düğmeleri, bağlantılar ve değişkenlerle, bildirimlerin dilindeki hazır bir mesajdan yola çıkarak yazılır) Discord, Telegram ve webhook bildirimleri, seçtiğiniz kilometre taşlarında drop ilerlemesi ve her mesajın Discord ile Telegram'da görüneceği hâliyle, hesaplarınızı sırayla kullanan canlı önizlemesi, genel veya hesap başına proxy ve bulunduğunuz yerde engellendiğinde tüm ttv-alerts.com trafiği (kampanya ve rozet katalogları, giriş, istatistikler ve canlı durum) için bir proxy; hesaplarınızın Twitch trafiği olduğu gibi kalır.
 - 29 dil, koyu ve açık tema, masaüstü bildirimleri, sistem tepsisi simgesi, sistemle birlikte başlatma. Bir sunucuda **Tarayıcı bildirimleri**, pano açıkken seçilen olayları tarayıcıda gösterir; tarayıcılar buna yalnızca HTTPS (bir ters proxy) üzerinden veya localhost'ta izin verir.
 
   <img src="../media/tr/basics.avif" alt="Diller, açık ve koyu tema, bir masaüstü bildirimi ve sistem tepsisi simgesi">
@@ -646,7 +646,7 @@ Twitch ayrıca bir kampanyanın dakikalarını, videosunu çeken herhangi bir iz
 
 Twitch'in en üstteki kampanya için gösterdiği ilerleme 30 dakikalık gerçek izlemeden sonra hiç değişmediyse, Twitch o kampanyayı saymıyor demektir: hesap onu bir kenara bırakır, sıradaki kampanya onun yerini alır ve 6 saat sonra (kampanya 24 saat içinde bitiyorsa 1 saat sonra, bitişinden sonra asla) otomatik olarak yeniden denenir. İlerleme daha önce geri dönerse daha erken denenir, ancak yeniden denenen kampanya yine de o sırada toplanan kampanyanın arkasında bekleyebilir. Herhangi bir ilerleme bu bekleme süresini sıfırlar ve bu, her kampanya türü için geçerlidir (Drops, rozetler, görevler). Twitch bunun yerine aynı kategorideki başka bir kampanyayı sayarsa ve o kampanya tamamlanır veya alınırsa, bir kenara bırakma bekleme süresinin tamamını beklemek yerine hemen kaldırılır. Uygulama veya sunucu yeniden başlatıldığında tüm kenara bırakmalar unutulur: takılı kalan bir kampanyaya yeniden 30 dakika tanınır.
 
-Kampanya listesi [Twitch Alerts](https://twitch-alerts.com) projesinden gelir (oturum açıkken 2 dakikada bir, aksi halde herkese açık API'nin anonim hızında yenilenir), çünkü Twitch onu TV istemcisinden gizler.
+Kampanya listesi [Twitch Alerts](https://ttv-alerts.com) projesinden gelir (oturum açıkken 2 dakikada bir, aksi halde herkese açık API'nin anonim hızında yenilenir), çünkü Twitch onu TV istemcisinden gizler.
 ## <a name="faq"></a>Sık sorulan sorular
 
 ### Riskler ve Twitch
@@ -724,7 +724,7 @@ Yalnızca açık ve canlı yayında olan kanallar, o da yalnızca boş bir yerde
 
 Aynı geliştiricinin diğer projeleri:
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com): Twitch canlı yayınlarını ve Drops kampanyalarını sunucunuzda duyuran bir Discord botu.
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com): Twitch canlı yayınlarını ve Drops kampanyalarını sunucunuzda duyuran bir Discord botu.
 - [**Kick Alerts 🔔**](https://kick-alerts.com): Kick canlı yayınlarını ve Drops kampanyalarını sunucunuzda duyuran bir Discord botu.
 
 ## <a name="security"></a>Güvenlik
@@ -735,7 +735,7 @@ Aynı geliştiricinin diğer projeleri:
 - HTTP paneli şifreyi sabit sürede denetler ve HttpOnly, SameSite=Strict çerezleri kullanır (HTTPS arkasında `__Host-` önekiyle birlikte `Secure`). Sunucu her oturumun yalnızca SHA-256 özetini tutar. Bir oturumu 30 gün sonra veya çıkışta sonlandırır. Herhangi bir istek gövdesini okumadan önce oturumu denetler ve gövdeleri 256 KiB ile sınırlar.
 - Bir IP adresinden art arda 5 yanlış şifre girilirse (giriş formu veya bearer), o adres 30 saniye bekler. Sunucu şifreye bakmadan `Retry-After` ile `429` yanıtı verir. Her yanlış şifrenin yanıtı ayrıca yarım saniye sürer. Aynı bağlantı adresinden, paylaşılan bir proxy dahil, bir dakikada 30'dan fazla yanlış şifre gelirse o adres her 2 saniyede yalnızca bir deneme hakkı alır: şifre tahmini yavaşlar ve kimse dışarıda kalmaz.
 - Ağınızın dışında paneli `MINER_PUBLIC_URL` ile bir HTTPS ters proxy'nin arkasına koyun ([Docker](#docker) bölümüne bakın).
-- Twitch Miner yalnızca `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`, `twitch-alerts.com`, yapılandırdığınız bildirim hedefleri ve Steam ile iletişim kurar: kendi Steam Web API anahtarınızla `api.steampowered.com`, Steam oyunlarınızın ve hesaplarınızın resimleri için de `media.steampowered.com` ve `steamstatic.com`. twitch-alerts.com'a giriş yapılmışken her 15 dakikada bir uygulamanın sürümünü, sistemini ve çalışma süresini, her hesabın Twitch adını ve kimliğini eşitlenip eşitlenmediğiyle birlikte gönderir; **İstatistikleri Twitch Alerts'e gönder** açık olan bir hesap için ayrıca saat başına izlenen dakikaları, alınan Drop'ları ve kazanılan Kanal Puanı miktarını, Drops için toplanan kanalı ve kampanyayı, Drop'un ilerlemesini ve Kanal Puanı için izlenen kanalı da gönderir. twitch-alerts.com'un yanıtı, hesaplarınızdan birinin şu anda aynı twitch-alerts.com hesabına giriş yapmış başka bir kurulum tarafından da bildirildiğini uygulamaya söyleyebilir (hangi kurulum olduğunu asla söylemez, yalnızca en son ne zaman görüldüğünü): bu, o hesabın sayfasında bir uyarı olarak gösterilir, böylece ikisinden birini durdurmanız gerektiğini bilirsiniz. Uygulama (masaüstü ve Docker) yeni sürümleri ve notlarını `github.com` ile `api.github.com` üzerinde denetler; masaüstü uygulaması bunları projenin GitHub sürümlerinden indirir. Sürümler imzalıdır: yalnızca gösterilen sürüm yüklenir. twitch-alerts.com'un bu verilerle ne yaptığı: [gizlilik politikası](https://twitch-alerts.com/privacy#miner).
+- Twitch Miner yalnızca `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`, `ttv-alerts.com`, yapılandırdığınız bildirim hedefleri ve Steam ile iletişim kurar: kendi Steam Web API anahtarınızla `api.steampowered.com`, Steam oyunlarınızın ve hesaplarınızın resimleri için de `media.steampowered.com` ve `steamstatic.com`. ttv-alerts.com'a giriş yapılmışken her 15 dakikada bir uygulamanın sürümünü, sistemini ve çalışma süresini, her hesabın Twitch adını ve kimliğini eşitlenip eşitlenmediğiyle birlikte gönderir; **İstatistikleri Twitch Alerts'e gönder** açık olan bir hesap için ayrıca saat başına izlenen dakikaları, alınan Drop'ları ve kazanılan Kanal Puanı miktarını, Drops için toplanan kanalı ve kampanyayı, Drop'un ilerlemesini ve Kanal Puanı için izlenen kanalı da gönderir. ttv-alerts.com'un yanıtı, hesaplarınızdan birinin şu anda aynı ttv-alerts.com hesabına giriş yapmış başka bir kurulum tarafından da bildirildiğini uygulamaya söyleyebilir (hangi kurulum olduğunu asla söylemez, yalnızca en son ne zaman görüldüğünü): bu, o hesabın sayfasında bir uyarı olarak gösterilir, böylece ikisinden birini durdurmanız gerektiğini bilirsiniz. Uygulama (masaüstü ve Docker) yeni sürümleri ve notlarını `github.com` ile `api.github.com` üzerinde denetler; masaüstü uygulaması bunları projenin GitHub sürümlerinden indirir. Sürümler imzalıdır: yalnızca gösterilen sürüm yüklenir. ttv-alerts.com'un bu verilerle ne yaptığı: [gizlilik politikası](https://ttv-alerts.com/privacy#miner).
 
 ## <a name="build"></a>Kaynaktan derleme
 

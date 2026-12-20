@@ -49,6 +49,18 @@ pub struct Catalog {
 }
 
 impl Catalog {
+    // ! The list kept from the last start, its links checked as a fresh read's: one written
+    // before the site moved opens the same page on its address now.
+    pub fn kept(store: &impl miner_kit::store::Settings) -> Self {
+        let mut catalog: Self = miner_kit::feed::cached(store);
+
+        for campaign in &mut catalog.campaigns {
+            campaign.web_url = crate::drops_api::valid_web_url(campaign.web_url.take());
+        }
+
+        catalog
+    }
+
     fn item_versions(&self) -> Option<Vec<(&str, u32)>> {
         item_versions(
             self.campaigns.iter().map(|campaign| campaign.id.as_str()),
@@ -115,7 +127,7 @@ impl FeedAnswer for Catalog {
 
 pub type CatalogClient = FeedClient<Catalog>;
 
-// ! Signed in, the request carries the twitch-alerts.com token (a wider
+// ! Signed in, the request carries the ttv-alerts.com token (a wider
 // limit, counted per application); signed out, it stays anonymous.
 pub fn catalog_client(
     requests: RequestLog,
@@ -236,6 +248,7 @@ fn parse_catalogue_campaign(record: &Value) -> Option<Campaign> {
                 evolution: None,
                 lane: None,
                 chest_held: None,
+                event_triggered: drop["eventTriggered"].as_bool().unwrap_or(false),
             })
         })
         .collect();

@@ -62,6 +62,9 @@ commands! {
         RefreshAccount {
             account_id: String,
         },
+        RefreshInventory {
+            account_id: String,
+        },
         ClaimDrop {
             account_id: String,
             drop_instance_id: String,
@@ -112,7 +115,7 @@ commands! {
             notice: NoticeKey,
         },
         CancelAccountSignIn {},
-        // ! Revokes the sign-in on twitch-alerts.com too; the local sign-in goes
+        // ! Revokes the sign-in on ttv-alerts.com too; the local sign-in goes
         // even when the site cannot be reached.
         SignOutAccount {},
         // ! Each Steam change on its own: a page's stale copy of the whole
@@ -183,6 +186,10 @@ impl std::fmt::Debug for Command {
             }
             Self::RefreshAccount { account_id } => f
                 .debug_struct("RefreshAccount")
+                .field("account_id", account_id)
+                .finish(),
+            Self::RefreshInventory { account_id } => f
+                .debug_struct("RefreshInventory")
                 .field("account_id", account_id)
                 .finish(),
             Self::ClaimDrop {

@@ -26,6 +26,8 @@ export enum RoutesApi {
   HISTORY_STATS = "/api/history/stats",
   HISTORY_CURVE = "/api/history/curve",
   PREDICTIONS_EXPORT = "/api/predictions/export",
+  VIEW_STATE = "/api/view-state",
+  VIEW_STATE_UPDATE = "/api/view-state/update",
   BADGES = "/api/badges",
   BADGES_REFRESH = "/api/badges/refresh",
   STEAM_LIBRARY = "/api/steam/library",

@@ -8,6 +8,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     // known balance is under the cost last read.
     pub(super) async fn redeem_support(&mut self, now: tokio::time::Instant) {
         if !self.settings.channel_points.support_redeem
+            || self.id == crate::config::SUPPORT_CHANNEL_ID
             || !self
                 .settings
                 .channel_points

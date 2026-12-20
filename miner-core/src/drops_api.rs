@@ -15,7 +15,7 @@ use crate::twitch::{note_left_out, parse_time, saturated};
 const CATALOG_PATH: &str = "drops/campaigns";
 const BADGES_PATH: &str = "badges";
 
-// ! The catalogue's own pace, signed in to twitch-alerts.com; the allowance
+// ! The catalogue's own pace, signed in to ttv-alerts.com; the allowance
 // the API advertises to this caller (`ratelimit-policy`, anonymous when signed
 // out) can only make it slower (`miner_kit::feed::refresh_interval`).
 pub const CATALOG_REFRESH_INTERVAL: std::time::Duration = std::time::Duration::from_secs(2 * 60);
@@ -103,13 +103,10 @@ pub(crate) fn site_host() -> Option<String> {
 }
 
 // ! The dashboard opens this address in a button with no variable in its
-// label: an absolute URL on the product site (`account::is_site_url`), or
+// label: an absolute URL on the product site (`account::site_link`), or
 // dropped, so a crafted response can never point the button elsewhere.
 pub(crate) fn valid_web_url(url: Option<String>) -> Option<String> {
-    let url = url?;
-    let parsed = url::Url::parse(&url).ok()?;
-
-    crate::account::is_site_url(&parsed).then_some(url)
+    crate::account::site_link(&url?)
 }
 
 // ! An item's `version` goes up only when its content changes (never for its

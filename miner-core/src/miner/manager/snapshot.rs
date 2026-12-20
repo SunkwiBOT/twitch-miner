@@ -19,7 +19,7 @@ impl Manager {
     }
 
     // ! No account, event, campaign, proxy, notification secret or
-    // twitch-alerts.com profile.
+    // ttv-alerts.com profile.
     pub(super) async fn locked_snapshot(&self) -> Snapshot {
         let settings = self.global_settings().await;
         let vault = self.vault_status().await;
@@ -57,6 +57,7 @@ impl Manager {
             import: None,
             limits: CoreLimits::CURRENT,
             support_channel: crate::config::SUPPORT_LOGIN.to_owned(),
+            support_channel_id: crate::config::SUPPORT_CHANNEL_ID.to_owned(),
             support_reward: crate::api::SupportReward::current(),
             steam: crate::api::SteamView::default(),
             import_default_patch: AccountSettingsPatch::defaults(),
@@ -126,6 +127,7 @@ impl Manager {
                         state: status.state(problem),
                         slots: vec![],
                         capacity: record.settings.slots() as u32,
+                        live_update_channels: 0,
                         queue: vec![],
                         left_out: vec![],
                         streamers: vec![],
@@ -137,6 +139,8 @@ impl Manager {
                         drop_dates: HashMap::new(),
                         refused_claims: vec![],
                         badges_read_at: None,
+                        inventory_read_at: None,
+                        next_inventory_refresh_at: None,
                         stats: Default::default(),
                         updated_at: Timestamp::now(),
                         spam_channels: vec![],
@@ -225,6 +229,7 @@ impl Manager {
             import: self.import_status().await,
             limits: CoreLimits::CURRENT,
             support_channel: crate::config::SUPPORT_LOGIN.to_owned(),
+            support_channel_id: crate::config::SUPPORT_CHANNEL_ID.to_owned(),
             support_reward: crate::api::SupportReward::current(),
             steam: self.steam_view(),
             import_default_patch: AccountSettingsPatch::defaults(),
@@ -252,6 +257,7 @@ impl Manager {
             Command::ReorderAccounts { account_ids } => self.reorder_accounts(&account_ids).await?,
             Command::SetGlobalSettings { settings } => self.set_global_settings(settings).await?,
             Command::RefreshAccount { account_id } => self.refresh_account(&account_id).await?,
+            Command::RefreshInventory { account_id } => self.refresh_inventory(&account_id).await?,
             Command::ClaimDrop {
                 account_id,
                 drop_instance_id,
@@ -306,7 +312,8 @@ pub(super) struct ShownStatus {
 }
 
 impl ShownStatus {
-    // ! A pause the task has not applied yet already reads paused; a lost sign-in stays shown.
+    // ! A pause the task has not applied yet already reads paused, a resume it has not applied
+    // yet (its first pass can take long) reads starting; a lost sign-in stays shown.
     pub(super) fn task_status(
         &self,
         status: AccountStatus,
@@ -316,10 +323,11 @@ impl ShownStatus {
             || self.quiet_window_active
             || settings.paused_until.is_some_and(|until| self.now < until);
 
-        if paused && status != AccountStatus::LoginRequired {
-            AccountStatus::Paused
-        } else {
-            status
+        match status {
+            AccountStatus::LoginRequired => status,
+            _ if paused => AccountStatus::Paused,
+            AccountStatus::Paused => AccountStatus::Starting,
+            _ => status,
         }
     }
 

@@ -281,7 +281,8 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         match self.client.channels(&candidates).await {
-            Ok(read) => {
+            Ok(mut read) => {
+                self.context.box_arts.fill(&mut read.channels);
                 self.followed_live = candidates
                     .iter()
                     .filter_map(|login| {

@@ -207,6 +207,8 @@ impl StreamerSettings {
 
 // ! The channel « Support DropsAlerts » watches: the free bots' own 24/7 Drops news.
 pub const SUPPORT_LOGIN: &str = "dropsalerts";
+// ! Its Twitch user id: its own account is told apart by it, whatever its login reads.
+pub const SUPPORT_CHANNEL_ID: &str = "1613659323";
 // ! Its channel-points reward that gives the bots' premium pass, found by this title in the
 // channel's own reward list (its id and live cost are read there); the cost and days the bots
 // set for it, shown on the dashboard.
@@ -260,11 +262,11 @@ impl FollowsSettings {
     }
 }
 
-// ! A rule of the viewing order: among the live channels of the list, the
-// first rule that takes one decides its rank. `Streak` and `Subscribed` take
-// nothing while `streak_priority` or `subscriber_priority` is off; `ListOrder`
-// takes what no other rule does. Followed channels and DropsAlerts come after
-// them all.
+// ! A rule of the viewing order: the live channels of the list compare rule by
+// rule from the top, a rule deciding only between the channels the rules above
+// it tie. `Streak` and `Subscribed` decide nothing while `streak_priority` or
+// `subscriber_priority` is off; `ListOrder` decides between all the others.
+// Followed channels and DropsAlerts come after them all.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[ts(repr(enum = name))]
@@ -458,10 +460,11 @@ pub struct AccountSettings {
     // watches nothing.
     pub single_priority: Vec<SlotPurposeKind>,
     pub proxy: String,
-    // ! « Show this account on Twitch Alerts », opt-in: this account's
-    // hourly stats and its live status (what it mines) sent while the app
-    // is signed in. Off, the live status lists it with sync off, nothing
-    // more (`SiteAccount`).
+    // ! « Send stats to Twitch Alerts »: this account's hourly stats and its
+    // live status (what it farms) sent while the app is signed in, never
+    // signed out. On for an account that stored no value (new, or carried
+    // over from 1.x); a stored off stays off. Off, the live status lists it
+    // with sync off, nothing more (`SiteAccount`).
     pub sync_account: bool,
     // ! A timed pause: cleared automatically once past, by hand on resume, or
     // replaced by a new one. Independent from `enabled`, the manual switch
@@ -489,7 +492,7 @@ impl Default for AccountSettings {
             slots_mode: SlotsMode::default(),
             single_priority: vec![SlotPurposeKind::Drop, SlotPurposeKind::Points],
             proxy: String::new(),
-            sync_account: false,
+            sync_account: true,
             paused_until: None,
             dismissed_notices: BTreeSet::new(),
         }

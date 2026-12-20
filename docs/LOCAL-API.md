@@ -104,19 +104,19 @@ a body when there is nothing to say, never `{}`.
 | `points:read` | Channel points statistics and curves, channel points spam balances |
 | `points:write` | Spend channel points: channel points spam bursts and channels, turn an account's bets and community goals on or widen them, turn on the DropsAlerts reward redeemed by itself |
 | `points:delete` | Reserved |
-| `settings:read` | Check for updates, preview the notifications |
-| `settings:write` | Change the global settings (`SET_GLOBAL_SETTINGS`) except where the miner connects or sends to (below), sign in to or out of twitch-alerts.com (`CANCEL_ACCOUNT_SIGN_IN`, `SIGN_OUT_ACCOUNT`), your own Steam Web API key (`SET_STEAM_KEY`) and unlinking a Steam account on twitch-alerts.com (`UNLINK_STEAM_LINK`) |
+| `settings:read` | Check for updates, preview the notifications, read how the dashboard's pages were left |
+| `settings:write` | Change the global settings (`SET_GLOBAL_SETTINGS`) except where the miner connects or sends to (below), sign in to or out of ttv-alerts.com (`CANCEL_ACCOUNT_SIGN_IN`, `SIGN_OUT_ACCOUNT`), your own Steam Web API key (`SET_STEAM_KEY`), unlinking a Steam account on ttv-alerts.com (`UNLINK_STEAM_LINK`) and keeping how the dashboard's pages were left |
 | `logs:read` | The journal and its export, technical logs, the request log |
 | `admin` | Everything above, plus the proxies and notification targets (changing them, testing them), turning the auto-lock off or lengthening it, unlocking the desktop app (`UNLOCK`) and the dashboard's WebSocket. Never the tokens nor the webhooks: only the app itself manages them (below) |
 
 A token without `settings:write` gets the snapshot (route and live stream)
 with the credentials it holds blank: the proxies (global, per account and
-for twitch-alerts.com), the Discord and webhook notification addresses, the
+for ttv-alerts.com), the Discord and webhook notification addresses, the
 webhook notification's `Authorization`, the Telegram bot token and chat, the
-Steam Web API key and SteamID, and a pending twitch-alerts.com sign-in code.
+Steam Web API key and SteamID, and a pending ttv-alerts.com sign-in code.
 A token that may change the settings
 may read them, but changing one (the
-global, an account's or the twitch-alerts.com proxy, the Discord, Telegram or
+global, an account's or the ttv-alerts.com proxy, the Discord, Telegram or
 webhook notification target) or testing a proxy or a notification needs
 `admin`: each points the miner at an address of the caller's
 choice, the local network included. On a server with `MINER_PUBLIC_URL`, the
@@ -129,12 +129,15 @@ Likewise, a token without `accounts:write` gets no pending Twitch sign-in code
 nor token import in its snapshot: only a token that may add accounts sees
 the code another person is about to approve.
 
-An account's `settings.sync_account` (“Send stats to Twitch Alerts”, off by default)
-decides whether it sends its hourly stats and its live status (the channel
-and campaign farmed for Drops, the drop's progress, the points channel) to
-twitch-alerts.com, every 15 minutes, while the app is signed in; changing
-it is an account settings change (`SET_ACCOUNT_SETTINGS`, `accounts:write`).
-The twitch-alerts.com proxy (`account_proxy` in the global settings)
+An account's `settings.sync_account` (“Send stats to Twitch Alerts”) decides
+whether it sends its hourly stats and its live status (the channel and
+campaign farmed for Drops, the drop's progress, the points channel) to
+ttv-alerts.com, every 15 minutes, while the app is signed in; signed
+out, nothing is sent. It is on by default for new accounts (and for an
+account carried over from 1.x); an account switched off before stays off.
+Changing it is an account settings change (`SET_ACCOUNT_SETTINGS`,
+`accounts:write`).
+The ttv-alerts.com proxy (`account_proxy` in the global settings)
 carries every request to that site: catalogue, badges, sign-in, stats and
 live status.
 
@@ -182,7 +185,7 @@ and [Errors](#errors), which are not repeated below: `401 UNAUTHORIZED`,
 while the app password locks the desktop app, `400 INVALID_REQUEST` for a
 query or body it cannot read, and a `5xx` failure of the app itself
 (`STORAGE_ERROR`, `UNKNOWN_ERROR`). A route that reaches Twitch or
-twitch-alerts.com may answer `424` with what failed there (`NETWORK_ERROR`,
+ttv-alerts.com may answer `424` with what failed there (`NETWORK_ERROR`,
 `TWITCH_UNAVAILABLE`, `TWITCH_REJECTED`, `INVALID_RESPONSE`,
 `ACCOUNT_UNREACHABLE`, `ACCOUNT_REFUSED`). **Errors** below lists what a route
 answers beyond those.
@@ -262,7 +265,7 @@ routes through its own commands, listed for developers in
 - **Permission:** `accounts:read`
 - **Takes:** nothing
 - **Answers:** `200` `SnapshotResponseType`: the whole app state, accounts, campaigns, settings,
-  the twitch-alerts.com connection (`site_account`) and the vault status; what a token may not
+  the ttv-alerts.com connection (`site_account`) and the vault status; what a token may not
   see is blank (see [Permissions](#permissions))
 - **Errors:** none of its own
 
@@ -392,8 +395,9 @@ Open `verification_uri` (the code is already in it), or type `user_code` at
 `https://www.twitch.tv/activate`, signed in to Twitch as the account to add,
 and approve. Starting a new sign-in replaces a pending one; `CANCEL_LOGIN`
 drops it. Then follow `login` in the snapshot until it leaves `PENDING`:
-`COMPLETED` with the new `account_id`, `EXPIRED` once `expires_at` passed,
-or `FAILED` with its `problem` (an error code):
+`COMPLETED` with the `account_id` (`refreshed` is `true` when that account
+was already listed: its sign-in was refreshed, nothing was added), `EXPIRED`
+once `expires_at` passed, or `FAILED` with its `problem` (an error code):
 
 ```bash
 while :; do
@@ -402,7 +406,7 @@ while :; do
   [ "$status" != PENDING ] && break
   sleep 3
 done
-echo "$login"   # {"flow_id":"9c1f04ab6e27d3f5",…,"status":"COMPLETED","account_id":"123456789"}
+echo "$login"   # {"flow_id":"9c1f04ab6e27d3f5",…,"status":"COMPLETED","account_id":"123456789","refreshed":false}
 ```
 
 The same `login` comes in every `snapshot` event of
@@ -440,13 +444,14 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
 The import runs in the background, one line per token in the order given:
 follow `import` in the snapshot until its `status` is `COMPLETED` (or
 `CANCELLED` after `CANCEL_IMPORT_TOKENS`), each line then `IMPORTED` with
-its `account_id` or `FAILED` with its `problem`. `DISMISS_IMPORT_TOKENS`
+its `account_id` (and `refreshed`, `true` for an account already listed whose
+sign-in it refreshed) or `FAILED` with its `problem`. `DISMISS_IMPORT_TOKENS`
 clears it from the snapshot.
 
 ```bash
 until [ "$(curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | jq -r '.snapshot.import.status')" != RUNNING ]; do sleep 2; done
 curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | jq -c '.snapshot.import.lines'
-# [{"status":"IMPORTED","account_id":"123456789"}]
+# [{"status":"IMPORTED","account_id":"123456789","refreshed":false}]
 ```
 
 ### Drops, channels and badges
@@ -748,7 +753,7 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | j
 
 - **Permission:** `admin`
 - **Body:** `ProxyTestRequestType`: `url`, `target` (`TWITCH` for a Twitch proxy, `ACCOUNT` for
-  the twitch-alerts.com one)
+  the ttv-alerts.com one)
 - **Answers:** `200` `ProxyTestResponseType`: the time a request through it took
 - **Errors:** `422 INVALID_PROXY`; `424` when the proxy does not reach the target
 
@@ -760,12 +765,40 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | j
 
 - **Permission:** `settings:write`
 - **Takes:** nothing
-- **Answers:** `200` `AccountSignInResponseType`: a device code to approve on twitch-alerts.com,
+- **Answers:** `200` `AccountSignInResponseType`: a device code to approve on ttv-alerts.com,
   followed in the snapshot's `site_account`; `CANCEL_ACCOUNT_SIGN_IN` drops it
 - **Errors:** none of its own
 
 ```json
-{ "sign_in": { "status": "WAITING", "user_code": "BCDF-GHJK", "verification_uri": "https://twitch-alerts.com/activate", "expires_at": "2026-12-12T10:10:00Z" } }
+{ "sign_in": { "status": "WAITING", "user_code": "BCDF-GHJK", "verification_uri": "https://ttv-alerts.com/activate", "expires_at": "2026-12-12T10:10:00Z" } }
+```
+
+#### `GET /api/view-state`
+
+- **Permission:** `settings:read`
+- **Takes:** nothing
+- **Answers:** `200` `ViewStateType`: how each page of the dashboard was left, once for the whole
+  app, whichever browser or computer left it. `views` names each page (`CATALOGUE`,
+  `ACCOUNT_DROPS`…) or a page for one account (`ACCOUNT_DROPS/<account id>`), each with the
+  address parameters it showed (its tabs, view, sort and filters, as in its own address) and, for a
+  settings page, its last `section`. The search text is never kept
+- **Errors:** none of its own
+
+```json
+{ "views": { "CATALOGUE": { "kind": ["badges"], "view": ["cards"], "status": ["upcoming"] }, "ACCOUNT_DROPS/12345": { "claimed-sort": ["category"] }, "SETTINGS": { "section": ["notifications"] } } }
+```
+
+#### `POST /api/view-state/update`
+
+- **Permission:** `settings:write`
+- **Body:** `ViewStateUpdateType`: `views`, each page named replaced whole by its new parameters,
+  `null` or `{}` to forget it; the pages not named stay as they are
+- **Answers:** `204` once kept
+- **Errors:** `400 INVALID_REQUEST` for a page or parameter name empty or over 96 characters, a
+  value over 160, more than 24 parameters on a page, 128 values on a parameter or 512 pages in all
+
+```json
+{ "views": { "CATALOGUE": { "kind": ["drops"], "view": ["timeline"] }, "STATS": null } }
 ```
 
 ### Commands (`POST /api/command`)
@@ -781,10 +814,11 @@ the bindings.
 | `CANCEL_IMPORT_TOKENS` | — | `accounts:write` | Stop a token import still checking its lines |
 | `DISMISS_IMPORT_TOKENS` | — | `accounts:write` | Clear the token import from the snapshot, running or done |
 | `REMOVE_ACCOUNT` | `account_id`, `revoke_token` (boolean) | `accounts:delete` | Remove an account; `revoke_token` also revokes an imported token on Twitch (a device-code account's token is always revoked) |
-| `SET_ACCOUNT_SETTINGS` | `account_id`, `settings` (`AccountSettingsType`, below) | `accounts:write`; changing `proxy`: `admin` | Replace an account's settings, every field given |
+| `SET_ACCOUNT_SETTINGS` | `account_id`, `settings` (`AccountSettingsType`, below) | `accounts:write`; changing `proxy`: `admin` | Replace an account's settings, every field given: `422 OWN_CHANNEL` when `channel_points.streamers` adds the account's own channel |
 | `REORDER_ACCOUNTS` | `account_ids` (every account id, in the new order) | `accounts:write` | Reorder the accounts |
 | `SET_GLOBAL_SETTINGS` | `settings` (`GlobalSettingsType`, below) | `settings:write`; some fields `admin` (below) | Replace the global settings, every field given |
-| `REFRESH_ACCOUNT` | `account_id` | `accounts:write` | Read the account's campaigns, inventory and channels again now |
+| `REFRESH_ACCOUNT` | `account_id` | `accounts:write` | Read the account again now, as at start: its name, login and picture, its inventory while it farms Drops or badges, its badge collection while it farms badges, and its channels |
+| `REFRESH_INVENTORY` | `account_id` | `accounts:write` | Read the account's inventory now, with its badge collection whatever it farms, and answer once read: `429 ACTION_RATE_LIMITED` until the account's `next_inventory_refresh_at`, a minute after the last read |
 | `CLAIM_DROP` | `account_id`, `drop_instance_id` | `drops:write` | Claim a finished Drop |
 | `SET_PASSPHRASE` | `current`, `next` (string or `null`) | — | `501 NOT_SUPPORTED`: the desktop window's own |
 | `UNLOCK` | `passphrase` | `admin` | Unlock the desktop app with its password; allowed while locked |
@@ -798,12 +832,12 @@ the bindings.
 | `PAUSE_ALL_ACCOUNTS` | `until` (optional RFC 3339 time) | `accounts:write` | The same for every account |
 | `SET_ACCOUNT_MINING_ENABLED` | `account_id`, `enabled` (boolean) | `accounts:write` | Turn the account's farming on or off, nothing else of its settings |
 | `DISMISS_NOTICE` | `account_id`, `notice` (`NoticeKey`) | `accounts:write` | Close one of the dashboard's tips for that account for good: it joins its `dismissed_notices` |
-| `CANCEL_ACCOUNT_SIGN_IN` | — | `settings:write` | Cancel the pending twitch-alerts.com sign-in |
-| `SIGN_OUT_ACCOUNT` | — | `settings:write` | Sign out of twitch-alerts.com, revoking the sign-in there too |
+| `CANCEL_ACCOUNT_SIGN_IN` | — | `settings:write` | Cancel the pending ttv-alerts.com sign-in |
+| `SIGN_OUT_ACCOUNT` | — | `settings:write` | Sign out of ttv-alerts.com, revoking the sign-in there too |
 | `SET_STEAM_KEY` | `api_key`, `steam_id` (both empty to remove them) | `settings:write` | Read one more Steam library with your own Steam Web API key and SteamID64 |
-| `READ_STEAM_LINKS` | — | `accounts:write` | Read twitch-alerts.com's list of linked Steam accounts now (one just linked there joins); answers once read |
-| `REFRESH_STEAM_LINK` | `steam_id` | `accounts:write` | Read that Steam account again now: twitch-alerts.com reads Steam again (at most once every 15 minutes, else its last read is taken), your own key's is read with the key; answers once read |
-| `UNLINK_STEAM_LINK` | `steam_id` | `settings:write` | Unlink that Steam account on twitch-alerts.com; every account's `steam_links` lets it go, with a `STEAM_LINK_GONE` journal line |
+| `READ_STEAM_LINKS` | — | `accounts:write` | Read ttv-alerts.com's list of linked Steam accounts now (one just linked there joins); answers once read |
+| `REFRESH_STEAM_LINK` | `steam_id` | `accounts:write` | Read that Steam account again now: ttv-alerts.com reads Steam again (at most once every 15 minutes, else its last read is taken), your own key's is read with the key; answers once read |
+| `UNLINK_STEAM_LINK` | `steam_id` | `settings:write` | Unlink that Steam account on ttv-alerts.com; every account's `steam_links` lets it go, with a `STEAM_LINK_GONE` journal line |
 
 ### The local API itself (app only)
 
@@ -979,7 +1013,7 @@ The event names are the journal's own kinds: `INFO`, `ERROR`,
 `POINTS_EARNED`, `POINTS_SPENT`, `BONUS_CLAIMED`, `PREDICTION_PLACED`,
 `PREDICTION_SKIPPED`, `PREDICTION_RESULT`, `STREAM_ONLINE`, `STREAM_OFFLINE`, `RAID_JOINED`,
 `MOMENT_CLAIMED`, `STREAK_RECOVERED`, `GOAL_CONTRIBUTED`, `CHAT_MENTION`,
-`SESSION_EXPIRED`, `LOGIN_COMPLETED`, `UPDATE_AVAILABLE`, `VERSION_UPDATED`,
+`SESSION_EXPIRED`, `LOGIN_COMPLETED`, `LOGIN_REFRESHED`, `UPDATE_AVAILABLE`, `VERSION_UPDATED`,
 `REWARD_REDEEMED`, `PAUSED`, `RESUMED`, `MILESTONE_REACHED`,
 `OWNED_CAMPAIGN_UNFINISHABLE`, `DROP_UNLINKED`, `CAMPAIGN_UNLINKED`,
 `SUPPORT_REDEEMED`, `SUPPORT_REDEEM_REFUSED`, `STEAM_LINK_GONE`.
@@ -992,7 +1026,7 @@ that makes it the user's own (`PRIORITY_CATEGORIES` or `STEAM_GAMES`), with
 `campaign_name` and `category`.
 
 `STEAM_LINK_GONE` is the journal line an account gets when a Steam account
-its `steam_links` named is no longer linked on twitch-alerts.com (unlinked
+its `steam_links` named is no longer linked on ttv-alerts.com (unlinked
 there or from the app): the app lets it go from that account, and
 `context.steam_account` names it (its Steam name, else its SteamID64).
 
@@ -1012,7 +1046,8 @@ it, built from its `farm` settings (below):
   `ORDERED` for a campaign placed by hand, else the `FarmRowKind` of the row
   that took it. `farmed_for`, on a campaign giving both Drops and a badge
   only, says which side is farmed: `BOTH`, `DROPS` or `BADGES` (`FarmedFor`),
-  the other one being turned off or excluded.
+  the other one being turned off or excluded, or, for `BADGES`, its Drops
+  kept out by the `UNLINKED` row (below).
 - `left_out`: every other campaign the account could see, with its `reason`
   (`LeftOutReason`): among them `NOT_PINNED` (only a row taking pinned
   campaigns would take it), `NOT_LINKED` (only the turned-off `UNLINKED` row
@@ -1020,15 +1055,21 @@ it, built from its `farm` settings (below):
   turned off), `IGNORED` and `FILTERED`. An excluded one names the list and
   the side that left it out in `excluded_by` (`ExcludedByType`:
   `list` = `IGNORED`, `CATEGORY` or `WORD`; `side` = `DROPS`, `BADGES` or
-  `CHANNEL_POINTS`).
+  `CHANNEL_POINTS`). A Drops campaign whose publisher account is not linked,
+  and not placed by hand, is `NOT_LINKED` while the `UNLINKED` row is off and
+  `NOT_PINNED` while that row takes only the pinned campaigns and it is not
+  pinned, whatever other row would take it; only its badge, when it gives
+  one still to earn, is then farmed (`farmed_for` `BADGES`).
 - `streamers[].paused`: a live channel left unwatched for now, `EXCLUDED` when
   an exclusion's channel points side covers its stream, named in
   `streamers[].paused_by` (`ExcludedByType`): its category (`CATEGORY`), a
   whole word of its live title (`WORD`, the title is `channel.title`) or a
-  campaign it streams ignored there (`IGNORED`). The channel keeps its place
-  and comes back once its stream changes. The `INFO` journal line telling it
-  carries the same `context.points_pause` and `context.excluded_by`, with
-  `context.category` or `context.word` for the category or word matched.
+  campaign it streams ignored there (`IGNORED`); `OWN_CHANNEL` when it is the
+  account's own channel, where Twitch credits neither channel points nor
+  Drops. The channel keeps its place and comes back once its stream changes.
+  The `INFO` journal line telling it carries the same `context.points_pause`
+  and `context.excluded_by`, with `context.category` or `context.word` for the
+  category or word matched.
 
 ### Journal exports (dashboard)
 
@@ -1089,7 +1130,7 @@ auto-lock off or lengthen it (shortening it or turning it on needs only
 |---|---|---|---|
 | `language` | `string` | `settings:write` | The interface language: a language code, or `AUTO` for the browser's |
 | `default_proxy` | `string` | `admin` | The proxy every account's Twitch traffic goes through unless it has its own (`http://`, `https://`, `socks5://`, empty for none) |
-| `account_proxy` | `string` | `admin` | The proxy for every request to twitch-alerts.com; while it is set but cannot be read or used, nothing goes to the site rather than going direct |
+| `account_proxy` | `string` | `admin` | The proxy for every request to ttv-alerts.com; while it is set but cannot be read or used, nothing goes to the site rather than going direct |
 | `notifications` | `NotificationSettingsType` | (below) | Discord, Telegram, webhook and system notifications |
 | `close_action` | `CloseAction` | desktop window | What closing the window does |
 | `start_minimized` | `boolean` | desktop window | Start hidden in the tray |
@@ -1128,11 +1169,11 @@ auto-lock off or lengthen it (shortening it or turning it on needs only
 | `format` | `NotificationFormatType` | `settings:write` | How Discord and Telegram messages look |
 | `drop_milestones` | `DropMilestonesType` | `settings:write` | The Drop progress worth a message, with `events.drop_progress` on |
 | `muted_accounts` | `Array<string>` | `settings:write` | Ids of the accounts whose notifications are off |
-| `site` | `SiteNotificationSettingsType` | (below) | The events sent to twitch-alerts.com, which notifies your devices |
+| `site` | `SiteNotificationSettingsType` | (below) | The events sent to ttv-alerts.com, which notifies your devices |
 
 #### `SiteNotificationSettingsType`
 
-One switch per event sent to twitch-alerts.com while signed in.
+One switch per event sent to ttv-alerts.com while signed in.
 
 | Field | Type | Permission | Meaning |
 |---|---|---|---|
@@ -1259,11 +1300,11 @@ only: Drops and badges off).
 | `badges` | `BadgeSettingsType` | `accounts:write` | Badge evolutions |
 | `channel_points` | `ChannelPointsSettingsType` | `accounts:write` | Whether channel points are farmed (`enabled`), the channels watched for them and what is done there |
 | `exclusions` | `ExclusionsType` | `accounts:write` | What is never farmed, each entry for the sides it names |
-| `steam_links` | `Array<string>` | `accounts:write` | The SteamID64s of the Steam accounts whose games the `STEAM_GAMES` row takes: those linked on twitch-alerts.com and your own key's (`steam`), each once; empty, that row takes nothing |
+| `steam_links` | `Array<string>` | `accounts:write` | The SteamID64s of the Steam accounts whose games the `STEAM_GAMES` row takes: those linked on ttv-alerts.com and your own key's (`steam`), each once; empty, that row takes nothing. An account that never had one chosen takes by itself the only Steam account the app reads; once a save changes this list, an empty one included, or a Steam account it held is let go, it is never chosen for it again |
 | `slots_mode` | `SlotsMode` | `accounts:write` | Next to a farmed campaign, keep two channel-points channels (`TWO_POINTS_CHANNELS`, the automatic fallback to one when the other stops earning or the Drop slows still applies) or one (`ONE_POINTS_CHANNEL`); or farm a single channel at a time (`SINGLE_CHANNEL`), by `single_priority` |
 | `single_priority` | `Array<SlotPurposeKind>` | `accounts:write` | Only read while `slots_mode` is `SINGLE_CHANNEL`: the two sides, in the order the single channel tries them (each tried only while its switch lets it farm: `farm.masters` for `DROP`, `channel_points.enabled` for `POINTS`) |
 | `proxy` | `string` | `admin` | This account's own proxy, empty for `default_proxy` |
-| `sync_account` | `boolean` | `accounts:write` | “Send stats to Twitch Alerts” (above) |
+| `sync_account` | `boolean` | `accounts:write` | “Send stats to Twitch Alerts” (above), on by default for new accounts |
 | `paused_until` | `string` | read only | The end of a timed pause (RFC 3339), absent when none: set by `PAUSE_ACCOUNT`, never by this command (leave it out) |
 | `dismissed_notices` | `Array<NoticeKey>` | read only | The dashboard's tips closed for this account (`FREE_PLACES`, `PREDICTION_HISTORY`, `SUPPORT_BANNER`, `SPAM_GUIDE`, `SPAM_SUGGESTION`), absent when none: added by `DISMISS_NOTICE`, never by this command (leave it out) |
 
@@ -1273,7 +1314,10 @@ One list decides what is farmed for Drops and badges, and in which order. A
 campaign placed by hand (`campaign_order`) comes first; every other one is
 taken by the first enabled row of `rows` that takes it, rows in their order,
 then sorted by `sort`. A campaign no enabled row takes is not farmed (the
-snapshot's `left_out`, below, says why).
+snapshot's `left_out`, below, says why). The `UNLINKED` row is also a filter:
+off, or with `pinned_only` for a campaign not pinned, it keeps a Drops
+campaign whose publisher account is not linked out of every row, unless the
+campaign is in `campaign_order`.
 
 | Field | Type | Permission | Meaning |
 |---|---|---|---|
@@ -1384,7 +1428,7 @@ A Twitch category.
 |---|---|---|---|
 | `enabled` | `boolean` | `accounts:write` | Farm channel points: off, no channel is watched for its channel points, whatever `streamers` holds |
 | `streamers` | `Array<StreamerSettingsType>` | `accounts:write` | The channels watched for channel points, in priority order |
-| `rule_order` | `Array<PointsRule>` | `accounts:write` | The viewing order, each rule once: a live channel of the list ranks by the first rule that takes it (`STREAK` while `streak_priority` is on, `SUBSCRIBED` while `subscriber_priority` is on, `LIST_ORDER` for what no other rule takes); followed channels and DropsAlerts come after |
+| `rule_order` | `Array<PointsRule>` | `accounts:write` | The viewing order, each rule once: the live channels of the list compare rule by rule from the first, a rule deciding only between the channels every rule above it ties (`STREAK` while `streak_priority` is on, `SUBSCRIBED` while `subscriber_priority` is on, `LIST_ORDER` by their place in the list, `MILESTONE_REACHED` for the channels a reached goal set to `LAST` lowers, which no other rule ranks); followed channels and DropsAlerts come after |
 | `streak_priority` | `boolean` | `accounts:write` | A channel whose watch streak is at stake, or whose live just started with its bonus, first |
 | `subscriber_priority` | `boolean` | `accounts:write` | Channels the account subscribes to (more channel points) first |
 | `prediction_history` | `boolean` | `accounts:write` | Keep every prediction seen, bet on or not, for `GET /api/predictions/export` |

@@ -50,6 +50,7 @@ const SCENARIOS: Record<DemoScenario | TwitchScenario, ScenarioType> = {
         type: "UNREACHABLE",
         since: iso(now() - HOUR_MS),
         last_catalogue_at: iso(now() - HOUR_MS),
+        signed_in: true,
       },
       sync_minutes: demo.site_account.sync_minutes,
       profile: SCENARIO_PROFILE,
@@ -120,7 +121,9 @@ export const scenarioCatalogView = (meta: CatalogViewType): CatalogViewType => (
       : DEMO_ANONYMOUS_INTERVAL_SECONDS,
   cadence_seconds: DEMO_CATALOGUE_CADENCE_SECONDS,
   problem:
-    demo.scenario === DemoScenario.CATALOGUE_ERROR ? ErrorApiMessage.NETWORK_ERROR : meta.problem,
+    demo.scenario === DemoScenario.CATALOGUE_ERROR
+      ? ErrorApiMessage.ACCOUNT_UNREACHABLE
+      : meta.problem,
 });
 
 export const scenarioStartupProblem = (): StartupProblemType | null =>

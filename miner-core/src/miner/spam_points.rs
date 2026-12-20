@@ -36,6 +36,8 @@ pub(super) struct Burst {
 pub(super) struct BurstLine {
     pub(super) record: AccountRecord,
     pub(super) login: String,
+    // ! The account's own channel, told by its id: a login stored before a rename names another.
+    pub(super) own: bool,
     pub(super) reward: SpamReward,
     pub(super) count: u32,
     pub(super) tally: Tally,
@@ -368,7 +370,8 @@ impl SpamPoints {
             .into_iter()
             .find(|reward| reward.id == reward_id)
             .ok_or_else(|| Error::UnknownReward(reward_id.clone()))?;
-        let balance = (login != record.login).then_some(read.balance);
+        let own = read.channel_id == record.id;
+        let balance = (!own).then_some(read.balance);
 
         spam::check_redeemable(
             &reward,
@@ -383,6 +386,7 @@ impl SpamPoints {
         let line = BurstLine {
             record,
             login,
+            own,
             reward,
             count,
             tally: Tally::default(),
@@ -571,11 +575,7 @@ fn journal_line(
         return;
     }
 
-    let written = record_account_event(
-        store,
-        events,
-        burst_event(&line.record, &line.login, &line.reward, line.count, result),
-    );
+    let written = record_account_event(store, events, burst_event(line, result));
 
     if !written {
         return;
@@ -586,13 +586,16 @@ fn journal_line(
     }
 }
 
-pub(super) fn burst_event(
-    record: &AccountRecord,
-    login: &str,
-    reward: &SpamReward,
-    count: u32,
-    result: &BurstResult,
-) -> MinerEvent {
+pub(super) fn burst_event(line: &BurstLine, result: &BurstResult) -> MinerEvent {
+    let BurstLine {
+        record,
+        login,
+        own,
+        reward,
+        count,
+        ..
+    } = line;
+    let count = *count;
     let title = format!(
         "{count} × {} on {login}: {} sent, {} refused, {} failed, {} cancelled",
         reward.title, result.sent, result.refused, result.failed, result.cancelled
@@ -608,7 +611,7 @@ pub(super) fn burst_event(
             count: Some(count),
             sent: Some(result.sent),
             cancelled: Some(result.cancelled).filter(|cancelled| *cancelled > 0),
-            spent: Some(if login == record.login {
+            spent: Some(if *own {
                 0
             } else {
                 i64::from(result.sent).saturating_mul(reward.cost)

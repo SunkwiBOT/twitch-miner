@@ -52,6 +52,7 @@ import type { CreateWebhookRequestType } from "../bindings/CreateWebhookRequestT
 import type { LocalApiTokenIdRequestType } from "../bindings/LocalApiTokenIdRequestType";
 import type { LocalApiTokenViewType } from "../bindings/LocalApiTokenViewType";
 import type { UpdateWebhookRequestType } from "../bindings/UpdateWebhookRequestType";
+import type { ViewStateType } from "../bindings/ViewStateType";
 import { WebhookDeliveryOutcome } from "../bindings/WebhookDeliveryOutcome";
 import type { WebhookDeliveryType } from "../bindings/WebhookDeliveryType";
 import type { WebhookIdRequestType } from "../bindings/WebhookIdRequestType";
@@ -204,7 +205,7 @@ export const demoTransport = async (
         sign_in: {
           status: AccountSignInStatus.WAITING,
           user_code: "DEMO-CODE",
-          verification_uri: "https://twitch-alerts.com/activate",
+          verification_uri: "https://ttv-alerts.com/activate",
           expires_at: iso(now() + 10 * 60_000),
         },
       };
@@ -224,6 +225,7 @@ export const demoTransport = async (
         issued_at: iso(now()),
         expires_at: iso(now() + 5 * 60_000),
         status: LoginFlowStatus.PENDING,
+        refreshed: false,
       };
       push();
       demo.loginTimer = setTimeout(() => settleLogin(addMiningAccount()), 4_000);
@@ -258,7 +260,7 @@ export const demoTransport = async (
 
           demo.accounts = [...demo.accounts, account];
 
-          return { status: "IMPORTED" as const, account_id: account.id };
+          return { status: "IMPORTED" as const, account_id: account.id, refreshed: false };
         });
 
       demo.pendingImport = {
@@ -678,6 +680,9 @@ export const demoTransport = async (
         request.params as RequestsQueryType,
       ) satisfies RequestsResponseType;
     }
+
+    case TauriCommand.VIEW_STATE:
+      return { views: {} } satisfies ViewStateType;
 
     case TauriCommand.LOCAL_API_TOKENS:
       return { tokens: demo.demoTokens };

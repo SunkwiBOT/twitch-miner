@@ -55,6 +55,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.last_capacity = plan.capacity;
         self.tell_passed_over(&plan.passed_over);
         self.tell_points_paused(&plan.points_paused);
+        self.tell_own_channel_skipped(plan.own_channel_skipped.take());
         self.tell_daily_missed(!plan.slots.is_empty(), now);
         self.equip_for(&plan).await;
 
@@ -266,7 +267,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             points: watched_points,
         };
         let plan = scheduler::plan(
-            &scheduler::FarmInput::new(&settings, &owned, self.context.spread_rank),
+            &scheduler::FarmInput::new(&settings, &owned, self.context.spread_rank)
+                .with_own_channel(&self.id),
             campaigns,
             &holds,
             &live,
@@ -294,7 +296,8 @@ impl<T: TwitchApi> AccountMiner<T> {
         points.channel_points.enabled = true;
 
         let mut fallback = scheduler::plan(
-            &scheduler::FarmInput::new(&points, &owned, self.context.spread_rank),
+            &scheduler::FarmInput::new(&points, &owned, self.context.spread_rank)
+                .with_own_channel(&self.id),
             campaigns,
             &holds,
             &live,
@@ -427,57 +430,79 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.points_paused = paused.to_vec();
 
-        for PausedStreamer {
+        for item in fresh {
+            self.tell_points_pause(item);
+        }
+    }
+
+    fn tell_own_channel_skipped(&mut self, skipped: Option<String>) {
+        let Some(login) = skipped.filter(|_| !self.own_channel_told) else {
+            return;
+        };
+
+        self.own_channel_told = true;
+        self.tell_points_pause(PausedStreamer {
+            login,
+            campaign_id: None,
+            pause: PointsPause::OwnChannel,
+            excluded_by: None,
+            matched: None,
+        });
+    }
+
+    fn tell_points_pause(&mut self, paused: PausedStreamer) {
+        let PausedStreamer {
             login,
             campaign_id,
             pause,
             excluded_by,
             matched,
-        } in fresh
-        {
-            let name = campaign_id
-                .as_ref()
-                .and_then(|id| self.campaigns.get(id))
-                .map(|c| c.name.clone())
-                .unwrap_or_default();
+        } = paused;
+        let name = campaign_id
+            .as_ref()
+            .and_then(|id| self.campaigns.get(id))
+            .map(|c| c.name.clone())
+            .unwrap_or_default();
 
-            tracing::info!(
-                account = %self.login,
-                channel = %login,
-                campaign_id,
-                "points channel paused: {}",
-                pause.describe(),
-            );
+        tracing::info!(
+            account = %self.login,
+            channel = %login,
+            campaign_id,
+            "points channel paused: {}",
+            pause.describe(),
+        );
 
-            let list = excluded_by.map(|by| by.list);
-            let (category, word) = match list {
-                Some(ExclusionList::Category) => (matched.clone(), None),
-                Some(ExclusionList::Word) => (None, matched.clone()),
-                _ => (None, None),
-            };
-            let matched = matched.unwrap_or_default();
-            let text = match (pause, list) {
-                (PointsPause::Excluded, Some(ExclusionList::Category)) => format!(
-                    "Channel points paused on {login}: it streams {matched}, which this account excludes from channel points"
-                ),
-                (PointsPause::Excluded, Some(ExclusionList::Word)) => format!(
-                    "Channel points paused on {login}: its live title holds \"{matched}\", which this account excludes from channel points"
-                ),
-                (PointsPause::Excluded, _) => format!(
-                    "Channel points paused on {login}: it streams {name}, which this account ignores for channel points"
-                ),
-            };
-            let event = self.emit(EventKind::Info, text).context(EventContext {
-                points_pause: Some(pause),
-                excluded_by,
-                category,
-                word,
-                campaign_id,
-                ..EventContext::channel(login)
-            });
+        let list = excluded_by.map(|by| by.list);
+        let (category, word) = match list {
+            Some(ExclusionList::Category) => (matched.clone(), None),
+            Some(ExclusionList::Word) => (None, matched.clone()),
+            _ => (None, None),
+        };
+        let matched = matched.unwrap_or_default();
+        let text = match (pause, list) {
+            (PointsPause::Excluded, Some(ExclusionList::Category)) => format!(
+                "Channel points paused on {login}: it streams {matched}, which this account excludes from channel points"
+            ),
+            (PointsPause::Excluded, Some(ExclusionList::Word)) => format!(
+                "Channel points paused on {login}: its live title holds \"{matched}\", which this account excludes from channel points"
+            ),
+            (PointsPause::Excluded, _) => format!(
+                "Channel points paused on {login}: it streams {name}, which this account ignores for channel points"
+            ),
+            (PointsPause::OwnChannel, _) => format!(
+                "{login} is never farmed: it is this account's own channel, where Twitch credits neither channel points nor Drops"
+            ),
+        };
+        let event = self.emit(EventKind::Info, text).context(EventContext {
+            points_pause: Some(pause),
+            excluded_by,
+            category,
+            word,
+            campaign_id,
+            ..EventContext::channel(login)
+        });
 
-            self.publish(event);
-        }
+        self.publish(event);
     }
 
     // ! Why the Drops watch's stream left its campaign's live channels, as far

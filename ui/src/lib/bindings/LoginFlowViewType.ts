@@ -11,4 +11,5 @@ export type LoginFlowViewType = {
   status: LoginFlowStatus;
   problem?: ErrorApiMessage;
   account_id?: string;
+  refreshed: boolean;
 };

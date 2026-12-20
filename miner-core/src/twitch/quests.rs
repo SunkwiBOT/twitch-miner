@@ -319,6 +319,7 @@ impl Quest {
                 evolution: group.evolution.clone(),
                 lane: group.lane.clone(),
                 chest_held: group.chest_held,
+                event_triggered: false,
             })
             .collect();
 
@@ -692,6 +693,33 @@ pub fn parse_quests(available: &Value, inventory: &Value) -> Vec<Quest> {
     quests
 }
 
+pub(crate) struct Viewer<'a> {
+    pub user: &'a Value,
+    pub inventory: &'a Value,
+    // ! The login Twitch gives the token now: one stored before a rename names nobody, or someone
+    // else, and the badge collection is read under it.
+    pub login: String,
+}
+
+pub(crate) fn parse_viewer(body: &Value) -> Result<Viewer<'_>> {
+    let user = body
+        .pointer("/data/currentUser")
+        .filter(|v| v.is_object())
+        .ok_or_else(|| Error::InvalidResponse("currentUser missing".into()))?;
+    let inventory = user
+        .get("inventory")
+        .filter(|v| v.is_object())
+        .ok_or_else(|| Error::InvalidResponse("currentUser.inventory missing".into()))?;
+    let login = text(&user["login"])
+        .ok_or_else(|| Error::InvalidResponse("currentUser.login missing".into()))?;
+
+    Ok(Viewer {
+        user,
+        inventory,
+        login,
+    })
+}
+
 pub fn parse_owned_badges(body: &Value) -> Result<Vec<BadgeRef>> {
     let viewer = &body["data"]["channelViewer"];
 
@@ -716,16 +744,13 @@ impl TwitchClient {
             ));
         }
 
-        let user = progress
-            .pointer("/data/currentUser")
-            .filter(|v| v.is_object())
-            .ok_or_else(|| Error::InvalidResponse("currentUser missing".into()))?;
-        let inventory = user
-            .get("inventory")
-            .filter(|v| v.is_object())
-            .ok_or_else(|| Error::InvalidResponse("currentUser.inventory missing".into()))?;
+        let Viewer {
+            user,
+            inventory,
+            login,
+        } = parse_viewer(&progress)?;
         let owned = self
-            .gql(Operation::OwnedBadges, json!({ "login": self.login }))
+            .gql(Operation::OwnedBadges, json!({ "login": login }))
             .await?;
 
         let mut quests = parse_quests(list, inventory);

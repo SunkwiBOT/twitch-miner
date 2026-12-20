@@ -20,7 +20,12 @@
   import { IconName } from "../../../lib/icons.constants";
   import { SPAM_ROW_CLASS } from "../../../lib/spam/spam.constants";
   import { edgeFade, overscrollWhenScrollable } from "../../ui/edge-fade.utils";
-  import { ROW_HOVER_CLASSES, ROW_SURFACE_CLASSES } from "../../ui/ui.constants";
+  import {
+    RAISED_CLASSES,
+    ROW_HOVER_CLASSES,
+    ROW_SURFACE_CLASSES,
+    STRETCHED_BUTTON_CLASSES,
+  } from "../../ui/ui.constants";
   import VirtualList from "../../ui/VirtualList.svelte";
   import { ListSize } from "../../ui/virtual-list.constants";
 
@@ -148,7 +153,7 @@
             >
               <button
                 type="button"
-                class="flex min-w-0 flex-1 items-center gap-3 text-left"
+                class={cn(STRETCHED_BUTTON_CLASSES, "flex min-w-0 flex-1 items-center gap-3")}
                 aria-current={current ? "true" : undefined}
                 data-channel-row={e.login}
                 onclick={() => onselect(e.login)}
@@ -174,12 +179,14 @@
                   </span>{/if}
               </button>
               {#if !e.in_points}
-                <ChipRemoveButton
-                  label={t.spam_remove_history()}
-                  name={e.name}
-                  iconSize={14}
-                  onclick={() => void remove(e.login, index)}
-                />
+                <span class={cn(RAISED_CLASSES, "flex shrink-0")}>
+                  <ChipRemoveButton
+                    label={t.spam_remove_history()}
+                    name={e.name}
+                    iconSize={14}
+                    onclick={() => void remove(e.login, index)}
+                  />
+                </span>
               {:else}
                 <span class="size-5 shrink-0" aria-hidden="true"></span>
               {/if}

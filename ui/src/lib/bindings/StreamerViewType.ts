@@ -14,4 +14,5 @@ export type StreamerViewType = {
   paused?: PointsPause;
   paused_by?: ExcludedByType;
   milestones_reached: Array<ReachedMilestoneType>;
+  live_updates: boolean;
 };

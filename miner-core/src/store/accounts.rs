@@ -111,7 +111,10 @@ impl AccountRow {
 
         // ! Every reader sees DropsAlerts in the list, the page included: an account added or
         // carried over from 1.x keeps the settings it was stored with until its first save.
-        settings.channel_points.offer_support();
+        // DropsAlerts' own account is never offered its own channel.
+        if self.id != crate::config::SUPPORT_CHANNEL_ID {
+            settings.channel_points.offer_support();
+        }
 
         let created_at = Timestamp::from_second(self.created_at)
             .map_err(|_| foreign_data("the creation date of an account", "out of range"))?;
@@ -277,6 +280,26 @@ impl Store {
         let settings = self.sealed_account_settings(&record.id, &record.settings)?;
 
         write_account(&self.lock(), record, &settings)
+    }
+
+    // ! The account's own names and picture as Twitch shows them now: the settings stay as saved.
+    pub fn save_account_profile(
+        &self,
+        id: &str,
+        login: &str,
+        display_name: &str,
+        avatar_url: Option<&str>,
+    ) -> Result<()> {
+        let changed = self.lock().execute(
+            "UPDATE account SET login = ?2, display_name = ?3, avatar_url = ?4 WHERE id = ?1",
+            params![id, login, display_name, avatar_url],
+        )?;
+
+        if changed == 0 {
+            return Err(Error::UnknownAccount(id.to_owned()));
+        }
+
+        Ok(())
     }
 
     // ! The account, the way its token came and the token itself in one

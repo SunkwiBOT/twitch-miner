@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Încearcă demo-ul</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Încearcă demo-ul</a></h3>
 
 <p align="center">
   <strong>Colectează Dropuri Twitch, embleme și puncte de canal pe câte conturi vrei, fără browser și fără vreo filă Twitch deschisă.</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>Descarcă</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">Încearcă demo-ul</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">Încearcă demo-ul</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Raportează o eroare</a>
 </p>
@@ -183,7 +183,7 @@ Datele se află în dosarul de date al utilizatorului:
 
 - **Sprijină DropsAlerts.** DropsAlerts, canalul de știri non-stop despre Dropuri al echipei boturilor Twitch Alerts, Kick Alerts și Tickets, stă la finalul listei tale de canale, dezactivat până îl activezi. Activat, ocupă doar un loc de puncte de canal nefolosit de altceva, după canalele pe care le urmărești; punctele lui de canal deblochează gratuit zile de permis premium pentru toate cele trei boturi, pe până la 3 servere alese de tine. Eliminarea lui cere întâi confirmarea: comutatorul lui îl dezactivează în schimb.
 
-- **Canale urmărite în locurile libere.** Dezactivat implicit: cu „Vizionează un canal urmărit pe un loc pe care niciun canal din listă nu-l ocupă”, o regulă din **Ordinea de vizionare**, un loc pe care niciun canal din lista ta nu îl ocupă vizionează un canal live pe care contul îl urmărește pe Twitch. Un singur set de opțiuni (cufere bonus, raiduri, momente), sub **Canale urmărite** în secțiunea **Puncte de canal** a setărilor contului, se aplică tuturor.
+- **Canale urmărite în locurile libere.** Dezactivat implicit: cu „Vizionează un canal urmărit pe un loc pe care niciun canal din listă nu-l ocupă”, în „Când niciun canal din listă nu e live” deasupra listei de canale, un loc pe care niciun canal din lista ta nu îl ocupă vizionează un canal live pe care contul îl urmărește pe Twitch. Un singur set de opțiuni (cufere bonus, raiduri, momente), afișat sub acest comutator când este activat, se aplică tuturor.
 
 - **Spam de puncte de canal.** Răscumpără o recompensă personalizată a unui canal de mai multe ori la
   rând. Alege un canal din lista ta sau orice canal găsit prin căutarea Twitch:
@@ -198,8 +198,8 @@ Datele se află în dosarul de date al utilizatorului:
 - **Toate campaniile de Dropuri și emblemele în desfășurare.** Pagina **Dropuri & embleme** afișează
   fiecare campanie sub formă de calendar sau de carduri, Dropuri sau embleme, cu căutare și filtre.
   Fiecare campanie are fișa ei: recompense, conectarea contului de editor, locul ei pentru fiecare
-  cont. Lista vine de la proiectul [Twitch Alerts](https://twitch-alerts.com) și se reîmprospătează
-  la fiecare 2 minute după ce te autentifici pe twitch-alerts.com, altfel cât de des permite API-ul
+  cont. Lista vine de la proiectul [Twitch Alerts](https://ttv-alerts.com) și se reîmprospătează
+  la fiecare 2 minute după ce te autentifici pe ttv-alerts.com, altfel cât de des permite API-ul
   său public unui cititor anonim (la fiecare 15 minute în prezent); pagina și bannerele spun care
   dintre ele se aplică.
 
@@ -222,7 +222,7 @@ Datele se află în dosarul de date al utilizatorului:
   punctele de canal, o categorie sau un cuvânt din titlul unui live face contul să sară peste acel
   canal, la următorul din lista ta. Fiecare campanie lăsată deoparte spune de ce și prin ce excludere.
 
-- **Jocurile tale Steam mai întâi.** Conectează unul sau mai multe conturi Steam pe twitch-alerts.com
+- **Jocurile tale Steam mai întâi.** Conectează unul sau mai multe conturi Steam pe ttv-alerts.com
   (mai multe pentru fiecare cont de pe site) și alege, sub rândul „Jocuri Steam deținute”, care
   contează pentru fiecare cont. Pentru un profil privat, introdu, în schimb, propria cheie Steam Web
   API și propriul SteamID64; cheia nu părăsește Twitch Miner decât către Steam. Fiecare bibliotecă
@@ -300,20 +300,20 @@ Datele se află în dosarul de date al utilizatorului:
   CSV sau JSON din pagina Statistici. Dezactivat implicit; se activează pentru fiecare cont
   în secțiunea **Puncte de canal** din setările sale.
 
-- **Contul tău twitch-alerts.com (opțional).** Autentifică-te din banner sau din **Setările aplicației ›
+- **Contul tău ttv-alerts.com (opțional).** Autentifică-te din banner sau din **Setările aplicației ›
   Twitch Alerts › Cont Twitch Alerts**: o singură autentificare, cu un cod sau un cod QR, la fel ca din orice alt
   loc din aplicație. Îți aduce catalogul la fiecare 2 minute, campaniile jocurilor din
-  bibliotecile tale Steam, statisticile tale vizibile de la distanță pe twitch-alerts.com, starea live a Twitch Miner
+  bibliotecile tale Steam, statisticile tale vizibile de la distanță pe ttv-alerts.com, starea live a Twitch Miner
   pe telefon, PC și extensie, și notificări pe telefon, PC și extensie prin
   Twitch Alerts; autentificarea le enumeră. Până atunci, un banner de un rând în partea de sus a aplicației
-  ți-o propune și revine dacă twitch-alerts.com îți cere să te autentifici din nou. Fără autentificare sau
-  cu twitch-alerts.com
-  inaccesibil, aplicația continuă să colecteze cu catalogul public. Activează **Trimite statisticile către Twitch Alerts** în
+  ți-o propune și revine dacă ttv-alerts.com îți cere să te autentifici din nou. Fără autentificare sau
+  cu ttv-alerts.com
+  inaccesibil, aplicația continuă să colecteze cu catalogul public. Lasă activat **Trimite statisticile către Twitch Alerts** în
   setările fiecărui cont pe care vrei să-l monitorizezi pe
-  [twitch-alerts.com](https://twitch-alerts.com): statisticile sale de minute vizionate, puncte
+  [ttv-alerts.com](https://ttv-alerts.com): statisticile sale de minute vizionate, puncte
   câștigate și Dropuri revendicate, oră cu oră, ca să le vezi de la distanță și în curând pentru un rezumat al
   anului tău, iar la fiecare 15 minute ce colectează (canalul și campania pentru Dropuri,
-  progresul Dropului, canalul vizionat pentru puncte de canal). Dezactivat implicit; „Gestionează-mi datele pe twitch-alerts.com” deschide pagina unde se șterg statisticile deja trimise. **Setările aplicației › Notificări › Trimite prin Twitch Alerts** alege
+  progresul Dropului, canalul vizionat pentru puncte de canal). Activat implicit pentru conturile noi (un cont dezactivat înainte rămâne dezactivat) și trimis doar cât timp ești conectat; „Gestionează-mi datele pe ttv-alerts.com” deschide pagina unde se șterg statisticile deja trimise. **Setările aplicației › Notificări › Trimite prin Twitch Alerts** alege
   evenimentele pe care Twitch Alerts le transformă în notificări: o emblemă obținută, o campanie terminată, un
   cont care are nevoie de tine, un câștig mare de puncte de canal, o predicție începută, încheiată, câștigată sau pierdută.
 
@@ -369,8 +369,8 @@ Datele se află în dosarul de date al utilizatorului:
   variabile, pornind de la unul gata făcut în limba notificărilor), progresul Dropurilor
   la pragurile pe care le alegi și o previzualizare live a fiecărui mesaj așa cum îl
   afișează Discord și Telegram, luând conturile tale pe rând, proxy global sau per cont,
-  plus un proxy pentru tot traficul către twitch-alerts.com (cataloagele de campanii și
-  embleme, autentificarea, statisticile și starea live) când twitch-alerts.com e blocat la
+  plus un proxy pentru tot traficul către ttv-alerts.com (cataloagele de campanii și
+  embleme, autentificarea, statisticile și starea live) când ttv-alerts.com e blocat la
   tine, fără să schimbe traficul Twitch al conturilor.
 - 29 de limbi, teme întunecată și luminoasă, notificări desktop, pictogramă în bara de
   sistem, pornire odată cu sistemul. Pe un server, **Notificări în browser** afișează
@@ -849,7 +849,7 @@ colectată în prezent. Orice progres resetează așteptarea, iar asta se aplic�
 campanie (Dropuri, embleme, misiuni). Dacă Twitch creditează în schimb o altă campanie din aceeași categorie, iar aceasta se încheie sau este revendicată, amânarea este anulată imediat, în loc să aștepte întreaga perioadă de așteptare. Repornirea aplicației sau a serverului uită toate
 campaniile amânate: o campanie blocată primește pur și simplu 30 de minute noi.
 
-Lista campaniilor vine de la proiectul [Twitch Alerts](https://twitch-alerts.com)
+Lista campaniilor vine de la proiectul [Twitch Alerts](https://ttv-alerts.com)
 (reîmprospătată la fiecare 2 minute când ești conectat, altfel în ritmul anonim al API-ului public),
 pentru că Twitch o ascunde de clientul TV.
 ## <a name="faq"></a>Întrebări frecvente
@@ -985,7 +985,7 @@ listă sau trage ori dezactivează o regulă a ordinii de vizionare.
 
 Alte proiecte ale aceluiași autor:
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com): un bot Discord care anunță pe serverul
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com): un bot Discord care anunță pe serverul
   tău transmisiunile live Twitch și campaniile de Dropuri.
 - [**Kick Alerts 🔔**](https://kick-alerts.com): un bot Discord care anunță pe serverul tău
   transmisiunile live Kick și campaniile de Dropuri.
@@ -1016,23 +1016,23 @@ Alte proiecte ale aceluiași autor:
 - În afara rețelei tale, pune panoul în spatele unui reverse proxy HTTPS cu
   `MINER_PUBLIC_URL` (vezi [Docker](#docker)).
 - Twitch Miner comunică doar cu `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
-  `twitch-alerts.com`, cu destinațiile de notificare pe care le configurezi și cu Steam:
+  `ttv-alerts.com`, cu destinațiile de notificare pe care le configurezi și cu Steam:
   `api.steampowered.com` cu propria ta cheie Steam Web API, și imaginile jocurilor și
   conturilor tale Steam de pe `media.steampowered.com` și `steamstatic.com`. Autentificat la
-  twitch-alerts.com, trimite la fiecare 15 minute versiunea, sistemul și timpul de funcționare ale
+  ttv-alerts.com, trimite la fiecare 15 minute versiunea, sistemul și timpul de funcționare ale
   aplicației, și numele și id-ul Twitch ale fiecărui cont, cu starea sincronizării; pentru
   un cont cu **Trimite statisticile către Twitch Alerts** activat, și minutele
   vizionate, Dropurile revendicate și punctele de canal câștigate pe oră, precum și
   canalul și campania colectate pentru Dropuri, progresul Dropului și canalul vizionat
   pentru puncte de canal.
- Răspunsul twitch-alerts.com poate anunța aplicația că unul
+ Răspunsul ttv-alerts.com poate anunța aplicația că unul
   dintre conturile tale este raportat, chiar acum, și de altă instalare conectată la același
-  cont twitch-alerts.com (niciodată care anume, doar când a fost văzută ultima dată): apare ca
+  cont ttv-alerts.com (niciodată care anume, doar când a fost văzută ultima dată): apare ca
   avertisment pe pagina acelui cont, ca să știi să oprești una dintre cele două. Aplicația
   (desktop și Docker) verifică versiunile noi și notele lor pe `github.com` și
   `api.github.com`, iar aplicația desktop le descarcă din versiunile proiectului pe GitHub.
-  Sunt semnate: se instalează doar versiunea afișată. Ce face twitch-alerts.com cu aceste
-  date: [politica sa de confidențialitate](https://twitch-alerts.com/privacy#miner).
+  Sunt semnate: se instalează doar versiunea afișată. Ce face ttv-alerts.com cu aceste
+  date: [politica sa de confidențialitate](https://ttv-alerts.com/privacy#miner).
 ## <a name="build"></a>Compilare din sursă
 
 **Cerințe:** Rust, Node.js și

@@ -117,6 +117,10 @@ pub struct StreamerView {
     // ! The streamer's milestones already reached, kept until changed or removed.
     #[serde(default)]
     pub milestones_reached: Vec<ReachedMilestone>,
+    // ! Among the channels Twitch sends live updates for (raids, predictions, moments, stream
+    // starts): only the first `CoreLimits::live_update_channels_max` asking get them.
+    #[serde(default)]
+    pub live_updates: bool,
 }
 
 // ! Every Steam account the app reads (each one linked on the site, and the
@@ -196,6 +200,9 @@ pub struct AccountSnapshot {
     pub slots: Vec<SlotView>,
     // ! How many channels the account may watch right now, `slots` included.
     pub capacity: u32,
+    // ! How many channels ask for live updates: the watched ones, then the list's turned on.
+    #[serde(default)]
+    pub live_update_channels: u32,
     pub queue: Vec<QueueItem>,
     // ! From the same plan as `queue`: every running campaign out of it, with why.
     #[serde(default)]
@@ -220,6 +227,12 @@ pub struct AccountSnapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub badges_read_at: Option<Timestamp>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub inventory_read_at: Option<Timestamp>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub next_inventory_refresh_at: Option<Timestamp>,
     pub stats: AccountStats,
     pub updated_at: Timestamp,
     #[serde(default)]
@@ -403,8 +416,10 @@ pub struct Snapshot {
     pub import: Option<ImportTokensFlowView>,
     // ! The core's own limits, so the UI shows and checks them without a copy.
     pub limits: CoreLimits,
-    // ! The channel « Support DropsAlerts » watches, kept in every points list.
+    // ! The channel « Support DropsAlerts » watches, kept in every points list but its own
+    // account's (`support_channel_id`).
     pub support_channel: String,
+    pub support_channel_id: String,
     pub support_reward: SupportReward,
     pub steam: SteamView,
     // ! Built from `AccountSettings::default()`, see
@@ -421,7 +436,7 @@ pub struct Snapshot {
 
 impl Snapshot {
     // ! The proxies' and notification targets' credentials, and a pending
-    // twitch-alerts.com sign-in code (whoever enters it first links the miner
+    // ttv-alerts.com sign-in code (whoever enters it first links the miner
     // to their own account), stay with the readers allowed to change the
     // settings (`settings:write`): a narrower local API token gets them blank.
     pub fn hide_secrets(&mut self) {
@@ -467,6 +482,7 @@ pub struct CoreLimits {
     pub spam_redeem_text_max_chars: u32,
     pub requests_bucket_minutes: u32,
     pub max_watched_channels: u32,
+    pub live_update_channels_max: u32,
     // ! The most lines a bug report holds, per source: the logs, the requests.
     pub report_lines_max: u32,
     pub bet_percentage_min: u32,
@@ -525,6 +541,7 @@ impl CoreLimits {
         spam_redeem_text_max_chars: crate::spam::REDEEM_TEXT_MAX_CHARS as u32,
         requests_bucket_minutes: crate::requests::BUCKET_MINUTES as u32,
         max_watched_channels: crate::config::MAX_WATCHED_CHANNELS as u32,
+        live_update_channels_max: crate::twitch::pubsub::MAX_CHANNELS as u32,
         report_lines_max: miner_kit::requests::REPORT_MAX as u32,
         bet_percentage_min: *crate::config::BET_PERCENTAGE.start() as u32,
         bet_percentage_max: *crate::config::BET_PERCENTAGE.end() as u32,
@@ -564,6 +581,8 @@ pub struct LoginFlowView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub account_id: Option<String>,
+    #[serde(default)]
+    pub refreshed: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -615,8 +634,14 @@ pub enum ImportTokensFlowStatus {
 pub enum ImportTokenOutcome {
     Pending,
     Checking,
-    Imported { account_id: String },
-    Failed { problem: ErrorCode },
+    Imported {
+        account_id: String,
+        #[serde(default)]
+        refreshed: bool,
+    },
+    Failed {
+        problem: ErrorCode,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

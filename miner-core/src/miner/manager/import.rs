@@ -142,7 +142,13 @@ impl Manager {
             .import_one_inner(http, token, settings, apply_existing_settings, cancel)
             .await
         {
-            Ok(account_id) => LineOutcome::Settled(ImportTokenOutcome::Imported { account_id }),
+            Ok(SignedIn {
+                account_id,
+                refreshed,
+            }) => LineOutcome::Settled(ImportTokenOutcome::Imported {
+                account_id,
+                refreshed,
+            }),
             Err(ImportLineError::Cancelled) => LineOutcome::Cancelled,
             Err(ImportLineError::Failed(error)) => {
                 tracing::warn!(%error, "a line in a token import failed");
@@ -161,7 +167,7 @@ impl Manager {
         settings: &AccountSettingsPatch,
         apply_existing_settings: bool,
         cancel: &CancellationToken,
-    ) -> std::result::Result<String, ImportLineError> {
+    ) -> std::result::Result<SignedIn, ImportLineError> {
         within_token_line_max(token)?;
 
         let token = auth::parse_pasted_token(token)?;

@@ -50,6 +50,12 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
             })
             .collect();
+        let live_update_channels = self.live_update_channels();
+        let updated: HashSet<&str> = live_update_channels
+            .iter()
+            .take(pubsub::MAX_CHANNELS)
+            .map(String::as_str)
+            .collect();
         let streamers = self
             .settings
             .channel_points
@@ -65,6 +71,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                     .points_paused
                     .iter()
                     .find(|paused| paused.login == s.login);
+                let own = self
+                    .streamer_channels
+                    .get(&s.login)
+                    .is_some_and(|channel| channel.id == self.id);
 
                 StreamerView {
                     login: s.login.clone(),
@@ -75,13 +85,21 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .is_some_and(|streak| streak.at_risk(now)),
                     points,
                     watching: self.slots.iter().any(|slot| slot.channel.login == s.login),
-                    paused: paused.map(|paused| paused.pause),
+                    paused: if own {
+                        Some(PointsPause::OwnChannel)
+                    } else {
+                        paused.map(|paused| paused.pause)
+                    },
                     paused_by: paused.and_then(|paused| paused.excluded_by),
                     milestones_reached: s
                         .milestones
                         .iter()
                         .filter_map(|milestone| self.reached(&s.login, milestone).copied())
                         .collect(),
+                    live_updates: self
+                        .streamer_channels
+                        .get(&s.login)
+                        .is_some_and(|channel| updated.contains(channel.id.as_str())),
                 }
             })
             .collect();
@@ -114,6 +132,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             state: self.status.state(self.problem),
             slots,
             capacity: self.last_capacity,
+            live_update_channels: live_update_channels.len() as u32,
             queue: self.last_queue.clone(),
             left_out: self.last_left_out.clone(),
             streamers,
@@ -125,6 +144,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             drop_dates: self.drop_dates.clone(),
             refused_claims: self.claims.refused_drops(),
             badges_read_at: self.badges_read_at,
+            inventory_read_at: self.inventory_read_at,
+            next_inventory_refresh_at: self.next_inventory_refresh_at(),
             stats: self.stats.clone(),
             updated_at: now,
             spam_channels: vec![],
@@ -237,6 +258,7 @@ pub(super) fn progress_over(catalog: &Campaign, account: &Campaign) -> Option<Ca
             evolution,
             lane,
             chest_held,
+            event_triggered,
         } = drop;
 
         let same = *id == known.id
@@ -251,7 +273,8 @@ pub(super) fn progress_over(catalog: &Campaign, account: &Campaign) -> Option<Ca
             && *after_all == known.after_all
             && *evolution == known.evolution
             && *lane == known.lane
-            && *chest_held == known.chest_held;
+            && *chest_held == known.chest_held
+            && *event_triggered == known.event_triggered;
 
         if !same {
             return None;

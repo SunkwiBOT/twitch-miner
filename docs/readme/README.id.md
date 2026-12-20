@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Coba demo</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Coba demo</a></h3>
 
 <p align="center">
   <strong>Farm Twitch Drops, lencana, dan poin channel di sebanyak apa pun akun yang Anda inginkan, tanpa browser dan tanpa tab Twitch yang terbuka.</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>Unduh</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">Coba demo</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">Coba demo</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Laporkan bug</a>
 </p>
@@ -156,14 +156,14 @@ Data disimpan di folder data pengguna:
 
 - **Dukung DropsAlerts.** DropsAlerts, channel berita Drops 24/7 dari tim di balik bot Twitch Alerts, Kick Alerts, dan Tickets, berada di akhir daftar channel Anda, nonaktif sampai Anda menyalakannya. Saat aktif, channel ini hanya memakai slot poin channel yang tidak dipakai apa pun, setelah channel yang Anda ikuti; poin channel-nya membuka hari pass premium untuk ketiga bot, gratis, di hingga 3 server pilihan Anda. Menghapusnya akan meminta konfirmasi terlebih dahulu: sakelarnya justru mematikannya.
 
-- **Channel yang diikuti di slot kosong.** Nonaktif secara default: dengan “Tonton channel yang diikuti di slot yang tidak diisi channel di daftar”, sebuah aturan di **Urutan menonton**, slot yang tidak diisi channel mana pun dari daftar Anda akan menonton channel live yang diikuti akun di Twitch. Satu set opsi (peti bonus, raid, momen), di bawah **Channel yang diikuti** di bagian **Poin channel** pada pengaturan akun, berlaku untuk semuanya.
+- **Channel yang diikuti di slot kosong.** Nonaktif secara default: dengan “Tonton channel yang diikuti di slot yang tidak diisi channel di daftar”, di “Saat tidak ada channel di daftar yang live” di atas daftar channel, slot yang tidak diisi channel mana pun dari daftar Anda akan menonton channel live yang diikuti akun di Twitch. Satu set opsi (peti bonus, raid, momen), yang muncul di bawah sakelar itu saat aktif, berlaku untuk semuanya.
 
 - **Spam poin channel.** Tukarkan hadiah kustom sebuah channel beberapa kali berturut-turut. Pilih channel dari daftar Anda, atau channel mana pun yang ditemukan lewat pencarian Twitch: hadiahnya tampil beserta saldo akun, yang dibaca ulang secara langsung. Atur jumlahnya (hingga 25, sesuai saldo), lalu "Tukar". Hasilnya tampil saat rentetan selesai, dan setiap rentetan punya barisnya sendiri di Jurnal.
 
   <img src="../media/id/spam-points.avif" alt="Spam poin channel: sebuah channel dipilih, 10 × sebuah hadiah dengan pesan ditukar, penukarannya muncul di obrolan Twitch channel, lalu barisnya di Jurnal">
 ### Drops & lencana
 
-- **Semua kampanye Drops dan lencana yang sedang berjalan.** Halaman **Drops & lencana** menampilkan semua kampanye sebagai kalender atau kartu, Drops atau lencana, dengan pencarian dan filter. Setiap kampanye punya detailnya sendiri: hadiah, penautan akun penerbit, posisinya untuk setiap akun. Daftarnya berasal dari proyek [Twitch Alerts](https://twitch-alerts.com) dan diperbarui setiap 2 menit setelah Anda masuk ke twitch-alerts.com, atau sesering yang diizinkan API publiknya untuk pembaca anonim (saat ini setiap 15 menit). Halaman dan banner menunjukkan mana yang berlaku.
+- **Semua kampanye Drops dan lencana yang sedang berjalan.** Halaman **Drops & lencana** menampilkan semua kampanye sebagai kalender atau kartu, Drops atau lencana, dengan pencarian dan filter. Setiap kampanye punya detailnya sendiri: hadiah, penautan akun penerbit, posisinya untuk setiap akun. Daftarnya berasal dari proyek [Twitch Alerts](https://ttv-alerts.com) dan diperbarui setiap 2 menit setelah Anda masuk ke ttv-alerts.com, atau sesering yang diizinkan API publiknya untuk pembaca anonim (saat ini setiap 15 menit). Halaman dan banner menunjukkan mana yang berlaku.
 
   <img src="../media/id/drops-catalogue.avif" alt="Halaman Drops dan lencana dalam tampilan kalender, pencarian, dan detail sebuah kampanye">
 
@@ -173,7 +173,7 @@ Data disimpan di folder data pengguna:
 
 - **Pengecualian, berdampingan.** Abaikan satu kampanye, satu Drop, atau satu lencana, kecualikan kategori atau kata, lalu pilih untuk masing-masing sisi mana yang dihentikannya: Drops, lencana, poin channel. Jika dikecualikan dari poin channel, kategori atau kata pada judul live membuat akun melewati channel itu dan beralih ke channel berikutnya di daftar Anda. Setiap kampanye yang tidak diikutkan menyebutkan alasannya dan pengecualian mana yang menyebabkannya.
 
-- **Game Steam Anda lebih dulu.** Tautkan satu atau beberapa akun Steam di twitch-alerts.com (beberapa per akun situs), lalu pilih di baris "Game Steam yang dimiliki" mana yang dihitung untuk setiap akun. Untuk profil privat, masukkan sendiri kunci Steam Web API dan SteamID64 Anda. Kunci itu tidak pernah keluar dari Twitch Miner kecuali ke Steam. Setiap pustaka dibaca ulang setiap 6 jam, dan notifikasi memberi tahu jika kampanye dari game yang dimiliki tidak bisa lagi selesai sebelum berakhir.
+- **Game Steam Anda lebih dulu.** Tautkan satu atau beberapa akun Steam di ttv-alerts.com (beberapa per akun situs), lalu pilih di baris "Game Steam yang dimiliki" mana yang dihitung untuk setiap akun. Untuk profil privat, masukkan sendiri kunci Steam Web API dan SteamID64 Anda. Kunci itu tidak pernah keluar dari Twitch Miner kecuali ke Steam. Setiap pustaka dibaca ulang setiap 6 jam, dan notifikasi memberi tahu jika kampanye dari game yang dimiliki tidak bisa lagi selesai sebelum berakhir.
 
 - **Inventaris dan “Klaim semua”.** Halaman **Inventaris Twitch** setiap akun memilah hadiah menjadi “Siap diklaim”, “Menunggu akun penerbit ditautkan”, dan “Sudah diklaim”. Klaim satu per satu, semuanya sekaligus, atau nyalakan "Klaim Drops otomatis". Setelah "Tautkan akun penerbit", akun dibaca ulang begitu Anda kembali ke aplikasi, jadi tautannya langsung terlihat.
 
@@ -216,7 +216,7 @@ Data disimpan di folder data pengguna:
   CSV atau JSON dari halaman Statistik. Mati secara bawaan; diaktifkan per akun di bagian **Poin channel**
   pada pengaturannya.
 
-- **Akun twitch-alerts.com Anda (opsional).** Masuk dari banner atau **Pengaturan aplikasi › Twitch Alerts › Akun Twitch Alerts**: satu kali masuk, dengan kode atau kode QR, sama seperti dari bagian lain mana pun di aplikasi. Ini memberi Anda katalog setiap 2 menit, kampanye game dari pustaka Steam Anda, statistik Anda yang bisa dilihat dari jarak jauh di twitch-alerts.com, status live Twitch Miner di ponsel, PC, dan ekstensi Anda, serta notifikasi di ponsel, PC, dan ekstensi Anda lewat Twitch Alerts; layar masuk mencantumkan semuanya. Sebelum itu, banner satu baris di bagian atas aplikasi menawarkannya, dan banner itu muncul lagi jika twitch-alerts.com meminta Anda masuk kembali. Saat Anda keluar atau twitch-alerts.com tidak dapat dijangkau, aplikasi tetap melakukan farming dengan katalog publik. Aktifkan **Kirim statistik ke Twitch Alerts** di pengaturan setiap akun yang ingin Anda ikuti di [twitch-alerts.com](https://twitch-alerts.com): statistiknya berupa menit tonton, poin yang didapat, dan Drops yang diklaim, jam demi jam, untuk dilihat dari jarak jauh dan segera untuk rangkuman tahunan Anda, serta setiap 15 menit apa yang di-farm-nya (channel dan kampanye untuk Drops, progres Drop, channel yang ditonton untuk poin channel). Nonaktif secara bawaan; “Kelola data saya di twitch-alerts.com” membuka halaman tempat statistik yang sudah dikirim dihapus. **Pengaturan aplikasi › Notifikasi › Kirim melalui Twitch Alerts** memilih peristiwa yang diubah Twitch Alerts menjadi notifikasi: lencana yang diperoleh, kampanye yang selesai, akun yang membutuhkan Anda, perolehan poin channel yang besar, prediksi yang dimulai, berakhir, menang, atau kalah.
+- **Akun ttv-alerts.com Anda (opsional).** Masuk dari banner atau **Pengaturan aplikasi › Twitch Alerts › Akun Twitch Alerts**: satu kali masuk, dengan kode atau kode QR, sama seperti dari bagian lain mana pun di aplikasi. Ini memberi Anda katalog setiap 2 menit, kampanye game dari pustaka Steam Anda, statistik Anda yang bisa dilihat dari jarak jauh di ttv-alerts.com, status live Twitch Miner di ponsel, PC, dan ekstensi Anda, serta notifikasi di ponsel, PC, dan ekstensi Anda lewat Twitch Alerts; layar masuk mencantumkan semuanya. Sebelum itu, banner satu baris di bagian atas aplikasi menawarkannya, dan banner itu muncul lagi jika ttv-alerts.com meminta Anda masuk kembali. Saat Anda keluar atau ttv-alerts.com tidak dapat dijangkau, aplikasi tetap melakukan farming dengan katalog publik. Biarkan **Kirim statistik ke Twitch Alerts** aktif di pengaturan setiap akun yang ingin Anda ikuti di [ttv-alerts.com](https://ttv-alerts.com): statistiknya berupa menit tonton, poin yang didapat, dan Drops yang diklaim, jam demi jam, untuk dilihat dari jarak jauh dan segera untuk rangkuman tahunan Anda, serta setiap 15 menit apa yang di-farm-nya (channel dan kampanye untuk Drops, progres Drop, channel yang ditonton untuk poin channel). Aktif secara bawaan di akun baru (akun yang sebelumnya dinonaktifkan tetap nonaktif) dan hanya dikirim selama Anda masuk; “Kelola data saya di ttv-alerts.com” membuka halaman tempat statistik yang sudah dikirim dihapus. **Pengaturan aplikasi › Notifikasi › Kirim melalui Twitch Alerts** memilih peristiwa yang diubah Twitch Alerts menjadi notifikasi: lencana yang diperoleh, kampanye yang selesai, akun yang membutuhkan Anda, perolehan poin channel yang besar, prediksi yang dimulai, berakhir, menang, atau kalah.
 
 ### Di desktop atau di server
 
@@ -237,7 +237,7 @@ Data disimpan di folder data pengguna:
 
 ### Selain itu
 
-- Seperti alat farming lain: peti bonus, raid, momen, target komunitas, prediksi (strategi, kapan bertaruh, syarat), watch streak dan channel langganan lebih dulu, kehadiran di chat (bisa dimatikan), notifikasi Discord, Telegram, dan webhook dengan gambar dan tombol "Uji" untuk masing-masing (di server, bahasanya dipilih di **Pengaturan aplikasi › Notifikasi**), proxy global atau per akun, serta proxy untuk semua lalu lintas twitch-alerts.com (katalog kampanye dan lencana, proses masuk, statistik, dan status live) saat twitch-alerts.com diblokir di tempat Anda, tanpa mengubah lalu lintas Twitch akun Anda.
+- Seperti alat farming lain: peti bonus, raid, momen, target komunitas, prediksi (strategi, kapan bertaruh, syarat), watch streak dan channel langganan lebih dulu, kehadiran di chat (bisa dimatikan), notifikasi Discord, Telegram, dan webhook dengan gambar dan tombol "Uji" untuk masing-masing (di server, bahasanya dipilih di **Pengaturan aplikasi › Notifikasi**), proxy global atau per akun, serta proxy untuk semua lalu lintas ttv-alerts.com (katalog kampanye dan lencana, proses masuk, statistik, dan status live) saat ttv-alerts.com diblokir di tempat Anda, tanpa mengubah lalu lintas Twitch akun Anda.
 - 29 bahasa, tema gelap dan terang, notifikasi desktop, ikon tray, berjalan saat sistem dimulai.
 
   <img src="../media/id/basics.avif" alt="Bahasa, tema terang dan gelap, notifikasi desktop, dan ikon tray">
@@ -659,7 +659,7 @@ Twitch juga menghitung menit sebuah kampanye untuk stream mana pun yang ditonton
 
 Jika progres Twitch sendiri pada kampanye teratas tidak bergerak setelah 30 menit menonton sungguhan, berarti Twitch tidak menghitungnya: akun menyisihkannya, kampanye peringkat berikutnya mengambil slotnya, dan dicoba lagi secara otomatis 6 jam kemudian (1 jam kemudian jika kampanye berakhir dalam 24 jam, dan tidak pernah setelah kampanye berakhir), atau lebih cepat jika progres muncul lebih dulu, meski kampanye yang dicoba ulang itu masih bisa menunggu di belakang kampanye yang sedang di-farm. Progres apa pun mengatur ulang waktu tunggu ini, dan ini berlaku untuk semua jenis kampanye (Drops, lencana, quest). Jika Twitch malah menghitung kampanye lain dari kategori yang sama dan kampanye itu selesai atau diklaim, penyisihan langsung dicabut, bukan menunggu waktu tunggu penuh. Memulai ulang aplikasi atau server melupakan semua kampanye yang disisihkan: kampanye yang macet akan langsung mendapat 30 menit baru.
 
-Daftar kampanye berasal dari proyek [Twitch Alerts](https://twitch-alerts.com) (diperbarui setiap 2 menit saat masuk, atau sesuai laju anonim API publik jika tidak), karena Twitch menyembunyikannya dari klien TV.
+Daftar kampanye berasal dari proyek [Twitch Alerts](https://ttv-alerts.com) (diperbarui setiap 2 menit saat masuk, atau sesuai laju anonim API publik jika tidak), karena Twitch menyembunyikannya dari klien TV.
 
 ## <a name="faq"></a>Pertanyaan umum
 
@@ -740,7 +740,7 @@ Hanya channel yang dinyalakan dan sedang live yang ditonton, dan hanya di slot y
 
 Proyek lain dari pembuat yang sama:
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com): bot Discord yang mengumumkan siaran live Twitch dan kampanye Drops di server Anda.
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com): bot Discord yang mengumumkan siaran live Twitch dan kampanye Drops di server Anda.
 - [**Kick Alerts 🔔**](https://kick-alerts.com): bot Discord yang mengumumkan siaran live Kick dan kampanye Drops di server Anda.
 
 ## <a name="security"></a>Keamanan
@@ -751,7 +751,7 @@ Proyek lain dari pembuat yang sama:
 - Dasbor HTTP memeriksa kata sandi dalam waktu konstan dan memakai cookie HttpOnly, SameSite=Strict (`Secure`, dengan awalan `__Host-`, di belakang HTTPS). Server hanya menyimpan SHA-256 dari setiap sesi. Sesi diakhiri setelah 30 hari atau saat keluar. Server memeriksa sesi sebelum membaca body request apa pun dan membatasi body hingga 256 KiB.
 - Setelah 5 kata sandi salah berturut-turut dari satu alamat IP (formulir masuk atau bearer), alamat itu harus menunggu 30 detik. Server menjawab `429` dengan `Retry-After` tanpa melihat kata sandinya. Setiap kata sandi salah juga butuh setengah detik untuk dijawab. Lewat dari 30 kata sandi salah dalam satu menit dari satu alamat koneksi, termasuk proxy bersama, alamat itu hanya mendapat satu percobaan setiap 2 detik: menebak jadi lambat, dan tidak ada yang terkunci.
 - Di luar jaringan Anda, taruh dasbor di belakang reverse proxy HTTPS dengan `MINER_PUBLIC_URL` (lihat [Docker](#docker)).
-- Twitch Miner hanya berkomunikasi dengan `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`, `twitch-alerts.com`, tujuan notifikasi yang Anda atur, dan Steam: `api.steampowered.com` dengan kunci Steam Web API Anda sendiri, serta gambar game dan akun Steam Anda dari `media.steampowered.com` dan `steamstatic.com`. Saat masuk ke twitch-alerts.com, Twitch Miner mengirim versi, sistem, dan waktu aktif aplikasi, serta nama dan id Twitch setiap akun beserta status sinkronnya, setiap 15 menit; untuk akun dengan **Kirim statistik ke Twitch Alerts** aktif, juga menit ditonton, Drops yang diklaim, dan poin channel yang didapat per jam, serta channel dan kampanye yang di-farm untuk Drops, progres Drop, dan channel yang ditonton untuk poin channel. Jawaban twitch-alerts.com dapat memberi tahu aplikasi bahwa salah satu akun Anda juga sedang dilaporkan, saat ini, oleh instalasi lain yang masuk ke akun twitch-alerts.com yang sama (tidak pernah instalasi yang mana, hanya kapan terakhir terlihat): ini ditampilkan sebagai peringatan di halaman akun tersebut, agar Anda tahu harus menghentikan salah satunya. Aplikasi (desktop dan Docker) memeriksa versi baru beserta catatannya di `github.com` dan `api.github.com`, dan aplikasi desktop mengunduhnya dari GitHub releases proyek. Versi itu ditandatangani: hanya versi yang ditampilkan yang dipasang. Apa yang dilakukan twitch-alerts.com dengan data ini: [kebijakan privasinya](https://twitch-alerts.com/privacy#miner).
+- Twitch Miner hanya berkomunikasi dengan `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`, `ttv-alerts.com`, tujuan notifikasi yang Anda atur, dan Steam: `api.steampowered.com` dengan kunci Steam Web API Anda sendiri, serta gambar game dan akun Steam Anda dari `media.steampowered.com` dan `steamstatic.com`. Saat masuk ke ttv-alerts.com, Twitch Miner mengirim versi, sistem, dan waktu aktif aplikasi, serta nama dan id Twitch setiap akun beserta status sinkronnya, setiap 15 menit; untuk akun dengan **Kirim statistik ke Twitch Alerts** aktif, juga menit ditonton, Drops yang diklaim, dan poin channel yang didapat per jam, serta channel dan kampanye yang di-farm untuk Drops, progres Drop, dan channel yang ditonton untuk poin channel. Jawaban ttv-alerts.com dapat memberi tahu aplikasi bahwa salah satu akun Anda juga sedang dilaporkan, saat ini, oleh instalasi lain yang masuk ke akun ttv-alerts.com yang sama (tidak pernah instalasi yang mana, hanya kapan terakhir terlihat): ini ditampilkan sebagai peringatan di halaman akun tersebut, agar Anda tahu harus menghentikan salah satunya. Aplikasi (desktop dan Docker) memeriksa versi baru beserta catatannya di `github.com` dan `api.github.com`, dan aplikasi desktop mengunduhnya dari GitHub releases proyek. Versi itu ditandatangani: hanya versi yang ditampilkan yang dipasang. Apa yang dilakukan ttv-alerts.com dengan data ini: [kebijakan privasinya](https://ttv-alerts.com/privacy#miner).
 
 ## <a name="build"></a>Build dari kode sumber
 

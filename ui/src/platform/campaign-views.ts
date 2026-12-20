@@ -22,7 +22,7 @@ import { IconName } from "../lib/icons.constants";
 import { strong } from "../lib/text.utils";
 import { BadgeMeaning } from "../lib/badge-meanings.constants";
 import { PLATFORM_CAMPAIGN_FACETS, RequirementFacet } from "./campaign-states";
-import { dropNeedsSub } from "./drops";
+import { dropDone, dropEvent, dropNeedsSub } from "./drops";
 
 export type PlatformFacetValueType =
   | { facet: typeof PLATFORM_CAMPAIGN_FACETS.REQUIREMENT; value: RequirementFacet }
@@ -61,10 +61,22 @@ export const PLATFORM_STATE_VIEWS: Record<PlatformCampaignState, StateViewType> 
   },
   [CampaignState.CHEST_NOT_HELD]: CHEST_NOT_HELD_VIEW,
   [CampaignState.EQUIP_REFUSED]: EQUIP_REFUSED_VIEW,
+  [CampaignState.EVENT_TRIGGERED]: {
+    text: () => t.campaign_state_event_triggered(),
+    meaning: BadgeMeaning.LABEL,
+    icon: IconName.CALENDAR,
+    hint: () => t.campaign_hint_event_triggered(),
+  },
 };
 
 // ! "100 %" only speaks of rewards the watch can give: with none, only the subscription is left.
 export const unwatchedState = (drops: readonly TimedDropType[]): CampaignState | null => {
+  const open = drops.filter((drop) => !dropDone(drop));
+
+  if (open.length > 0 && open.every(dropEvent)) {
+    return CampaignState.EVENT_TRIGGERED;
+  }
+
   if (!drops.some(dropNeedsSub)) {
     return null;
   }
@@ -85,6 +97,16 @@ export const PLATFORM_FACET_VALUES: readonly PlatformFacetValueType[] = [
   })),
 ];
 
+const requirementFacet = (drops: readonly TimedDropType[]): RequirementFacet => {
+  if (drops.some(dropNeedsSub)) {
+    return RequirementFacet.SUBSCRIPTION;
+  }
+
+  return drops.length > 0 && drops.every(dropEvent)
+    ? RequirementFacet.EVENT
+    : RequirementFacet.WATCH_TIME;
+};
+
 export const platformFacets = (entry: AccountCampaignType): PlatformFacetValueType[] => {
   const drops = entry.campaign.drops.filter((drop) => !entry.excluded.has(drop.id));
   const kinds = new Set(drops.flatMap((drop) => drop.benefits.map((b) => b.kind)));
@@ -93,7 +115,7 @@ export const platformFacets = (entry: AccountCampaignType): PlatformFacetValueTy
     {
       // ! The account's own situation: a drop whose subscription it already holds asks for nothing more.
       facet: PLATFORM_CAMPAIGN_FACETS.REQUIREMENT,
-      value: drops.some(dropNeedsSub) ? RequirementFacet.SUBSCRIPTION : RequirementFacet.WATCH_TIME,
+      value: requirementFacet(drops),
     },
     ...[...kinds].map((value): PlatformFacetValueType => ({
       facet: PLATFORM_CAMPAIGN_FACETS.REWARD,
@@ -110,6 +132,7 @@ export const PLATFORM_FACET_TITLES: Record<PlatformCampaignFacet, () => string> 
 const REQUIREMENT_LABELS: Record<RequirementFacet, () => string> = {
   [RequirementFacet.WATCH_TIME]: () => t.badges_filter_watch(),
   [RequirementFacet.SUBSCRIPTION]: () => t.badges_filter_sub(),
+  [RequirementFacet.EVENT]: () => t.badges_filter_event(),
 };
 
 const REWARD_LABELS: Record<BenefitKind, () => string> = {
@@ -143,6 +166,9 @@ const FARMED_FOR_ICONS: Record<FarmedFor, IconName> = {
   [FarmedFor.BADGES]: IconName.AWARD,
   [FarmedFor.DROPS]: IconName.GIFT,
 };
+
+export const farmedWithoutDrops = (item: QueueItemType): boolean =>
+  item.farmed_for === FarmedFor.BADGES;
 
 export const farmedForView = (item: QueueItemType): CampaignStateViewType | null =>
   item.farmed_for

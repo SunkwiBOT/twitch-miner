@@ -105,7 +105,8 @@ Every account event of the miner's journal worth acting on also fires a
 | `moment_claimed` | A moment was claimed |
 | `streak_recovered` | A watch streak was recovered |
 | `signed_out` | Twitch ended the account's session: sign it in again |
-| `signed_in` | The account signed in |
+| `signed_in` | A new account signed in |
+| `sign_in_refreshed` | An account already listed signed in again: its session was refreshed |
 | `paused`, `resumed` | The account was paused or resumed |
 | `integrity_refused` | Twitch refused a claim over an integrity check the account cannot pass: sign it in again with the device code |
 | `milestone_reached` | A channel's goal was reached, when it is set to notify (`channel`, with `points` or `count` for a watch streak) |

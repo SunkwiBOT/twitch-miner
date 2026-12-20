@@ -178,6 +178,8 @@ fn main() {
             history,
             history_stats,
             history_curve,
+            view_state,
+            update_view_state,
             predictions_export,
             badges,
             refresh_badges,

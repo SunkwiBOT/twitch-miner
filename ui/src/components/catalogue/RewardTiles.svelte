@@ -5,7 +5,7 @@
   import type { CampaignType } from "../../lib/bindings/CampaignType";
   import type { TimedDropType } from "../../lib/bindings/TimedDropType";
   import { dropTotals, periodsText, watchText } from "../../lib/catalogue/campaign.utils";
-  import { dropDone, dropNeedsSub } from "../../platform/drops";
+  import { dropDone, dropEvent, dropNeedsSub } from "../../platform/drops";
   import { CLAIMED_VIEW, OWNED_VIEW, READY_VIEW } from "../../lib/badge-views.constants";
   import { badgeProps } from "../../lib/badge-views.utils";
   import { shortDuration } from "../../lib/format.utils";
@@ -78,6 +78,10 @@
   };
 
   const requirement = (drop: TimedDropType): string => {
+    if (dropEvent(drop)) {
+      return t.reward_event();
+    }
+
     if (dropNeedsSub(drop)) {
       return t.reward_subscribe();
     }

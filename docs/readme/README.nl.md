@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">De demo proberen</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">De demo proberen</a></h3>
 
 <p align="center">
   <strong>Farm Twitch Drops, badges en kanaalpunten met zoveel accounts als je wilt, zonder browser en zonder open Twitch-tabblad.</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>Downloaden</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">De demo proberen</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">De demo proberen</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Bug melden</a>
 </p>
@@ -194,11 +194,9 @@ De gegevens staan in de map met gebruikersgegevens:
   bevestiging gevraagd: met de schakelaar zet je het in plaats daarvan uit.
 
 - **Gevolgde kanalen in vrije slots.** Standaard uit: met
-  "Een gevolgd kanaal bekijken op een plek die geen kanaal uit de lijst vult", een regel van de
-  **Kijkvolgorde**, kijkt een slot dat door geen enkel kanaal uit je lijst wordt gevuld naar een
+  "Een gevolgd kanaal bekijken op een plek die geen kanaal uit de lijst vult", in "Wanneer geen kanaal uit de lijst live is" boven de kanalenlijst, kijkt een slot dat door geen enkel kanaal uit je lijst wordt gevuld naar een
   live kanaal dat het account op Twitch volgt. Eén set opties (bonuskisten, raids, momenten),
-  onder **Gevolgde kanalen** in de sectie **Kanaalpunten** van de accountinstellingen, geldt
-  voor al deze kanalen.
+  die onder deze schakelaar verschijnt zodra die aan staat, geldt voor al deze kanalen.
 
 - **Kanaalpuntenspam.** Wissel een aangepaste beloning van een kanaal meerdere keren achter
   elkaar in. Kies een kanaal uit je lijst, of een willekeurig kanaal dat je via de
@@ -213,8 +211,8 @@ De gegevens staan in de map met gebruikersgegevens:
 - **Alle lopende Drops-campagnes en badges.** De pagina **Drops & badges** toont elke
   campagne als kalender of als kaarten, Drops of badges, met zoekfunctie en filters. Elke
   campagne heeft eigen details: beloningen, koppeling van het uitgeversaccount, haar plaats
-  voor elk account. De lijst komt van het project [Twitch Alerts](https://twitch-alerts.com)
-  en wordt elke 2 minuten vernieuwd zodra je inlogt op twitch-alerts.com, anders zo vaak als
+  voor elk account. De lijst komt van het project [Twitch Alerts](https://ttv-alerts.com)
+  en wordt elke 2 minuten vernieuwd zodra je inlogt op ttv-alerts.com, anders zo vaak als
   de openbare API een anonieme lezer toestaat (nu elke 15 minuten); de pagina en de banners
   laten zien welke van de twee.
 
@@ -238,7 +236,7 @@ De gegevens staan in de map met gebruikersgegevens:
   kanaalpunten, dan slaat het account dat kanaal over voor het volgende uit je lijst. Elke
   weggelaten campagne zegt waarom, en door welke uitsluiting.
 
-- **Eerst je Steam-games.** Koppel een of meer Steam-accounts op twitch-alerts.com (meerdere
+- **Eerst je Steam-games.** Koppel een of meer Steam-accounts op ttv-alerts.com (meerdere
   per site-account), en kies onder de rij "Steam-games in bezit" welke voor elk account
   meetellen. Heb je een privéprofiel, vul dan in plaats daarvan je eigen Steam Web
   API-sleutel en SteamID64 in; de sleutel verlaat Twitch Miner nooit, behalve naar Steam. Elke
@@ -318,20 +316,20 @@ De gegevens staan in de map met gebruikersgegevens:
   geëxporteerd als CSV of JSON vanaf de pagina Statistieken. Standaard uit; per account aan
   te zetten in het onderdeel **Kanaalpunten** van zijn instellingen.
 
-- **Je twitch-alerts.com-account (optioneel).** Log in via de banner of **App-instellingen ›
+- **Je ttv-alerts.com-account (optioneel).** Log in via de banner of **App-instellingen ›
   Twitch Alerts › Twitch Alerts-account**: één keer inloggen, met een code of QR-code, net als overal elders in de
   app. Het levert de catalogus elke 2 minuten, de campagnes van de games in je
-  Steam-bibliotheken, je statistieken op afstand te bekijken op twitch-alerts.com, de
+  Steam-bibliotheken, je statistieken op afstand te bekijken op ttv-alerts.com, de
   live-status van Twitch Miner op je telefoon, pc en extensie, en meldingen op je telefoon,
   pc en extensie via Twitch Alerts; het inlogscherm somt ze op. Tot dan biedt een banner van
-  één regel bovenaan de app het aan, en die komt terug als twitch-alerts.com je vraagt
-  opnieuw in te loggen. Uitgelogd of als twitch-alerts.com onbereikbaar is, blijft de app
-  farmen met de openbare catalogus. Zet **Statistieken naar Twitch Alerts sturen** aan in de
+  één regel bovenaan de app het aan, en die komt terug als ttv-alerts.com je vraagt
+  opnieuw in te loggen. Uitgelogd of als ttv-alerts.com onbereikbaar is, blijft de app
+  farmen met de openbare catalogus. Laat **Statistieken naar Twitch Alerts sturen** aan in de
   instellingen van elk account dat je op
-  [twitch-alerts.com](https://twitch-alerts.com) wilt volgen: de statistieken van kijkminuten,
+  [ttv-alerts.com](https://ttv-alerts.com) wilt volgen: de statistieken van kijkminuten,
   verdiende punten en geclaimde Drops, per uur, om ze op afstand te bekijken en binnenkort
   voor een terugblik op je jaar, en elke 15 minuten wat het farmt (het kanaal en de campagne
-  voor Drops, de voortgang van de Drop, het kanaal dat voor kanaalpunten wordt bekeken). Standaard uit; "Mijn gegevens op twitch-alerts.com beheren" opent de pagina waar de al verstuurde statistieken worden gewist. **App-instellingen › Meldingen › Versturen via Twitch Alerts** kiest de
+  voor Drops, de voortgang van de Drop, het kanaal dat voor kanaalpunten wordt bekeken). Standaard aan voor nieuwe accounts (een account dat eerder is uitgezet, blijft uit), en alleen verstuurd zolang je bent ingelogd; "Mijn gegevens op ttv-alerts.com beheren" opent de pagina waar de al verstuurde statistieken worden gewist. **App-instellingen › Meldingen › Versturen via Twitch Alerts** kiest de
   gebeurtenissen die Twitch Alerts omzet in meldingen: een behaalde badge, een voltooide
   campagne, een account dat je nodig heeft, een grote winst aan kanaalpunten, een
   voorspelling die start, eindigt, gewonnen of verloren is.
@@ -387,9 +385,9 @@ De gegevens staan in de map met gebruikersgegevens:
   links en variabelen, op basis van een kant-en-klaar bericht in de taal van de
   meldingen), Drop-voortgang bij de mijlpalen die je kiest, en een livevoorbeeld van elk
   bericht zoals Discord en Telegram het tonen, met je accounts om de beurt, een globale
-  proxy of een proxy per account, en een proxy voor al het verkeer naar twitch-alerts.com
+  proxy of een proxy per account, en een proxy voor al het verkeer naar ttv-alerts.com
   (de campagne- en badgecatalogus, het inloggen, de statistieken en de livestatus) als
-  twitch-alerts.com bij jou geblokkeerd is, zonder het Twitch-verkeer van je accounts te
+  ttv-alerts.com bij jou geblokkeerd is, zonder het Twitch-verkeer van je accounts te
   veranderen.
 - 29 talen, donker en licht thema, bureaubladmeldingen, een pictogram in het systeemvak,
   starten met het systeem. Op een server toont **Browsermeldingen** de gekozen gebeurtenissen
@@ -868,7 +866,7 @@ de wachttijd terug naar nul, en dit geldt voor elk type campagne (Drops, badges,
 quests). Als Twitch in plaats daarvan een andere campagne uit dezelfde categorie meetelt en die campagne wordt voltooid of geclaimd, wordt het opzijzetten meteen opgeheven in plaats van de volle wachttijd af te wachten. Bij het herstarten van de app of de server worden alle opzijgezette campagnes vergeten:
 een vastzittende campagne krijgt gewoon weer 30 nieuwe minuten.
 
-De campagnelijst komt van het project [Twitch Alerts](https://twitch-alerts.com) (elke
+De campagnelijst komt van het project [Twitch Alerts](https://ttv-alerts.com) (elke
 2 minuten vernieuwd als je bent aangemeld, anders in het anonieme tempo van de publieke API),
 omdat Twitch die verbergt voor de tv-client.
 
@@ -1015,7 +1013,7 @@ lijst, of versleep een regel van de kijkvolgorde of zet er een uit.
 
 Andere projecten van dezelfde auteur:
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com): een Discord-bot die livestreams en
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com): een Discord-bot die livestreams en
   Drops-campagnes op Twitch aankondigt in je server.
 - [**Kick Alerts 🔔**](https://kick-alerts.com): een Discord-bot die livestreams en
   Drops-campagnes op Kick aankondigt in je server.
@@ -1047,23 +1045,23 @@ Andere projecten van dezelfde auteur:
 - Zet het dashboard buiten je netwerk achter een HTTPS-reverse-proxy met
   `MINER_PUBLIC_URL` (zie [Docker](#docker)).
 - Twitch Miner praat alleen met `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
-  `twitch-alerts.com`, de meldingsdoelen die je instelt en Steam: `api.steampowered.com` met
+  `ttv-alerts.com`, de meldingsdoelen die je instelt en Steam: `api.steampowered.com` met
   je eigen Steam Web API-sleutel, en de afbeeldingen van je Steam-games en -accounts van
-  `media.steampowered.com` en `steamstatic.com`. Ingelogd bij twitch-alerts.com
+  `media.steampowered.com` en `steamstatic.com`. Ingelogd bij ttv-alerts.com
   verstuurt het elke 15 minuten het systeem van deze computer, de versie en looptijd van de
   app, en de Twitch-naam en -id van elk account met of het synchroniseert; voor een account met
   **Statistieken naar Twitch Alerts sturen** aan ook de gekeken minuten,
   geclaimde Drops en verdiende kanaalpunten per uur, en het kanaal en de campagne
   die voor Drops worden gefarmd, de voortgang van de Drop en het kanaal dat voor
   kanaalpunten wordt bekeken. Het antwoord van
-  twitch-alerts.com kan de app laten weten dat een van je accounts op dit moment ook wordt
-  gemeld door een andere installatie die bij hetzelfde twitch-alerts.com-account is ingelogd
+  ttv-alerts.com kan de app laten weten dat een van je accounts op dit moment ook wordt
+  gemeld door een andere installatie die bij hetzelfde ttv-alerts.com-account is ingelogd
   (nooit welke, alleen wanneer die voor het laatst is gezien): dat verschijnt als
   waarschuwing op de pagina van dat account, zodat je weet dat je een van de twee moet
   stoppen. De app (desktop en Docker) zoekt naar nieuwe versies en hun notities op
   `github.com` en `api.github.com`, en de desktop-app downloadt ze uit de GitHub-releases
   van het project. Ze zijn ondertekend: alleen de getoonde versie wordt geïnstalleerd. Wat
-  twitch-alerts.com met deze gegevens doet: [zijn privacybeleid](https://twitch-alerts.com/privacy#miner).
+  ttv-alerts.com met deze gegevens doet: [zijn privacybeleid](https://ttv-alerts.com/privacy#miner).
 ## <a name="build"></a>Bouwen vanuit de broncode
 
 **Vereisten:** Rust, Node.js en de

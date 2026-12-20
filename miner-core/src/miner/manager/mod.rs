@@ -49,7 +49,7 @@ use crate::api::{
 use crate::badges::BadgeCatalog;
 use crate::catalog::Catalog;
 use crate::config::{AccountSettings, AccountSettingsPatch, GlobalSettings, NoticeKey};
-use crate::domain::{Campaign, Channel};
+use crate::domain::{BoxArts, Campaign, Channel};
 use crate::error::{Error, ErrorCode, Result};
 use crate::events::{EventContext, EventKind, MinerEvent, MinerKind, Notice, PauseReason};
 use crate::notifications::Notifier;
@@ -76,6 +76,7 @@ use miner_kit::settings_key::SettingsKey;
 use miner_kit::sync::{locked, read_locked, write_locked};
 use miner_kit::updates::UpdateAnnouncement;
 use miner_kit::vault::{random_salt, SharedVault, Vault, VaultMode};
+use miner_kit::view_state::ViewStates;
 use miner_kit::whats_new::WhatsNew;
 use zeroize::Zeroizing;
 
@@ -259,6 +260,12 @@ struct LoginOutcome<'a> {
     existing_patch: Option<&'a AccountSettingsPatch>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct SignedIn {
+    pub(crate) account_id: String,
+    pub(crate) refreshed: bool,
+}
+
 // ! Bundled so `run_import` stays under clippy's argument limit.
 struct ImportJob {
     flow_id: String,
@@ -338,6 +345,7 @@ pub struct Manager {
     device_id: String,
     install_id: String,
     catalog: Feed<Catalog, Store>,
+    box_arts: BoxArts,
     badges: Feed<BadgeCatalog, Store>,
     installation: Installation,
     settings: RwLock<GlobalSettings>,
@@ -373,6 +381,7 @@ pub struct Manager {
     // ! When the "star the repository" window may show; None once it was closed.
     star_prompt_at: std::sync::Mutex<Option<jiff::Timestamp>>,
     whats_new: WhatsNew,
+    view_states: ViewStates,
     // ! A key derivation takes 64 MiB and a good part of a second: one at a time.
     deriving: Mutex<()>,
     // ! Taken whole by a lock, an unlock and a key switch; shared by whatever
@@ -438,9 +447,12 @@ impl Manager {
 
         let vault: SharedVault = Arc::new(std::sync::RwLock::new(store.open_default_vault()?));
 
-        let catalog: Catalog = miner_kit::feed::cached(&store);
+        let catalog = Catalog::kept(&store);
         complete_account_game_entries(&store, &catalog.campaigns);
-        let badges: BadgeCatalog = miner_kit::feed::cached(&store);
+        let box_arts = BoxArts::default();
+        box_arts.remember_categories(catalog.campaigns.iter().flat_map(Campaign::played));
+        let badges = BadgeCatalog::kept(&store);
+        box_arts.remember_categories(badges.categories());
         let recent = read_recent(&store)?;
         let (events, _) = broadcast::channel(512);
         let changed = Arc::new(Notify::new());
@@ -488,6 +500,7 @@ impl Manager {
             device_id,
             install_id,
             catalog: Feed::new(catalog, catalog_client, feed_store.clone(), changed.clone()),
+            box_arts,
             badges: Feed::new(badges, badges_client, feed_store, changed.clone()),
             installation,
             settings: RwLock::new(settings),
@@ -512,6 +525,7 @@ impl Manager {
             update_checked_at: std::sync::Mutex::new(None),
             star_prompt_at: std::sync::Mutex::new(None),
             whats_new,
+            view_states: ViewStates::new(),
             deriving: Mutex::new(()),
             vault_change: RwLock::new(()),
             wrong_passphrases: std::sync::Mutex::new(WrongPassphrases::default()),
@@ -891,13 +905,13 @@ fn shared_http(device_id: &str, proxy: &str, requests: &RequestLog) -> Result<Tw
 }
 
 // ! The product site gets the account proxy, or nothing: unreadable (a key from
-// another backup) or refused, every request to twitch-alerts.com stays blocked
+// another backup) or refused, every request to ttv-alerts.com stays blocked
 // rather than going out direct from this address.
 fn start_account_route(proxy: &str, unreadable: bool) -> miner_kit::account::Route {
     use miner_kit::account::Route;
 
     if unreadable {
-        tracing::warn!("the account proxy cannot be read: nothing goes to twitch-alerts.com until it is set again");
+        tracing::warn!("the account proxy cannot be read: nothing goes to ttv-alerts.com until it is set again");
 
         return Route::Blocked;
     }
@@ -911,7 +925,7 @@ fn start_account_route(proxy: &str, unreadable: bool) -> miner_kit::account::Rou
     match crate::twitch::parse_proxy(proxy) {
         Ok(proxy) => Route::proxy(proxy),
         Err(error) => {
-            tracing::warn!(%error, "account proxy rejected: nothing goes to twitch-alerts.com until it is fixed");
+            tracing::warn!(%error, "account proxy rejected: nothing goes to ttv-alerts.com until it is fixed");
 
             Route::Blocked
         }

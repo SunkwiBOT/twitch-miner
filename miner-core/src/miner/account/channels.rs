@@ -32,7 +32,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             .collect();
 
         if !logins.is_empty() {
-            let read = self.client.channels(&logins).await?;
+            let mut read = self.client.channels(&logins).await?;
+            self.context.box_arts.fill(&mut read.channels);
             // ! A login answered with no channel and no error is gone (banned, renamed): it is offline.
             let gone: Vec<Channel> = logins
                 .iter()
@@ -333,6 +334,9 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.live_by_campaign =
             self.live_channels(&ranked, &looked_up, &sources, missing, kept.as_ref());
+        self.context
+            .box_arts
+            .fill(self.live_by_campaign.values_mut().flatten());
         self.forget_stale_offers(
             &directory,
             allowed.as_deref().unwrap_or_default(),
@@ -466,6 +470,9 @@ impl<T: TwitchApi> AccountMiner<T> {
         for (game, read) in reads {
             match read {
                 Ok(channels) => {
+                    self.context
+                        .box_arts
+                        .remember_categories(channels.iter().filter_map(|c| c.category.as_ref()));
                     directory.insert(game.id, channels);
                 }
                 Err(Error::Unauthorized) => return Err(Error::Unauthorized),
@@ -508,7 +515,11 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         match self.client.channels(logins).await {
-            Ok(read) => Ok(Some(read.channels)),
+            Ok(mut read) => {
+                self.context.box_arts.fill(&mut read.channels);
+
+                Ok(Some(read.channels))
+            }
             Err(Error::Unauthorized) => Err(Error::Unauthorized),
             Err(error) => {
                 tracing::debug!(account = %self.login, %error, "channel lookup failed");
@@ -800,12 +811,13 @@ impl<T: TwitchApi> AccountMiner<T> {
             })
             .filter_map(|streamer| self.streamer_channels.get(&streamer.login))
             .filter(|channel| {
-                campaigns.iter().any(|campaign| {
-                    campaign.allowed_channels.is_empty()
-                        && counts_for(channel, campaign)
-                        && (campaign.kind == CampaignKind::Quest
-                            || listed(directory, campaign, &channel.id) != Some(true))
-                })
+                channel.id != self.id
+                    && campaigns.iter().any(|campaign| {
+                        campaign.allowed_channels.is_empty()
+                            && counts_for(channel, campaign)
+                            && (campaign.kind == CampaignKind::Quest
+                                || listed(directory, campaign, &channel.id) != Some(true))
+                    })
             })
             .cloned()
             .collect();

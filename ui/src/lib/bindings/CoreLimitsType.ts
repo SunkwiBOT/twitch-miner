@@ -13,6 +13,7 @@ export type CoreLimitsType = {
   spam_redeem_text_max_chars: number;
   requests_bucket_minutes: number;
   max_watched_channels: number;
+  live_update_channels_max: number;
   report_lines_max: number;
   bet_percentage_min: number;
   bet_percentage_max: number;

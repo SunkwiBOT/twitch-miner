@@ -1,4 +1,4 @@
-// ! The app's side of the user's twitch-alerts.com account (`miner_kit::account::link`):
+// ! The app's side of the user's ttv-alerts.com account (`miner_kit::account::link`):
 // where it is (`MINER_API_URL`), what the live status says of an account, and
 // how a refusal reads in the app's own errors.
 
@@ -29,8 +29,11 @@ pub const CLIENT_ID: &str = "twitch-miner";
 
 pub const PLATFORM: Platform = Platform::Twitch;
 
-pub const API_URL: &str = "https://api.twitch-alerts.com";
-pub const SITE_URL: &str = "https://twitch-alerts.com";
+pub const API_URL: &str = "https://api.ttv-alerts.com";
+pub const SITE_URL: &str = "https://ttv-alerts.com";
+// ! The site's address before it moved to ttv-alerts.com: it still redirects there, and a
+// catalogue read before the move names it.
+const LEGACY_SITE_URL: &str = "https://twitch-alerts.com";
 
 // ! Points the app at another API (staging, a local test server).
 pub const API_URL_VARIABLE: &str = "MINER_API_URL";
@@ -72,6 +75,24 @@ pub fn site_address() -> String {
 // ! A link the app may open or show as the product site's own.
 pub fn is_site_url(url: &Url) -> bool {
     site::same_site(&site_url(), url)
+}
+
+// ! A link on the product site, one on its address before the move taken to the same page now.
+pub fn site_link(url: &str) -> Option<String> {
+    let parsed = Url::parse(url).ok()?;
+    let legacy = Url::parse(LEGACY_SITE_URL).expect("the former site address is valid");
+
+    if !site::same_site(&legacy, &parsed) {
+        return is_site_url(&parsed).then(|| url.to_owned());
+    }
+
+    let mut moved = site_url();
+
+    moved.set_path(parsed.path());
+    moved.set_query(parsed.query());
+    moved.set_fragment(parsed.fragment());
+
+    Some(moved.into())
 }
 
 pub fn parse_api_url(value: &str) -> Result<Url> {

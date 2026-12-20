@@ -20,6 +20,7 @@
   import { requestSection, sectionRequest } from "../../../lib/state/address.svelte";
   import { app } from "../../../lib/state/app.svelte";
   import { showSpotlight } from "../../../lib/spotlight.svelte";
+  import { openSearch, showSearch } from "../../../lib/state/router";
   import { run } from "../../../lib/state/session";
   import { ToastKind } from "../../../lib/state/state.constants";
   import { toast } from "../../../lib/state/toasts";
@@ -97,9 +98,7 @@
     // ! Arriving from another page: the spotlight, not just a scroll; the
     // same-page « ci-dessous » link keeps its plain scroll.
     if (spotlight) {
-      void showSpotlight([() => form.closest<HTMLElement>("[data-slot='card']") ?? form]).then(
-        focusKey,
-      );
+      void showSpotlight([() => form]).then(focusKey);
 
       return;
     }
@@ -175,7 +174,7 @@
     ),
   );
 
-  let query = $state("");
+  const query = $derived(openSearch());
   let shown = $state(STEAM_GAMES_PAGE);
 
   const matching = $derived.by((): SteamOwnedGameType[] => {
@@ -397,7 +396,7 @@
           <SearchField
             placeholder={t.common_search()}
             aria-label={t.common_search()}
-            bind:value={query}
+            bind:value={openSearch, showSearch}
             busy={false}
             oninput={() => (shown = STEAM_GAMES_PAGE)}
           />

@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Próbáld ki a demót</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Próbáld ki a demót</a></h3>
 
 <p align="center">
   <strong>Twitch-Dropokat, jelvényeket és csatornapontokat gyűjt annyi fiókon, amennyit csak akarsz, böngésző és nyitott Twitch-lap nélkül.</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>Letöltés</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">Próbáld ki a demót</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">Próbáld ki a demót</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Hiba jelentése</a>
 </p>
@@ -195,12 +195,11 @@ Az adatok a felhasználói adatmappában vannak:
   oldanak fel prémium bérletnapokat mindhárom bothoz, legfeljebb 3 általad választott szerveren. Eltávolítás előtt rákérdez: helyette a kapcsolójával
   kapcsolhatod ki.
 
-- **Követett csatornák a szabad helyeken.** Alapból kikapcsolva: a **Nézési sorrend** egyik
-  szabályával, a „Követett csatorna nézése olyan helyen, amelyet egy listázott csatorna sem
+- **Követett csatornák a szabad helyeken.** Alapból kikapcsolva: a csatornalista fölötti „Ha a lista egyik csatornája sincs élőben” rész „Követett csatorna nézése olyan helyen, amelyet egy listázott csatorna sem
   foglal el” beállítással az a hely, amelyet a listádon egyik csatorna sem tölt be, a fiók
   által a Twitchen követett egyik élő csatornát nézi. Egyetlen beállításkészlet (bónuszládák,
-  raidek, pillanatok), a fiókbeállítások **Csatornapontok** szakaszának **Követett csatornák**
-  része alatt, vonatkozik mindegyikre.
+  raidek, pillanatok), amely bekapcsolt állapotban e kapcsoló alatt jelenik meg, vonatkozik
+  mindegyikre.
 
 - **Csatornapont-spam.** Válts be egy csatorna egyedi jutalmát többször egymás után. Válassz
   egy csatornát a listádról, vagy bármelyik csatornát, amelyet a Twitch-keresővel
@@ -214,8 +213,8 @@ Az adatok a felhasználói adatmappában vannak:
 - **Minden futó Dropkampány és jelvény.** A **Dropok & jelvények** oldal minden kampányt
   naptárként vagy kártyákként mutat, Dropokat vagy jelvényeket, kereséssel és szűrőkkel. Minden
   kampánynak saját adatlapja van: jutalmak, kiadói fiók összekapcsolása, a helye az egyes
-  fiókoknál. A lista a [Twitch Alerts](https://twitch-alerts.com) projektből származik, és
-  2 percenként frissül, ha bejelentkezel a twitch-alerts.com oldalra, különben olyan gyakran,
+  fiókoknál. A lista a [Twitch Alerts](https://ttv-alerts.com) projektből származik, és
+  2 percenként frissül, ha bejelentkezel a ttv-alerts.com oldalra, különben olyan gyakran,
   ahogy a nyilvános API-ja egy névtelen olvasónak engedi (jelenleg 15 percenként); az oldal és
   a sávok jelzik, melyik érvényes.
 
@@ -241,7 +240,7 @@ Az adatok a felhasználói adatmappában vannak:
   csatornát, és a listád következőjére lép. Minden kihagyott kampány megmondja, miért, és melyik
   kizárás miatt.
 
-- **Elsőként a Steam-játékaid.** Kapcsolj össze egy vagy több Steam-fiókot a twitch-alerts.com
+- **Elsőként a Steam-játékaid.** Kapcsolj össze egy vagy több Steam-fiókot a ttv-alerts.com
   oldalon (oldalfiókonként többet is), és a „Birtokolt Steam-játékok” sor alatt válaszd ki, melyik
   számít az egyes fiókoknál. Privát profil esetén ehelyett add meg a saját Steam Web API-kulcsodat
   és SteamID64-azonosítódat; a kulcsot a Twitch Miner csak a Steamnek küldi el. Minden könyvtárat
@@ -323,21 +322,21 @@ Az adatok a felhasználói adatmappában vannak:
   JSON formátumban exportálva a Statisztika oldalról. Alapból kikapcsolva; fiókonként
   kapcsolható be a beállításai **Csatornapontok** szakaszában.
 
-- **A twitch-alerts.com-fiókod (nem kötelező).** Jelentkezz be a szalagról vagy az **Alkalmazásbeállítások ›
+- **A ttv-alerts.com-fiókod (nem kötelező).** Jelentkezz be a szalagról vagy az **Alkalmazásbeállítások ›
   Twitch Alerts › Twitch Alerts-fiók** alatt: egyetlen bejelentkezés, kóddal vagy QR-kóddal, ugyanúgy, mint az
   alkalmazás bármely más pontjáról. Ezzel 2 percenként frissülő katalógust kapsz, a Steam-könyvtáraid
-  játékainak kampányait, távolról megtekinthető statisztikákat a twitch-alerts.com oldalon, a Twitch Miner
+  játékainak kampányait, távolról megtekinthető statisztikákat a ttv-alerts.com oldalon, a Twitch Miner
   élő állapotát a telefonodon, a számítógépeden és a bővítményben, valamint értesítéseket a telefonodon,
   a számítógépeden és a bővítményben a Twitch Alertsen keresztül; a bejelentkezés felsorolja ezeket.
-  Addig egy egysoros szalag ajánlja fel az alkalmazás tetején, és visszatér, ha a twitch-alerts.com
-  újbóli bejelentkezést kér. Kijelentkezve vagy ha a twitch-alerts.com nem
-  érhető el, az alkalmazás a nyilvános katalógussal gyűjt tovább. Kapcsold be a
+  Addig egy egysoros szalag ajánlja fel az alkalmazás tetején, és visszatér, ha a ttv-alerts.com
+  újbóli bejelentkezést kér. Kijelentkezve vagy ha a ttv-alerts.com nem
+  érhető el, az alkalmazás a nyilvános katalógussal gyűjt tovább. Hagyd bekapcsolva a
   **Statisztikák küldése a Twitch Alerts-nek** kapcsolót minden olyan fiók
-  beállításaiban, amelyet követnél a [twitch-alerts.com](https://twitch-alerts.com) oldalon: a
+  beállításaiban, amelyet követnél a [ttv-alerts.com](https://ttv-alerts.com) oldalon: a
   nézési percek, a szerzett pontok és a begyűjtött Dropok statisztikái óránként, hogy távolról
   megnézhesd őket, és hamarosan egy éves összefoglalóhoz, valamint 15 percenként,
   hogy mit gyűjt (a Dropok csatornája és kampánya, a Drop haladása, a csatornapontokért nézett csatorna).
-  Alapból ki van kapcsolva; a „Adataim kezelése itt: twitch-alerts.com” megnyitja az oldalt, ahol a már elküldött statisztikák törölhetők. Az **Alkalmazásbeállítások › Értesítések › Küldés ezen keresztül: Twitch Alerts**
+  Alapból az új fiókoknál be van kapcsolva (a korábban kikapcsolt fiók kikapcsolva marad), és csak bejelentkezve küld adatot; a „Adataim kezelése itt: ttv-alerts.com” megnyitja az oldalt, ahol a már elküldött statisztikák törölhetők. Az **Alkalmazásbeállítások › Értesítések › Küldés ezen keresztül: Twitch Alerts**
   választja ki azokat az eseményeket, amelyekből a Twitch Alerts értesítést készít: megszerzett jelvény,
   befejezett kampány, figyelmet igénylő fiók, nagy csatornapont-nyereség, elindult, lezárult,
   megnyert vagy elvesztett előrejelzés.
@@ -395,9 +394,9 @@ Az adatok a felhasználói adatmappában vannak:
   változókkal megírva, egy kész üzenetből kiindulva az értesítések nyelvén), a Drop
   haladása az általad választott mérföldköveknél, és minden üzenet élő előnézete úgy,
   ahogy a Discord és a Telegram mutatja, sorra véve a fiókjaidat, globális vagy
-  fiókonkénti proxy, valamint proxy az összes twitch-alerts.com felé menő forgalomhoz (a
+  fiókonkénti proxy, valamint proxy az összes ttv-alerts.com felé menő forgalomhoz (a
   kampány- és jelvénykatalógus, a bejelentkezés, a statisztikák és az élő állapot), ha
-  nálad le van tiltva a twitch-alerts.com; a fiókok Twitch-forgalma ettől változatlan
+  nálad le van tiltva a ttv-alerts.com; a fiókok Twitch-forgalma ettől változatlan
   marad.
 - 29 nyelv, sötét és világos téma, asztali értesítések, tálcaikon, indítás a rendszerrel.
   Szerveren a **Böngészőértesítések** a kiválasztott eseményeket a böngészőben jeleníti
@@ -884,7 +883,7 @@ előrehaladás nullázza a várakozást, és ez minden kampánytípusra vonatkoz
 küldetések). Ha a Twitch helyette egy másik, ugyanabba a kategóriába tartozó kampányt ír jóvá, és az befejeződik vagy a fiók begyűjti, a félretétel azonnal feloldódik, ahelyett hogy a teljes várakozási időt kivárná. Az alkalmazás vagy a szerver újraindítása elfelejti az összes félretett
 kampányt: egy beragadt kampány egyszerűen új 30 percet kap.
 
-A kampánylista a [Twitch Alerts](https://twitch-alerts.com) projektből jön (bejelentkezve
+A kampánylista a [Twitch Alerts](https://ttv-alerts.com) projektből jön (bejelentkezve
 2 percenként frissül, egyébként a nyilvános API névtelen ütemében), mert a Twitch elrejti a
 TV-s kliens elől.
 
@@ -1037,7 +1036,7 @@ valamelyik szabályát.
 
 Ugyanennek a szerzőnek más projektjei:
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com): Discord-bot, amely bejelenti a Twitchen induló
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com): Discord-bot, amely bejelenti a Twitchen induló
   élő közvetítéseket és Dropkampányokat a szervereden.
 - [**Kick Alerts 🔔**](https://kick-alerts.com): Discord-bot, amely bejelenti a Kicken induló élő
   közvetítéseket és Dropkampányokat a szervereden.
@@ -1069,24 +1068,24 @@ Ugyanennek a szerzőnek más projektjei:
 - A hálózatodon kívül tedd az irányítópultot egy HTTPS-es fordított proxy mögé, a
   `MINER_PUBLIC_URL` beállításával (lásd: [Docker](#docker)).
 - A Twitch Miner csak a `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
-  `twitch-alerts.com` címekkel, az általad beállított értesítési célokkal és a Steammel
+  `ttv-alerts.com` címekkel, az általad beállított értesítési célokkal és a Steammel
   kommunikál: az `api.steampowered.com` címmel a saját Steam Web API-kulcsoddal, valamint a
   Steam-játékaid és -fiókjaid képeiért a `media.steampowered.com` és a `steamstatic.com`
   címmel. A
-  twitch-alerts.com-ra bejelentkezve 15 percenként elküldi az alkalmazás verzióját, a
+  ttv-alerts.com-ra bejelentkezve 15 percenként elküldi az alkalmazás verzióját, a
   rendszert és a futási időt, valamint minden fiók Twitch-nevét és -azonosítóját azzal, hogy
   szinkronizál-e; a bekapcsolt **Statisztikák küldése a Twitch Alerts-nek** kapcsolójú
   fióknál az óránként nézett perceket, begyűjtött Dropokat és szerzett csatornapontokat is,
   valamint a Dropokhoz gyűjtött csatornát és kampányt, a Drop haladását és a
-  csatornapontokhoz nézett csatornát. A twitch-alerts.com
+  csatornapontokhoz nézett csatornát. A ttv-alerts.com
   válasza jelezheti az alkalmazásnak, hogy valamelyik fiókodat éppen most egy másik, ugyanarra
-  a twitch-alerts.com-fiókra bejelentkezett telepítés is jelenti (sosem azt, hogy melyik, csak
+  a ttv-alerts.com-fiókra bejelentkezett telepítés is jelenti (sosem azt, hogy melyik, csak
   azt, mikor látta utoljára): ez figyelmeztetésként jelenik meg a fiók oldalán, hogy tudd, le
   kell állítanod a kettő közül az egyiket. Az alkalmazás (asztali és Docker) a
   `github.com` és az `api.github.com` oldalon keres új verziókat és azok jegyzeteit, az
   asztali alkalmazás pedig a projekt GitHub-kiadásaiból tölti le őket. Ezek alá vannak
-  írva: csak a megjelenített verzió települ. Hogy a twitch-alerts.com mit kezd ezekkel az
-  adatokkal: [az adatvédelmi irányelvei](https://twitch-alerts.com/privacy#miner).
+  írva: csak a megjelenített verzió települ. Hogy a ttv-alerts.com mit kezd ezekkel az
+  adatokkal: [az adatvédelmi irányelvei](https://ttv-alerts.com/privacy#miner).
 ## <a name="build"></a>Fordítás forráskódból
 
 **Előfeltételek:** Rust, Node.js és a rendszeredhez tartozó

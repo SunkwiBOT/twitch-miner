@@ -47,12 +47,15 @@ pub enum PointsPause {
     // ! An exclusion's channel points side covers the stream: its category, a
     // whole word of its live title, or a campaign it streams that is ignored there.
     Excluded,
+    // ! The account's own channel: Twitch credits neither points nor Drops on it.
+    OwnChannel,
 }
 
 impl PointsPause {
     pub fn describe(self) -> &'static str {
         match self {
             Self::Excluded => "an exclusion covers it on the channel points side",
+            Self::OwnChannel => "it is the account's own channel",
         }
     }
 }
@@ -262,6 +265,7 @@ struct ChannelFit<'a> {
     settings: &'a AccountSettings,
     campaign: &'a Campaign,
     subscribed: &'a [&'a str],
+    own_channel: Option<&'a str>,
     behind_subs: bool,
     support: bool,
 }
@@ -271,6 +275,7 @@ impl<'a> ChannelFit<'a> {
         settings: &'a AccountSettings,
         campaign: &'a Campaign,
         subscribed: &'a [&'a str],
+        own_channel: Option<&'a str>,
     ) -> Self {
         // ! A reward behind subscriptions is watched on a channel the account is
         // subscribed to, as far as the channel points already read tell.
@@ -283,13 +288,16 @@ impl<'a> ChannelFit<'a> {
             settings,
             campaign,
             subscribed,
+            own_channel,
             behind_subs,
             support: settings.channel_points.support_enabled(),
         }
     }
 
     fn eligible(&self, channel: &Channel) -> bool {
-        channel.live && streams_for(self.campaign, channel)
+        channel.live
+            && self.own_channel != Some(channel.id.as_str())
+            && streams_for(self.campaign, channel)
     }
 
     fn rank(&self, channel: &Channel) -> (bool, bool, bool, bool) {
@@ -321,8 +329,9 @@ pub(super) fn pick_channel<'a>(
     watching: Option<&str>,
     subscribed: &[&str],
     spread_rank: usize,
+    own_channel: Option<&str>,
 ) -> Option<&'a Channel> {
-    let fit = ChannelFit::new(settings, campaign, subscribed);
+    let fit = ChannelFit::new(settings, campaign, subscribed, own_channel);
     let eligible: Vec<&Channel> = live.iter().filter(|c| fit.eligible(c)).collect();
     let best_rank = eligible.iter().map(|c| fit.rank(c)).max()?;
     let tied: Vec<&Channel> = eligible
@@ -345,8 +354,9 @@ pub(super) fn channel_switch(
     watched: &str,
     next: &Channel,
     subscribed: &[&str],
+    own_channel: Option<&str>,
 ) -> ChannelSwitch {
-    let fit = ChannelFit::new(settings, campaign, subscribed);
+    let fit = ChannelFit::new(settings, campaign, subscribed, own_channel);
     let Some(current) = live.iter().find(|c| c.id == watched && fit.eligible(c)) else {
         return ChannelSwitch::Gone;
     };
@@ -364,59 +374,73 @@ pub(super) fn channel_switch(
     }
 }
 
-// ! The reason a rule of the viewing order takes a listed channel for, if it does.
-fn rule_takes(
+// ! Where a rule of the viewing order puts a channel of the list, lower first, and the reason it
+// is watched for when the rule takes it. A channel its reached goal lowers is the
+// `MilestoneReached` rule's alone: every other rule puts it last.
+fn rule_rank(
     rule: PointsRule,
     settings: &AccountSettings,
     streamer: &StreamerState<'_>,
-    bonus: bool,
+    place: usize,
+    bonus: Option<&StreakBonus>,
     now: Timestamp,
-) -> Option<PointsReason> {
+) -> (usize, Option<PointsReason>) {
     let points = &settings.channel_points;
+    let lowered = streamer.tier == WatchTier::Lowered;
 
     match rule {
-        PointsRule::Streak if points.streak_priority && streamer.settings.watch_streak => {
+        PointsRule::Streak
+            if !lowered && points.streak_priority && streamer.settings.watch_streak =>
+        {
             let at_risk = streamer
                 .points
                 .streak
                 .as_ref()
                 .is_some_and(|streak| streak.at_risk(now));
 
-            if at_risk {
-                Some(PointsReason::StreakAtRisk)
-            } else {
-                bonus.then_some(PointsReason::StreakBonus)
+            match bonus {
+                _ if at_risk => (0, Some(PointsReason::StreakAtRisk)),
+                Some(bonus) => (
+                    1 + usize::from(bonus.watched_since.is_none()),
+                    Some(PointsReason::StreakBonus),
+                ),
+                None => (3, None),
             }
         }
-        PointsRule::Subscribed if points.subscriber_priority && streamer.points.subscribed => {
-            Some(PointsReason::Subscribed)
+        PointsRule::Subscribed
+            if !lowered && points.subscriber_priority && streamer.points.subscribed =>
+        {
+            (0, Some(PointsReason::Subscribed))
         }
-        PointsRule::Streak
-        | PointsRule::Subscribed
-        | PointsRule::ListOrder
-        | PointsRule::MilestoneReached => None,
+        PointsRule::ListOrder if !lowered => (place, Some(PointsReason::ListOrder)),
+        PointsRule::MilestoneReached if lowered => (0, Some(PointsReason::MilestoneReached)),
+        PointsRule::Streak => (3, None),
+        PointsRule::ListOrder => (usize::MAX, None),
+        PointsRule::Subscribed | PointsRule::MilestoneReached => (1, None),
     }
 }
 
-// ! (the taking rule's place, its reason, a bonus not watched yet, the list place).
-type StreamerKey = (usize, PointsReason, bool, usize);
+const RULES: usize = PointsRule::ALL.len();
 
-// ! The live channels to watch for points, best first: a listed channel
-// ranks by the first rule of `rule_order` that takes it (`ListOrder` takes
-// the ones no other rule does), then by its place in the list. Followed
-// channels, then DropsAlerts, come after every listed one.
+// ! (the list's channels first, then each fallback; each rule's rank in the user's order; the list
+// place).
+type StreamerKey = (usize, [usize; RULES], usize);
+
+// ! The live channels to watch for points, best first: the channels of the list compare rule by
+// rule down `rule_order`, a rule deciding only between the channels every rule above it ties, and
+// each is watched for the first rule that takes it. Followed channels, then DropsAlerts, come
+// after every listed one.
 pub fn rank_streamers<'a>(
     settings: &AccountSettings,
     streamers: &[StreamerState<'a>],
     now: Timestamp,
 ) -> Vec<(&'a Channel, PointsReason)> {
     let order = &settings.channel_points.rule_order;
-    let after_rules = order.len();
     let live_channel = |s: &StreamerState<'a>| s.channel.filter(|c| c.live && s.settings.enabled);
     let others_live = streamers.iter().any(|s| {
         matches!(s.tier, WatchTier::Listed | WatchTier::Lowered) && live_channel(s).is_some()
     });
-    let mut live: Vec<(StreamerKey, &Channel)> = streamers
+    let mut live: Vec<(StreamerKey, (&'a Channel, PointsReason))> = streamers
         .iter()
         .enumerate()
         .filter(|(_, s)| match s.tier {
@@ -431,45 +455,30 @@ pub fn rank_streamers<'a>(
                     && bonus.pending(now)
             });
 
-            let (place, reason) = match s.tier {
-                WatchTier::Alone | WatchTier::Stopped => {
-                    (after_rules, PointsReason::MilestoneReached)
-                }
-                WatchTier::Followed => (after_rules, PointsReason::Followed),
-                WatchTier::Support => (after_rules + 1, PointsReason::Support),
-                // ! A reached goal lowering the channel is its own rule: no
-                // streak, subscription or list place lifts it above it.
-                WatchTier::Lowered => (
-                    order
-                        .iter()
-                        .position(|rule| *rule == PointsRule::MilestoneReached)
-                        .unwrap_or(after_rules),
-                    PointsReason::MilestoneReached,
-                ),
-                WatchTier::Listed => order
-                    .iter()
-                    .enumerate()
-                    .find_map(|(place, rule)| {
-                        rule_takes(*rule, settings, s, bonus.is_some(), now)
-                            .map(|reason| (place, reason))
-                    })
-                    .unwrap_or_else(|| {
-                        let place = order.iter().position(|rule| *rule == PointsRule::ListOrder);
+            let mut ranks = [0; RULES];
+            let (group, reason) = match s.tier {
+                WatchTier::Listed | WatchTier::Lowered => {
+                    let mut reason = None;
 
-                        (place.unwrap_or(after_rules), PointsReason::ListOrder)
-                    }),
+                    for (rank, rule) in ranks.iter_mut().zip(order) {
+                        let (at, takes) = rule_rank(*rule, settings, s, index, bonus, now);
+
+                        *rank = at;
+                        reason = reason.or(takes);
+                    }
+
+                    (0, reason.unwrap_or(PointsReason::ListOrder))
+                }
+                WatchTier::Alone | WatchTier::Stopped => (1, PointsReason::MilestoneReached),
+                WatchTier::Followed => (2, PointsReason::Followed),
+                WatchTier::Support => (3, PointsReason::Support),
             };
 
-            let waiting = reason == PointsReason::StreakBonus
-                && bonus.is_some_and(|bonus| bonus.watched_since.is_none());
-
-            Some(((place, reason, waiting, index), channel))
+            Some(((group, ranks, index), (channel, reason)))
         })
         .collect();
 
-    live.sort_by_key(|(key, _)| *key);
+    live.sort_unstable_by_key(|(key, _)| *key);
 
-    live.into_iter()
-        .map(|((_, reason, _, _), channel)| (channel, reason))
-        .collect()
+    live.into_iter().map(|(_, ranked)| ranked).collect()
 }

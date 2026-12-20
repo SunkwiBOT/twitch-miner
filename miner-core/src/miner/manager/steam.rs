@@ -16,6 +16,8 @@ use crate::steam::{
 // ! The last libraries read, in the settings table: a restart within
 // `LIBRARY_REFRESH` keeps them instead of reading again.
 const LIBRARY_KEY: &str = "steam_libraries";
+// ! The ids of the accounts whose Steam accounts were chosen (`pick_lone_steam_link`).
+const CHOSEN_KEY: &str = "steam_links_chosen";
 
 #[derive(Default)]
 struct Held {
@@ -105,21 +107,11 @@ impl SteamState {
 
 // ! The account signed in on the site, also while the site cannot be reached.
 fn site_session(session: Option<&Session>) -> Option<&Session> {
-    session.filter(|session| {
-        matches!(
-            session.state(),
-            ConnectionState::Connected | ConnectionState::Unreachable { .. }
-        )
-    })
+    session.filter(|session| session.state().signed_in())
 }
 
 fn signed_out(session: Option<&Session>) -> bool {
-    session.is_some_and(|session| {
-        matches!(
-            session.state(),
-            ConnectionState::SignedOut | ConnectionState::Revoked
-        )
-    })
+    session.is_some_and(|session| !session.state().signed_in())
 }
 
 // ! Sooner after a failure that may pass.
@@ -171,6 +163,7 @@ impl Manager {
                 self.steam_step(&settings, session.as_ref()).await
             };
 
+            self.pick_lone_steam_link(&settings).await;
             self.publish_owned_games();
 
             tokio::select! {
@@ -541,6 +534,16 @@ impl Manager {
             }
         };
 
+        let mut chosen = match self.steam_links_chosen() {
+            Ok(chosen) => chosen,
+            Err(error) => {
+                tracing::warn!(%error, "the accounts' Steam links could not be checked");
+
+                return;
+            }
+        };
+        let before = chosen.len();
+
         for record in records {
             let (kept, gone): (Vec<String>, Vec<String>) = record
                 .settings
@@ -552,6 +555,9 @@ impl Manager {
             if gone.is_empty() {
                 continue;
             }
+
+            // ! Its Steam accounts were chosen: left with none, it never takes another by itself.
+            chosen.insert(record.id.clone());
 
             let settings = AccountSettings {
                 steam_links: kept,
@@ -578,6 +584,91 @@ impl Manager {
                 event.context.steam_account = Some(name);
                 record_account_event(&self.store, &self.events, event);
             }
+        }
+
+        if chosen.len() != before {
+            self.keep_steam_links_chosen(&chosen);
+        }
+    }
+
+    // ! An account with no Steam account chosen yet takes the only one the app reads, so its
+    // « Owned Steam games » row works at once; with two or more, the user chooses. One that holds
+    // a Steam account, or was left with none by a save or a Steam account let go, has chosen.
+    async fn pick_lone_steam_link(&self, settings: &SteamSettings) {
+        let _guard = self.account_settings.lock().await;
+        // ! Read under the lock: a Steam account unlinked meanwhile is never the one taken.
+        let known = locked(&self.steam.held).known(settings);
+        let mut known = known.into_iter();
+        let lone = match (known.next(), known.next()) {
+            (Some(steam_id), None) => Some(steam_id),
+            _ => None,
+        };
+        let (records, mut chosen) = match self
+            .store
+            .accounts()
+            .and_then(|records| self.steam_links_chosen().map(|chosen| (records, chosen)))
+        {
+            Ok(read) => read,
+            Err(error) => {
+                tracing::warn!(%error, "the accounts' Steam links could not be checked");
+
+                return;
+            }
+        };
+        let before = chosen.clone();
+
+        for record in records {
+            if !record.settings.steam_links.is_empty() {
+                chosen.insert(record.id);
+
+                continue;
+            }
+
+            // ! An account farming only its pinned campaigns somewhere is never given a row's worth
+            // of campaigns it did not pick.
+            let pinned_only = record.settings.farm.rows.iter().any(|row| row.pinned_only);
+            let Some(steam_id) = lone
+                .as_ref()
+                .filter(|_| !pinned_only && !chosen.contains(&record.id))
+            else {
+                continue;
+            };
+            let settings = AccountSettings {
+                steam_links: vec![steam_id.clone()],
+                ..record.settings
+            };
+
+            if let Err(error) = self.store.save_account_settings(&record.id, &settings) {
+                tracing::warn!(account = %record.login, %error, "the only Steam account could not be chosen");
+
+                continue;
+            }
+
+            chosen.insert(record.id.clone());
+            self.send_settings(&record.id, settings).await;
+        }
+
+        if chosen != before {
+            self.keep_steam_links_chosen(&chosen);
+            self.changed.notify_waiters();
+        }
+    }
+
+    pub(super) fn steam_links_chosen(&self) -> Result<BTreeSet<String>> {
+        let stored = self.store.get_setting(CHOSEN_KEY)?;
+
+        Ok(stored
+            .and_then(|text| serde_json::from_str(&text).ok())
+            .unwrap_or_default())
+    }
+
+    pub(super) fn keep_steam_links_chosen(&self, chosen: &BTreeSet<String>) {
+        let saved = serde_json::to_string(chosen)
+            .map_err(|error| Error::Storage(error.to_string()))
+            .and_then(|text| self.store.set_setting(CHOSEN_KEY, &text));
+
+        if let Err(error) = saved {
+            tracing::warn!(%error, "the accounts that chose their Steam accounts could not be kept");
         }
     }
 
@@ -629,17 +720,23 @@ impl Manager {
 
     // ! Answers once the site's list is read, its outcome in the snapshot.
     pub async fn read_steam_links(&self) -> Result<()> {
-        let settings = self.settings.read().await.steam.clone();
         let session = self.site_account.session();
         let session = site_session(session.as_ref()).ok_or(Error::AccountSignedOut)?;
+
+        self.read_steam_links_from(session).await;
+
+        Ok(())
+    }
+
+    async fn read_steam_links_from(&self, session: &Session) {
+        let settings = self.settings.read().await.steam.clone();
         let reading = self.steam.reading.lock().await;
 
         self.read_from_site(&settings, session).await;
         drop(reading);
+        self.pick_lone_steam_link(&settings).await;
         self.publish_owned_games();
         self.changed.notify_waiters();
-
-        Ok(())
     }
 
     // ! The key's library read with the key again; a site link read again by
@@ -661,6 +758,7 @@ impl Manager {
         }
 
         drop(reading);
+        self.pick_lone_steam_link(&settings).await;
         self.publish_owned_games();
         self.changed.notify_waiters();
 
@@ -695,6 +793,7 @@ impl Manager {
 
         self.unlink_site_link(&settings, &session, steam_id).await?;
         drop(reading);
+        self.pick_lone_steam_link(&settings).await;
         self.publish_owned_games();
         self.changed.notify_waiters();
 

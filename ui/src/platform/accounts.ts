@@ -15,6 +15,7 @@ import { ticker } from "../lib/state/ticker.svelte";
 import { code, personMarker, strong } from "../lib/text.utils";
 import { relativeTime } from "../lib/time/time.utils";
 import { TWITCH_ACTIVATE_ADDRESS } from "./platform.constants";
+import { supportChannelOf } from "./support";
 
 // ! Drops Twitch holds back on this account, or its two points channels next to the Drop
 // given up until the next broadcast, said wherever the account shows.
@@ -97,6 +98,7 @@ export const slotSegments = (slot: SlotViewType): string | null => {
 export const PLATFORM_SETUP_STREAMERS_SWITCH: SetupStreamersSwitchType | null = {
   title: () => t.support_title(),
   hint: () => t.support_setup_hint(),
+  offered: (account) => supportChannelOf(account) !== null,
   fresh: true,
   current: (streamers) =>
     streamers.some(

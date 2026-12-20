@@ -322,7 +322,7 @@ impl Store {
     }
 
     // ! A second connection to the same database, for a writer that keeps its
-    // own (the twitch-alerts.com stats queue): same pragmas as the main one.
+    // own (the ttv-alerts.com stats queue): same pragmas as the main one.
     pub(crate) fn connect(&self) -> Result<Connection> {
         let connection = Connection::open(self.dir.join(DATABASE_FILE))?;
 
@@ -462,7 +462,7 @@ impl Store {
             .map_err(|error| foreign_data("the credential table", error))?;
         self.lock()
             .prepare("SELECT nonce, ciphertext FROM account_token")
-            .map_err(|error| foreign_data("the twitch-alerts.com sign-in", error))?;
+            .map_err(|error| foreign_data("the ttv-alerts.com sign-in", error))?;
         self.spam_rows()?;
         self.lock()
             .prepare("SELECT id, nonce, ciphertext FROM local_api_webhook")

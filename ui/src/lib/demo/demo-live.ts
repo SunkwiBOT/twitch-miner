@@ -36,6 +36,7 @@ type RawTimeBasedDropType = {
   requiredSubs: number;
   benefitEdges: RawBenefitEdgeType[];
   repeat?: { everyHours: number | null; times: number } | null;
+  eventTriggered?: boolean;
 };
 
 type RawChannelRefType = { id: string; name: string; displayName?: string | null };
@@ -167,6 +168,7 @@ const mapDrop = (drop: RawTimeBasedDropType): TimedDropType => ({
     : undefined,
   after_all: false,
   periods_done: 0,
+  event_triggered: drop.eventTriggered ?? false,
 });
 
 const mapChannel = (channel: RawChannelRefType): ChannelRefType => ({

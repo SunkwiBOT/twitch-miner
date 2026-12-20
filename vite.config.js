@@ -112,7 +112,7 @@ const deepLinkAssets = () => ({
 export default defineConfig(({ mode }) => ({
   root: "ui",
   // ! `npm run build:demo` only (`vite build --mode demo`, `ui/.env.demo`): the public demo is
-  // served by twitch-alerts.com under this sub-path. Every other mode (Tauri, Docker, the bare server
+  // served by ttv-alerts.com under this sub-path. Every other mode (Tauri, Docker, the bare server
   // binary) uses a relative base instead of a fixed absolute one: unknown at build time where a
   // reverse proxy or Home Assistant's ingress (`/api/hassio_ingress/<token>/`, a token picked at
   // install time) serves it under. The miner server writes the app's own root into each page's

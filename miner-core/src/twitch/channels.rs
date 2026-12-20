@@ -109,6 +109,12 @@ impl TwitchClient {
         Ok(bans)
     }
 
+    pub async fn profile(&self) -> Result<Profile> {
+        let response = self.gql(Operation::CurrentUser, Value::Null).await?;
+
+        parse_profile(&response)
+    }
+
     // ! Twitch leaves names and pictures out of the follow list: they are looked
     // up in batches.
     pub async fn followed_channels(&self, max: usize) -> Result<Vec<Channel>> {
@@ -282,6 +288,29 @@ pub async fn lookup_public(
         .body;
 
     read_one(login, &body)
+}
+
+// ! The signed-in account as Twitch names it now, read with its own token: whatever its login
+// became, it is the same account.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Profile {
+    pub login: String,
+    pub display_name: String,
+    pub avatar_url: Option<String>,
+}
+
+pub(crate) fn parse_profile(response: &Value) -> Result<Profile> {
+    let user = &response["data"]["currentUser"];
+    let Some(login) = text(&user["login"]) else {
+        return Err(gql_error(Operation::CurrentUser, response)
+            .unwrap_or_else(|| Error::InvalidResponse("currentUser missing".into())));
+    };
+
+    Ok(Profile {
+        display_name: text(&user["displayName"]).unwrap_or_else(|| login.clone()),
+        avatar_url: text(&user["profileImageURL"]),
+        login,
+    })
 }
 
 pub(crate) fn parse_channel_bans(response: &Value) -> HashMap<String, Option<Timestamp>> {

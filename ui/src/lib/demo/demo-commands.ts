@@ -125,6 +125,16 @@ export const handleCommand = (command: CommandType): void => {
       break;
     }
 
+    case "REFRESH_INVENTORY": {
+      const account = demo.accounts.find((a) => a.id === command.account_id);
+
+      if (account) {
+        account.inventoryReadAt = now();
+      }
+
+      break;
+    }
+
     case "CLAIM_DROP": {
       const account = demo.accounts.find((a) => a.id === command.account_id);
 

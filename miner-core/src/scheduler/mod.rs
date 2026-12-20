@@ -162,6 +162,8 @@ pub fn plan(
         points: watched_points,
     } = watching;
     let settings = input.settings;
+    let own_channel = input.own_channel;
+    let is_own = |channel: &Channel| own_channel == Some(channel.id.as_str());
     let aside = holds.aside;
     let slots = settings.slots();
     let mut plan = Plan {
@@ -199,8 +201,9 @@ pub fn plan(
                 .into_iter()
                 // ! DropsAlerts and followed channels are fillers only, tried once nothing on the
                 // account's own list is farmable: they never take the single channel from Drops.
-                .filter(|(_, reason)| {
+                .filter(|(channel, reason)| {
                     !matches!(reason, PointsReason::Followed | PointsReason::Support)
+                        && !is_own(channel)
                 })
                 .find(|(channel, _)| points_pause(settings, campaigns, channel, now).is_none())
                 .map(|(channel, _)| channel.login.as_str())
@@ -267,6 +270,7 @@ pub fn plan(
                 None,
                 &subscribed,
                 input.spread_rank,
+                own_channel,
             )
             .is_some()
     };
@@ -295,6 +299,7 @@ pub fn plan(
                         watching(campaign),
                         &subscribed,
                         input.spread_rank,
+                        own_channel,
                     )
                     .is_some()
                     && !ranked[..index]
@@ -354,6 +359,13 @@ pub fn plan(
             continue;
         }
 
+        if let Some(own) = live
+            .iter()
+            .find(|channel| channel.live && is_own(channel) && streams_for(campaign, channel))
+        {
+            plan.own_channel_skipped = Some(own.login.clone());
+        }
+
         let chosen = pick_channel(
             settings,
             campaign,
@@ -361,6 +373,7 @@ pub fn plan(
             watching(campaign),
             &subscribed,
             input.spread_rank,
+            own_channel,
         );
 
         // ! This Drop is already mining and this close to done: single-channel hysteresis
@@ -405,6 +418,7 @@ pub fn plan(
                         watched,
                         channel,
                         &subscribed,
+                        own_channel,
                     ));
                 }
 
@@ -473,12 +487,25 @@ pub fn plan(
         let mut points_channels = 0;
         let mut drop_counted = false;
 
+        if let Some(own) = streamers
+            .iter()
+            .filter(|s| s.settings.enabled)
+            .filter_map(|s| s.channel)
+            .find(|channel| channel.live && is_own(channel))
+        {
+            plan.own_channel_skipped = Some(own.login.clone());
+        }
+
         for (channel, reason) in rank_streamers(settings, streamers, now) {
             let full = if beside {
                 points_channels >= SPADE_SESSIONS
             } else {
                 plan.slots.len() >= slots
             };
+
+            if is_own(channel) {
+                continue;
+            }
 
             if full {
                 break;

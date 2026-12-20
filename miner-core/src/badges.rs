@@ -17,7 +17,7 @@ use crate::drops_api::{
 };
 use crate::error::{Error, ErrorCode, Result};
 use crate::requests::{RequestKind, RequestLog};
-use crate::twitch::drops::{parse_category, parse_repeat, Award};
+use crate::twitch::drops::{parse_repeat, Award};
 use crate::twitch::quests::{Quest, QuestGroup};
 use crate::twitch::{count, note_left_out, parse_time, text, values};
 use miner_kit::feed::{FeedAnswer, FeedClient, FeedError};
@@ -141,7 +141,7 @@ pub struct GlobalBadge {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub click_url: Option<String>,
-    // ! From the public catalogue only: its own page on twitch-alerts.com.
+    // ! From the public catalogue only: its own page on ttv-alerts.com.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub web_url: Option<String>,
@@ -225,6 +225,25 @@ pub struct BadgeCatalog {
 }
 
 impl BadgeCatalog {
+    // ! The list kept from the last start, its links checked as a fresh read's: one written
+    // before the site moved opens the same page on its address now.
+    pub fn kept(store: &impl miner_kit::store::Settings) -> Self {
+        let mut catalog: Self = miner_kit::feed::cached(store);
+
+        for badge in &mut catalog.badges {
+            badge.web_url = crate::drops_api::valid_web_url(badge.web_url.take());
+        }
+
+        catalog
+    }
+
+    pub fn categories(&self) -> impl Iterator<Item = &Category> {
+        self.badges
+            .iter()
+            .filter_map(|badge| badge.requirement.as_ref())
+            .flat_map(|requirement| &requirement.categories)
+    }
+
     // ! `None` as soon as one badge has no version.
     fn item_versions(&self) -> Option<Vec<(String, u32)>> {
         self.badges
@@ -299,6 +318,15 @@ pub fn badges_client(
     crate::drops_api::feed_client(crate::drops_api::badges_url, requests, site_account)
 }
 
+fn parse_badge_category(record: &Value) -> Option<Category> {
+    Some(Category {
+        id: text(&record["id"])?,
+        name: text(&record["name"])?,
+        slug: None,
+        box_art_url: text(&record["boxArtUrl"]),
+    })
+}
+
 fn parse_requirement(record: &Value) -> Option<BadgeRequirement> {
     let source = match record["source"].as_str()? {
         "DROPS" => BadgeSource::Drops,
@@ -327,7 +355,7 @@ fn parse_requirement(record: &Value) -> Option<BadgeRequirement> {
         campaign_name: text(&record["campaignName"]),
         repeat: parse_repeat(&record["repeat"]),
         categories: values(&record["categories"])
-            .filter_map(parse_category)
+            .filter_map(parse_badge_category)
             .collect(),
         collection: collection.is_object().then(|| BadgeCollection {
             chest_size: collection["chestSize"]
@@ -478,7 +506,9 @@ pub struct RewardOf<'r> {
 
 // ! The list names the campaign of each badge: a reward is the badge of its
 // campaign titled like it; a chest (a Poké Ball, a GTA VI chest) is titled like
-// none and holds the campaign's watch badges no reward is named after. Only a
+// none and holds the campaign's badges watched as long as its group no reward is
+// named after. A ball a subscription gives lists those subscriptions on its
+// badges too: the watch opens it, so they still are the chest's. Only a
 // campaign the list does not know falls back on the title of any badge.
 pub fn reward_badges<'a>(
     badges: &'a [GlobalBadge],
@@ -520,9 +550,11 @@ pub fn reward_badges<'a>(
         .filter(|badge| {
             badge.requirement.as_ref().is_some_and(|r| {
                 r.collection.is_some_and(|c| !c.complete_all)
-                    && r.required_subs == 0
-                    && (reward.required_minutes == 0
-                        || r.required_minutes == reward.required_minutes)
+                    && if reward.required_minutes == 0 {
+                        r.required_subs == 0
+                    } else {
+                        r.required_minutes == reward.required_minutes
+                    }
             }) && !names.contains(&normalized(&badge.title))
         })
         .collect();

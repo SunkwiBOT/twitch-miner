@@ -38,6 +38,7 @@ pub enum EventKind {
     ChatMention,
     SessionExpired,
     LoginCompleted,
+    LoginRefreshed,
     UpdateAvailable,
     VersionUpdated,
     RewardRedeemed,
@@ -58,7 +59,7 @@ pub enum EventKind {
 }
 
 impl EventKind {
-    pub const ALL: [EventKind; 36] = [
+    pub const ALL: [EventKind; 37] = [
         Self::Info,
         Self::Error,
         Self::WatchStarted,
@@ -83,6 +84,7 @@ impl EventKind {
         Self::ChatMention,
         Self::SessionExpired,
         Self::LoginCompleted,
+        Self::LoginRefreshed,
         Self::UpdateAvailable,
         Self::VersionUpdated,
         Self::RewardRedeemed,
@@ -129,6 +131,7 @@ impl EventKind {
             | Self::WatchStopped
             | Self::SessionExpired
             | Self::LoginCompleted
+            | Self::LoginRefreshed
             | Self::UpdateAvailable
             | Self::VersionUpdated
             | Self::RewardRedeemed
@@ -196,6 +199,7 @@ impl EventKind {
             Self::ChatMention => "CHAT_MENTION",
             Self::SessionExpired => "SESSION_EXPIRED",
             Self::LoginCompleted => "LOGIN_COMPLETED",
+            Self::LoginRefreshed => "LOGIN_REFRESHED",
             Self::UpdateAvailable => "UPDATE_AVAILABLE",
             Self::VersionUpdated => "VERSION_UPDATED",
             Self::RewardRedeemed => "REWARD_REDEEMED",

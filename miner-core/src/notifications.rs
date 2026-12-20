@@ -126,6 +126,7 @@ pub fn event_key(kind: EventKind) -> Option<&'static str> {
         | EventKind::StreakRecovered
         | EventKind::GoalContributed
         | EventKind::LoginCompleted
+        | EventKind::LoginRefreshed
         | EventKind::RewardRedeemed
         | EventKind::SupportRedeemed
         | EventKind::SupportRedeemRefused
@@ -506,7 +507,7 @@ fn value(event: &MinerEvent, language: &str, name: &str) -> Option<String> {
 }
 
 // ! A new version's release notes, else the page of the event's game or badge on
-// twitch-alerts.com, in the notification's language.
+// ttv-alerts.com, in the notification's language.
 fn link(event: &MinerEvent, language: &str) -> Option<String> {
     let context = &event.context;
 

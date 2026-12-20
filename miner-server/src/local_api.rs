@@ -89,10 +89,12 @@ pub fn route_callers(route: ApiRoute) -> Callers {
         | ApiRoute::ChannelBanners
         | ApiRoute::Follows
         | ApiRoute::SteamLibrary => Callers::Holding(Permission::DropsRead),
-        ApiRoute::UpdatesCheck | ApiRoute::NotificationsPreview => {
+        ApiRoute::UpdatesCheck | ApiRoute::NotificationsPreview | ApiRoute::ViewState => {
             Callers::Holding(Permission::SettingsRead)
         }
-        ApiRoute::AccountSignIn => Callers::Holding(Permission::SettingsWrite),
+        ApiRoute::AccountSignIn | ApiRoute::ViewStateUpdate => {
+            Callers::Holding(Permission::SettingsWrite)
+        }
         // ! They reach any address the caller gives, from the miner's own
         // network position: an admin's call, like saving one.
         ApiRoute::NotificationsTest | ApiRoute::ProxyTest => Callers::Holding(Permission::Admin),
@@ -117,6 +119,7 @@ pub fn command_permission(command: &Command) -> Permission {
         | Command::SetAccountSettings { .. }
         | Command::ReorderAccounts { .. }
         | Command::RefreshAccount { .. }
+        | Command::RefreshInventory { .. }
         | Command::DismissStarPrompt {}
         | Command::DismissWhatsNew {}
         | Command::PauseAccount { .. }

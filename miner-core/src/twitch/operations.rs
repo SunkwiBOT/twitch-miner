@@ -31,20 +31,26 @@ pub enum Operation {
     OwnedBadges,
     SelectBadge,
     QuestTracks,
+    DropGroupTypes,
     TrackSelections,
     SetTrackSelection,
     EarnedChests,
     ChannelBans,
+    CurrentUser,
 }
 
 // ! Twitch has no persisted query of ours for these: the TV client may send
 // the query's text.
 const QUESTS_QUERY: &str = "query Quests { rewardCampaignsAvailableToUser { id name brand startsAt endsAt summary externalURL aboutURL isSitewide game { id displayName slug boxArtURL } image { image1xURL } rewardGroups { id unlockRequirements { minuteWatchedGoal subsGoal turboSubsGoal eventTriggerGoal } categories { id displayName slug boxArtURL } rewards { id name thumbnailImage { image1xURL } } } } }";
 
-const QUEST_PROGRESS_QUERY: &str = "query QuestProgress { currentUser { selectedBadge { setID version title imageURL } inventory { viewerRewardDropCampaignsInProgress { id rewardGroups { id name track lane progressCriteria { repeatableConfig { repeatableTimes resetIntervalSeconds } } self { status currentMinutesWatched currentSubs grantCount nextEligibleAt currentWindow { expiresAt } } rewards { id dropDetail { badge { setID version title imageURL } } } } } completedRewardCampaigns { id } } } }";
+const QUEST_PROGRESS_QUERY: &str = "query QuestProgress { currentUser { login selectedBadge { setID version title imageURL } inventory { viewerRewardDropCampaignsInProgress { id rewardGroups { id name track lane progressCriteria { repeatableConfig { repeatableTimes resetIntervalSeconds } } self { status currentMinutesWatched currentSubs grantCount nextEligibleAt currentWindow { expiresAt } } rewards { id dropDetail { badge { setID version title imageURL } } } } } completedRewardCampaigns { id } } } }";
 
 // ! Every lane of a campaign's tracks, the groups not started included: the progress names only
 // the groups the account has begun. A reward's `POOL` kind names a chest.
+// ! A Drops campaign's reward groups (a time-based drop's id is its group's) with the kind of
+// requirement the inventory does not tell: only `EVENT_TRIGGERED` changes how a drop is read.
+const DROP_GROUP_TYPES_QUERY: &str = "query DropGroupTypes($id: ID!) { dropsCampaign(id: $id) { id rewardGroups { id progressCriteria { requirementType } } } }";
+
 const QUEST_TRACKS_QUERY: &str = "query QuestTracks($id: ID!) { dropsCampaign(id: $id) { id rewardGroups { id track lane progressCriteria { repeatableConfig { repeatableTimes resetIntervalSeconds } } rewards { id distributionType } } } }";
 
 // ! The site's own `BadgeCollectionEarnedRewards`: a chest the account holds unopened is listed
@@ -63,6 +69,10 @@ const SELECT_BADGE_MUTATION: &str = "mutation SelectBadge($input: SelectGlobalBa
 // ! The signed-in account's own ban or timeout in each channel (`self` is
 // the viewer's relation to that user): `banStatus` is null when none holds.
 const CHANNEL_BANS_QUERY: &str = "query ChannelBans($ids: [ID!]) { users(ids: $ids) { id self { banStatus { isPermanent expiresAt } } } }";
+
+// ! The signed-in account's own names and picture, at the width the sign-in's channel read stores.
+const CURRENT_USER_QUERY: &str =
+    "query CurrentUser { currentUser { login displayName profileImageURL(width: 150) } }";
 
 impl Operation {
     pub fn name(self) -> &'static str {
@@ -93,10 +103,12 @@ impl Operation {
             Self::OwnedBadges => "OwnedBadges",
             Self::SelectBadge => "SelectBadge",
             Self::QuestTracks => "QuestTracks",
+            Self::DropGroupTypes => "DropGroupTypes",
             Self::TrackSelections => "TrackSelections",
             Self::SetTrackSelection => "SetTrackSelection",
             Self::EarnedChests => "EarnedChests",
             Self::ChannelBans => "ChannelBans",
+            Self::CurrentUser => "CurrentUser",
         }
     }
 
@@ -107,10 +119,12 @@ impl Operation {
             Self::OwnedBadges => Some(OWNED_BADGES_QUERY),
             Self::SelectBadge => Some(SELECT_BADGE_MUTATION),
             Self::QuestTracks => Some(QUEST_TRACKS_QUERY),
+            Self::DropGroupTypes => Some(DROP_GROUP_TYPES_QUERY),
             Self::TrackSelections => Some(TRACK_SELECTIONS_QUERY),
             Self::SetTrackSelection => Some(SET_TRACK_SELECTION_MUTATION),
             Self::EarnedChests => Some(EARNED_CHESTS_QUERY),
             Self::ChannelBans => Some(CHANNEL_BANS_QUERY),
+            Self::CurrentUser => Some(CURRENT_USER_QUERY),
             _ => None,
         }
     }
@@ -167,10 +181,12 @@ impl Operation {
             | Self::OwnedBadges
             | Self::SelectBadge
             | Self::QuestTracks
+            | Self::DropGroupTypes
             | Self::TrackSelections
             | Self::SetTrackSelection
             | Self::EarnedChests
-            | Self::ChannelBans => "",
+            | Self::ChannelBans
+            | Self::CurrentUser => "",
         }
     }
 

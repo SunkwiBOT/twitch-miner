@@ -20,12 +20,21 @@ export const dropOwned = (drop: TimedDropType): boolean => drop.badge_owned;
 export const dropNeedsSub = (drop: TimedDropType): boolean =>
   drop.required_minutes === 0 && drop.current_subs < drop.required_subs;
 
+// ! Twitch's `EVENT_TRIGGERED` drop: earned when something happens in a stream, never by watching.
+export const dropEvent = (drop: TimedDropType): boolean => drop.event_triggered;
+
+// ! Watched enough to be claimed (the core's `TimedDrop::complete`): an event drop has no watch time to
+// reach, its zero minutes never count.
+export const dropWatched = (drop: TimedDropType): boolean =>
+  !drop.event_triggered && drop.current_minutes >= drop.required_minutes;
+
 // ! Twitch gives an instance to a drop watched to the end: until it is claimed, it waits.
 export const dropClaimable = (drop: TimedDropType): boolean =>
   drop.instance_id !== undefined && !drop.claimed;
 
 // ! An evolution off or locked, or a chest the account does not hold, keeps the watch from starting.
 export const dropMinable = (drop: TimedDropType, account: AccountSnapshotType): boolean =>
+  !drop.event_triggered &&
   !evolutionBlocked(drop.evolution, account.settings.badges.evolutions) &&
   drop.chest_held !== false;
 

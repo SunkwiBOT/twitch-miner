@@ -80,6 +80,7 @@ export type DemoAccountType = {
   mining: boolean;
   progress: Map<string, DropProgressState>;
   watchSince: string;
+  inventoryReadAt: number;
   // ! `SlotsMode.SINGLE_CHANNEL` with a streak bonus pending on the channel it watches for points:
   // like the core's single-channel hysteresis, that side keeps the one slot until then.
   streakBonusUntil?: number;
@@ -119,6 +120,7 @@ export const CORE_LIMITS: CoreLimitsType = {
   spam_redeem_text_max_chars: 280,
   requests_bucket_minutes: 5,
   max_watched_channels: 2,
+  live_update_channels_max: 46,
   report_lines_max: 4000,
   bet_percentage_min: 1,
   bet_percentage_max: 100,

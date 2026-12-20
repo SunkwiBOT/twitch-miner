@@ -369,7 +369,7 @@ impl QuietWindowSettings {
 pub struct GlobalSettings {
     pub language: String,
     pub default_proxy: String,
-    // ! Every request to twitch-alerts.com (catalogue, badges, sign-in, stats,
+    // ! Every request to ttv-alerts.com (catalogue, badges, sign-in, stats,
     // live status): never an account's Twitch traffic, which keeps
     // `default_proxy` or its own.
     pub account_proxy: String,

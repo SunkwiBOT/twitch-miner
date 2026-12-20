@@ -10,6 +10,7 @@ mod inventory;
 mod milestones;
 mod owned;
 mod points;
+mod profile;
 mod registry;
 mod session;
 mod setaside;
@@ -47,7 +48,8 @@ use crate::config::{
 };
 use crate::daily_watch::{self, DailyWatchGoal, DailyWatchProgress};
 use crate::domain::{
-    BadgeRef, Campaign, CampaignKind, Category, Channel, PointsState, Repeat, TimedDrop, TrackLane,
+    BadgeRef, BoxArts, Campaign, CampaignKind, Category, Channel, PointsState, Repeat, TimedDrop,
+    TrackLane,
 };
 use crate::drops_api;
 use crate::error::{Error, ErrorCode, NetworkErrorKind, Result};
@@ -114,6 +116,9 @@ impl ReadRetry {
     }
 }
 const INVENTORY_INTERVAL: Duration = Duration::from_secs(5 * 60);
+// ! A read asked by hand waits this long after the last one: clicks never turn into a burst of
+// inventory and quests reads Twitch could throttle.
+const INVENTORY_MANUAL_GAP: jiff::SignedDuration = jiff::SignedDuration::from_mins(1);
 const CHANNELS_INTERVAL: Duration = Duration::from_secs(90);
 // ! Two accounts read the same channel's change at most a channel read and a pass's phase and
 // drift apart.
@@ -127,6 +132,9 @@ const BEACON_UNREACHABLE_AFTER: u32 = 3;
 const PLAYBACK_PROBLEM_AFTER: u32 = 4;
 const PLAYBACK_BACKOFF_MAX: Duration = Duration::from_secs(5 * 60);
 const VALIDATE_INTERVAL: Duration = Duration::from_secs(55 * 60);
+// ! The account's own names and picture are read again at start, at each « Refresh the account
+// now » and otherwise once a day.
+const PROFILE_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
 const REFUSAL_RECHECK_GAP: Duration = Duration::from_secs(60);
 const FOLLOWS_INTERVAL: Duration = Duration::from_secs(30 * 60);
 // ! How often the live followed channels are read, and how many of them: a
@@ -189,7 +197,11 @@ const PREDICTION_CLOSED: [&str; 6] = [
 
 #[derive(Debug)]
 pub enum AccountCommand {
+    // ! « Refresh the account now »: everything the account reads at start, read again.
     Refresh,
+    RefreshInventory(oneshot::Sender<Result<()>>),
+    // ! A new campaign list: the account's own reads are left alone.
+    CatalogChanged,
     ClaimDrop(String, oneshot::Sender<Result<()>>),
     Balance { login: String, balance: i64 },
     Session(oneshot::Sender<Result<()>>),
@@ -337,6 +349,7 @@ pub struct AccountContext {
     pub vault: Vault,
     pub http: Arc<TwitchHttp>,
     pub catalog: Arc<RwLock<Catalog>>,
+    pub box_arts: BoxArts,
     pub badges: Arc<RwLock<BadgeCatalog>>,
     pub install_id: String,
     pub spread_rank: usize,
@@ -351,6 +364,7 @@ pub struct AccountContext {
     pub owned_games: watch::Receiver<crate::steam::OwnedGames>,
     // ! The device's clock against Twitch's: one for every account.
     pub clock: &'static miner_kit::clock::Clock,
+    pub logs: miner_kit::logs::LogBuffer,
 }
 
 // ! A bet placed on a prediction, until its result. Its login, channel, title and outcome are
@@ -393,6 +407,7 @@ struct AccountMiner<T> {
     // by the next inventory read, never counted or claimed again before it.
     unchecked_claims: Vec<claims::UncheckedClaim>,
     badges_read_at: Option<Timestamp>,
+    inventory_read_at: Option<Timestamp>,
     inventory_at: Option<tokio::time::Instant>,
     inventory_retry: ReadRetry,
     drop_session_at: Option<tokio::time::Instant>,
@@ -487,6 +502,8 @@ struct AccountMiner<T> {
     // ! Badge keys of the evolutions and group ids of the chest openings logged as out of reach,
     // each logged once while it stays so.
     out_of_reach_told: HashSet<String>,
+    // ! A badge collection Twitch keeps answering unreadably is logged once, again after a read.
+    quests_unread_told: bool,
     // ! Stored per account: the days counted for each daily watch badge.
     daily_progress: DailyWatchProgress,
     daily_goals: Vec<DailyWatchGoal>,
@@ -495,6 +512,7 @@ struct AccountMiner<T> {
     // ! The live points channels the last plan left unwatched, as told in the
     // journal: only a change is told again.
     points_paused: Vec<PausedStreamer>,
+    own_channel_told: bool,
     beside: beside::Beside,
     snapshot: watch::Sender<AccountSnapshot>,
     pubsub: Option<PubSub>,
@@ -518,6 +536,7 @@ struct AccountMiner<T> {
     // ! A renewed session the store has not taken yet (`validate_session`).
     credential_unsaved: bool,
     login_checked_at: Option<tokio::time::Instant>,
+    profile_at: Option<tokio::time::Instant>,
     quiet_window: bool,
 }
 
@@ -573,6 +592,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             state: AccountStatus::Starting.state(None),
             slots: vec![],
             capacity,
+            live_update_channels: 0,
             queue: vec![],
             left_out: vec![],
             streamers: vec![],
@@ -584,6 +604,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             drop_dates: HashMap::new(),
             refused_claims: vec![],
             badges_read_at: None,
+            inventory_read_at: None,
+            next_inventory_refresh_at: None,
             stats: context.stats.clone(),
             updated_at: Timestamp::now(),
             spam_channels: vec![],
@@ -652,6 +674,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             lane_refused: HashMap::new(),
             unchecked_claims: Vec::new(),
             badges_read_at: None,
+            inventory_read_at: None,
             inventory_at: None,
             inventory_retry: ReadRetry::default(),
             drop_session_at: None,
@@ -708,10 +731,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             last_capacity: capacity,
             passed_over_told: HashMap::new(),
             out_of_reach_told: HashSet::new(),
+            quests_unread_told: false,
             daily_progress,
             daily_goals: Vec::new(),
             daily_locked_told: HashSet::new(),
             points_paused: Vec::new(),
+            own_channel_told: false,
             beside: beside::Beside::default(),
             snapshot,
             pubsub: None,
@@ -731,7 +756,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             session_valid_at: None,
             credential_unsaved: false,
             login_checked_at: None,
+            profile_at: None,
         };
+
+        miner.remember_settings_box_arts();
 
         (miner, receiver)
     }
@@ -1009,9 +1037,21 @@ impl<T: TwitchApi> AccountMiner<T> {
             Wake::Settings(settings) => self.apply_settings(*settings).await,
             Wake::QuietWindow(active) => self.apply_quiet_window(active).await,
             Wake::Command(AccountCommand::Refresh) => {
+                self.profile_at = None;
                 self.inventory_at = None;
                 self.channels_at = None;
                 self.tick().await;
+            }
+            Wake::Command(AccountCommand::CatalogChanged) => {
+                self.inventory_at = None;
+                self.channels_at = None;
+                self.tick().await;
+            }
+            Wake::Command(AccountCommand::RefreshInventory(reply)) => {
+                let read = self.refresh_inventory_asked().await;
+
+                self.push_snapshot();
+                let _ = reply.send(read);
             }
             Wake::Command(AccountCommand::ClaimDrop(instance, reply)) => {
                 let _ = reply.send(self.claim_instance(&instance).await);
@@ -1071,19 +1111,42 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
+    fn remember_settings_box_arts(&self) {
+        let farm = &self.settings.farm.priority_categories;
+        let excluded = self
+            .settings
+            .exclusions
+            .categories
+            .iter()
+            .map(|e| &e.category);
+
+        self.context.box_arts.remember(
+            farm.iter()
+                .chain(excluded)
+                .filter_map(|entry| Some((entry.id.as_deref()?, entry.box_art_url.as_deref()))),
+        );
+    }
+
     async fn apply_settings(&mut self, settings: AccountSettings) {
         let was_mining = self.effectively_mining();
         let channels_changed = watched_logins(&self.settings) != watched_logins(&settings)
             || self.settings.farms_campaigns() != settings.farms_campaigns()
             || self.settings.farms_points() != settings.farms_points()
             || self.settings.slots_mode != settings.slots_mode;
+        // ! A side turned on reads what it needs at once, not at the next inventory pass.
+        let reads_changed = self.settings.farm.masters != settings.farm.masters;
 
         self.settings = settings;
+        self.remember_settings_box_arts();
         self.forget_changed_milestones();
         self.apply_mining_transition(was_mining).await;
 
         if channels_changed {
             self.channels_at = None;
+        }
+
+        if reads_changed {
+            self.inventory_at = None;
         }
 
         self.tick().await;
@@ -1210,21 +1273,26 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let now = tokio::time::Instant::now();
 
+        self.refresh_profile(now).await;
+
         if self
             .inventory_at
             .is_none_or(|at| now.duration_since(at) >= INVENTORY_INTERVAL)
             && self.inventory_retry.due(now)
         {
-            if let Err(error) = self.refresh_inventory().await {
-                self.inventory_retry.failed(now, INVENTORY_INTERVAL, &error);
-                self.handle_error(error).await;
-            } else {
+            // ! An account farming neither Drops nor badges never reads its inventory: nothing it
+            // holds is claimed automatically with both sides off.
+            if !self.settings.farms_campaigns() {
+                self.campaigns_from_catalog().await;
                 self.inventory_at = Some(now);
-                self.inventory_retry.succeeded();
                 self.forget_stale_state(now);
-            }
+            } else {
+                if let Err(error) = self.read_inventory(now, false).await {
+                    self.handle_error(error).await;
+                }
 
-            self.serve_waiting().await;
+                self.serve_waiting().await;
+            }
         }
 
         if self
@@ -1289,6 +1357,68 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.set_status(status, self.problem);
         self.push_snapshot();
+    }
+
+    async fn read_inventory(
+        &mut self,
+        now: tokio::time::Instant,
+        asked: bool,
+    ) -> Result<Option<Error>> {
+        let read = if asked {
+            self.refresh_inventory_with(true).await
+        } else {
+            self.refresh_inventory().await
+        };
+
+        match &read {
+            Ok(_) => {
+                self.inventory_at = Some(now);
+                self.inventory_read_at = Some(Timestamp::now());
+                self.inventory_retry.succeeded();
+                self.forget_stale_state(now);
+            }
+            Err(error) => self.inventory_retry.failed(now, INVENTORY_INTERVAL, error),
+        }
+
+        read
+    }
+
+    async fn refresh_inventory_asked(&mut self) -> Result<()> {
+        if self
+            .next_inventory_refresh_at()
+            .is_some_and(|next| Timestamp::now() < next)
+        {
+            return Err(Error::ActionRateLimited);
+        }
+
+        if self.status == AccountStatus::LoginRequired {
+            return Err(Error::Unauthorized);
+        }
+
+        if let Err(error) = self.ensure_session().await {
+            if error == Error::Unauthorized {
+                self.require_login().await;
+            }
+
+            return Err(error);
+        }
+
+        // ! Asked by hand, the badge collection is read too whatever « Farm badges »: the Badges
+        // page and the owned badges of the campaign sheets come from it.
+        match self.read_inventory(tokio::time::Instant::now(), true).await {
+            Ok(None) => Ok(()),
+            Ok(Some(quests)) => Err(quests),
+            Err(error) => {
+                self.handle_error(error.clone()).await;
+
+                Err(error)
+            }
+        }
+    }
+
+    fn next_inventory_refresh_at(&self) -> Option<Timestamp> {
+        self.inventory_read_at
+            .and_then(|at| at.checked_add(INVENTORY_MANUAL_GAP).ok())
     }
 
     // ! Session-long bookkeeping keeps only what the account still knows: campaigns still read,

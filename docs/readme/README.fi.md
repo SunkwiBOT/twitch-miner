@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Kokeile demoa</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Kokeile demoa</a></h3>
 
 <p align="center">
   <strong>Kerää Twitch-Dropseja, merkkejä ja kanavapisteitä niin monella tilillä kuin haluat, ilman selainta ja ilman avointa Twitch-välilehteä.</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>Lataa</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">Kokeile demoa</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">Kokeile demoa</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Ilmoita bugista</a>
 </p>
@@ -194,11 +194,10 @@ Tiedot sijaitsevat käyttäjän datakansiossa:
   seurattujen kanavien jälkeen; sen kanavapisteet avaavat ilmaiseksi premium-passin päiviä kaikkiin kolmeen bottiin, enintään 3 valitsemallasi palvelimella.
   Poistaminen pyytää ensin vahvistuksen: mieluummin voit poistaa sen käytöstä sen kytkimellä.
 
-- **Seuratut kanavat vapaissa paikoissa.** Oletuksena pois käytöstä: kun **Katselujärjestys**-asetuksen
-  sääntö ”Katso seurattua kanavaa paikalla, jota yksikään listan kanava ei täytä” on päällä,
+- **Seuratut kanavat vapaissa paikoissa.** Oletuksena pois käytöstä: kun kanavalistan yläpuolella olevan osion ”Kun yksikään listan kanava ei ole livenä” asetus ”Katso seurattua kanavaa paikalla, jota yksikään listan kanava ei täytä” on päällä,
   paikka, jota mikään listasi kanava ei täytä, katsoo livenä olevaa kanavaa, jota tili seuraa
-  Twitchissä. Samat asetukset (bonusarkut, raidit, hetket), kohdassa **Seuratut kanavat** tilin
-  asetusten **Kanavapisteet**-osiossa, koskevat niitä kaikkia.
+  Twitchissä. Samat asetukset (bonusarkut, raidit, hetket), jotka näkyvät tämän kytkimen alla, kun se
+  on päällä, koskevat niitä kaikkia.
 
 - **Kanavapisteiden spämmi.** Lunasta kanavan oma palkinto useita kertoja peräkkäin. Valitse kanava
   listastasi tai mikä tahansa Twitch-haulla löytyvä kanava: sen palkinnot näkyvät
@@ -213,8 +212,8 @@ Tiedot sijaitsevat käyttäjän datakansiossa:
 - **Kaikki käynnissä olevat Drops-kampanjat ja merkit.** **Dropsit & merkit** -sivu näyttää
   jokaisen kampanjan kalenterina tai kortteina, Dropsit tai merkit, haun ja suodattimien kera.
   Jokaisella kampanjalla on omat tietonsa: palkinnot, julkaisijatilin linkitys, sen paikka
-  kullakin tilillä. Lista tulee [Twitch Alerts](https://twitch-alerts.com) -projektista ja
-  päivittyy 2 minuutin välein, kun kirjaudut twitch-alerts.com-palveluun, muuten niin usein
+  kullakin tilillä. Lista tulee [Twitch Alerts](https://ttv-alerts.com) -projektista ja
+  päivittyy 2 minuutin välein, kun kirjaudut ttv-alerts.com-palveluun, muuten niin usein
   kuin sen julkinen API sallii anonyymille lukijalle (nykyään 15 minuutin välein); sivu ja
   bannerit kertovat, kumpi on käytössä.
 
@@ -238,7 +237,7 @@ Tiedot sijaitsevat käyttäjän datakansiossa:
   ohittamaan sen kanavan listasi seuraavan hyväksi. Jokainen pois jätetty kampanja kertoo
   syyn ja sen, mikä poissulkeminen sen aiheutti.
 
-- **Steam-pelisi ensin.** Linkitä yksi tai useampi Steam-tili twitch-alerts.com-palvelussa
+- **Steam-pelisi ensin.** Linkitä yksi tai useampi Steam-tili ttv-alerts.com-palvelussa
   (useita sivuston tiliä kohden) ja valitse ”Omistetut Steam-pelit” -rivin alla, mitkä niistä
   lasketaan kullekin tilille. Jos profiilisi on yksityinen, syötä sen sijaan oma Steam Web API
   -avaimesi ja SteamID64. Avain ei lähde Twitch Mineristä minnekään muualle kuin Steamiin.
@@ -320,19 +319,19 @@ Tiedot sijaitsevat käyttäjän datakansiossa:
   tai JSON-muodossa Tilastot-sivulta. Oletuksena pois päältä; otetaan käyttöön
   tilikohtaisesti sen asetusten **Kanavapisteet**-osiossa.
 
-- **twitch-alerts.com-tilisi (valinnainen).** Kirjaudu bannerista tai kohdasta **Sovelluksen
+- **ttv-alerts.com-tilisi (valinnainen).** Kirjaudu bannerista tai kohdasta **Sovelluksen
   asetukset › Twitch Alerts › Twitch Alerts -tili**: yksi kirjautuminen koodilla tai QR-koodilla, sama kuin mistä
   tahansa muualta sovelluksessa. Se tuo katalogin 2 minuutin välein, Steam-kirjastojesi
-  pelien kampanjat, tilastosi etänä nähtäviksi twitch-alerts.com-palvelussa, Twitch Minerin
+  pelien kampanjat, tilastosi etänä nähtäviksi ttv-alerts.com-palvelussa, Twitch Minerin
   live-tilan puhelimeesi, PC:llesi ja laajennukseen sekä ilmoitukset puhelimeesi, PC:llesi ja
   laajennukseen Twitch Alertsin kautta; kirjautuminen listaa ne. Siihen asti yhden rivin
-  banneri sovelluksen yläreunassa tarjoaa sitä, ja se palaa, jos twitch-alerts.com pyytää
-  kirjautumaan uudelleen. Uloskirjautuneena tai kun twitch-alerts.com ei ole tavoitettavissa,
-  sovellus jatkaa keräämistä julkisella katalogilla. Kytke **Lähetä tilastot Twitch Alerts:iin** päälle jokaisen tilin asetuksista, jota haluat seurata
-  [twitch-alerts.com-palvelussa](https://twitch-alerts.com): sen tilastot katselluista
+  banneri sovelluksen yläreunassa tarjoaa sitä, ja se palaa, jos ttv-alerts.com pyytää
+  kirjautumaan uudelleen. Uloskirjautuneena tai kun ttv-alerts.com ei ole tavoitettavissa,
+  sovellus jatkaa keräämistä julkisella katalogilla. Pidä **Lähetä tilastot Twitch Alerts:iin** päällä jokaisen tilin asetuksissa, jota haluat seurata
+  [ttv-alerts.com-palvelussa](https://ttv-alerts.com): sen tilastot katselluista
   minuuteista, ansaituista pisteistä ja lunastetuista Dropseista tunneittain, jotta näet ne
   etänä ja pian myös vuotesi yhteenvetoa varten, sekä 15 minuutin välein mitä se kerää
-  (Dropsien kanava ja kampanja, Dropin edistyminen, kanavapisteitä varten katsottu kanava). Oletuksena pois käytöstä; ”Hallitse tietojani palvelussa twitch-alerts.com” avaa sivun, jolla jo lähetetyt tilastot poistetaan. **Sovelluksen asetukset › Ilmoitukset › Lähetä palvelun Twitch Alerts kautta** valitsee
+  (Dropsien kanava ja kampanja, Dropin edistyminen, kanavapisteitä varten katsottu kanava). Oletuksena päällä uusilla tileillä (aiemmin pois kytketty tili pysyy pois päältä), ja tiedot lähetetään vain sisäänkirjautuneena; ”Hallitse tietojani palvelussa ttv-alerts.com” avaa sivun, jolla jo lähetetyt tilastot poistetaan. **Sovelluksen asetukset › Ilmoitukset › Lähetä palvelun Twitch Alerts kautta** valitsee
   tapahtumat, jotka Twitch Alerts muuttaa ilmoituksiksi: saatu merkki, päättynyt kampanja,
   tili, joka tarvitsee sinua, suuri kanavapisteiden kertymä, alkanut, päättynyt, voitettu tai
   hävitty ennustus.
@@ -389,8 +388,8 @@ Tiedot sijaitsevat käyttäjän datakansiossa:
   dropien edistyminen valitsemissasi virstanpylväissä ja jokaisen viestin reaaliaikainen
   esikatselu sellaisena kuin Discord ja Telegram sen näyttävät, tilejäsi vuorotellen
   käyttäen, yleinen tai tilikohtainen välityspalvelin sekä välityspalvelin kaikelle
-  twitch-alerts.com-liikenteelle (kampanja- ja merkkiluettelot, kirjautuminen, tilastot ja
-  reaaliaikainen tila), jos twitch-alerts.com on estetty sijainnissasi; tilien
+  ttv-alerts.com-liikenteelle (kampanja- ja merkkiluettelot, kirjautuminen, tilastot ja
+  reaaliaikainen tila), jos ttv-alerts.com on estetty sijainnissasi; tilien
   Twitch-liikenne pysyy ennallaan.
 - 29 kieltä, tumma ja vaalea teema, työpöytäilmoitukset, ilmoitusalueen kuvake,
   käynnistys järjestelmän mukana. Palvelimella **Selainilmoitukset** näyttää valitut
@@ -871,7 +870,7 @@ Mikä tahansa edistyminen nollaa odotuksen, ja tämä koskee jokaista kampanjaty
 merkit, Twitch-questit). Jos Twitch hyvittää sen sijaan toisen saman kategorian kampanjan ja se valmistuu tai lunastetaan, syrjäänsiirto puretaan heti sen sijaan, että odotettaisiin koko odotusaika. Sovelluksen tai palvelimen uudelleenkäynnistys unohtaa kaikki syrjään
 siirretyt kampanjat: jumissa oleva kampanja saa yksinkertaisesti uudet 30 minuuttia.
 
-Kampanjaluettelo tulee [Twitch Alerts](https://twitch-alerts.com) -projektista
+Kampanjaluettelo tulee [Twitch Alerts](https://ttv-alerts.com) -projektista
 (päivittyy 2 minuutin välein sisäänkirjautuneena, muuten julkisen API:n anonyymissä
 tahdissa), koska Twitch piilottaa sen TV-asiakkaalta.
 
@@ -1022,7 +1021,7 @@ sääntö.
 
 Saman tekijän muita projekteja:
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com): Discord-botti, joka ilmoittaa
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com): Discord-botti, joka ilmoittaa
   palvelimellasi Twitchin livelähetyksistä ja Drops-kampanjoista.
 - [**Kick Alerts 🔔**](https://kick-alerts.com): Discord-botti, joka ilmoittaa
   palvelimellasi Kickin livelähetyksistä ja Drops-kampanjoista.
@@ -1053,24 +1052,24 @@ Saman tekijän muita projekteja:
 - Oman verkkosi ulkopuolella sijoita hallintapaneeli HTTPS-käänteisvälityspalvelimen taakse ja aseta
   `MINER_PUBLIC_URL` (katso [Docker](#docker)).
 - Twitch Miner on yhteydessä vain kohteisiin `twitch.tv`, `ttvnw.net`, `jtvnw.net`,
-  `twitchcdn.net`, `twitch-alerts.com`, määrittämiisi ilmoituskohteisiin ja Steamiin:
+  `twitchcdn.net`, `ttv-alerts.com`, määrittämiisi ilmoituskohteisiin ja Steamiin:
   `api.steampowered.com` omalla Steam Web API -avaimellasi sekä Steam-pelisi ja -tilisi kuvat
   osoitteista `media.steampowered.com` ja `steamstatic.com`. Kun se on
-  kirjautunut twitch-alerts.com-palveluun, se lähettää 15 minuutin välein sovelluksen version,
+  kirjautunut ttv-alerts.com-palveluun, se lähettää 15 minuutin välein sovelluksen version,
   järjestelmän ja käyntiajan sekä kunkin tilin Twitch-nimen ja -tunnuksen ja tiedon, synkronoidaanko
   se; tilistä, jossa **Lähetä tilastot Twitch Alerts:iin** on päällä, myös katsotut
   minuutit, lunastetut Dropsit ja ansaitut kanavapisteet tunneittain sekä
   Dropseja varten kerättävän kanavan ja kampanjan, Dropin edistymisen ja kanavapisteitä varten
   katsotun kanavan.
- twitch-alerts.com-palvelun vastaus voi kertoa
+ ttv-alerts.com-palvelun vastaus voi kertoa
   sovellukselle, että jostakin tilistäsi raportoi juuri nyt myös toinen asennus, joka on
-  kirjautunut samaan twitch-alerts.com-tiliin (ei koskaan mikä, vain milloin se nähtiin
+  kirjautunut samaan ttv-alerts.com-tiliin (ei koskaan mikä, vain milloin se nähtiin
   viimeksi): tämä näkyy varoituksena kyseisen tilin sivulla, jotta tiedät pysäyttää toisen
   niistä. Sovellus (työpöytä ja Docker) tarkistaa uudet
   versiot ja niiden muutokset `github.com`- ja `api.github.com`-palveluista, ja
   työpöytäsovellus lataa ne projektin GitHub-julkaisuista. Ne on allekirjoitettu: vain
-  näytetty versio asennetaan. Mitä twitch-alerts.com tekee näillä tiedoilla:
-  [sen tietosuojakäytäntö](https://twitch-alerts.com/privacy#miner).
+  näytetty versio asennetaan. Mitä ttv-alerts.com tekee näillä tiedoilla:
+  [sen tietosuojakäytäntö](https://ttv-alerts.com/privacy#miner).
 
 ## <a name="build"></a>Kääntäminen lähdekoodista
 

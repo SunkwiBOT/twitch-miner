@@ -33,6 +33,7 @@ JOURNAL_EVENT_TYPES = {
     "STREAK_RECOVERED": "streak_recovered",
     "SESSION_EXPIRED": "signed_out",
     "LOGIN_COMPLETED": "signed_in",
+    "LOGIN_REFRESHED": "sign_in_refreshed",
     "PAUSED": "paused",
     "RESUMED": "resumed",
     "MILESTONE_REACHED": "milestone_reached",

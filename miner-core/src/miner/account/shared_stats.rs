@@ -1,4 +1,4 @@
-// ! What this account records for the user's twitch-alerts.com account, under
+// ! What this account records for the user's ttv-alerts.com account, under
 // its own `sync_account` switch; the sign-in is checked by `SiteAccount`.
 
 use super::*;

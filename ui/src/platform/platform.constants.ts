@@ -12,7 +12,7 @@ export const APP_TITLE = "Twitch Miner";
 export const BINARY_NAME = packageName;
 export const REPO_URL = "https://github.com/SunkwiBOT/twitch-miner";
 export const BRAND_TEXT_CLASS = "text-brand-twitch";
-// ! The proxy test's target for the platform itself, beside twitch-alerts.com.
+// ! The proxy test's target for the platform itself, beside ttv-alerts.com.
 export const PROXY_TARGET = ProxyTestTarget.TWITCH;
 export const PARTNER_IDS: readonly PartnerId[] = [PartnerId.TWITCH_ALERTS, PartnerId.KICK_ALERTS];
 // ! Our own streaming channels a text may name, drawn as brands.

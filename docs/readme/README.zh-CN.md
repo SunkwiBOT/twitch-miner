@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">试用演示</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">试用演示</a></h3>
 
 <p align="center">
   <strong>刷取 Twitch 掉宝、徽章和频道点数，想用多少账号都行，无需浏览器，也无需打开 Twitch 标签页。</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>下载</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">试用演示</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">试用演示</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">报告错误</a>
 </p>
@@ -156,14 +156,14 @@ macOS 版本未经公证。首次运行时，先打开应用：macOS 会阻止�
 
 - **支持 DropsAlerts。** DropsAlerts 是 Twitch Alerts、Kick Alerts 和 Tickets 机器人背后团队推出的全天候掉宝资讯频道，它位于你的频道列表末尾，在你开启之前保持关闭。开启后，它只占用一个其他内容都不使用的频道点数位置，排在你关注的频道之后；它的频道点数可免费为这三个机器人解锁高级通行证天数，最多可用于你选择的 3 个服务器。移除它之前会先询问：改用它的开关即可将其关闭。
 
-- **空闲位置观看关注的频道。** 默认关闭：开启**观看顺序**中的规则“在没有列表频道占用的位置观看关注的频道”后，没有被你列表中的频道占用的位置，会观看该账号在 Twitch 上关注的正在直播的频道。一套选项（奖励宝箱、出团、精彩时刻）位于账号设置**频道点数**部分的**关注的频道**下，适用于所有这些频道。
+- **空闲位置观看关注的频道。** 默认关闭：开启频道列表上方“当列表中没有频道在直播时”中的“在没有列表频道占用的位置观看关注的频道”后，没有被你列表中的频道占用的位置，会观看该账号在 Twitch 上关注的正在直播的频道。一套选项（奖励宝箱、出团、精彩时刻）在开启后显示在其开关下方，适用于所有这些频道。
 
 - **频道点数刷屏。** 将某个频道的自定义奖励连续兑换多次。从你的列表中选择频道，或通过 Twitch 搜索找到任意频道：它的奖励会与账号的余额一起显示，余额实时读取。设置数量（最多 25 次，且不超过余额），然后点击“兑换”。连发结束时会显示结果，每次连发都会在“记录”中留下一条。
 
   <img src="../media/zh-CN/spam-points.avif" alt="频道点数刷屏：选择一个频道，将一项带留言的奖励兑换 10 次，兑换出现在频道的 Twitch 聊天中，然后是记录中的那一条">
 ### 掉宝和徽章
 
-- **所有进行中的掉宝活动和徽章。** **掉宝和徽章**页面以日历或卡片的形式显示所有活动，可按掉宝或徽章查看，并支持搜索和筛选。每个活动都有自己的详情：奖励、发行商账号关联、它在每个账号中的位置。列表来自 [Twitch Alerts](https://twitch-alerts.com) 项目。登录 twitch-alerts.com 后每 2 分钟刷新一次，否则按其公开 API 对匿名读取者允许的频率刷新（目前为每 15 分钟一次）；页面和横幅会说明当前是哪一种。
+- **所有进行中的掉宝活动和徽章。** **掉宝和徽章**页面以日历或卡片的形式显示所有活动，可按掉宝或徽章查看，并支持搜索和筛选。每个活动都有自己的详情：奖励、发行商账号关联、它在每个账号中的位置。列表来自 [Twitch Alerts](https://ttv-alerts.com) 项目。登录 ttv-alerts.com 后每 2 分钟刷新一次，否则按其公开 API 对匿名读取者允许的频率刷新（目前为每 15 分钟一次）；页面和横幅会说明当前是哪一种。
 
   <img src="../media/zh-CN/drops-catalogue.avif" alt="日历视图的掉宝和徽章页面、搜索和某个活动的详情">
 
@@ -173,7 +173,7 @@ macOS 版本未经公证。首次运行时，先打开应用：macOS 会阻止�
 
 - **排除项，分方面设置。** 忽略某个活动、某个掉宝或某个徽章，排除某个类别或关键词，并为每一项选择它要停止的方面：掉宝、徽章、频道点数。对频道点数排除后，如果直播标题中出现该类别或关键词，账号会跳过该频道，改看你列表中的下一个。每个被排除的活动都会说明原因，以及是哪条排除项造成的。
 
-- **你的 Steam 游戏优先。** 在 twitch-alerts.com 上关联一个或多个 Steam 账号（每个网站账号可关联多个），并在“拥有的 Steam 游戏”行下选择每个账号计入哪些 Steam 账号。如果资料是私密的，请改为填写你自己的 Steam Web API 密钥和 SteamID64；该密钥除了发送给 Steam 外，绝不会离开 Twitch Miner。每个游戏库每 6 小时重新读取一次；当某个已拥有游戏的活动已无法在结束前完成时，会发出通知。
+- **你的 Steam 游戏优先。** 在 ttv-alerts.com 上关联一个或多个 Steam 账号（每个网站账号可关联多个），并在“拥有的 Steam 游戏”行下选择每个账号计入哪些 Steam 账号。如果资料是私密的，请改为填写你自己的 Steam Web API 密钥和 SteamID64；该密钥除了发送给 Steam 外，绝不会离开 Twitch Miner。每个游戏库每 6 小时重新读取一次；当某个已拥有游戏的活动已无法在结束前完成时，会发出通知。
 
 - **库存与“全部领取”。** 每个账号的**Twitch 库存**页面把奖励分为“待领取”“等待关联发行商账号”和“已领取”三类。可以逐个领取、一次全部领取，或者开启“自动领取掉宝”。点击“关联发行商账号”后，回到应用时会立即重新读取账号，关联状态马上就会显示。
 
@@ -200,7 +200,7 @@ macOS 版本未经公证。首次运行时，先打开应用：macOS 会阻止�
 - **导出。** “记录”的每个标签页都可以导出其显示的条目，并应用其筛选条件：CSV，每个条目一行；或 JSON，包含相同的字段以及 ID 和原始数据。桌面应用通过保存对话框保存文件，网页控制面板则直接下载。统计页面会显示按类别领取的掉宝。
 - **预测记录。** 看到的每个预测，无论是否下注，都会记录各方在下注时和截止时的点数、参与人数与赔率，可在统计页面导出为 CSV 或 JSON。默认关闭，可在每个账号设置的**频道点数**部分中开启。
 
-- **你的 twitch-alerts.com 账号（可选）。** 从横幅或**应用设置 › Twitch Alerts › Twitch Alerts 账号** 登录：只需登录一次，使用代码或二维码，与在应用中其他任何地方登录相同。登录后可获得每 2 分钟更新一次的目录、你 Steam 库中游戏的活动、可在 twitch-alerts.com 上远程查看的统计、在手机、电脑和扩展程序上显示的 Twitch Miner 实时状态，以及通过 Twitch Alerts 发送到手机、电脑和扩展程序的通知；登录界面会列出这些功能。在登录之前，应用顶部会显示一行横幅提示登录；如果 twitch-alerts.com 要求你重新登录，横幅会再次出现。未登录或无法连接 twitch-alerts.com 时，应用会继续使用公开目录进行刷取。在你想在 [twitch-alerts.com](https://twitch-alerts.com) 上关注的每个账号的设置中开启**将统计发送到 Twitch Alerts**：按小时统计的观看分钟数、获得的点数和已领取的掉宝，可用于远程查看，很快还将用于你的年度回顾；以及每 15 分钟它正在刷取的内容（掉宝的频道和活动、掉宝进度、为赚取频道点数而观看的频道）。默认关闭；“在 twitch-alerts.com 管理我的数据”会打开删除已发送统计的页面。**应用设置 › 通知 › 通过 Twitch Alerts 发送**用于选择 Twitch Alerts 会转为通知的事件：获得徽章、活动结束、账号需要你处理、大量获得频道点数、预测开始、结束、获胜或失败。
+- **你的 ttv-alerts.com 账号（可选）。** 从横幅或**应用设置 › Twitch Alerts › Twitch Alerts 账号** 登录：只需登录一次，使用代码或二维码，与在应用中其他任何地方登录相同。登录后可获得每 2 分钟更新一次的目录、你 Steam 库中游戏的活动、可在 ttv-alerts.com 上远程查看的统计、在手机、电脑和扩展程序上显示的 Twitch Miner 实时状态，以及通过 Twitch Alerts 发送到手机、电脑和扩展程序的通知；登录界面会列出这些功能。在登录之前，应用顶部会显示一行横幅提示登录；如果 ttv-alerts.com 要求你重新登录，横幅会再次出现。未登录或无法连接 ttv-alerts.com 时，应用会继续使用公开目录进行刷取。在你想在 [ttv-alerts.com](https://ttv-alerts.com) 上关注的每个账号的设置中保持开启**将统计发送到 Twitch Alerts**：按小时统计的观看分钟数、获得的点数和已领取的掉宝，可用于远程查看，很快还将用于你的年度回顾；以及每 15 分钟它正在刷取的内容（掉宝的频道和活动、掉宝进度、为赚取频道点数而观看的频道）。默认对新账号开启（之前已关闭的账号保持关闭），且仅在登录时发送；“在 ttv-alerts.com 管理我的数据”会打开删除已发送统计的页面。**应用设置 › 通知 › 通过 Twitch Alerts 发送**用于选择 Twitch Alerts 会转为通知的事件：获得徽章、活动结束、账号需要你处理、大量获得频道点数、预测开始、结束、获胜或失败。
 ### 桌面或服务器
 
 - **处处都是同一个界面。** 桌面应用（Linux、Windows、macOS）和 Docker 镜像显示的是同一个控制面板。Docker 可以运行在 VPS、NAS 或 Raspberry Pi 上，那台机器上不需要屏幕或浏览器：控制面板可以在任何浏览器中打开。在手机上，控制面板会适配屏幕；通过 HTTPS 打开时，还能像应用一样安装。
@@ -219,7 +219,7 @@ macOS 版本未经公证。首次运行时，先打开应用：macOS 会阻止�
 
 ### 此外
 
-- 与其他刷取工具一样：奖励宝箱、出团、精彩时刻、社区目标、预测（策略、下注时机、条件）、连续观看纪录和已订阅频道优先、聊天室在线（可关闭）、带图片并为每个目标配有“测试”按钮的 Discord、Telegram 和 Webhook 通知（使用单独的语言，可按账号开启或关闭，在 Discord 上以各账号的名称和头像发送，每个事件可选完整、精简或自定义消息（使用格式按钮、链接和变量编写，以通知语言的现成消息为基础），在你选择的里程碑通知掉宝进度，并按 Discord 和 Telegram 的显示效果实时预览每条消息，轮流使用你的各个账号）、全局或按账号设置的代理，以及在你所在地区无法访问 twitch-alerts.com 时用于 twitch-alerts.com 全部流量（活动和徽章目录、登录、统计和实时状态）的代理，账号的 Twitch 流量保持不变。
+- 与其他刷取工具一样：奖励宝箱、出团、精彩时刻、社区目标、预测（策略、下注时机、条件）、连续观看纪录和已订阅频道优先、聊天室在线（可关闭）、带图片并为每个目标配有“测试”按钮的 Discord、Telegram 和 Webhook 通知（使用单独的语言，可按账号开启或关闭，在 Discord 上以各账号的名称和头像发送，每个事件可选完整、精简或自定义消息（使用格式按钮、链接和变量编写，以通知语言的现成消息为基础），在你选择的里程碑通知掉宝进度，并按 Discord 和 Telegram 的显示效果实时预览每条消息，轮流使用你的各个账号）、全局或按账号设置的代理，以及在你所在地区无法访问 ttv-alerts.com 时用于 ttv-alerts.com 全部流量（活动和徽章目录、登录、统计和实时状态）的代理，账号的 Twitch 流量保持不变。
 - 29 种语言、深色和浅色主题、桌面通知、托盘图标、随系统启动。在服务器上，**浏览器通知**会在仪表板打开时于浏览器中显示所选事件，浏览器仅在 HTTPS（反向代理）或 localhost 下允许此功能。
 
   <img src="../media/zh-CN/basics.avif" alt="多种语言、浅色和深色主题、一条桌面通知和托盘图标">
@@ -601,7 +601,7 @@ Twitch 还会把某个活动的观看分钟计入任何为它拉取视频的正�
 
 如果 Twitch 自身对排名最前的活动的进度在 30 分钟真实观看后仍未变化，说明它没有计入这个活动：账号会把它放到一边，排名下一位的活动顶上这个位置，并在 6 小时后（如果活动在 24 小时内结束则为 1 小时后，且绝不晚于活动结束）自动重试；如果进度先恢复，会更早重试，不过被重试的活动仍可能排在正在刷取的那个活动之后。任何进度都会重置这个等待时间，并且这适用于每一种活动类型（掉宝、徽章、任务）。如果 Twitch 转而计入同一类别的另一个活动，并且该活动完成或被领取，搁置会立即解除，而不必等满整个等待时间。重启应用或服务器会忘记所有被搁置的记录：卡住的活动只会重新获得一段全新的 30 分钟。
 
-活动列表来自 [Twitch Alerts](https://twitch-alerts.com) 项目（登录时每 2 分钟刷新一次，否则按公共 API 的匿名频率刷新），因为 Twitch 对 TV 客户端隐藏了它。
+活动列表来自 [Twitch Alerts](https://ttv-alerts.com) 项目（登录时每 2 分钟刷新一次，否则按公共 API 的匿名频率刷新），因为 Twitch 对 TV 客户端隐藏了它。
 
 ## <a name="faq"></a>常见问题
 
@@ -673,7 +673,7 @@ macOS 上是 `~/Library/Application Support/twitch-miner`，Docker 中则是 `/d
 
 同一作者的其他项目：
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com)：一个 Discord 机器人，在你的服务器中播报 Twitch 直播和掉宝活动。
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com)：一个 Discord 机器人，在你的服务器中播报 Twitch 直播和掉宝活动。
 - [**Kick Alerts 🔔**](https://kick-alerts.com)：一个 Discord 机器人，在你的服务器中播报 Kick 直播和掉宝活动。
 
 ## <a name="security"></a>安全
@@ -684,7 +684,7 @@ macOS 上是 `~/Library/Application Support/twitch-miner`，Docker 中则是 `/d
 - HTTP 控制面板使用恒定时间的密码校验，以及 HttpOnly、SameSite=Strict 的 Cookie（位于 HTTPS 之后时还带有 `Secure` 和 `__Host-` 前缀）。服务器只保存每个会话的 SHA-256。会话在 30 天后或退出登录时结束。服务器在读取任何请求体之前先检查会话，并将请求体限制在 256 KiB 以内。
 - 同一 IP 地址连续输错 5 次密码后（登录表单或 bearer），该地址需等待 30 秒。服务器会直接返回 `429` 和 `Retry-After`，不会查看密码。每次密码错误还会延迟半秒才响应。同一连接地址（包括共享代理）在一分钟内输错密码超过 30 次后，该地址每 2 秒只能尝试一次：猜测会变慢，且不会有人被锁在外面。
 - 在你的网络之外访问时，请把控制面板放在 HTTPS 反向代理之后，并设置 `MINER_PUBLIC_URL`（参见 [Docker](#docker)）。
-- Twitch Miner 只与 `twitch.tv`、`ttvnw.net`、`jtvnw.net`、`twitchcdn.net`、`twitch-alerts.com`、你配置的通知目标以及 Steam 通信：使用你自己的 Steam Web API 密钥访问 `api.steampowered.com`，并从 `media.steampowered.com` 和 `steamstatic.com` 获取你的 Steam 游戏和账号的图片。登录 twitch-alerts.com 后，它会每 15 分钟发送应用的版本、系统和运行时长，以及每个账号的 Twitch 名称、ID 和是否同步；对于开启了“将统计发送到 Twitch Alerts”的账号，还会发送按小时统计的观看分钟数、已领取的掉宝和获得的频道点数，以及为掉宝刷取的频道和活动、掉宝进度和为赚取频道点数而观看的频道。twitch-alerts.com 的响应可能会告诉应用：你的某个账号此刻也正由登录同一个 twitch-alerts.com 账号的另一个安装实例上报（绝不会说明是哪一个，只说明它最后一次出现的时间）；这会在该账号的页面上显示为警告，让你知道应停止其中一个。应用（桌面版和 Docker 版）会在 `github.com` 和 `api.github.com` 上检查新版本及其说明，桌面应用会从项目的 GitHub releases 下载新版本。新版本都经过签名：只会安装界面上显示的那个版本。twitch-alerts.com 如何处理这些数据：见[其隐私政策](https://twitch-alerts.com/privacy#miner)。
+- Twitch Miner 只与 `twitch.tv`、`ttvnw.net`、`jtvnw.net`、`twitchcdn.net`、`ttv-alerts.com`、你配置的通知目标以及 Steam 通信：使用你自己的 Steam Web API 密钥访问 `api.steampowered.com`，并从 `media.steampowered.com` 和 `steamstatic.com` 获取你的 Steam 游戏和账号的图片。登录 ttv-alerts.com 后，它会每 15 分钟发送应用的版本、系统和运行时长，以及每个账号的 Twitch 名称、ID 和是否同步；对于开启了“将统计发送到 Twitch Alerts”的账号，还会发送按小时统计的观看分钟数、已领取的掉宝和获得的频道点数，以及为掉宝刷取的频道和活动、掉宝进度和为赚取频道点数而观看的频道。ttv-alerts.com 的响应可能会告诉应用：你的某个账号此刻也正由登录同一个 ttv-alerts.com 账号的另一个安装实例上报（绝不会说明是哪一个，只说明它最后一次出现的时间）；这会在该账号的页面上显示为警告，让你知道应停止其中一个。应用（桌面版和 Docker 版）会在 `github.com` 和 `api.github.com` 上检查新版本及其说明，桌面应用会从项目的 GitHub releases 下载新版本。新版本都经过签名：只会安装界面上显示的那个版本。ttv-alerts.com 如何处理这些数据：见[其隐私政策](https://ttv-alerts.com/privacy#miner)。
 
 ## <a name="build"></a>从源码构建
 

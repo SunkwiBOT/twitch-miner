@@ -20,13 +20,30 @@ pub(super) struct Merged {
 }
 
 impl<T: TwitchApi> AccountMiner<T> {
-    pub(super) async fn refresh_inventory(&mut self) -> Result<()> {
+    pub(super) async fn refresh_inventory(&mut self) -> Result<Option<Error>> {
+        self.refresh_inventory_with(self.settings.farm.masters.badges)
+            .await
+    }
+
+    // ! `Ok` carries the quests read's failure: the inventory is applied without them. Quests
+    // and the badge collection are read for an account farming badges and for a read asked by
+    // hand: left unread, the quests it knew count as not read this pass.
+    pub(super) async fn refresh_inventory_with(
+        &mut self,
+        quests_asked: bool,
+    ) -> Result<Option<Error>> {
         let mut inventory = self.client.inventory().await?;
         let names = std::mem::take(&mut inventory.names);
-        let mut quests_read = true;
+        let mut quests_failed = None;
+        let quests = if quests_asked {
+            Some(self.client.quests().await)
+        } else {
+            None
+        };
 
-        match self.client.quests().await {
-            Ok(mut read) => {
+        match quests {
+            None => {}
+            Some(Ok(mut read)) => {
                 {
                     let badges = self.context.badges.read().await;
                     let owned = OwnedBadges::new(&read.owned);
@@ -50,6 +67,16 @@ impl<T: TwitchApi> AccountMiner<T> {
                     lane.refused = !lane.equipped && self.lane_refused.contains_key(&lane.lane);
                 }
 
+                self.context
+                    .box_arts
+                    .remember_categories(read.quests.iter().flat_map(|quest| {
+                        quest
+                            .category
+                            .iter()
+                            .chain(quest.groups.iter().flat_map(|group| &group.categories))
+                    }));
+                self.quests_unread_told = false;
+
                 let first = self.badges_read_at.is_none();
                 let before = std::mem::replace(&mut self.quests, read.quests);
                 let owned_before = std::mem::replace(&mut self.owned_badges, read.owned);
@@ -64,17 +91,27 @@ impl<T: TwitchApi> AccountMiner<T> {
                     self.tell_quest_progress(&before);
                 }
             }
-            Err(Error::Unauthorized) => return Err(Error::Unauthorized),
-            Err(error) => {
-                quests_read = false;
+            Some(Err(Error::Unauthorized)) => return Err(Error::Unauthorized),
+            Some(Err(error)) => {
+                // ! A passing Twitch hiccup stays quiet: the next read clears it.
+                if twitch::transient(&error) || self.quests_unread_told {
+                    tracing::debug!(account = %self.login, %error, "quests and badges not read");
+                } else {
+                    self.quests_unread_told = true;
 
-                tracing::debug!(account = %self.login, %error, "quests and badges not read")
+                    tracing::warn!(account = %self.login, %error, "quests and the badge collection not read");
+                }
+
+                quests_failed = Some(error);
             }
         }
 
         let checked = self.checked_claims(&inventory);
         let catalog = self.context.catalog.read().await.campaigns.clone();
         let badges = self.context.badges.read().await;
+        self.context
+            .box_arts
+            .remember_categories(badges.categories());
         let merged = merge_inventory(
             catalog,
             inventory,
@@ -130,12 +167,20 @@ impl<T: TwitchApi> AccountMiner<T> {
         });
 
         self.campaigns = campaigns;
+        self.context
+            .box_arts
+            .remember_categories(self.campaigns.values().flat_map(Campaign::played));
+        self.context
+            .box_arts
+            .fill_categories(self.campaigns.values_mut().flat_map(|campaign| {
+                std::iter::once(&mut campaign.category).chain(&mut campaign.categories)
+            }));
 
         if watch_credited {
             self.drop_credit_at = Timestamp::now();
         }
 
-        let stale_quests: HashSet<String> = if quests_read {
+        let stale_quests: HashSet<String> = if quests_asked && quests_failed.is_none() {
             HashSet::new()
         } else {
             self.quests.iter().map(|quest| quest.id.clone()).collect()
@@ -180,7 +225,30 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.settle_checked_claims(checked);
 
-        Ok(())
+        Ok(quests_failed)
+    }
+
+    // ! An account farming neither side reads no inventory, yet knows its campaigns from the
+    // catalogue: a channel streaming one ignored on the channel points side stays paused.
+    pub(super) async fn campaigns_from_catalog(&mut self) {
+        let catalog = self.context.catalog.read().await.campaigns.clone();
+        let badges = self.context.badges.read().await;
+        let merged = merge_inventory(
+            catalog,
+            Inventory::default(),
+            &Held {
+                user_id: &self.id,
+                quests: &self.quests,
+                badges: &badges.badges,
+                owned: &OwnedBadges::new(&self.owned_badges),
+                campaigns: &self.campaigns,
+                claims: &self.claims,
+            },
+            Timestamp::now(),
+        );
+
+        drop(badges);
+        self.campaigns = merged.campaigns;
     }
 
     // ! Twitch sends no live progress for a quest: each inventory read writes the groups that moved.
@@ -422,6 +490,7 @@ pub(super) fn merge_inventory(
                             target.claimed = target.claimed || drop.claimed;
                         }
 
+                        target.event_triggered = target.event_triggered || drop.event_triggered;
                         target.current_subs = target.current_subs.max(drop.current_subs);
                         target.instance_id =
                             drop.instance_id.clone().or(target.instance_id.clone());

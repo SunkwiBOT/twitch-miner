@@ -30,6 +30,7 @@ export type AccountSnapshotType = {
   state: AccountState;
   slots: Array<SlotViewType>;
   capacity: number;
+  live_update_channels: number;
   queue: Array<QueueItemType>;
   left_out: Array<LeftOutCampaignType>;
   streamers: Array<StreamerViewType>;
@@ -41,6 +42,8 @@ export type AccountSnapshotType = {
   drop_dates: { [key in string]: string };
   refused_claims: Array<string>;
   badges_read_at?: string;
+  inventory_read_at?: string;
+  next_inventory_refresh_at?: string;
   stats: AccountStatsType;
   updated_at: string;
   spam_channels: Array<SpamChannelEntryType>;

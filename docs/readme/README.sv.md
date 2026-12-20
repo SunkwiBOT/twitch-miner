@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Prova demot</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Prova demot</a></h3>
 
 <p align="center">
   <strong>Farma Twitch Drops, emblem och kanalpoäng på så många konton du vill, utan webbläsare och utan någon öppen Twitch-flik.</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>Ladda ner</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">Prova demot</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">Prova demot</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Rapportera en bugg</a>
 </p>
@@ -194,10 +194,9 @@ Data lagras i användarens datamapp:
   reglage stänger av den i stället.
 
 - **Följda kanaler på lediga platser.** Avstängt som standard: med
-  ”Titta på en följd kanal på en plats som ingen listad kanal fyller”, en regel i
-  **Tittarordning**, tittar en plats som ingen kanal i din lista fyller på en livekanal som
-  kontot följer på Twitch. En enda uppsättning alternativ (bonuskistor, raids, moment), under
-  **Följda kanaler** i kontoinställningarnas avsnitt **Kanalpoäng**, gäller för dem alla.
+  ”Titta på en följd kanal på en plats som ingen listad kanal fyller”, i ”När ingen kanal i listan är live” ovanför kanallistan, tittar en plats som ingen kanal i din lista fyller på en livekanal som
+  kontot följer på Twitch. En enda uppsättning alternativ (bonuskistor, raids, moment), som
+  visas under den här brytaren när den är på, gäller för dem alla.
 
 - **Kanalpoängspam.** Lös in en kanals anpassade belöning flera gånger i rad. Välj en kanal
   från din lista, eller vilken kanal som helst som du hittar med Twitch-sökningen:
@@ -211,8 +210,8 @@ Data lagras i användarens datamapp:
 - **Alla pågående Drops-kampanjer och emblem.** Sidan **Drops & emblem** visar alla
   kampanjer som kalender eller som kort, Drops eller emblem, med sökning och filter. Varje
   kampanj har sina egna detaljer: belöningar, länkning av utgivarkontot, dess plats för varje
-  konto. Listan kommer från projektet [Twitch Alerts](https://twitch-alerts.com) och uppdateras
-  varannan minut när du har loggat in på twitch-alerts.com, annars så ofta som dess publika API
+  konto. Listan kommer från projektet [Twitch Alerts](https://ttv-alerts.com) och uppdateras
+  varannan minut när du har loggat in på ttv-alerts.com, annars så ofta som dess publika API
   tillåter en anonym läsare (var 15:e minut i dag). Sidan och banderollerna anger vilket.
 
   <img src="../media/sv/drops-catalogue.avif" alt="Sidan Drops och emblem som kalender, sökningen och en kampanjs detaljer">
@@ -234,7 +233,7 @@ Data lagras i användarens datamapp:
   hoppar över den kanalen för nästa i din lista. Varje kampanj som lämnas utanför anger varför,
   och vilken uteslutning det beror på.
 
-- **Dina Steam-spel först.** Länka ett eller flera Steam-konton på twitch-alerts.com (flera per
+- **Dina Steam-spel först.** Länka ett eller flera Steam-konton på ttv-alerts.com (flera per
   webbplatskonto), och välj under raden ”Ägda Steam-spel” vilka som räknas för varje konto. För
   en privat profil anger du i stället din egen Steam Web API-nyckel och ditt SteamID64. Nyckeln
   lämnar aldrig Twitch Miner, utom till Steam. Varje bibliotek läses om var 6:e timme; en
@@ -311,20 +310,20 @@ Data lagras i användarens datamapp:
   eller JSON från sidan Statistik. Avstängd som standard; slås på per konto i avsnittet
   **Kanalpoäng** i kontots inställningar.
 
-- **Ditt twitch-alerts.com-konto (valfritt).** Logga in från bannern eller under **Appinställningar ›
+- **Ditt ttv-alerts.com-konto (valfritt).** Logga in från bannern eller under **Appinställningar ›
   Twitch Alerts › Twitch Alerts-konto**: en enda inloggning, med en kod eller QR-kod, samma som från alla andra
   ställen i appen. Den ger katalogen varannan minut, kampanjerna för spelen i dina Steam-bibliotek,
-  din statistik som kan visas på distans på twitch-alerts.com, Twitch Miners livestatus
+  din statistik som kan visas på distans på ttv-alerts.com, Twitch Miners livestatus
   på din telefon, dator och tillägg, och aviseringar på din telefon, dator och tillägg via
   Twitch Alerts; inloggningen listar dem. Tills dess erbjuder en enradig banner högst upp i appen
-  det, och den kommer tillbaka om twitch-alerts.com ber dig logga in igen. Utloggad eller
-  när twitch-alerts.com inte går att nå
-  fortsätter appen att farma med den offentliga katalogen. Slå på **Skicka statistiken till Twitch Alerts** i
+  det, och den kommer tillbaka om ttv-alerts.com ber dig logga in igen. Utloggad eller
+  när ttv-alerts.com inte går att nå
+  fortsätter appen att farma med den offentliga katalogen. Låt **Skicka statistiken till Twitch Alerts** vara på i
   inställningarna för varje konto du vill följa på
-  [twitch-alerts.com](https://twitch-alerts.com): dess statistik över tittade minuter, intjänade poäng
+  [ttv-alerts.com](https://ttv-alerts.com): dess statistik över tittade minuter, intjänade poäng
   och hämtade Drops, timme för timme, för att visa den på distans och snart för en sammanfattning av
   ditt år, och var 15:e minut vad det farmar (kanal och kampanj för Drops, droppens
-  framsteg, kanalen som tittas på för kanalpoäng). Av som standard; ”Hantera mina data på twitch-alerts.com” öppnar sidan där statistik som redan skickats raderas. **Appinställningar › Aviseringar › Skicka via Twitch Alerts** väljer
+  framsteg, kanalen som tittas på för kanalpoäng). På som standard för nya konton (ett konto som stängts av tidigare förblir av), och skickas bara medan du är inloggad; ”Hantera mina data på ttv-alerts.com” öppnar sidan där statistik som redan skickats raderas. **Appinställningar › Aviseringar › Skicka via Twitch Alerts** väljer
   vilka händelser Twitch Alerts gör till aviseringar: ett emblem som erhållits, en kampanj som avslutats, ett
   konto som behöver dig, en stor ökning av kanalpoäng, en förutsägelse som startat, avslutats, vunnits eller förlorats.
 
@@ -378,8 +377,8 @@ Data lagras i användarens datamapp:
   variabler, utifrån ett färdigt meddelande på aviseringarnas språk), framsteg för drops
   vid de milstolpar du väljer och en liveförhandsvisning av varje meddelande så som
   Discord och Telegram visar det, med dina konton i tur och ordning, en global proxy eller
-  en per konto, och en proxy för all trafik till twitch-alerts.com (kampanj- och
-  emblemkatalogerna, inloggningen, statistiken och livestatusen) när twitch-alerts.com är
+  en per konto, och en proxy för all trafik till ttv-alerts.com (kampanj- och
+  emblemkatalogerna, inloggningen, statistiken och livestatusen) när ttv-alerts.com är
   blockerad där du är, utan att ändra kontonas Twitch-trafik.
 - 29 språk, mörkt och ljust tema, skrivbordsaviseringar, en ikon i systemfältet, start med
   systemet. På en server visar **Webbläsaraviseringar** de valda händelserna i webbläsaren
@@ -857,7 +856,7 @@ kampanj i samma kategori, och den kampanjen avslutas eller hämtas, hävs
 åtsidosättningen direkt i stället för att vänta ut hela väntetiden. När appen eller servern startas om glöms
 alla åtsidosättningar: en kampanj som har fastnat får helt enkelt 30 nya minuter.
 
-Kampanjlistan kommer från projektet [Twitch Alerts](https://twitch-alerts.com)
+Kampanjlistan kommer från projektet [Twitch Alerts](https://ttv-alerts.com)
 (uppdateras varannan minut när du är inloggad, annars i det publika API:ets anonyma takt),
 eftersom Twitch döljer den för tv-klienten.
 
@@ -999,7 +998,7 @@ tittarordningen.
 
 Andra projekt av samma upphovsperson:
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com): en Discord-bot som annonserar
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com): en Discord-bot som annonserar
   livesändningar på Twitch och Drops-kampanjer på din server.
 - [**Kick Alerts 🔔**](https://kick-alerts.com): en Discord-bot som annonserar
   livesändningar på Kick och Drops-kampanjer på din server.
@@ -1029,22 +1028,22 @@ Andra projekt av samma upphovsperson:
 - Utanför ditt nätverk placerar du instrumentpanelen bakom en omvänd HTTPS-proxy med
   `MINER_PUBLIC_URL` (se [Docker](#docker)).
 - Twitch Miner pratar bara med `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
-  `twitch-alerts.com`, de aviseringsmål du konfigurerar och Steam: `api.steampowered.com`
+  `ttv-alerts.com`, de aviseringsmål du konfigurerar och Steam: `api.steampowered.com`
   med din egen Steam Web API-nyckel, och bilderna på dina Steam-spel och -konton från
   `media.steampowered.com` och `steamstatic.com`. När Twitch Miner är inloggad på
-  twitch-alerts.com skickar den var 15:e minut appens version, system och drifttid och varje
+  ttv-alerts.com skickar den var 15:e minut appens version, system och drifttid och varje
   kontos Twitch-namn och id med om det synkas; för ett konto med **Skicka statistiken till
   Twitch Alerts** på även tittade minuter, hämtade Drops och intjänade kanalpoäng per timme,
   och kanalen och kampanjen som farmas för Drops, Dropens framsteg och kanalen som tittas på
-  för kanalpoäng. Svaret från twitch-alerts.com kan
+  för kanalpoäng. Svaret från ttv-alerts.com kan
   tala om för appen att ett av dina konton just nu också rapporteras av en annan installation
-  som är inloggad på samma twitch-alerts.com-konto (aldrig vilken, bara när den senast sågs):
+  som är inloggad på samma ttv-alerts.com-konto (aldrig vilken, bara när den senast sågs):
   det visas som en varning på kontots sida, så att du vet att du ska stoppa en av de två. Appen
   (skrivbord och Docker) söker efter nya versioner och deras anteckningar
   på `github.com` och `api.github.com`, och skrivbordsappen laddar ner dem från projektets
   GitHub-releaser. De är signerade: bara den visade versionen installeras. Vad
-  twitch-alerts.com gör med dessa data:
-  [dess integritetspolicy](https://twitch-alerts.com/privacy#miner).
+  ttv-alerts.com gör med dessa data:
+  [dess integritetspolicy](https://ttv-alerts.com/privacy#miner).
 ## <a name="build"></a>Bygga från källkod
 
 **Förutsättningar:** Rust, Node.js och

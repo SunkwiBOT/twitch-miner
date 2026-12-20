@@ -34,6 +34,7 @@ impl Manager {
             status: LoginFlowStatus::Pending,
             problem: None,
             account_id: None,
+            refreshed: false,
         };
         let cancel = CancellationToken::new();
         let (done_tx, done_rx) = watch::channel(false);
@@ -102,7 +103,7 @@ impl Manager {
             Err(error) => Err(error),
         };
         let outcome = match outcome {
-            Ok(Some(account_id)) => Ok(account_id),
+            Ok(Some(signed_in)) => Ok(signed_in),
             Ok(None) => return,
             Err(error) => Err(error),
         };
@@ -112,9 +113,10 @@ impl Manager {
 
             if let Some(flow) = login.as_mut().filter(|f| f.view.flow_id == flow_id) {
                 match outcome {
-                    Ok(account_id) => {
+                    Ok(signed_in) => {
                         flow.view.status = LoginFlowStatus::Completed;
-                        flow.view.account_id = Some(account_id);
+                        flow.view.account_id = Some(signed_in.account_id);
+                        flow.view.refreshed = signed_in.refreshed;
                     }
                     Err(Error::DeviceCodeExpired) => flow.view.status = LoginFlowStatus::Expired,
                     Err(error) => {
@@ -223,7 +225,7 @@ impl Manager {
         tokens: auth::TokenSet,
         outcome: LoginOutcome<'_>,
         cancel: &CancellationToken,
-    ) -> Result<Option<String>> {
+    ) -> Result<Option<SignedIn>> {
         let (display_name, avatar_url) = self
             .describe_token(http, &validation, &outcome.identity)
             .await;
@@ -258,24 +260,29 @@ impl Manager {
                 outcome,
                 &vault,
             )
-            .and_then(|(record, credential)| {
+            .and_then(|(record, credential, refreshed)| {
                 self.store.save_signed_in(&record, &credential, &vault)?;
 
-                Ok(record)
+                Ok((record, refreshed))
             })
         };
         // ! On a failed write nothing changed: the account that was running
         // runs again as it was.
         let started = self.spawn_account(&id, &vault).await;
-        let record = saved?;
+        let (record, refreshed) = saved?;
 
         started?;
 
+        let (kind, message) = if refreshed {
+            (EventKind::LoginRefreshed, "sign-in refreshed")
+        } else {
+            (EventKind::LoginCompleted, "signed in")
+        };
         let event = MinerEvent::new(
             &id,
             &validation.login,
-            EventKind::LoginCompleted,
-            format!("{} signed in", validation.login),
+            kind,
+            format!("{} {message}", validation.login),
         )
         .context(EventContext {
             account_name: Some(record.display_name),
@@ -285,7 +292,10 @@ impl Manager {
 
         record_event(&self.store, &self.events, event);
 
-        Ok(Some(id))
+        Ok(Some(SignedIn {
+            account_id: id,
+            refreshed,
+        }))
     }
 
     fn signed_in_record(
@@ -296,7 +306,7 @@ impl Manager {
         tokens: auth::TokenSet,
         outcome: LoginOutcome<'_>,
         vault: &Vault,
-    ) -> Result<(AccountRecord, Credential)> {
+    ) -> Result<(AccountRecord, Credential, bool)> {
         let existing = self.store.account(&validation.user_id)?;
         let position = self.store.accounts()?.len() as i64;
         // ! A token is bound to the client that issued it: the client id
@@ -355,6 +365,6 @@ impl Manager {
             identity,
         };
 
-        Ok((record, credential))
+        Ok((record, credential, existing.is_some()))
     }
 }

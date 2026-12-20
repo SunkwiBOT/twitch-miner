@@ -375,10 +375,12 @@ fn section<T: for<'de> Deserialize<'de> + Default>(
 
 // ! The 1.x lanes keep their order and switches; each new row takes the
 // place that changes nothing: Steam and « Subscription required » right after the
-// priority categories, the reward kinds turned off just above the linked
-// categories in `reward_priority`'s order, and 1.x's « Other campaigns »
-// split into linked then unlinked. « Linked only » on either side is the
-// unlinked row turned off.
+// priority categories, the reward kinds just above the linked categories in
+// `reward_priority`'s order, on as a new account's while « Other campaigns »
+// was on, and 1.x's « Other campaigns » split into linked then unlinked.
+// « Linked only » on either side is the unlinked row turned off. « Only my
+// selection » keeps the reward kinds off: they take no pinned-only option and
+// would farm unselected campaigns ahead of the pinned-only linked row.
 fn farm_rows_from_1x(drops: &Drops1x, badges: &Badges1x) -> Vec<FarmRow> {
     let mut lanes: Vec<(Lane1x, bool)> = Vec::new();
 
@@ -399,6 +401,12 @@ fn farm_rows_from_1x(drops: &Drops1x, badges: &Badges1x) -> Vec<FarmRow> {
     }
 
     let linked_only = drops.scope == Scope1x::LinkedOnly || badges.scope == Scope1x::LinkedOnly;
+    let reward_row = |kind: FarmRowKind, enabled: bool| {
+        FarmRow::new(
+            kind,
+            enabled && !drops.selection_only && kind.enabled_by_default(),
+        )
+    };
     let mut rows = Vec::with_capacity(FarmRowKind::ALL.len());
 
     for (lane, enabled) in lanes {
@@ -413,15 +421,21 @@ fn farm_rows_from_1x(drops: &Drops1x, badges: &Badges1x) -> Vec<FarmRow> {
                 ..FarmRow::new(FarmRowKind::Badges, enabled)
             }),
             Lane1x::OtherCampaigns => {
-                rows.extend(drops.reward_priority.iter().filter_map(|kind| match kind {
-                    BenefitKind::InGameItem => Some(FarmRow::new(FarmRowKind::InGameItems, false)),
-                    BenefitKind::Emote => Some(FarmRow::new(FarmRowKind::Emotes, false)),
-                    _ => None,
-                }));
+                rows.extend(
+                    drops
+                        .reward_priority
+                        .iter()
+                        .filter_map(|kind| match kind {
+                            BenefitKind::InGameItem => Some(FarmRowKind::InGameItems),
+                            BenefitKind::Emote => Some(FarmRowKind::Emotes),
+                            _ => None,
+                        })
+                        .map(|kind| reward_row(kind, enabled)),
+                );
 
                 for kind in [FarmRowKind::InGameItems, FarmRowKind::Emotes] {
                     if !rows.iter().any(|row| row.kind == kind) {
-                        rows.push(FarmRow::new(kind, false));
+                        rows.push(reward_row(kind, enabled));
                     }
                 }
 

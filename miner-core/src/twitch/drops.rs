@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
 use serde_json::{json, Value};
@@ -11,12 +11,15 @@ use crate::domain::{
 };
 use crate::error::{Error, Result};
 
+const EVENT_TRIGGERED: &str = "EVENT_TRIGGERED";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Award {
     pub at: Timestamp,
     pub count: u32,
 }
 
+#[derive(Default)]
 pub struct Inventory {
     pub campaigns: Vec<Campaign>,
     pub awards: HashMap<String, Award>,
@@ -53,7 +56,53 @@ impl TwitchClient {
             .filter(|v| v.is_object())
             .ok_or_else(|| Error::InvalidResponse("currentUser.inventory missing".into()))?;
 
-        Ok(parse_inventory(inventory))
+        let mut inventory = parse_inventory(inventory);
+
+        self.mark_event_drops(&mut inventory.campaigns).await?;
+
+        Ok(inventory)
+    }
+
+    // ! Asked only for a campaign holding a drop that asks no watch time nor subscription (the one
+    // shape an event drop has), in one request. An unread answer leaves those drops as read: the
+    // inventory is still good.
+    async fn mark_event_drops(&self, campaigns: &mut [Campaign]) -> Result<()> {
+        let asked: Vec<Value> = campaigns
+            .iter()
+            .filter(|campaign| {
+                campaign
+                    .drops
+                    .iter()
+                    .any(|drop| drop.required_minutes == 0 && drop.required_subs == 0)
+            })
+            .map(|campaign| json!({"id": campaign.id}))
+            .collect();
+
+        if asked.is_empty() {
+            return Ok(());
+        }
+
+        match self.gql_batch(Operation::DropGroupTypes, asked).await {
+            Ok(answers) => {
+                let events = parse_event_group_ids(&answers);
+
+                for drop in campaigns.iter_mut().flat_map(|c| c.drops.iter_mut()) {
+                    drop.event_triggered = events.contains(&drop.id);
+                }
+
+                Ok(())
+            }
+            Err(Error::Unauthorized) => Err(Error::Unauthorized),
+            Err(error) => {
+                tracing::debug!(
+                    login = %self.login,
+                    %error,
+                    "reward group types not read: the drops without watch time stay as read"
+                );
+
+                Ok(())
+            }
+        }
     }
 
     pub async fn claim_drop(&self, instance_id: &str) -> Result<ClaimOutcome> {
@@ -152,6 +201,15 @@ pub fn parse_inventory(inventory: &Value) -> Inventory {
         awards,
         names,
     }
+}
+
+// ! The ids of the reward groups (a time-based drop's id is its group's) Twitch earns by an event.
+pub fn parse_event_group_ids(answers: &Value) -> HashSet<String> {
+    values(answers)
+        .flat_map(|answer| values(&answer["data"]["dropsCampaign"]["rewardGroups"]))
+        .filter(|group| group["progressCriteria"]["requirementType"] == EVENT_TRIGGERED)
+        .filter_map(|group| text(&group["id"]))
+        .collect()
 }
 
 pub(crate) fn parse_status(value: &Value) -> CampaignStatus {
@@ -265,6 +323,7 @@ pub fn parse_campaign(record: &Value) -> Option<Campaign> {
                 evolution: None,
                 lane: None,
                 chest_held: None,
+                event_triggered: false,
             })
         })
         .collect();

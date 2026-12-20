@@ -22,6 +22,7 @@ import type { StreamerViewType } from "../bindings/StreamerViewType";
 import { VaultMode } from "../bindings/VaultMode";
 import {
   DEMO_SUPPORT_CHANNEL,
+  DEMO_SUPPORT_CHANNEL_ID,
   demoChannel,
   demoNewStreamer,
   emptyAccountExtras,
@@ -334,6 +335,7 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     watching: true,
     streak_at_risk: false,
     milestones_reached: [],
+    live_updates: true,
   }));
 
   const watchingLogins = new Set(watching.map((view) => view.login));
@@ -359,6 +361,7 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
       streak_at_risk: entry.streakAtRisk ?? false,
       paused: entry.paused,
       milestones_reached: [],
+      live_updates: true,
     }));
 
   // ! Its balance there, known whether it is turned on or not: its row shows the way to the
@@ -376,21 +379,29 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     watching: false,
     streak_at_risk: false,
     milestones_reached: [],
+    live_updates: false,
   };
 
   return [...watching, ...last, support];
 };
 
-// ! Like the core: beside a Drop, the points channels Twitch credits come on top of the Drop's.
+// ! Like the core: beside a Drop, the points channels Twitch credits come on top of the Drop's; the
+// channels asking for live updates are the watched ones, then the list's turned on.
 const slotsAndCapacity = (
   account: DemoAccountType,
-): Pick<AccountSnapshotType, "slots" | "capacity"> => {
+): Pick<AccountSnapshotType, "slots" | "capacity" | "live_update_channels"> => {
   const slots = slotsFor(account);
   const { count, beside: besideOn } = slotsModeCapacity(account);
   const beside =
     besideOn && count > 1 && slots.some((slot) => slot.purpose.kind === SlotPurposeKind.DROP);
+  const asking = new Set([
+    ...slots.map((slot) => slot.channel.login),
+    ...account.settings.channel_points.streamers
+      .filter((streamer) => streamer.enabled)
+      .map((streamer) => streamer.login),
+  ]);
 
-  return { slots, capacity: beside ? count + 1 : count };
+  return { slots, capacity: beside ? count + 1 : count, live_update_channels: asking.size };
 };
 
 const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => ({
@@ -409,7 +420,8 @@ const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => 
   progress: buildAccountProgress(account),
   stats: account.stats,
   updated_at: iso(now()),
-  badges_read_at: iso(now()),
+  badges_read_at: iso(account.inventoryReadAt),
+  inventory_read_at: iso(account.inventoryReadAt),
   drops_held: account.drops_held,
   ...emptyAccountExtras,
   duplicate_elsewhere: account.duplicate_elsewhere ?? false,
@@ -440,6 +452,7 @@ export const buildSnapshot = (): SnapshotType => ({
   import: demo.pendingImport ?? undefined,
   limits: CORE_LIMITS,
   support_channel: DEMO_SUPPORT_CHANNEL,
+  support_channel_id: DEMO_SUPPORT_CHANNEL_ID,
   support_reward: { title: "7 days of Premium", cost: 30_000, days: 7, servers: 3 },
   steam: demoSteamView(demo.steamLinks),
   import_default_patch: { proxy: "" } satisfies AccountSettingsPatchType,

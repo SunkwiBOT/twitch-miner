@@ -22,6 +22,8 @@
   import EmptyState from "../ui/EmptyState.svelte";
   import PageBody from "../ui/PageBody.svelte";
   import Panel from "../ui/Panel.svelte";
+  import StickyColumn from "../ui/StickyColumn.svelte";
+  import { StickyFrom } from "../ui/sticky-column.constants";
   import { IconName } from "../../lib/icons.constants";
   import SpamChannelList from "./spam/SpamChannelList.svelte";
   import SpamChannelPanel from "./spam/SpamChannelPanel.svelte";
@@ -194,10 +196,7 @@
   <SpamSupportHint {account} onopen={() => tryOn(supportLogin)} />
   <div class="@container">
     <div class="grid items-start gap-5 @4xl:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
-      <div
-        bind:this={list}
-        class="flex max-h-[70cqh] min-h-0 flex-col @4xl:sticky @4xl:top-0 @4xl:h-[100cqh] @4xl:max-h-none"
-      >
+      <StickyColumn bind:ref={list} from={StickyFrom.W4XL} fill={true} class="max-h-[70cqh]">
         <SpamChannelList
           {account}
           {entries}
@@ -207,7 +206,7 @@
           onremove={remove}
           {help}
         />
-      </div>
+      </StickyColumn>
       <div bind:this={panel} class="min-w-0 scroll-mt-3">
         {#if current}
           {#key current.login}

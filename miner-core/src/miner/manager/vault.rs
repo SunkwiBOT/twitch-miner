@@ -140,7 +140,7 @@ impl Manager {
                 )
             }
         };
-        // ! Held across the rekey: the twitch-alerts.com session may save a
+        // ! Held across the rekey: the ttv-alerts.com session may save a
         // refreshed token meanwhile, and must seal it with the key the
         // database ends up with.
         let mut vault = write_locked(&self.vault);

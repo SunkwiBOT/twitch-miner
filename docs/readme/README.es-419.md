@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Prueba la demo</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Prueba la demo</a></h3>
 
 <p align="center">
   <strong>Farmea Drops, emblemas y puntos del canal de Twitch en tantas cuentas como quieras, sin navegador ni pestañas de Twitch abiertas.</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>Descargar</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">Prueba la demo</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">Prueba la demo</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Reportar un error</a>
 </p>
@@ -188,7 +188,7 @@ Los datos se guardan en la carpeta de datos del usuario:
 
 - **Apoya a DropsAlerts.** DropsAlerts, el canal de noticias de Drops 24/7 del equipo de los bots Twitch Alerts, Kick Alerts y Tickets, está al final de tu lista de canales, desactivado hasta que lo actives. Activado, solo ocupa un espacio de puntos del canal que ningún otro canal usa, después de tus canales seguidos; sus puntos del canal desbloquean gratis días de pase prémium para los tres bots, en hasta 3 servidores que elijas. Antes de quitarlo, se te pide confirmación: su interruptor lo desactiva en su lugar.
 
-- **Canales seguidos en espacios libres.** Desactivado de forma predeterminada: con “Ver un canal seguido en un espacio que ningún canal de la lista ocupa”, una regla del **Orden de visualización**, un espacio que ningún canal de tu lista ocupa mira un canal en vivo que la cuenta sigue en Twitch. Un solo conjunto de opciones (cofres de bonificación, raids, momentos), en **Canales seguidos** dentro de la sección **Puntos del canal** de la configuración de la cuenta, los cubre a todos.
+- **Canales seguidos en espacios libres.** Desactivado de forma predeterminada: con “Ver un canal seguido en un espacio que ningún canal de la lista ocupa”, en “Cuando ningún canal de la lista está en vivo” sobre la lista de canales, un espacio que ningún canal de tu lista ocupa mira un canal en vivo que la cuenta sigue en Twitch. Un solo conjunto de opciones (cofres de bonificación, raids, momentos), que aparece debajo de ese interruptor cuando está activado, los cubre a todos.
 
 - **Spam de puntos del canal.** Canjea una recompensa personalizada de un canal varias veces seguidas.
   Elige un canal de tu lista, o cualquier canal que encuentres con la búsqueda de
@@ -205,8 +205,8 @@ Los datos se guardan en la carpeta de datos del usuario:
   todas las campañas en vista de calendario o de tarjetas, Drops o emblemas, con búsqueda y
   filtros. Cada campaña tiene su ficha: recompensas, vinculación de la cuenta del editor, su
   lugar para cada cuenta. La lista viene del proyecto
-  [Twitch Alerts](https://twitch-alerts.com) y se actualiza cada 2 minutos una vez que inicias
-  sesión en twitch-alerts.com; si no, tan seguido como su API pública lo permite a un lector
+  [Twitch Alerts](https://ttv-alerts.com) y se actualiza cada 2 minutos una vez que inicias
+  sesión en ttv-alerts.com; si no, tan seguido como su API pública lo permite a un lector
   anónimo (cada 15 minutos por ahora). La página y los avisos indican cuál de los dos aplica.
 
   <img src="../media/es-419/drops-catalogue.avif" alt="La página Drops y emblemas en vista de calendario, la búsqueda y la ficha de una campaña">
@@ -229,7 +229,7 @@ Los datos se guardan en la carpeta de datos del usuario:
   el título de un stream en vivo hace que la cuenta salte ese canal por el siguiente de tu
   lista. Cada campaña que queda fuera indica por qué y por cuál exclusión.
 
-- **Tus juegos de Steam primero.** Vincula una o más cuentas de Steam en twitch-alerts.com
+- **Tus juegos de Steam primero.** Vincula una o más cuentas de Steam en ttv-alerts.com
   (varias por cuenta del sitio) y elige en la fila “Juegos de Steam que tienes” cuáles cuentan
   para cada cuenta. Si tu perfil es privado, ingresa tu propia clave de Steam Web API y tu
   SteamID64; la clave nunca sale de Twitch Miner, salvo hacia Steam. Cada biblioteca se vuelve
@@ -312,21 +312,21 @@ Los datos se guardan en la carpeta de datos del usuario:
   o JSON desde la página Estadísticas. Desactivado de forma predeterminada; se activa por
   cuenta en la sección **Puntos del canal** de su configuración.
 
-- **Tu cuenta de twitch-alerts.com (opcional).** Inicia sesión desde el banner o **Configuración de la app ›
+- **Tu cuenta de ttv-alerts.com (opcional).** Inicia sesión desde el banner o **Configuración de la app ›
   Twitch Alerts › Cuenta de Twitch Alerts**: un solo inicio de sesión, con un código o un código QR, igual que desde
   cualquier otro lugar de la app. Trae el catálogo cada 2 minutos, las campañas de los juegos
-  de tus bibliotecas de Steam, tus estadísticas consultables a distancia en twitch-alerts.com,
+  de tus bibliotecas de Steam, tus estadísticas consultables a distancia en ttv-alerts.com,
   el estado en vivo de Twitch Miner en tu teléfono, PC y extensión, y notificaciones en tu
   teléfono, PC y extensión a través de Twitch Alerts; el inicio de sesión las enumera. Hasta
   entonces, un banner de una línea en la parte superior de la app lo ofrece, y vuelve a
-  aparecer si twitch-alerts.com te pide iniciar sesión de nuevo. Con la sesión cerrada o con
-  twitch-alerts.com fuera de
-  alcance, la app sigue farmeando con el catálogo público. Activa **Enviar las estadísticas a Twitch Alerts** en la
+  aparecer si ttv-alerts.com te pide iniciar sesión de nuevo. Con la sesión cerrada o con
+  ttv-alerts.com fuera de
+  alcance, la app sigue farmeando con el catálogo público. Deja activado **Enviar las estadísticas a Twitch Alerts** en la
   configuración de cada cuenta que quieras seguir en
-  [twitch-alerts.com](https://twitch-alerts.com): sus estadísticas de minutos vistos, puntos
+  [ttv-alerts.com](https://ttv-alerts.com): sus estadísticas de minutos vistos, puntos
   ganados y Drops reclamados, hora por hora, para verlas a distancia y pronto para un resumen
   de tu año, y cada 15 minutos lo que farmea (el canal y la campaña de Drops, el
-  progreso del Drop, el canal que se ve para los puntos del canal). Desactivado de forma predeterminada; "Administrar mis datos en twitch-alerts.com" abre la página donde se eliminan las estadísticas ya enviadas. **Configuración de la app › Notificaciones › Enviar a través de Twitch Alerts** elige los
+  progreso del Drop, el canal que se ve para los puntos del canal). Activado de forma predeterminada en las cuentas nuevas (una cuenta desactivada antes sigue desactivada) y enviado solo mientras tengas la sesión iniciada; "Administrar mis datos en ttv-alerts.com" abre la página donde se eliminan las estadísticas ya enviadas. **Configuración de la app › Notificaciones › Enviar a través de Twitch Alerts** elige los
   eventos que Twitch Alerts convierte en notificaciones: un emblema obtenido, una campaña
   terminada, una cuenta que te necesita, una gran ganancia de puntos del canal, una predicción
   iniciada, terminada, ganada o perdida.
@@ -386,8 +386,8 @@ Los datos se guardan en la carpeta de datos del usuario:
   idioma de las notificaciones), el progreso de los Drops en las metas que elijas y una
   vista previa en vivo de cada mensaje tal como lo muestran Discord y Telegram, tomando
   tus cuentas por turnos, proxy global o por cuenta, y un proxy para todo el tráfico con
-  twitch-alerts.com (los catálogos de campañas y emblemas, el inicio de sesión, las
-  estadísticas y el estado en vivo) cuando twitch-alerts.com está bloqueado donde estás,
+  ttv-alerts.com (los catálogos de campañas y emblemas, el inicio de sesión, las
+  estadísticas y el estado en vivo) cuando ttv-alerts.com está bloqueado donde estás,
   sin cambiar el tráfico de Twitch de tus cuentas.
 - 29 idiomas, temas oscuro y claro, notificaciones de escritorio, ícono en la bandeja,
   inicio con el sistema. En un servidor, **Notificaciones del navegador** muestra los
@@ -874,7 +874,7 @@ campaña termina o se reclama, el aplazamiento se levanta de inmediato en vez de
 el plazo completo. Reiniciar la app o el servidor olvida todas las campañas aplazadas: una
 campaña atascada simplemente vuelve a tener 30 minutos nuevos.
 
-La lista de campañas viene del proyecto [Twitch Alerts](https://twitch-alerts.com) (se
+La lista de campañas viene del proyecto [Twitch Alerts](https://ttv-alerts.com) (se
 actualiza cada 2 minutos con la sesión iniciada; si no, al ritmo anónimo de la API pública),
 porque Twitch la oculta al cliente de TV.
 
@@ -1018,7 +1018,7 @@ Sube el canal en la lista, o arrastra o desactiva una regla del orden de visuali
 
 Otros proyectos del mismo autor:
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com): un bot de Discord que anuncia en tu
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com): un bot de Discord que anuncia en tu
   servidor los streams en vivo de Twitch y las campañas de Drops.
 - [**Kick Alerts 🔔**](https://kick-alerts.com): un bot de Discord que anuncia en tu
   servidor los streams en vivo de Kick y las campañas de Drops.
@@ -1050,23 +1050,23 @@ Otros proyectos del mismo autor:
 - Fuera de tu red, coloca el panel detrás de un proxy inverso HTTPS con
   `MINER_PUBLIC_URL` (consulta [Docker](#docker)).
 - Twitch Miner solo se comunica con `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
-  `twitch-alerts.com`, los destinos de notificación que configures y Steam: `api.steampowered.com`
+  `ttv-alerts.com`, los destinos de notificación que configures y Steam: `api.steampowered.com`
   con tu propia clave de Steam Web API, y las imágenes de tus juegos y cuentas de Steam desde
   `media.steampowered.com` y `steamstatic.com`. Con la sesión iniciada
-  en twitch-alerts.com, envía cada 15 minutos la versión, el sistema y el tiempo activo
+  en ttv-alerts.com, envía cada 15 minutos la versión, el sistema y el tiempo activo
   de la app, y el nombre y el id de Twitch de cada cuenta con su estado de sincronización;
   de una cuenta con **Enviar las estadísticas a Twitch Alerts** activado, también sus
   minutos vistos, Drops reclamados y puntos del canal ganados por hora, y el canal y
   la campaña que farmea para Drops, el progreso del Drop y el canal que ve para los puntos
-  del canal. La respuesta de twitch-alerts.com puede indicarle
+  del canal. La respuesta de ttv-alerts.com puede indicarle
   a la app que una de tus cuentas también la reporta, en este momento, otra instalación
-  conectada a la misma cuenta de twitch-alerts.com (nunca cuál, solo cuándo se vio por
+  conectada a la misma cuenta de ttv-alerts.com (nunca cuál, solo cuándo se vio por
   última vez): aparece como advertencia en la página de esa cuenta, para que sepas que
   debes detener una de las dos. La app (escritorio y Docker) busca nuevas versiones y sus notas en
   `github.com` y `api.github.com`, y la app de escritorio las descarga de las releases del
   proyecto en GitHub. Están firmadas: solo se instala la versión que se muestra. Qué hace
-  twitch-alerts.com con estos datos:
-  [su política de privacidad](https://twitch-alerts.com/privacy#miner).
+  ttv-alerts.com con estos datos:
+  [su política de privacidad](https://ttv-alerts.com/privacy#miner).
 ## <a name="build"></a>Compilar desde el código fuente
 
 **Requisitos previos:** Rust, Node.js y los

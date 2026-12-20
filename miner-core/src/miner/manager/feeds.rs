@@ -120,7 +120,7 @@ impl Manager {
         if let Some(refresh) = refresh {
             if matches!(refresh.result, Ok((_, true))) {
                 self.complete_catalog_game_entries().await;
-                self.refresh_all().await;
+                self.catalog_changed().await;
             }
         }
 
@@ -129,6 +129,9 @@ impl Manager {
 
     pub(super) async fn complete_catalog_game_entries(&self) {
         let campaigns = self.catalog.state.read().await.campaigns.clone();
+
+        self.box_arts
+            .remember_categories(campaigns.iter().flat_map(Campaign::played));
         let accounts = match self.store.accounts() {
             Ok(accounts) => accounts,
             Err(error) => {
@@ -195,9 +198,21 @@ impl Manager {
     }
 
     pub async fn badge_list(&self) -> BadgesResponse {
-        BadgesResponse {
-            badges: self.badges.state.read().await.badges.clone(),
-        }
+        let mut badges = {
+            let state = self.badges.state.read().await;
+
+            self.box_arts.remember_categories(state.categories());
+            state.badges.clone()
+        };
+
+        self.box_arts.fill_categories(
+            badges
+                .iter_mut()
+                .filter_map(|badge| badge.requirement.as_mut())
+                .flat_map(|requirement| &mut requirement.categories),
+        );
+
+        BadgesResponse { badges }
     }
 
     pub async fn catalog_list(&self) -> CatalogResponse {

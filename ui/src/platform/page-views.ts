@@ -20,10 +20,10 @@ import type {
   PlatformAccountViewType,
   PlatformPageViewType,
 } from "../lib/state/page-views";
-import { app } from "../lib/state/app.svelte";
 import { Page } from "../lib/state/state.constants";
 import { ticker } from "../lib/state/ticker.svelte";
 import { strong } from "../lib/text.utils";
+import { supportChannelOf } from "./support";
 
 export const PLATFORM_PAGE_VIEWS: Partial<Record<Page, PlatformPageViewType>> = {};
 
@@ -56,7 +56,7 @@ export const PLATFORM_PLACES: PlacesPlatformType = {
   },
   shared: (campaign) => campaign.kind === CampaignKind.QUEST,
   badge: campaignGivesBadge,
-  supportLogin: () => app.snapshot?.support_channel ?? null,
+  supportLogin: supportChannelOf,
   farmOff: () =>
     t.overview_farm_off({
       drops: strong(t.farm_master_drops()),

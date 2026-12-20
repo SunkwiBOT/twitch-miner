@@ -1,15 +1,25 @@
 import type { Component } from "svelte";
 
+import LiveUpdatesBadge from "../components/account/points/LiveUpdatesBadge.svelte";
+import LiveUpdatesCount from "../components/account/points/LiveUpdatesCount.svelte";
 import MilestoneReachedBadge from "../components/account/points/MilestoneReachedBadge.svelte";
 import StreakAtRiskBadge from "../components/account/points/StreakAtRiskBadge.svelte";
 import SupportProgress from "../components/account/points/SupportProgress.svelte";
-import type { StreamerBadgePropsType } from "../lib/accounts/streamer-slots.types";
+import type {
+  StreamerBadgePropsType,
+  StreamerListNotePropsType,
+} from "../lib/accounts/streamer-slots.types";
 import { MilestoneKind } from "../lib/bindings/MilestoneKind";
 import { PointsPause } from "../lib/bindings/PointsPause";
 import { PointsReason } from "../lib/bindings/PointsReason";
 import { PointsRule } from "../lib/bindings/PointsRule";
 import { subscriberPriorityHint } from "../lib/points/points.utils";
-import type { PointsRuleViewType, PointsSupportViewType } from "../lib/points/viewing-order";
+import type {
+  PointsFallbackViewType,
+  PointsRuleViewType,
+  PointsSupportViewType,
+} from "../lib/points/viewing-order";
+import { TWITCH_BONUS_CHEST_MINUTES } from "../lib/points/points.constants";
 import { SUB_POINTS_MULTIPLIERS } from "./platform.constants";
 import { number } from "../lib/format.utils";
 import { t } from "../lib/i18n/i18n.svelte";
@@ -21,10 +31,18 @@ import type { MilestoneKindSpecType } from "../lib/points/milestones.utils";
 export const PLATFORM_STREAMER_BADGES: Component<StreamerBadgePropsType>[] = [
   StreakAtRiskBadge,
   MilestoneReachedBadge,
+  LiveUpdatesBadge,
+];
+
+// ! In the channel list's header: how many channels ask for Twitch's live updates, against the ones
+// it sends them for.
+export const PLATFORM_STREAMER_LIST_NOTES: Component<StreamerListNotePropsType>[] = [
+  LiveUpdatesCount,
 ];
 
 export const PLATFORM_POINTS_PAUSE_HINTS: Record<PointsPause, () => string> = {
   [PointsPause.EXCLUDED]: () => t.badge_hint_points_paused_excluded(),
+  [PointsPause.OWN_CHANNEL]: () => t.own_channel_reason(),
 };
 
 // ! A streamer row's own blocks under it: DropsAlerts' progress toward its pass days.
@@ -101,7 +119,7 @@ export const PLATFORM_POINTS_SUPPORT: PointsSupportViewType | null = {
   placeText: (place) => t.farm_viewing_support_place({ place: strong(number(place)) }),
 };
 
-export const PLATFORM_POINTS_FALLBACK: PointsRuleViewType = {
+export const PLATFORM_POINTS_FALLBACK: PointsFallbackViewType = {
   reasons: [PointsReason.FOLLOWED],
   title: () => t.channel_points_follows_enabled(),
   text: () => t.channel_points_follows_hint(),
@@ -110,4 +128,36 @@ export const PLATFORM_POINTS_FALLBACK: PointsRuleViewType = {
     set: (settings, on) => (settings.channel_points.follows.enabled = on),
   },
   takes: () => false,
+  options: {
+    text: () => t.channel_points_follows_options_hint(),
+    switches: [
+      {
+        key: "claim_bonus",
+        title: () => t.streamer_claim_bonus(),
+        text: () => t.streamer_claim_bonus_hint({ minutes: strong(TWITCH_BONUS_CHEST_MINUTES) }),
+        toggle: {
+          on: (settings) => settings.channel_points.follows.claim_bonus,
+          set: (settings, on) => (settings.channel_points.follows.claim_bonus = on),
+        },
+      },
+      {
+        key: "follow_raids",
+        title: () => t.streamer_follow_raids(),
+        text: () => t.streamer_follow_raids_hint(),
+        toggle: {
+          on: (settings) => settings.channel_points.follows.follow_raids,
+          set: (settings, on) => (settings.channel_points.follows.follow_raids = on),
+        },
+      },
+      {
+        key: "claim_moments",
+        title: () => t.streamer_claim_moments(),
+        text: () => t.streamer_claim_moments_hint(),
+        toggle: {
+          on: (settings) => settings.channel_points.follows.claim_moments,
+          set: (settings, on) => (settings.channel_points.follows.claim_moments = on),
+        },
+      },
+    ],
+  },
 };

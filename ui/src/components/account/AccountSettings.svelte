@@ -8,15 +8,14 @@
   import type { AccountSnapshotType } from "../../lib/bindings/AccountSnapshotType";
   import { BonusChests } from "../../lib/bindings/BonusChests";
   import { accountRemoval } from "../../platform/accounts";
-  import type { FollowsSettingsType } from "../../lib/bindings/FollowsSettingsType";
   import type { SnapshotType } from "../../lib/bindings/SnapshotType";
   import { PauseScope } from "../../lib/accounts/account-state.constants";
   import { maskProxyCredentials } from "../../lib/accounts/accounts.utils";
+  import { supportChannelOf } from "../../platform/support";
   import { maskId } from "../../lib/format.utils";
   import { t } from "../../lib/i18n/i18n.svelte";
   import { IconName } from "../../lib/icons.constants";
   import { TWITCH_ANNUAL_RECAP_URL } from "../../lib/partners.constants";
-  import { TWITCH_BONUS_CHEST_MINUTES } from "../../lib/points/points.constants";
   import { setSupportEnabled } from "../../lib/points/support.svelte";
   import { app } from "../../lib/state/app.svelte";
   import { editsOf } from "../../lib/state/edits.svelte";
@@ -115,39 +114,6 @@
     },
   ]);
 
-  const FOLLOWS_FIELDS: Record<Exclude<keyof FollowsSettingsType, "enabled">, AccountField> = {
-    claim_bonus: AccountField.FOLLOWS_CLAIM_BONUS,
-    follow_raids: AccountField.FOLLOWS_RAIDS,
-    claim_moments: AccountField.FOLLOWS_MOMENTS,
-  };
-
-  const followsSwitches = $derived<SwitchType[]>([
-    {
-      key: "claim_bonus",
-      title: t.streamer_claim_bonus(),
-      description: t.streamer_claim_bonus_hint({ minutes: strong(TWITCH_BONUS_CHEST_MINUTES) }),
-      checked: shown.channel_points.follows.claim_bonus,
-      field: FOLLOWS_FIELDS.claim_bonus,
-      apply: (settings, value) => (settings.channel_points.follows.claim_bonus = value),
-    },
-    {
-      key: "follow_raids",
-      title: t.streamer_follow_raids(),
-      description: t.streamer_follow_raids_hint(),
-      checked: shown.channel_points.follows.follow_raids,
-      field: FOLLOWS_FIELDS.follow_raids,
-      apply: (settings, value) => (settings.channel_points.follows.follow_raids = value),
-    },
-    {
-      key: "claim_moments",
-      title: t.streamer_claim_moments(),
-      description: t.streamer_claim_moments_hint(),
-      checked: shown.channel_points.follows.claim_moments,
-      field: FOLLOWS_FIELDS.claim_moments,
-      apply: (settings, value) => (settings.channel_points.follows.claim_moments = value),
-    },
-  ]);
-
   const BONUS_CHESTS = $derived([
     {
       value: BonusChests.ALWAYS,
@@ -166,7 +132,7 @@
     },
   ]);
 
-  const supportLogin = $derived(snapshot.support_channel ?? "");
+  const supportLogin = $derived(supportChannelOf(account) ?? "");
   const supportReward = $derived(snapshot.support_reward);
   const supporting = $derived(
     shown.channel_points.streamers.some(
@@ -227,7 +193,7 @@
         <PauseControl accounts={[account]} scope={PauseScope.ACCOUNT} align={MenuAlign.LEFT} />
         <TextButton
           label={t.accounts_login_again()}
-          icon={IconName.REFRESH}
+          icon={IconName.LOG_IN}
           variant={ButtonVariant.OUTLINE}
           size={ButtonSize.MD}
           type={ButtonType.BUTTON}
@@ -346,11 +312,6 @@
         <SupportRewards />
       </div>
     {/if}
-    <div class="flex flex-col gap-1 border-t pt-4">
-      <span class="text-sm font-semibold">{t.channel_points_follows_title()}</span>
-      <!-- ! The followed channels' options wait for them to be watched (the switch beside the channels). -->
-      {@render switches(followsSwitches, !shown.channel_points.follows.enabled)}
-    </div>
   </Panel>
 {/snippet}
 

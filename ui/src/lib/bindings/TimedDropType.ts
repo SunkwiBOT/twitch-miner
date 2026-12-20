@@ -26,4 +26,5 @@ export type TimedDropType = {
   evolution?: EvolutionType;
   lane?: TrackLaneType;
   chest_held?: boolean;
+  event_triggered: boolean;
 };

@@ -7,5 +7,5 @@ export const welcomeDone: (snapshot: SnapshotType) => boolean = () => true;
 
 export const PLATFORM_WELCOME: PlatformWelcomeType | null = null;
 
-// ! What the twitch-alerts.com sign-in brings beyond the shared list: its Steam games mapping.
+// ! What the ttv-alerts.com sign-in brings beyond the shared list: its Steam games mapping.
 export const PLATFORM_SITE_BENEFITS: (() => string)[] = [() => t.account_benefit_steam()];

@@ -26,7 +26,7 @@
   import { t } from "../../lib/i18n/i18n.svelte";
   import { SITE } from "../../lib/partners.constants";
   import { normalizeSearch } from "../../lib/search/search.utils";
-  import { openTab, showTab } from "../../lib/state/router";
+  import { openSearch, openTab, showSearch, showTab } from "../../lib/state/router";
   import { openBadgeSheet } from "../../platform/sheets";
   import { refreshBadges } from "../../lib/badges/badges-refresh";
   import { ticker } from "../../lib/state/ticker.svelte";
@@ -63,7 +63,7 @@
 
   let chooser = $state<GlobalBadgeType[] | null>(null);
 
-  let query = $state("");
+  const query = $derived(openSearch());
   const filter = $derived(
     openTab(BADGE_FILTER_PARAM, Object.values(BadgeFilter), BadgeFilter.WATCH),
   );
@@ -88,7 +88,7 @@
       return "";
     }
 
-    const error = t.badges_error({ error: strong(describeCode(list.problem)) });
+    const error = t.badges_error({ error: describeCode(list.problem) });
     const retry = strong(countdown(retryIn));
 
     return retryIn > 0 ? `${error} ${t.badges_retry({ retryTime: retry })}` : error;
@@ -147,7 +147,7 @@
     <SearchField
       placeholder={t.badges_search_placeholder()}
       aria-label={t.badges_search_placeholder()}
-      bind:value={query}
+      bind:value={openSearch, showSearch}
       busy={false}
     />
   </Filter>

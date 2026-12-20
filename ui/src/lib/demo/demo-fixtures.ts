@@ -45,6 +45,7 @@ export const DEMO_ACCOUNT_CHANNELS: readonly { login: string; displayName: strin
 // ! The channel the core offers in every account's channel list, last and off until turned on
 // (`SUPPORT_LOGIN`).
 export const DEMO_SUPPORT_CHANNEL = "dropsalerts";
+export const DEMO_SUPPORT_CHANNEL_ID = "1613659323";
 
 export const demoChannel = (id: string, login: string): ChannelRefType => ({
   id,
@@ -174,10 +175,7 @@ export const defaultAccountSettings = ({
     masters: { drops: campaigns, badges: campaigns },
     rows: Object.values(FarmRowKind).map((kind) => ({
       kind,
-      enabled:
-        kind !== FarmRowKind.IN_GAME_ITEMS &&
-        kind !== FarmRowKind.EMOTES &&
-        kind !== FarmRowKind.UNLINKED,
+      enabled: kind !== FarmRowKind.UNLINKED,
       pinned_only: false,
     })),
     sort: FarmSort.ENDING_SOONEST,

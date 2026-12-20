@@ -54,6 +54,12 @@ impl Manager {
             .store
             .account_with_status(account_id)?
             .ok_or_else(|| Error::UnknownAccount(account_id.to_owned()))?;
+
+        // ! A new account with no Steam account takes the only one read, at once.
+        if record.settings.steam_links.is_empty() {
+            self.steam.changed.notify_one();
+        }
+
         // ! Its own proxy set but unreadable: no task, so no switch turned on
         // later sends it out on another address.
         let started = if proxy_unreadable {
@@ -99,6 +105,7 @@ impl Manager {
             vault: vault.clone(),
             http: Arc::new(http),
             catalog: self.catalog.state.clone(),
+            box_arts: self.box_arts.clone(),
             badges: self.badges.state.clone(),
             install_id: self.install_id.clone(),
             spread_rank,
@@ -109,6 +116,7 @@ impl Manager {
             site_account: self.site_account.clone(),
             owned_games: self.steam.owned.subscribe(),
             clock: miner_kit::clock::shared(),
+            logs: self.logs.clone(),
         };
         let handle = account::spawn(record, credential, context);
 
@@ -197,11 +205,11 @@ impl Manager {
         self.spawn_account(account_id, &vault).await
     }
 
-    pub(super) async fn refresh_all(&self) {
+    pub(super) async fn catalog_changed(&self) {
         let accounts = self.accounts.lock().await;
 
         for handle in accounts.values() {
-            let _ = handle.commands.try_send(AccountCommand::Refresh);
+            let _ = handle.commands.try_send(AccountCommand::CatalogChanged);
         }
     }
 
@@ -272,6 +280,8 @@ impl Manager {
 
         crate::config::dedup_category_entries(&mut settings.farm.priority_categories);
 
+        let added = self.added_channels(account_id, &settings).await;
+
         let stored = {
             let _guard = self.account_settings.lock().await;
 
@@ -305,17 +315,37 @@ impl Manager {
                 return Err(Error::MissingPermission(Permission::DropsWrite.to_string()));
             }
 
+            if let Some(own) = own_channel_added(account_id, &stored.settings, &settings, &added) {
+                return Err(Error::OwnChannel(own));
+            }
+
             // ! Only `PauseAccount`/`PauseAllAccounts` write this: a settings
             // save from the UI must not erase or resurrect a scheduled pause.
             settings.paused_until = stored.settings.paused_until;
             settings
                 .dismissed_notices
                 .clone_from(&stored.settings.dismissed_notices);
-            settings
-                .channel_points
-                .keep_support(&stored.settings.channel_points);
+            if account_id != crate::config::SUPPORT_CHANNEL_ID {
+                settings
+                    .channel_points
+                    .keep_support(&stored.settings.channel_points);
+            }
 
             self.store.save_account_settings(account_id, &settings)?;
+
+            // ! Chosen by hand, none included: the only Steam account is never taken in its place.
+            if settings.steam_links != stored.settings.steam_links {
+                match self.steam_links_chosen() {
+                    Ok(mut chosen) => {
+                        if chosen.insert(account_id.to_owned()) {
+                            self.keep_steam_links_chosen(&chosen);
+                        }
+                    }
+                    Err(error) => {
+                        tracing::warn!(%error, "the account's Steam choice could not be kept")
+                    }
+                }
+            }
 
             if stored.settings.proxy == settings.proxy {
                 self.send_settings(account_id, settings.clone()).await;
@@ -328,6 +358,10 @@ impl Manager {
         // starts the task from the record just saved.
         if stored.settings.proxy != settings.proxy {
             self.respawn_account(account_id).await?;
+        }
+
+        if stored.settings.sync_account != settings.sync_account {
+            self.site_account.wake_status();
         }
 
         self.changed.notify_waiters();
@@ -391,6 +425,25 @@ impl Manager {
         let id = account_id.to_owned();
 
         blocking(move || store.delete_account(&id)).await?;
+
+        if let Err(error) = self.view_states.forget_account(&self.store, account_id) {
+            tracing::warn!(%error, "the removed account's page views could not be forgotten");
+        }
+
+        {
+            let _guard = self.account_settings.lock().await;
+
+            match self.steam_links_chosen() {
+                Ok(mut chosen) => {
+                    if chosen.remove(account_id) {
+                        self.keep_steam_links_chosen(&chosen);
+                    }
+                }
+                Err(error) => {
+                    tracing::warn!(%error, "the removed account's Steam choice could not be forgotten")
+                }
+            }
+        }
 
         self.recent().retain(|event| event.account_id != account_id);
         self.start_failures().remove(account_id);
@@ -456,6 +509,17 @@ impl Manager {
         self.send_command(account_id, AccountCommand::Refresh).await
     }
 
+    pub async fn refresh_inventory(&self, account_id: &str) -> Result<()> {
+        let (reply, answer) = oneshot::channel();
+
+        self.send_command(account_id, AccountCommand::RefreshInventory(reply))
+            .await?;
+
+        answer
+            .await
+            .map_err(|_| Error::UnknownAccount(account_id.to_owned()))?
+    }
+
     pub async fn claim_drop(&self, account_id: &str, instance: &str) -> Result<()> {
         let (reply, answer) = oneshot::channel();
 
@@ -469,4 +533,70 @@ impl Manager {
             .await
             .map_err(|_| Error::UnknownAccount(account_id.to_owned()))?
     }
+}
+
+impl Manager {
+    // ! The channels a save adds to the account's list, read from Twitch for their ids: a save
+    // goes through without them when they cannot be read, the plan never watching its own
+    // channel either way.
+    async fn added_channels(&self, account_id: &str, settings: &AccountSettings) -> Vec<Channel> {
+        let Ok(Some(stored)) = self.store.account(account_id) else {
+            return Vec::new();
+        };
+        let added: Vec<String> = settings
+            .channel_points
+            .streamers
+            .iter()
+            .filter(|streamer| {
+                !stored
+                    .settings
+                    .channel_points
+                    .streamers
+                    .iter()
+                    .any(|kept| kept.login == streamer.login)
+            })
+            .map(|streamer| streamer.login.clone())
+            .collect();
+
+        if added.is_empty() {
+            return Vec::new();
+        }
+
+        let read = match self.http() {
+            Ok(http) => crate::twitch::channels::lookup_public_many(&http, &added).await,
+            Err(error) => Err(error),
+        };
+
+        match read {
+            Ok(read) => read.channels,
+            Err(error) => {
+                tracing::debug!(account = account_id, %error, "added channels not read");
+
+                Vec::new()
+            }
+        }
+    }
+}
+
+// ! The account's own channel (its user id) added by this save, by its login; one already stored
+// stays, never watched.
+pub(super) fn own_channel_added(
+    account_id: &str,
+    stored: &AccountSettings,
+    settings: &AccountSettings,
+    added: &[Channel],
+) -> Option<String> {
+    let own = added.iter().find(|channel| channel.id == account_id)?;
+    let kept = stored
+        .channel_points
+        .streamers
+        .iter()
+        .any(|streamer| streamer.login == own.login);
+    let listed = settings
+        .channel_points
+        .streamers
+        .iter()
+        .any(|streamer| streamer.login == own.login);
+
+    (listed && !kept).then(|| own.login.clone())
 }

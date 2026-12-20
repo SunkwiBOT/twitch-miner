@@ -6,6 +6,7 @@
   import { openBadgeSheet } from "../../platform/sheets";
   import Notice from "../ui/Notice.svelte";
   import { NoticeTone } from "../ui/ui.constants";
+  import AccountListHeader from "./AccountListHeader.svelte";
   import OwnedBadgesTab from "./badges/OwnedBadgesTab.svelte";
 
   type AccountBadgesPropsType = { account: AccountSnapshotType };
@@ -15,6 +16,7 @@
   const owned = $derived(ownedBadges(account, badgeList.badges));
 </script>
 
+<AccountListHeader {account} readAt={account.badges_read_at} />
 {#if !account.badges_read_at}
   <Notice tone={NoticeTone.INFO} text={t.account_badges_not_read()} />
 {/if}

@@ -41,6 +41,7 @@ export type SnapshotType = {
   import?: ImportTokensFlowViewType;
   limits: CoreLimitsType;
   support_channel: string;
+  support_channel_id: string;
   support_reward: SupportRewardType;
   steam: SteamViewType;
   import_default_patch: AccountSettingsPatchType;

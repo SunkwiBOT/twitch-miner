@@ -153,6 +153,12 @@ export type EventTextOptionsType = {
   gameShown: boolean;
 };
 
+// ! The sentences that name their own account: their row never repeats the account under them.
+export const eventNamesAccount = (event: MinerEventType): boolean =>
+  event.kind === EventKind.LOGIN_COMPLETED ||
+  event.kind === EventKind.LOGIN_REFRESHED ||
+  event.context.notice === Notice.REVOKE_UNCONFIRMED;
+
 export const eventText = (
   event: MinerEventType,
   { channelShown, linked, gameShown }: EventTextOptionsType,
@@ -478,6 +484,10 @@ export const eventText = (
       }
       case EventKind.LOGIN_COMPLETED:
         return t.ev_login({ login: strong(context.account_name ?? event.account_login) });
+      case EventKind.LOGIN_REFRESHED:
+        return t.ev_login_refreshed({
+          login: strong(context.account_name ?? event.account_login),
+        });
       case EventKind.SESSION_EXPIRED:
         return t.ev_session_expired();
       case EventKind.UPDATE_AVAILABLE:
@@ -586,6 +596,10 @@ export const eventText = (
           return pick([t.ev_points_paused_excluded_short, t.ev_points_paused_excluded], {
             campaign,
           });
+        }
+
+        if (context.points_pause === PointsPause.OWN_CHANNEL) {
+          return pick([t.ev_own_channel_skipped_short, t.ev_own_channel_skipped], {});
         }
 
         if (context.beside_fallback === BesideFallback.POINTS_FLAT && channel) {
@@ -719,6 +733,8 @@ export const eventNotice = (event: MinerEventType): EventTextType => {
       }
       case EventKind.LOGIN_COMPLETED:
         return t.ev_notice_login({ account: who });
+      case EventKind.LOGIN_REFRESHED:
+        return t.ev_notice_login_refreshed({ account: who });
       case EventKind.SESSION_EXPIRED:
         return t.ev_notice_session_expired({ account: who });
       case EventKind.CHAT_MENTION: {

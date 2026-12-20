@@ -127,6 +127,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         match self.client.validate().await? {
             Some(validation) if validation.user_id == self.id => {
                 self.session_valid_at = Some(tokio::time::Instant::now());
+                self.follow_login(&validation.login).await;
 
                 Ok(())
             }

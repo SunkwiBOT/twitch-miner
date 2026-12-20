@@ -4,7 +4,7 @@
 
 <h1 align="center">Twitch Miner</h1>
 
-<h3 align="center"><a href="https://twitch-alerts.com/twitch-miner/demo">Try the demo</a></h3>
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Try the demo</a></h3>
 
 <p align="center">
   <strong>Farm Twitch Drops, badges and channel points on as many accounts as you want, with no browser and no Twitch tab open.</strong>
@@ -25,9 +25,9 @@
 
 <p align="center">
   <a href="#download"><strong>Download</strong></a> •
-  <a href="https://twitch-alerts.com/twitch-miner/demo">Try the demo</a> •
+  <a href="https://ttv-alerts.com/twitch-miner/demo">Try the demo</a> •
   <a href="#docker">Docker</a> •
-  <a href="https://twitch-alerts.com">Twitch Alerts 🔔</a> •
+  <a href="https://ttv-alerts.com">Twitch Alerts 🔔</a> •
   <a href="https://kick-alerts.com">Kick Alerts 🔔</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Report a bug</a>
 </p>
@@ -195,10 +195,9 @@ Data lives in the user data folder:
   on up to 3 servers of your choice. Removing it asks first: its switch turns it off instead.
 
 - **Followed channels in free slots.** Off by default: with “Watch a followed channel in a slot
-  no listed channel fills”, a rule of the **Watch order**, a slot that no channel of your list
+  no listed channel fills”, in “When no channel of the list is live” above the channel list, a slot that no channel of your list
   fills watches a live channel the account follows on Twitch. One set of options (bonus chests,
-  raids, moments), under **Followed channels** in the account settings' **Channel points**
-  section, covers them all.
+  raids, moments), shown under that switch once it is on, covers them all.
 
 - **Channel points spam.** Redeem a channel's custom reward several times in a row. Pick a
   channel from your list, or any channel found with the Twitch search: its rewards show
@@ -213,8 +212,8 @@ Data lives in the user data folder:
 - **Every running Drops campaign and badge.** The **Drops & badges** page shows every
   campaign as a calendar or as cards, Drops or badges, with search and filters. Each campaign
   has its own details: rewards, publisher account linking, its place for each account. The
-  list comes from the [Twitch Alerts](https://twitch-alerts.com) project and refreshes every
-  2 minutes once you sign in to twitch-alerts.com, else as often as its public API allows an
+  list comes from the [Twitch Alerts](https://ttv-alerts.com) project and refreshes every
+  2 minutes once you sign in to ttv-alerts.com, else as often as its public API allows an
   anonymous reader (every 15 minutes today); the page and the banners say which.
 
   <img src="docs/media/en/drops-catalogue.avif" alt="The Drops & badges page as a calendar, the search and a campaign's details">
@@ -236,8 +235,8 @@ Data lives in the user data folder:
   channel for the next one of your list. Each campaign left out says why, and by which
   exclusion.
 
-- **Your Steam games first.** Link one or more Steam accounts on twitch-alerts.com (several
-  per twitch-alerts.com account), and choose under the “Owned Steam games” row which ones count for each
+- **Your Steam games first.** Link one or more Steam accounts on ttv-alerts.com (several
+  per ttv-alerts.com account), and choose under the “Owned Steam games” row which ones count for each
   account. For a private profile, enter your own Steam Web API key and SteamID64 instead; the
   key never leaves Twitch Miner but for Steam. Each library is read again every 6 hours; a
   notification says when a campaign of an owned game can no longer finish before it ends.
@@ -313,20 +312,20 @@ Data lives in the user data folder:
   Statistics page. Off by default; turned on per account in the **Channel points** section of
   its settings.
 
-- **Your twitch-alerts.com account (optional).** Sign in from the banner or **App settings ›
+- **Your ttv-alerts.com account (optional).** Sign in from the banner or **App settings ›
   Twitch Alerts › Twitch Alerts account**: one sign-in, with a code or a QR code, the same as from anywhere
   else in the app. It brings the catalogue every 2 minutes, the campaigns of your Steam
-  libraries' games, your stats viewable remotely on twitch-alerts.com, Twitch Miner's live status
+  libraries' games, your stats viewable remotely on ttv-alerts.com, Twitch Miner's live status
   on your phone, PC and extension, and notifications on your phone, PC and extension through
   Twitch Alerts; the sign-in lists them. Until then a one-line banner at the top of the app
-  offers it, and it comes back if twitch-alerts.com asks you to sign in again. Signed out or
-  with twitch-alerts.com out of
-  reach, the app keeps farming with the public catalogue. Turn on **Send stats to Twitch Alerts** in the
+  offers it, and it comes back if ttv-alerts.com asks you to sign in again. Signed out or
+  with ttv-alerts.com out of
+  reach, the app keeps farming with the public catalogue. Leave **Send stats to Twitch Alerts** on in the
   settings of each account you want to follow on
-  [twitch-alerts.com](https://twitch-alerts.com): its stats of minutes watched, points
+  [ttv-alerts.com](https://ttv-alerts.com): its stats of minutes watched, points
   earned and Drops claimed, hour by hour, to view them remotely and soon for a recap of
   your year, and every 15 minutes what it farms (the channel and campaign for Drops, the
-  Drop's progress, the channel watched for channel points). Off by default; “Manage my data on twitch-alerts.com” opens the page where the stats already sent are deleted. **App settings › Notifications › Send through Twitch Alerts** picks the
+  Drop's progress, the channel watched for channel points). On by default for new accounts (an account switched off before stays off), and sent only while signed in; “Manage my data on ttv-alerts.com” opens the page where the stats already sent are deleted. **App settings › Notifications › Send through Twitch Alerts** picks the
   events Twitch Alerts turns into notifications: a badge obtained, a campaign finished, an
   account that needs you, a big channel points gain, a prediction started, ended, won or lost.
 
@@ -378,9 +377,9 @@ Data lives in the user data folder:
   message per event (written with formatting buttons, links and variables, from a
   ready-made one in the notifications' language), Drop progress at the milestones you
   choose, and a live preview of each message as Discord and Telegram show it, taking your
-  accounts in turn, a global or per-account proxy, and a proxy for all twitch-alerts.com
+  accounts in turn, a global or per-account proxy, and a proxy for all ttv-alerts.com
   traffic (the campaign and badge catalogues, the sign-in, the stats and the live status)
-  when twitch-alerts.com is blocked where you are, which leaves your accounts' Twitch
+  when ttv-alerts.com is blocked where you are, which leaves your accounts' Twitch
   traffic as it is.
 - 29 languages, dark and light themes, desktop notifications, a tray icon, start with the
   system. On a server, **Browser notifications** shows the chosen events in the browser
@@ -859,7 +858,7 @@ finishes or is claimed, the set-aside lifts right away instead of waiting out th
 full delay. Restarting the app or the server forgets every set-aside: a stuck campaign simply
 gets a fresh 30 minutes.
 
-The campaign list comes from the [Twitch Alerts](https://twitch-alerts.com) project
+The campaign list comes from the [Twitch Alerts](https://ttv-alerts.com) project
 (refreshed every 2 minutes signed in, else at the public API's anonymous pace), because
 Twitch hides it from the TV client.
 
@@ -1006,7 +1005,7 @@ watch order.
 
 Other projects by the same author:
 
-- [**Twitch Alerts 🔔**](https://twitch-alerts.com): a Discord bot that announces Twitch
+- [**Twitch Alerts 🔔**](https://ttv-alerts.com): a Discord bot that announces Twitch
   live streams and Drops campaigns in your server.
 - [**Kick Alerts 🔔**](https://kick-alerts.com): a Discord bot that announces Kick live
   streams and Drops campaigns in your server.
@@ -1035,22 +1034,22 @@ Other projects by the same author:
 - Outside your network, put the dashboard behind an HTTPS reverse proxy with
   `MINER_PUBLIC_URL` (see [Docker](#docker)).
 - Twitch Miner only talks to `twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`,
-  `twitch-alerts.com`, the notification targets you configure and Steam: `api.steampowered.com`
+  `ttv-alerts.com`, the notification targets you configure and Steam: `api.steampowered.com`
   with your own Steam Web API key, and the pictures of your Steam games and accounts from
   `media.steampowered.com` and `steamstatic.com`. Signed in to
-  twitch-alerts.com, it sends the app's version, system and uptime, and each
+  ttv-alerts.com, it sends the app's version, system and uptime, and each
   account's Twitch name and id with whether it syncs, every 15 minutes; for an account with
   **Send stats to Twitch Alerts** on, also its minutes watched, Drops claimed and channel points earned per hour,
   and the channel and campaign farmed for Drops, the Drop's progress and the channel
-  watched for channel points. twitch-alerts.com's
+  watched for channel points. ttv-alerts.com's
   answer may tell the app that one of your accounts is also reported, right now, by
-  another installation signed in to the same twitch-alerts.com account (never which
+  another installation signed in to the same ttv-alerts.com account (never which
   one, only when it was last seen): shown as a warning on that account's page, so you
   know to stop one of the two. The app (desktop and
   Docker) checks for new versions and their notes on `github.com` and `api.github.com`,
   and the desktop app downloads them from the project's GitHub releases. They are signed:
-  only the version shown is installed. What twitch-alerts.com does with this data:
-  [its privacy policy](https://twitch-alerts.com/privacy#miner).
+  only the version shown is installed. What ttv-alerts.com does with this data:
+  [its privacy policy](https://ttv-alerts.com/privacy#miner).
 
 ## <a name="build"></a>Build from source
 
