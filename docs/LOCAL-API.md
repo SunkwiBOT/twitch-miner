@@ -1,4 +1,4 @@
-# Twitch Miner's local API (for app version 0.1.0)
+# Twitch Miner's local API (for app version 2.0.1)
 
 This is the same API the app's own dashboard uses, documented for scripts and
 other apps. It has no version header: a new release may add fields or routes,
