@@ -2,6 +2,7 @@
   import { badgeChannelsText, badgeKey, badgeOwnedByAny } from "../../lib/badges/badges.utils";
   import type { GlobalBadgeType } from "../../lib/bindings/GlobalBadgeType";
   import { campaignEnd } from "../../lib/catalogue/campaign.utils";
+  import { campaignDates } from "../../lib/accounts/why.utils";
   import { t } from "../../lib/i18n/i18n.svelte";
   import { app } from "../../lib/state/app.svelte";
   import { ticker } from "../../lib/state/ticker.svelte";
@@ -44,7 +45,13 @@
         <ListRow
           title={badge.title}
           details={requirement?.ends_at
-            ? [campaignEnd(requirement.ends_at, ticker.now), badgeChannelsText(requirement)]
+            ? [
+                requirement.starts_at
+                  ? campaignDates(requirement.starts_at, requirement.ends_at)
+                  : "",
+                campaignEnd(requirement.ends_at, ticker.now),
+                badgeChannelsText(requirement),
+              ]
             : requirement
               ? [badgeChannelsText(requirement)]
               : []}

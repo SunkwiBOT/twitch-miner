@@ -437,6 +437,8 @@ pub enum NoticeKey {
     SupportBanner,
     SpamGuide,
     SpamSuggestion,
+    // ! A campaign's link problem, told in its own sheet.
+    CampaignLink,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]

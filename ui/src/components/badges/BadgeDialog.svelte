@@ -15,7 +15,7 @@
     badgeIsNew,
     badgeKey,
     badgeMinable,
-    badgeNeedsSub,
+    badgeSubs,
     collectionText,
   } from "../../lib/badges/badges.utils";
   import type { CampaignType } from "../../lib/bindings/CampaignType";
@@ -37,6 +37,7 @@
   import { ticker } from "../../lib/state/ticker.svelte";
   import { strong } from "../../lib/text.utils";
   import { formatDate, relativeTime } from "../../lib/time/time.utils";
+  import { campaignDates } from "../../lib/accounts/why.utils";
   import AccountProgressList from "../catalogue/AccountProgressList.svelte";
   import { ProgressFill } from "../ui/ui.constants";
   import CampaignActions from "../catalogue/CampaignActions.svelte";
@@ -135,10 +136,7 @@
     const ends = requirement?.ends_at;
 
     if (starts && ends) {
-      return t.badge_dialog_dates({
-        start: strong(formatDate(starts, true)),
-        end: strong(formatDate(ends, true)),
-      });
+      return campaignDates(starts, ends);
     }
 
     if (ends) {
@@ -267,8 +265,8 @@
                 hint={t.badge_hint_badge_minable()}
               />
             {/if}
-            {#if badgeNeedsSub(shown)}
-              <SubRequiredBadge />
+            {#if badgeSubs(shown) > 0}
+              <SubRequiredBadge count={badgeSubs(shown)} />
             {/if}
             {#if requirement?.ends_at && badgeEnded(shown, ticker.now)}
               <Badge text={t.campaign_ended()} meaning={BadgeMeaning.ENDED} />

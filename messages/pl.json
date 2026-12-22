@@ -540,12 +540,26 @@
   "catalogue_empty": "Brak pasujących kampanii.",
   "catalogue_none": "Obecnie nie trwa żadna kampania Drops.",
   "campaign_details": "Szczegóły",
-  "campaign_time_left": "pozostało {remainingTime}",
+  "campaign_time_left": [
+    {
+      "declarations": ["input count", "input remainingTime", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "pozostały czas: {remainingTime}",
+        "countPlural=few": "pozostały czas: {remainingTime}",
+        "countPlural=*": "pozostały czas: {remainingTime}"
+      }
+    }
+  ],
   "campaign_ended": "Zakończona",
   "campaign_channels_any": "Dowolny kanał nadający tę kategorię",
   "campaign_channels_some": "Dozwolone kanały: {channelCount}",
   "common_account": "Konto",
   "campaign_progress": "{current}/{required} min",
+  "reward_open_campaign": "Otwórz {campaign}",
+  "campaign_step": "Etap {current} z {total}: {reward}",
+  "campaign_step_short": "Etap {current}/{total}",
+  "reward_segment_after": "Następuje po {reward}",
   "progress_done": "Ukończono",
   "campaign_link_game": "Połącz konto wydawcy",
   "campaign_link_none": "Dla tej kampanii nie jest znany adres połączenia.",
@@ -621,6 +635,9 @@
   "settings_account_signed_out_text": "Twitch Miner nie jest zalogowany do serwisu {domain}.",
   "settings_account_title": "Konto Twitch Alerts",
   "settings_account_sent_hint": "Nazwa i identyfikator każdego konta są wysyłane zawsze; przełącznik „{setting}” każdego konta dodaje jego statystyki i to, co farmi. Te dane są całkowicie prywatne: tylko Ty masz do nich dostęp.",
+  "settings_miner_name": "Nazwa wyświetlana w Twitch Alerts",
+  "settings_miner_name_hint": "Nazwa wyświetlana w „**Moje minery**” na {domain} i w powiadomieniach. Domyślnie typ instalacji: nigdy nazwa komputera.",
+  "settings_miner_name_default": "Puste: {name}.",
   "settings_feedback_text": "Przy błędzie otwórz kartę {tab} na stronie „{journal}” i skopiuj logi: nie zawierają żadnych sekretów.",
   "feedback_discord_text": "Otwórz zgłoszenie lub porozmawiaj ze społecznością",
   "feedback_github_text": "Utwórz zgłoszenie: błąd lub pomysł",
@@ -869,9 +886,6 @@
   "timeline_zoom_three_days": "3 dni",
   "timeline_zoom_two_weeks": "2 tygodnie",
   "timeline_now": "Teraz {nowTime}",
-  "timeline_ends_today": "kończy się dziś o {endTime}",
-  "timeline_ends_on": "kończy się {date} o {endTime}",
-  "timeline_until": "do {date}",
   "timeline_left": "pozostało {remainingTime}",
   "timeline_zoom": "Powiększenie",
   "catalogue_intro": "Wszystkie kampanie Drops na Twitchu, odświeżane co {minutes} min z serwisu {site}.",
@@ -1047,6 +1061,11 @@
   "chat_offline": "Gdy kanał jest offline",
   "chat_never": "Nigdy (niewidoczne)",
   "settings_start_minimized_hint": "Okno pozostaje ukryte przy starcie; otwórz je ikoną w zasobniku.",
+  "settings_interface_scale": "Rozmiar interfejsu",
+  "settings_interface_scale_hint": "Powiększa lub pomniejsza całą zawartość okna.",
+  "interface_scale_bigger": "Większy",
+  "interface_scale_smaller": "Mniejszy",
+  "interface_scale_reset": "Rozmiar domyślny",
   "settings_data_folder": "Folder danych",
   "settings_data_folder_hint": "Konta, ustawienia, historia i logi są przechowywane tutaj.",
   "updates_check_now": "Sprawdź teraz",
@@ -1233,6 +1252,7 @@
   "inventory_search_placeholder": "Nagroda lub kampania…",
   "inventory_search_empty": "Brak pasujących nagród.",
   "reward_state_claimed": "Odebrana",
+  "reward_state_waiting": "Oczekuje",
   "reward_state_ready": "Do odebrania",
   "reward_state_owned": "Zdobyta",
   "reward_claim": "Odbierz",
@@ -1244,6 +1264,7 @@
   "copy_drops_from_account": "Kopiuj ustawienia dropów z innego konta",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Odznaki",
+  "badge_mining_drops_badges": "Dropy & odznaki",
   "badge_mining_points": "Punkty kanału",
   "import_entry_missing": "Nie znaleziono na Twitchu",
   "import_entry_unchecked": "Twitch nie odpowiedział w sprawie tego kanału",
@@ -1287,6 +1308,18 @@
   "confirm_removing": "Usuwanie…",
   "confirm_remove_streamer_title": "Usunąć ten kanał?",
   "confirm_remove_streamer_text": "To konto przestanie oglądać kanał {streamer} i zbierać na nim punkty kanału, a jego opcje zostaną utracone.",
+  "confirm_remove_streamers_title": "Usunąć te kanały?",
+  "confirm_remove_streamers_text": [
+    {
+      "declarations": ["input count", "input streamerCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "To konto przestanie oglądać {streamerCount} kanał i zbierać na nim punkty kanału, a jego opcje zostaną utracone.",
+        "countPlural=few": "To konto przestanie oglądać {streamerCount} kanały i zbierać na nich punkty kanału, a ich opcje zostaną utracone.",
+        "countPlural=*": "To konto przestanie oglądać {streamerCount} kanałów i zbierać na nich punkty kanału, a ich opcje zostaną utracone."
+      }
+    }
+  ],
   "confirm_remove_milestone_title": "Usunąć ten cel?",
   "confirm_remove_milestone_text": "{streamer} traci ten cel: {milestone}.",
   "confirm_remove_category_title": "Usunąć tę kategorię priorytetową?",
@@ -1325,7 +1358,19 @@
   "campaign_state_done_not_linked": "**100%** · niepołączona",
   "campaign_notice_unlinked_done": "Drop {drop} jest ukończony, ale nie można go odebrać: połącz konto wydawcy.",
   "campaign_notice_unlinked_mining": "Konto wydawcy niepołączone: nie można odbierać dropów.",
+  "campaign_rewards_toggle": "Szczegóły nagród",
   "campaign_state_done_sub_required": "**100%** · wymagana subskrypcja",
+  "campaign_state_done_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "**100%** · {formattedCount} wymagana subskrypcja",
+        "countPlural=few": "**100%** · {formattedCount} wymagane subskrypcje",
+        "countPlural=*": "**100%** · {formattedCount} wymaganych subskrypcji"
+      }
+    }
+  ],
   "campaign_state_claim_failed": "Odbiór nieudany",
   "campaign_state_filtered": "Wykluczona regułą",
   "campaign_state_evolution_locked": "Ewolucja zablokowana",
@@ -1398,8 +1443,20 @@
   "channel_points_reason_streak_at_risk_hint": "Oglądany najpierw, aby utrzymać serię oglądania",
   "channel_points_reason_subscribed_hint": "Oglądany najpierw: konto ma subskrypcję, a Twitch daje tu więcej punktów kanału",
   "channel_points_reason_list_order_hint": "Oglądany w kolejności listy kanałów",
-  "channel_points_edit_selected": "Edytuj ({selectedCount})",
   "channel_points_edit_none": "Najpierw zaznacz kanały do edycji.",
+  "channel_points_selected_count": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Zaznaczono {formattedCount} kanał",
+        "countPlural=few": "Zaznaczono {formattedCount} kanały",
+        "countPlural=*": "Zaznaczono {formattedCount} kanałów"
+      }
+    }
+  ],
+  "channel_points_selected_none": "Nie zaznaczono żadnego kanału",
+  "channel_points_remove_none": "Najpierw zaznacz kanały do usunięcia.",
   "channel_points_group_title": "Edycja zaznaczenia",
   "channel_points_group_hint": "Do tych kanałów stosowane są tylko opcje, które zmienisz; opcja oznaczona jako „{mixed}” zachowuje wartość każdego kanału, dopóki jej nie zmienisz.",
   "streamer_option_mixed": "Mieszane",
@@ -1494,8 +1551,6 @@
   "request_outcome_closed": "Utracono połączenie",
   "request_not_modified": "bez zmian",
   "request_not_modified_hint": "ETag: nic się nie zmieniło, żadne żądanie nie zostało policzone.",
-  "common_select_all_count": "Zaznacz wszystko ({itemCount})",
-  "common_select_none_count": "Odznacz wszystko ({itemCount})",
   "nav_support_project": "Wesprzyj projekt",
   "nav_star_github": "Daj gwiazdkę na GitHubie",
   "nav_account_channel_points_spam": "Spam punktów kanału",
@@ -1728,8 +1783,18 @@
   "badge_progress_set_aside": "Odłożona",
   "badge_progress_not_offered": "Brak w kampaniach tego konta",
   "campaign_progress_sub_required": "Wymagana subskrypcja",
+  "campaign_progress_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} wymagana subskrypcja",
+        "countPlural=few": "{formattedCount} wymagane subskrypcje",
+        "countPlural=*": "{formattedCount} wymaganych subskrypcji"
+      }
+    }
+  ],
   "badge_dialog_subs": "Subskrypcje do samodzielnego wykupienia lub podarowania: {subCount}",
-  "badge_dialog_dates": "Od {start} do {end}",
   "badge_dialog_from": "Od {date}",
   "badge_dialog_open_campaign": "Otwórz kampanię",
   "list_categories_title": "Kategorie",
@@ -1753,9 +1818,8 @@
   "ev_claim_refused": "Twitch odrzucił odbiór dropu {drop} ({status})",
   "quest_not_minable": "Nie do farmienia",
   "badge_hint_quest_not_minable": "Twitch nie podaje kategorii ani kanału, które Twitch Miner mógłby w tym celu oglądać",
-  "account_sync_account": "Wysyłaj statystyki do Twitch Alerts",
-  "account_sync_account_hint": "Służą wyłącznie Twoim statystykom, widocznym tylko dla Ciebie na Twoim koncie {domain} (czas oglądania, dropy, punkty kanału), a wkrótce także Twojemu podsumowaniu roku, jak {recap}. Wysyłane co {minutes} minut.",
-  "account_sync_recap": "roczne podsumowanie Twitcha",
+  "account_sync_account": "Synchronizuj z Twitch Alerts",
+  "account_sync_account_hint": "Co {minutes} minut wysyła na Twoje konto {domain}, co robi to konto (jego stan, co ogląda, postęp jego kampanii i jego problemy), oraz jego statystyki (czas oglądania, dropy, punkty kanału). Widoczne tylko dla Ciebie, w „**Moje minery**” i w {extension}rozszerzeniu{extension}; stamtąd nie da się niczym sterować.",
   "error_action_rate_limited": "Zbyt wiele prób: odczekaj chwilę i spróbuj ponownie.",
   "error_invalid_token": "Ten token jest nieprawidłowy lub wygasł. Wklej nowy.",
   "ev_paused": "Wstrzymano",
@@ -1824,6 +1888,23 @@
         "countPlural=one": "Zmieniono {streamerCount} kanał na liście konta {account}.",
         "countPlural=few": "Zmieniono {streamerCount} kanały na liście konta {account}.",
         "countPlural=*": "Zmieniono {streamerCount} kanałów na liście konta {account}."
+      }
+    }
+  ],
+  "change_streamers_removed": "Usunięto kanały",
+  "change_streamers_removed_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input streamerCount",
+        "input account",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Usunięto {streamerCount} kanał z listy konta {account}.",
+        "countPlural=few": "Usunięto {streamerCount} kanały z listy konta {account}.",
+        "countPlural=*": "Usunięto {streamerCount} kanałów z listy konta {account}."
       }
     }
   ],
@@ -2041,7 +2122,7 @@
   "support_title": "Wspieraj DropsAlerts",
   "support_enabled": "Oglądaj DropsAlerts, gdy Twoje kanały nie nadają",
   "support_hint": "DropsAlerts to nadający **24/7** kanał na Twitchu z wiadomościami o dropach, prowadzony przez zespół botów Twitch Alerts, Kick Alerts i Tickets. Po włączeniu jest oglądany tylko wtedy, gdy kanały nad nim nie nadają, i zostaje na końcu listy, chyba że go przesuniesz.",
-  "support_rewards": "Każde {cost} wymienionych punktów kanału odblokowuje {days} dni przepustki premium dla Twitch Alerts, Kick Alerts i Tickets: premium działa we wszystkich {bots} botach naraz, na maksymalnie {servers} wybranych przez Ciebie serwerach, a także z wyższym limitem w API ttv-alerts.com i kick-alerts.com. Głos na top.gg też pomaga botom.",
+  "support_rewards": "Każde {cost} wymienionych punktów kanału odblokowuje {days} dni przepustki premium dla botów Discorda Twitch Alerts, Kick Alerts i Tickets: premium działa we wszystkich {bots} botach naraz, na maksymalnie {servers} wybranych przez Ciebie serwerach, a także z wyższym limitem w API ttv-alerts.com i kick-alerts.com. Głos na top.gg też pomaga botom.",
   "support_link_dashboard": "Panel",
   "support_link_vote": "Zagłosuj na top.gg",
   "support_badge": "Wsparcie",
@@ -2051,16 +2132,19 @@
   "support_banner_title": "Wspieraj boty za darmo, oglądając DropsAlerts",
   "support_banner_where_below": "DropsAlerts jest oglądany tylko wtedy, gdy żaden z kanałów poniżej nie nadaje.",
   "support_banner_where_tab": "DropsAlerts jest oglądany tylko wtedy, gdy żaden z kanałów z karty {channels} nie nadaje.",
-  "support_banner_rewards": "Każde {cost} wymienionych punktów kanału odblokowuje {days} dni przepustki premium dla Twitch Alerts, Kick Alerts i Tickets: premium działa we wszystkich {bots} botach naraz, na maksymalnie {servers} wybranych przez Ciebie serwerach, a także z wyższym limitem w API ttv-alerts.com i kick-alerts.com.",
+  "support_banner_rewards": "Każde {cost} wymienionych punktów kanału odblokowuje {days} dni przepustki premium dla botów Discorda Twitch Alerts, Kick Alerts i Tickets: premium działa we wszystkich {bots} botach naraz, na maksymalnie {servers} wybranych przez Ciebie serwerach, a także z wyższym limitem w API ttv-alerts.com i kick-alerts.com.",
   "support_banner_time": "{cost} punktów kanału to około {fast}–{slow} godzin oglądania. DropsAlerts nadaje **24/7**, więc odblokowanie {days} dni przepustki premium zajmuje około {fastDays}–{slowDays} dni. Bez limitu: możesz mieć premium na zawsze, po prostu farmiąc punkty kanału na DropsAlerts.",
-  "support_progress": "{balance} / {cost} punktów kanału do {days} dni przepustki premium dla Twitch Alerts, Kick Alerts i Tickets",
+  "support_progress": "{balance} / {cost} punktów kanału do {days} dni przepustki premium dla botów Discorda Twitch Alerts, Kick Alerts i Tickets",
+  "support_progress_reached": "Gotowe do wymiany",
   "support_redeem": "Wymieniaj nagrodę automatycznie na czacie DropsAlerts na Twitchu",
-  "support_setup_hint": "Oglądany tylko wtedy, gdy Twoje kanały nie nadają: jego punkty kanału za darmo odblokowują dni przepustki premium dla botów. Możesz go wyłączyć w każdej chwili na stronie Punkty kanału.",
+  "support_setup_hint": "Oglądany tylko wtedy, gdy Twoje kanały nie nadają: jego punkty kanału za darmo odblokowują dni przepustki premium dla botów Discorda. Możesz go wyłączyć w każdej chwili na stronie Punkty kanału.",
   "event_kind_owned_unfinishable": "Posiadana gra: za mało czasu",
   "event_kind_steam_link_gone": "Konto Steam odłączone",
+  "event_kind_steam_link_taken": "Wybrano konto Steam",
   "ev_owned_unfinishable": "Kampanii {campaign} nie da się ukończyć przed jej końcem (gra posiadana na Steamie)",
   "ev_owned_unfinishable_game": "Kampanii {campaign} nie da się ukończyć przed jej końcem ({game}, gra posiadana na Steamie)",
   "ev_steam_link_gone": "Konto Steam {steam} nie jest już połączone: jego gry nie liczą się już dla tego konta",
+  "ev_steam_link_taken": "Wybrano konto Steam {steam}, jedyne połączone: jego gry liczą się teraz dla tego konta",
   "request_kind_steam": "Biblioteka Steam",
   "request_kind_steam_hint": "Posiadane gry odczytane ze Steam",
   "steam_api_key": "Klucz Steam Web API",
@@ -2369,6 +2453,7 @@
   "overview_more_info": "Więcej informacji",
   "overview_why": "Dlaczego?",
   "overview_why_campaign": "Dlaczego ta kampania",
+  "overview_why_reward": "Dlaczego ta nagroda",
   "overview_why_delays": "Co ją opóźnia",
   "overview_dates": "Od {start} do {end}",
   "overview_support_row": "Pokaż DropsAlerts na liście kanałów",
@@ -2526,9 +2611,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Jedno miejsce jest wolne, bo Twoja lista kanałów jest pusta. Dodaj kanały lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach: zajmuje tylko wolne miejsce.",
-        "countPlural=few": "{formattedCount} miejsca są wolne, bo Twoja lista kanałów jest pusta. Dodaj kanały lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach: zajmuje tylko wolne miejsce.",
-        "countPlural=*": "{formattedCount} miejsc jest wolnych, bo Twoja lista kanałów jest pusta. Dodaj kanały lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach: zajmuje tylko wolne miejsce."
+        "countPlural=one": "Jedno miejsce jest wolne, bo Twoja lista kanałów jest pusta. Dodaj kanały lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach Discorda: zajmuje tylko wolne miejsce.",
+        "countPlural=few": "{formattedCount} miejsca są wolne, bo Twoja lista kanałów jest pusta. Dodaj kanały lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach Discorda: zajmuje tylko wolne miejsce.",
+        "countPlural=*": "{formattedCount} miejsc jest wolnych, bo Twoja lista kanałów jest pusta. Dodaj kanały lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach Discorda: zajmuje tylko wolne miejsce."
       }
     }
   ],
@@ -2537,15 +2622,17 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Jedno miejsce jest wolne, bo żaden kanał z Twojej listy nie nadaje. Dodaj więcej lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach: zajmuje tylko wolne miejsce.",
-        "countPlural=few": "{formattedCount} miejsca są wolne, bo żaden kanał z Twojej listy nie nadaje. Dodaj więcej lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach: zajmuje tylko wolne miejsce.",
-        "countPlural=*": "{formattedCount} miejsc jest wolnych, bo żaden kanał z Twojej listy nie nadaje. Dodaj więcej lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach: zajmuje tylko wolne miejsce."
+        "countPlural=one": "Jedno miejsce jest wolne, bo żaden kanał z Twojej listy nie nadaje. Dodaj więcej lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach Discorda: zajmuje tylko wolne miejsce.",
+        "countPlural=few": "{formattedCount} miejsca są wolne, bo żaden kanał z Twojej listy nie nadaje. Dodaj więcej lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach Discorda: zajmuje tylko wolne miejsce.",
+        "countPlural=*": "{formattedCount} miejsc jest wolnych, bo żaden kanał z Twojej listy nie nadaje. Dodaj więcej lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować premium w botach Discorda: zajmuje tylko wolne miejsce."
       }
     }
   ],
   "overview_idle_drops": "Na razie nic do oglądania: żadna kampania dropów ani żadna odznaka nie ma kanału na żywo.",
   "overview_idle_list_empty": "Nic do oglądania: Twoja lista kanałów jest pusta.",
   "overview_idle_list_offline": "Na razie nic do oglądania: żaden kanał z Twojej listy nie nadaje.",
+  "overview_points_none_empty": "Brak kanału do punktów kanału: Twoja lista kanałów jest pusta.",
+  "overview_points_none_offline": "Na razie brak kanału do punktów kanału: żaden kanał z Twojej listy nie nadaje.",
   "overview_idle_all": "Na razie nic do oglądania: żadna kampania dropów ani żadna odznaka nie ma kanału na żywo i żaden kanał z Twojej listy nie nadaje.",
   "overview_farm_off": "„{drops}” i „{badges}” są wyłączone: to konto nie farmi żadnej kampanii.",
   "overview_farm_drops_only": "„{setting}” jest wyłączone: trafiają tu tylko dropy.",
@@ -2660,7 +2747,6 @@
   "settings_section_account_drops": "Dropy & odznaki",
   "settings_section_account_drops_hint": "Odbieranie i kanał oglądany dla dropu lub odznaki.",
   "settings_section_account_points": "Punkty kanału",
-  "settings_section_account_points_hint": "Co konto robi podczas dropu i co zachowuje.",
   "settings_section_account_remove_hint": "Przestaje farmić, a jego sesja Twitcha zostaje unieważniona. Jego ustawienia i kanały przepadają.",
   "farm_hint_not_linked": "„{row}” jest wyłączone w „{setting}”: połącz konto wydawcy, aby ją farmić",
   "campaign_notice_unlinked_off": "„{row}” jest wyłączone w „{setting}”: ta kampania nie jest farmiona, dopóki nie połączysz konta wydawcy.",
@@ -2746,7 +2832,7 @@
   "home_import_skipped": "Brak wśród wybranych kont, pominięto: {names}.",
   "home_import_title": "Importuj ustawienia",
   "home_more_actions": "Więcej akcji",
-  "home_select": "Zaznacz / Edytuj",
+  "selection_start": "Zaznacz / Edytuj",
   "home_select_account": "Zaznacz {account}",
   "home_selected_count": [
     {
@@ -2760,10 +2846,10 @@
     }
   ],
   "home_selected_none": "Nie zaznaczono żadnego konta",
-  "home_selection_actions": "Akcje dla zaznaczenia",
-  "home_selection_done": "Gotowe",
+  "selection_actions": "Akcje dla zaznaczenia",
+  "selection_done": "Gotowe",
   "home_sync_count": "Spośród {account} już je wysyła {syncedCount} z {accountCount}.",
-  "home_sync_hint": "Zsynchronizowane konto co {minutes} minut wysyła swoje statystyki na Twoje konto {domain}: czas oglądania, dropy i punkty kanału, widoczne tylko dla Ciebie.",
+  "home_sync_hint": "Zsynchronizowane konto co {minutes} minut wysyła na Twoje konto {domain}, co robi (swój stan, co ogląda, swoje kampanie i problemy), oraz swoje statystyki (czas oglądania, dropy, punkty kanału), widoczne tylko dla Ciebie.",
   "home_sync_off": "Przestań synchronizować",
   "home_sync_on": "Synchronizuj",
   "home_sync_title": "Synchronizuj z Twitch Alerts",

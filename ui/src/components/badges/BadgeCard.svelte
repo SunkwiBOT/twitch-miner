@@ -5,7 +5,7 @@
     badgeEnded,
     badgeIsNew,
     badgeMinable,
-    badgeNeedsSub,
+    badgeSubs,
     collectionText,
   } from "../../lib/badges/badges.utils";
   import { BadgeSource } from "../../lib/bindings/BadgeSource";
@@ -18,6 +18,7 @@
   import { shownName, t } from "../../lib/i18n/i18n.svelte";
   import { nameText, strong } from "../../lib/text.utils";
   import { formatDate } from "../../lib/time/time.utils";
+  import { campaignDates } from "../../lib/accounts/why.utils";
   import { openCampaignSheet } from "../../lib/state/sheets";
   import Badge from "../ui/Badge.svelte";
   import RichText from "../ui/RichText.svelte";
@@ -104,8 +105,8 @@
             hint={t.badge_hint_badge_minable()}
           />
         {/if}
-        {#if badgeNeedsSub(badge)}
-          <SubRequiredBadge />
+        {#if badgeSubs(badge) > 0}
+          <SubRequiredBadge count={badgeSubs(badge)} />
         {/if}
         {#if evolvesFrom}
           <Badge
@@ -214,7 +215,9 @@
           {#if requirement.ends_at && !ended}
             <span class="text-muted-foreground">
               <RichText
-                text={t.badges_until({ date: strong(formatDate(requirement.ends_at, true)) })}
+                text={requirement.starts_at
+                  ? campaignDates(requirement.starts_at, requirement.ends_at)
+                  : t.badges_until({ date: strong(formatDate(requirement.ends_at, true)) })}
               />
             </span>
           {/if}

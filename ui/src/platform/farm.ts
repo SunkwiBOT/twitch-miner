@@ -3,7 +3,10 @@ import type {
   FarmRowViewType,
   PinnedChoiceType,
 } from "../lib/accounts/farm.utils";
+import type { QueueBlockViewType, SharedQueueBlockType } from "../lib/accounts/accounts.utils";
 import type { AccountSnapshotType } from "../lib/bindings/AccountSnapshotType";
+import { QueueBlock } from "../lib/bindings/QueueBlock";
+import type { QueueItemType } from "../lib/bindings/QueueItemType";
 import type { CategoryEntryType } from "../lib/bindings/CategoryEntryType";
 import { SlotsMode } from "../lib/bindings/SlotsMode";
 import type { AccountSettingsType } from "../lib/bindings/AccountSettingsType";
@@ -186,3 +189,28 @@ export const PLATFORM_SLOTS_MODES = [
     summary: () => t.slots_summary_single(),
   },
 ];
+
+// ! Every master switch off: the hint names each one.
+export const farmNothingHint = (): string =>
+  t.overview_farm_nothing({
+    drops: strong(t.farm_master_drops()),
+    badges: strong(t.farm_master_badges()),
+    points: strong(t.farm_master_points()),
+  });
+
+// ! What keeps a campaign waiting on Twitch alone, beside the shared reasons.
+export const PLATFORM_QUEUE_BLOCKS: Record<
+  Exclude<QueueBlock, SharedQueueBlockType>,
+  QueueBlockViewType
+> = {
+  [QueueBlock.DROPS_HELD]: {
+    label: () => t.dashboard_queue_blocked_drops_held(),
+    hint: () => t.badge_hint_blocked_drops_held(),
+  },
+};
+
+// ! `SlotsMode::SingleChannel` hysteresis on a channel's streak bonus: the minutes left on it.
+export const singlePointsPriorityHint = (item: QueueItemType): string =>
+  item.streak_bonus_finish_in !== undefined
+    ? t.queue_hint_single_channel_streak_bonus({ minutes: strong(item.streak_bonus_finish_in) })
+    : "";

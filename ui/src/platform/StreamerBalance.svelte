@@ -4,12 +4,11 @@
   import { t } from "../lib/i18n/i18n.svelte";
   import { IconName } from "../lib/icons.constants";
   import { ticker } from "../lib/state/ticker.svelte";
-  import { strong } from "../lib/text.utils";
-  import { relativeTime } from "../lib/time/time.utils";
+  import { liveAgo } from "../lib/time/time.utils";
   import Icon from "../components/ui/Icon.svelte";
   import PointsBalance from "../components/ui/PointsBalance.svelte";
-  import RichText from "../components/ui/RichText.svelte";
-  import type { BalanceAlign } from "../components/ui/ui.constants";
+  import LiveText from "../components/ui/LiveText.svelte";
+  import { BalanceAlign } from "../components/ui/ui.constants";
 
   type StreamerBalancePropsType = { view: StreamerViewType; align: BalanceAlign };
 
@@ -34,9 +33,10 @@
   extra={streak === undefined ? undefined : streakCount}
   {align}
 >
-  {#if view.points.last_bonus_at}<RichText
-      text={t.streamer_last_bonus({
-        lastBonusTime: strong(relativeTime(view.points.last_bonus_at, ticker.now)),
-      })}
+  {#if view.points.last_bonus_at}<LiveText
+      live={liveAgo(view.points.last_bonus_at, ticker.now, (lastBonusTime) =>
+        t.streamer_last_bonus({ lastBonusTime }),
+      )}
+      class={align === BalanceAlign.END ? "justify-items-end" : undefined}
     />{/if}
 </PointsBalance>

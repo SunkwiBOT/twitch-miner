@@ -32,7 +32,7 @@ import { liveBadges, liveCampaigns, liveQuests } from "./demo-live";
 import { demoSteamLinks, type DemoSteamLinkType } from "./demo-steam";
 import { requestedScenario } from "./demo-scenario";
 import { DEMO_CATALOGUE_CADENCE_SECONDS } from "./catalogue-pace.constants";
-import { DEMO_SYNC_MINUTES } from "./demo.constants";
+import { DEMO_MINER_NAME, DEMO_SYNC_MINUTES } from "./demo.constants";
 import { farmsCampaigns } from "../accounts/farm-switches";
 
 export const DAY_MS = 86_400_000;
@@ -145,6 +145,8 @@ export const CORE_LIMITS: CoreLimitsType = {
     ProxyScheme.SOCKS5,
     ProxyScheme.SOCKS5H,
   ],
+  interface_scales: [80, 90, 100, 110, 125, 150],
+  interface_scale_default: 100,
   notify_template_max_chars: 300,
   drop_milestones_max: 20,
   notify_preview_samples_max: 8,
@@ -225,6 +227,7 @@ export const demo: DemoStateType = {
     connection: { type: "CONNECTED" },
     sync_minutes: DEMO_SYNC_MINUTES,
     profile: { display_name: "Demo Viewer" },
+    miner_name: DEMO_MINER_NAME,
   },
   globalSettings: defaultGlobalSettings(now()),
   accounts: [],

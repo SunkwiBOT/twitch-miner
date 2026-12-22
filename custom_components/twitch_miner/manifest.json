@@ -1,6 +1,7 @@
 {
   "domain": "twitch_miner",
   "name": "Twitch Miner",
+  "after_dependencies": ["frontend", "http"],
   "codeowners": ["@SunkwiBOT"],
   "config_flow": true,
   "documentation": "https://github.com/SunkwiBOT/twitch-miner/blob/main/docs/HOME-ASSISTANT.md",

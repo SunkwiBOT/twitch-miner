@@ -171,7 +171,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 Ok(ClaimOutcome::Refused(status)) => {
                     let linked = self.campaigns.get(&campaign_id).and_then(|c| c.linked);
 
-                    if self.claims.refuse(&drop_id, linked) {
+                    if self.claims.refuse(&drop_id, linked, Refusal::NeedsLink) {
                         let event = self
                             .emit(
                                 EventKind::Error,
@@ -237,6 +237,11 @@ impl<T: TwitchApi> AccountMiner<T> {
                     let first = self
                         .claims
                         .claim_failed(&drop_id, tokio::time::Instant::now());
+
+                    if error.code() == ErrorCode::TwitchRejected {
+                        self.claims.claim_rejected(&drop_id);
+                    }
+
                     let claim = UncheckedClaim {
                         campaign_id,
                         campaign_name,
@@ -435,7 +440,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     fn claim_unconfirmed(&mut self, campaign_id: &str, drop_id: &str, drop_name: &str) {
         let linked = self.campaigns.get(campaign_id).and_then(|c| c.linked);
 
-        if self.claims.refuse(drop_id, linked) {
+        if self.claims.refuse(drop_id, linked, Refusal::NotInInventory) {
             let event = self
                 .emit(
                     EventKind::Error,

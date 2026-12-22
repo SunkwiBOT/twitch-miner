@@ -38,7 +38,8 @@
 </script>
 
 {#if reward && login === supportChannelOf(account)}
-  <!-- ! Under the row, across its whole width (`PLATFORM_STREAMER_FOOTERS`), apart from it. -->
+  <!-- ! Under the row, across its whole width (`PLATFORM_STREAMER_FOOTERS`), apart from it. Its
+       count stays written once full, beside the redeem moment. -->
   <div class="flex flex-col gap-2 pt-3 pb-1" data-support-progress>
     <ProgressLine
       current={Math.min(balance, reward.cost)}
@@ -48,6 +49,7 @@
         cost: strong(number(reward.cost)),
         days: strong(reward.days),
       })}
+      reached={t.support_progress_reached()}
       layout={ProgressLayout.UNDER}
       fill={ProgressFill.PREMIUM}
       look={view?.watching ? ProgressLook.MINED : ProgressLook.PLAIN}

@@ -28,6 +28,7 @@ export type CommandType =
   | { command: "DISMISS_NOTICE"; account_id: string; notice: NoticeKey }
   | { command: "CANCEL_ACCOUNT_SIGN_IN" }
   | { command: "SIGN_OUT_ACCOUNT" }
+  | { command: "SET_MINER_NAME"; name: string | null }
   | { command: "SET_STEAM_KEY"; api_key: string; steam_id: string }
   | { command: "READ_STEAM_LINKS" }
   | { command: "REFRESH_STEAM_LINK"; steam_id: string }

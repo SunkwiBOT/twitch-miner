@@ -325,6 +325,7 @@ pub fn kind_label(language: &str, kind: EventKind) -> String {
         EventKind::SupportRedeemed => "event_kind_support_redeemed",
         EventKind::SupportRedeemRefused => "event_kind_support_redeem_refused",
         EventKind::SteamLinkGone => "event_kind_steam_link_gone",
+        EventKind::SteamLinkTaken => "event_kind_steam_link_taken",
     };
 
     text(language, key, &[])
@@ -634,6 +635,10 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             .steam_account
             .as_deref()
             .and_then(|steam| say("ev_steam_link_gone", &[("steam", steam)])),
+        EventKind::SteamLinkTaken => context
+            .steam_account
+            .as_deref()
+            .and_then(|steam| say("ev_steam_link_taken", &[("steam", steam)])),
         EventKind::ChatMention => match (channel, context.chatter.as_deref()) {
             (Some(channel), Some(chatter)) => say(
                 "ev_chat_mention",
@@ -993,6 +998,7 @@ pub fn notice_text(language: &str, event: &MinerEvent, channel: Option<&str>) ->
         | EventKind::Info
         | EventKind::Paused
         | EventKind::Resumed
-        | EventKind::SteamLinkGone => None,
+        | EventKind::SteamLinkGone
+        | EventKind::SteamLinkTaken => None,
     }
 }

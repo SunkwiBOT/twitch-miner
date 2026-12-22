@@ -1,6 +1,6 @@
 # Twitch Miner on a NAS
 
-Guides for running the [Docker image](../../README.md#docker) on common NAS platforms.
+Guides for running the [Docker image](../wiki/docker.md) on common NAS platforms.
 Every platform here runs the same image, `ghcr.io/sunkwibot/twitch-miner`, built for
 **amd64 and arm64 only** (no `armv7`/32-bit ARM, common on older NAS models; check your
 NAS's CPU architecture before you start).
@@ -10,7 +10,7 @@ All five guides share the same two things the image itself needs, explained once
 - **`MINER_PASSWORD`**, 12 characters or more, never an example value (anything starting
   with `change-me`): the server refuses to start without a real one, and the first lines
   of the container's log, in your NAS's container manager, say what to set. See the
-  [Variables table](../../README.md#variables) in the main README for every other
+  [Variables table](../wiki/docker.md#variables) of the Docker page for every other
   variable (a reverse proxy, forward-auth/SSO, a vault passphrase for data copied from
   the desktop app, log level, and more).
 - **The `/data` folder's ownership.** The image runs as a fixed, non-root user,

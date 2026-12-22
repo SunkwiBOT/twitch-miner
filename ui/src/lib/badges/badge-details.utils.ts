@@ -1,3 +1,4 @@
+import { subsRequiredOf } from "../accounts/drops.utils";
 import { campaignIgnored, ignoredRewardIds } from "../accounts/exclusions.utils";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import type { BadgeRequirementType } from "../bindings/BadgeRequirementType";
@@ -15,10 +16,10 @@ import type { RepeatType } from "../bindings/RepeatType";
 import type { TimedDropType } from "../bindings/TimedDropType";
 import { evolutionBlocked, periodTotals, type PeriodsType } from "../catalogue/campaign.utils";
 import { uniqueBy } from "../compare.utils";
-import { dropDone, dropNeedsSub } from "../../platform/drops";
+import { dropDone } from "../../platform/drops";
 import { campaignOf, catalogueCampaign } from "../catalogue/catalogue.svelte";
 import { ProgressState, type AccountProgressType } from "../catalogue/progress.constants";
-import { badgeKey, badgeNeedsSub, questSubsOnly } from "./badges.utils";
+import { badgeKey, badgeSubs, questSubs } from "./badges.utils";
 
 export type BadgeProgressType = AccountProgressType & {
   done: number;
@@ -30,7 +31,7 @@ type WatchedType = {
   periods: PeriodsType;
   claimable: boolean;
   done: boolean;
-  subs: boolean;
+  subs: number;
   reachable: boolean;
   started: boolean;
   evolution: EvolutionType | undefined;
@@ -71,7 +72,7 @@ const watchedProgress = (
     current: totals.current,
     required: totals.required,
     minable: false,
-    subRequired: false,
+    subsRequired: 0,
     done: item.periods.done,
     repeat: item.periods.repeat,
     setAsideUntil: queued?.set_aside_until ?? null,
@@ -112,7 +113,7 @@ const watchedProgress = (
     return item.started ? ProgressState.IN_PROGRESS : ProgressState.NOT_STARTED;
   };
 
-  return { ...entry, state: state(), minable, subRequired: item.subs };
+  return { ...entry, state: state(), minable, subsRequired: item.subs };
 };
 
 export const badgeProgress = (
@@ -125,7 +126,7 @@ export const badgeProgress = (
     current: 0,
     required: 0,
     minable: false,
-    subRequired: false,
+    subsRequired: 0,
     done: 0,
     repeat: undefined,
     setAsideUntil: null,
@@ -153,7 +154,7 @@ export const badgeProgress = (
       done: group.repeat
         ? group.grant_count >= group.repeat.times
         : group.status === QuestStatus.CLAIMED,
-      subs: questSubsOnly(group),
+      subs: questSubs(group),
       reachable:
         quest.sitewide && group.status !== QuestStatus.UNKNOWN && group.chest_held !== false,
       started: group.current_minutes > 0 || group.grant_count > 0,
@@ -165,7 +166,7 @@ export const badgeProgress = (
   const drop = campaign && badgeDrop(campaign, badge);
 
   if (!campaign || !drop) {
-    return { ...none, state: ProgressState.NOT_OFFERED, subRequired: badgeNeedsSub(badge) };
+    return { ...none, state: ProgressState.NOT_OFFERED, subsRequired: badgeSubs(badge) };
   }
 
   return watchedProgress(account, campaign.id, {
@@ -179,7 +180,7 @@ export const badgeProgress = (
     },
     claimable: drop.instance_id !== undefined && !drop.claimed,
     done: drop.badge_owned || dropDone(drop),
-    subs: dropNeedsSub(drop),
+    subs: subsRequiredOf([drop]),
     reachable: drop.chest_held !== false,
     started: drop.current_minutes > 0 || drop.periods_done > 0,
     evolution: drop.evolution,

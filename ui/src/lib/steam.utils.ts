@@ -1,4 +1,3 @@
-import { PlatformDropsTab } from "./accounts/accounts.constants";
 import type { CategoryEntryType } from "./bindings/CategoryEntryType";
 import type { SnapshotType } from "./bindings/SnapshotType";
 import type { SteamGameType } from "./bindings/SteamGameType";
@@ -10,7 +9,12 @@ import { navigateTab } from "./state/router";
 import { RouteParam } from "./state/routes.constants";
 import { Page } from "./state/state.constants";
 import type { TabGroupType } from "./state/tabs.utils";
-import { STEAM_KEY_LINK_LABEL, STEAM_KEY_SECTION, SteamKeyPlace } from "./steam.constants";
+import {
+  PlatformDropsTab,
+  STEAM_KEY_LINK_LABEL,
+  STEAM_KEY_SECTION,
+  SteamKeyPlace,
+} from "./steam.constants";
 import type { TextLinkType } from "./text.utils";
 
 const STEAM_TAB_PARAM: TabGroupType<PlatformDropsTab> = {

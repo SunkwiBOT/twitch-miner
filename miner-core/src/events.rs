@@ -56,10 +56,13 @@ pub enum EventKind {
     SupportRedeemRefused,
     // ! A Steam account the site no longer links, let go from this account's `steam_links`.
     SteamLinkGone,
+    // ! The only Steam account read, taken by an account that had chosen none, so its « Owned Steam
+    // games » row works at once: told once in that account's journal.
+    SteamLinkTaken,
 }
 
 impl EventKind {
-    pub const ALL: [EventKind; 37] = [
+    pub const ALL: [EventKind; 38] = [
         Self::Info,
         Self::Error,
         Self::WatchStarted,
@@ -97,6 +100,7 @@ impl EventKind {
         Self::SupportRedeemed,
         Self::SupportRedeemRefused,
         Self::SteamLinkGone,
+        Self::SteamLinkTaken,
     ];
 
     pub fn miner(self) -> Option<MinerKind> {
@@ -137,7 +141,8 @@ impl EventKind {
             | Self::RewardRedeemed
             | Self::Paused
             | Self::Resumed
-            | Self::SteamLinkGone => None,
+            | Self::SteamLinkGone
+            | Self::SteamLinkTaken => None,
         }
     }
 
@@ -212,6 +217,7 @@ impl EventKind {
             Self::SupportRedeemed => "SUPPORT_REDEEMED",
             Self::SupportRedeemRefused => "SUPPORT_REDEEM_REFUSED",
             Self::SteamLinkGone => "STEAM_LINK_GONE",
+            Self::SteamLinkTaken => "STEAM_LINK_TAKEN",
         }
     }
 

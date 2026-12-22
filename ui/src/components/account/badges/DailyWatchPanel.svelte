@@ -49,76 +49,79 @@
     count={account.daily_watches.length}
     description={t.daily_watch_hint()}
   >
-    <List>
-      {#each account.daily_watches as goal (badgeKey(goal.badge.set_id, goal.badge.version))}
-        {@const state = dailyWatchState(goal, evolutions)}
-        {@const from = goal.evolution?.from?.title ?? ""}
-        <ListRow
-          title={goal.badge.title}
-          details={goal.ends_at ? [campaignEnd(goal.ends_at, ticker.now)] : []}
-          muted={state !== DailyWatchState.WATCHING && state !== DailyWatchState.WAITING}
-          onopen={sheet(goal)}
-        >
-          {#snippet lead()}
-            <Thumb
-              src={goal.badge.image_url}
-              kind={PictureKind.TILE}
-              size={ThumbSize.MD}
-              fallback={{ name: goal.badge.title }}
-            />
-          {/snippet}
-          {#snippet badges()}
-            <Badge
-              text={t.daily_watch_days({ done: strong(goal.days_done), days: strong(goal.days) })}
-              meaning={BadgeMeaning.COUNT}
-              icon={IconName.CALENDAR}
-            />
-            {#if state === DailyWatchState.UNKNOWN}
-              <Badge
-                text={t.badge_evolution_unknown()}
-                meaning={BadgeMeaning.ATTENTION}
-                icon={IconName.LOCK}
-                hint={t.daily_watch_hint_unknown()}
+    <!-- ! A daily goal has no start date: its end alone. -->
+    <div class="contents" data-dates-none>
+      <List>
+        {#each account.daily_watches as goal (badgeKey(goal.badge.set_id, goal.badge.version))}
+          {@const state = dailyWatchState(goal, evolutions)}
+          {@const from = goal.evolution?.from?.title ?? ""}
+          <ListRow
+            title={goal.badge.title}
+            details={goal.ends_at ? [campaignEnd(goal.ends_at, ticker.now)] : []}
+            muted={state !== DailyWatchState.WATCHING && state !== DailyWatchState.WAITING}
+            onopen={sheet(goal)}
+          >
+            {#snippet lead()}
+              <Thumb
+                src={goal.badge.image_url}
+                kind={PictureKind.TILE}
+                size={ThumbSize.MD}
+                fallback={{ name: goal.badge.title }}
               />
-            {:else if state === DailyWatchState.LOCKED}
+            {/snippet}
+            {#snippet badges()}
               <Badge
-                text={t.badge_evolution_locked({ badge: strong(from) })}
-                meaning={BadgeMeaning.ATTENTION}
-                icon={IconName.LOCK}
-                hint={t.daily_watch_hint_locked({ badge: strong(from) })}
+                text={t.daily_watch_days({ done: strong(goal.days_done), days: strong(goal.days) })}
+                meaning={BadgeMeaning.COUNT}
+                icon={IconName.CALENDAR}
               />
-            {:else if state === DailyWatchState.OFF}
-              <Badge {...badgeProps(EVOLUTION_OFF_VIEW)} />
-            {:else if state === DailyWatchState.WAITING && goal.next_day_at}
-              <Badge
-                text={t.daily_watch_next_day({
-                  dayTime: strong(relativeTime(goal.next_day_at, ticker.now)),
-                })}
-                meaning={BadgeMeaning.PENDING}
-                icon={IconName.CLOCK}
-              />
-            {:else}
-              <Badge
-                text={watchText(minutes(goal.required_minutes), dailyRepeat(goal))}
-                meaning={BadgeMeaning.LABEL}
-              />
-            {/if}
-          {/snippet}
-          {#snippet below()}
-            {#if state === DailyWatchState.WATCHING && goal.current_minutes > 0}
-              <span class="mt-1 block">
-                <ProgressLine
-                  current={goal.current_minutes}
-                  required={goal.required_minutes}
-                  layout={ProgressLayout.BESIDE}
-                  look={ProgressLook.PLAIN}
-                  fill={ProgressFill.BADGES}
+              {#if state === DailyWatchState.UNKNOWN}
+                <Badge
+                  text={t.badge_evolution_unknown()}
+                  meaning={BadgeMeaning.ATTENTION}
+                  icon={IconName.LOCK}
+                  hint={t.daily_watch_hint_unknown()}
                 />
-              </span>
-            {/if}
-          {/snippet}
-        </ListRow>
-      {/each}
-    </List>
+              {:else if state === DailyWatchState.LOCKED}
+                <Badge
+                  text={t.badge_evolution_locked({ badge: strong(from) })}
+                  meaning={BadgeMeaning.ATTENTION}
+                  icon={IconName.LOCK}
+                  hint={t.daily_watch_hint_locked({ badge: strong(from) })}
+                />
+              {:else if state === DailyWatchState.OFF}
+                <Badge {...badgeProps(EVOLUTION_OFF_VIEW)} />
+              {:else if state === DailyWatchState.WAITING && goal.next_day_at}
+                <Badge
+                  text={t.daily_watch_next_day({
+                    dayTime: strong(relativeTime(goal.next_day_at, ticker.now)),
+                  })}
+                  meaning={BadgeMeaning.PENDING}
+                  icon={IconName.CLOCK}
+                />
+              {:else}
+                <Badge
+                  text={watchText(minutes(goal.required_minutes), dailyRepeat(goal))}
+                  meaning={BadgeMeaning.LABEL}
+                />
+              {/if}
+            {/snippet}
+            {#snippet below()}
+              {#if state === DailyWatchState.WATCHING && goal.current_minutes > 0}
+                <span class="mt-1 block">
+                  <ProgressLine
+                    current={goal.current_minutes}
+                    required={goal.required_minutes}
+                    layout={ProgressLayout.BESIDE}
+                    look={ProgressLook.PLAIN}
+                    fill={ProgressFill.BADGES}
+                  />
+                </span>
+              {/if}
+            {/snippet}
+          </ListRow>
+        {/each}
+      </List>
+    </div>
   </Panel>
 {/if}

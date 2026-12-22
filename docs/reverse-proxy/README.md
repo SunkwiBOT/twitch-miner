@@ -3,7 +3,7 @@
 _Available from v1.16.0._
 
 Copy-paste-ready, tested Docker Compose stacks for signing in through
-`MINER_AUTH_HEADER` (see the [Docker](../../README.md#docker) section),
+`MINER_AUTH_HEADER` (see the [Docker](../wiki/docker.md) section),
 one per proxy. Each folder has its own `compose.yml`, the proxy's config
 file(s), and a `README.md` covering what to change, the environment
 variables, a self-test, and the pitfalls this exact setup avoids.

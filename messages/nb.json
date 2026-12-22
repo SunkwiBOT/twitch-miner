@@ -530,12 +530,22 @@
   "catalogue_empty": "Ingen kampanje samsvarer.",
   "catalogue_none": "Ingen Drops-kampanje pågår akkurat nå.",
   "campaign_details": "Detaljer",
-  "campaign_time_left": "{remainingTime} igjen",
+  "campaign_time_left": [
+    {
+      "declarations": ["input count", "input remainingTime", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=*": "{remainingTime} igjen" }
+    }
+  ],
   "campaign_ended": "Avsluttet",
   "campaign_channels_any": "Alle kanaler som sender i kategorien",
   "campaign_channels_some": "Tillatte kanaler: {channelCount}",
   "common_account": "Konto",
   "campaign_progress": "{current}/{required} min",
+  "reward_open_campaign": "Åpne {campaign}",
+  "campaign_step": "Steg {current} av {total}: {reward}",
+  "campaign_step_short": "Steg {current}/{total}",
+  "reward_segment_after": "Kommer etter {reward}",
   "progress_done": "Ferdig",
   "campaign_link_game": "Koble utgiverkontoen",
   "campaign_link_none": "Ingen tilkoblingsadresse er kjent for denne kampanjen.",
@@ -611,6 +621,9 @@
   "settings_account_signed_out_text": "Twitch Miner er ikke logget inn på {domain}.",
   "settings_account_title": "Twitch Alerts-konto",
   "settings_account_sent_hint": "Navnet og id-en til hver konto sendes alltid; bryteren «{setting}» på hver konto legger til statistikken og det den farmer. Disse dataene er helt private: bare du har tilgang til dem.",
+  "settings_miner_name": "Navn som vises på Twitch Alerts",
+  "settings_miner_name_hint": "Navnet som vises i «**Mine minere**» på {domain} og i varsler. Som standard installasjonstypen: aldri navnet på datamaskinen.",
+  "settings_miner_name_default": "Tomt: {name}.",
   "settings_feedback_text": "Ved en feil åpner du fanen {tab} i «{journal}» og kopierer loggene: de inneholder ingen hemmeligheter.",
   "feedback_discord_text": "Åpne en sak eller chat med fellesskapet",
   "feedback_github_text": "Åpne et issue: en feil eller en idé",
@@ -846,9 +859,6 @@
   "timeline_zoom_three_days": "3 dager",
   "timeline_zoom_two_weeks": "2 uker",
   "timeline_now": "Nå {nowTime}",
-  "timeline_ends_today": "slutter i dag kl. {endTime}",
-  "timeline_ends_on": "slutter {date} kl. {endTime}",
-  "timeline_until": "til {date}",
   "timeline_left": "{remainingTime} igjen",
   "timeline_zoom": "Zoom",
   "catalogue_intro": "Alle Twitch Drops-kampanjer, oppdatert hvert {minutes}. minutt fra {site}.",
@@ -1006,6 +1016,11 @@
   "chat_offline": "Når kanalen er offline",
   "chat_never": "Aldri (usynlig)",
   "settings_start_minimized_hint": "Vinduet forblir skjult ved oppstart; åpne det fra ikonet i systemstatusfeltet.",
+  "settings_interface_scale": "Grensesnittets størrelse",
+  "settings_interface_scale_hint": "Gjør alt i vinduet større eller mindre.",
+  "interface_scale_bigger": "Større",
+  "interface_scale_smaller": "Mindre",
+  "interface_scale_reset": "Standardstørrelse",
   "settings_data_folder": "Datamappe",
   "settings_data_folder_hint": "Kontoer, innstillinger, historikk og logger lagres her.",
   "updates_check_now": "Se etter nå",
@@ -1187,6 +1202,7 @@
   "inventory_search_placeholder": "Belønning eller kampanje…",
   "inventory_search_empty": "Ingen belønning samsvarer.",
   "reward_state_claimed": "Hentet",
+  "reward_state_waiting": "Venter",
   "reward_state_ready": "Klar til henting",
   "reward_state_owned": "Eid",
   "reward_claim": "Hent",
@@ -1198,6 +1214,7 @@
   "copy_drops_from_account": "Kopier Drops-oppsettet fra en annen konto",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Merker",
+  "badge_mining_drops_badges": "Drops & merker",
   "badge_mining_points": "Kanalpoeng",
   "import_entry_missing": "Ikke funnet på Twitch",
   "import_entry_unchecked": "Twitch svarte ikke for denne kanalen",
@@ -1241,6 +1258,17 @@
   "confirm_removing": "Fjerner…",
   "confirm_remove_streamer_title": "Fjerne denne kanalen?",
   "confirm_remove_streamer_text": "Denne kontoen ser ikke lenger {streamer} for kanalpoeng, og innstillingene går tapt.",
+  "confirm_remove_streamers_title": "Fjerne disse kanalene?",
+  "confirm_remove_streamers_text": [
+    {
+      "declarations": ["input count", "input streamerCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Denne kontoen ser ikke lenger {streamerCount} kanal for kanalpoeng, og innstillingene går tapt.",
+        "countPlural=*": "Denne kontoen ser ikke lenger {streamerCount} kanaler for kanalpoeng, og innstillingene går tapt."
+      }
+    }
+  ],
   "confirm_remove_milestone_title": "Fjerne dette målet?",
   "confirm_remove_milestone_text": "{streamer} mister dette målet: {milestone}.",
   "confirm_remove_category_title": "Fjerne denne prioriterte kategorien?",
@@ -1279,7 +1307,18 @@
   "campaign_state_done_not_linked": "**100 %** · ikke koblet",
   "campaign_notice_unlinked_done": "{drop} er ferdig, men kan ikke hentes: koble til utgiverkontoen.",
   "campaign_notice_unlinked_mining": "Utgiverkontoen er ikke koblet til: Drops kan ikke hentes.",
+  "campaign_rewards_toggle": "Detaljer om belønningene",
   "campaign_state_done_sub_required": "**100 %** · abonnement kreves",
+  "campaign_state_done_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "**100 %** · {formattedCount} abonnement kreves",
+        "countPlural=*": "**100 %** · {formattedCount} abonnementer kreves"
+      }
+    }
+  ],
   "campaign_state_claim_failed": "Henting mislyktes",
   "campaign_state_filtered": "Ekskludert av en regel",
   "campaign_state_evolution_locked": "Utvikling låst",
@@ -1351,8 +1390,19 @@
   "channel_points_reason_streak_at_risk_hint": "Ses først for å beholde seerrekken sin",
   "channel_points_reason_subscribed_hint": "Ses først: kontoen abonnerer, og Twitch gir flere kanalpoeng her",
   "channel_points_reason_list_order_hint": "Ses i rekkefølgen på kanallisten",
-  "channel_points_edit_selected": "Rediger ({selectedCount})",
   "channel_points_edit_none": "Kryss først av kanalene du vil redigere.",
+  "channel_points_selected_count": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} kanal valgt",
+        "countPlural=*": "{formattedCount} kanaler valgt"
+      }
+    }
+  ],
+  "channel_points_selected_none": "Ingen kanal valgt",
+  "channel_points_remove_none": "Kryss først av kanalene du vil fjerne.",
   "channel_points_group_title": "Rediger utvalget",
   "channel_points_group_hint": "Bare alternativene du endrer, gjelder for disse kanalene; et alternativ merket «{mixed}» beholder verdien til hver enkelt til du endrer det.",
   "streamer_option_mixed": "Blandet",
@@ -1446,8 +1496,6 @@
   "request_outcome_closed": "Forbindelsen ble brutt",
   "request_not_modified": "uendret",
   "request_not_modified_hint": "ETag: ingenting endret seg, ingen forespørsel telt.",
-  "common_select_all_count": "Velg alle ({itemCount})",
-  "common_select_none_count": "Velg ingen ({itemCount})",
   "nav_support_project": "Støtt prosjektet",
   "nav_star_github": "Gi en stjerne på GitHub",
   "nav_account_channel_points_spam": "Kanalpoengspam",
@@ -1673,8 +1721,17 @@
   "badge_progress_set_aside": "Lagt til side",
   "badge_progress_not_offered": "Ikke i kampanjene til denne kontoen",
   "campaign_progress_sub_required": "Abonnement kreves",
+  "campaign_progress_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} abonnement kreves",
+        "countPlural=*": "{formattedCount} abonnementer kreves"
+      }
+    }
+  ],
   "badge_dialog_subs": "Abonnementer du tegner eller gir bort selv: {subCount}",
-  "badge_dialog_dates": "Fra {start} til {end}",
   "badge_dialog_from": "Fra {date}",
   "badge_dialog_open_campaign": "Åpne kampanjen",
   "list_categories_title": "Kategorier",
@@ -1698,9 +1755,8 @@
   "ev_claim_refused": "Twitch avviste henting av {drop} ({status})",
   "quest_not_minable": "Kan ikke samles",
   "badge_hint_quest_not_minable": "Twitch oppgir ingen kategori eller kanal som Twitch Miner kan se for dette",
-  "account_sync_account": "Send statistikken til Twitch Alerts",
-  "account_sync_account_hint": "De brukes bare til statistikken din, som bare du ser i {domain}-kontoen din (seertid, Drops, kanalpoeng), og snart til årsoppsummeringen din, som {recap}. Sendes hvert {minutes}. minutt.",
-  "account_sync_recap": "Twitchs årsoppsummering",
+  "account_sync_account": "Synkroniser med Twitch Alerts",
+  "account_sync_account_hint": "Sender hvert {minutes}. minutt til {domain}-kontoen din hva denne kontoen gjør (tilstanden, hva den ser på, fremdriften i kampanjene og problemene), og statistikken (seertid, Drops, kanalpoeng). Bare synlig for deg, i «**Mine minere**» og i {extension}utvidelsen{extension}; ingenting kan styres derfra.",
   "error_action_rate_limited": "For mange forsøk: vent litt og prøv igjen.",
   "error_invalid_token": "Dette tokenet er ugyldig eller utløpt. Lim inn et nytt.",
   "ev_paused": "Satt på pause",
@@ -1768,6 +1824,22 @@
       "match": {
         "countPlural=one": "{streamerCount} kanal redigert i listen for {account}.",
         "countPlural=*": "{streamerCount} kanaler redigert i listen for {account}."
+      }
+    }
+  ],
+  "change_streamers_removed": "Kanalene er fjernet",
+  "change_streamers_removed_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input streamerCount",
+        "input account",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{streamerCount} kanal er fjernet fra listen for {account}.",
+        "countPlural=*": "{streamerCount} kanaler er fjernet fra listen for {account}."
       }
     }
   ],
@@ -1984,7 +2056,7 @@
   "support_title": "Støtt DropsAlerts",
   "support_enabled": "Se DropsAlerts når kanalene dine ikke er direkte",
   "support_hint": "DropsAlerts er Twitch-kanalen med Drops-nyheter døgnet rundt, fra teamet bak botene Twitch Alerts, Kick Alerts og Tickets. Når den er slått på, ses den bare når kanalene over den ikke er direkte, og den blir stående sist i listen med mindre du flytter den.",
-  "support_rewards": "Hver {cost} innløste kanalpoeng låser opp {days} dager premiumpass for Twitch Alerts, Kick Alerts og Tickets: premium gjelder for alle {bots} botene samtidig, på opptil {servers} servere du velger, og med en høyere grense på API-ene til ttv-alerts.com og kick-alerts.com. En stemme på top.gg hjelper også botene.",
+  "support_rewards": "Hver {cost} innløste kanalpoeng låser opp {days} dager premiumpass for Discord-botene Twitch Alerts, Kick Alerts og Tickets: premium gjelder for alle {bots} botene samtidig, på opptil {servers} servere du velger, og med en høyere grense på API-ene til ttv-alerts.com og kick-alerts.com. En stemme på top.gg hjelper også botene.",
   "support_link_dashboard": "Dashbord",
   "support_link_vote": "Stem på top.gg",
   "support_badge": "Støtte",
@@ -1994,16 +2066,19 @@
   "support_banner_title": "Støtt botene gratis ved å se DropsAlerts",
   "support_banner_where_below": "DropsAlerts ses bare når ingen av kanalene nedenfor er direkte.",
   "support_banner_where_tab": "DropsAlerts ses bare når ingen av kanalene i fanen {channels} er direkte.",
-  "support_banner_rewards": "Hver {cost} innløste kanalpoeng låser opp {days} dager premiumpass for Twitch Alerts, Kick Alerts og Tickets: premium gjelder for alle {bots} botene samtidig, på opptil {servers} servere du velger, og med en høyere grense på API-ene til ttv-alerts.com og kick-alerts.com.",
+  "support_banner_rewards": "Hver {cost} innløste kanalpoeng låser opp {days} dager premiumpass for Discord-botene Twitch Alerts, Kick Alerts og Tickets: premium gjelder for alle {bots} botene samtidig, på opptil {servers} servere du velger, og med en høyere grense på API-ene til ttv-alerts.com og kick-alerts.com.",
   "support_banner_time": "{cost} kanalpoeng er rundt {fast} til {slow} timer seertid. DropsAlerts er direkte døgnet rundt, så det tar rundt {fastDays} til {slowDays} dager å låse opp {days} dager premiumpass. Ingen grense: du kan være premium for alltid bare ved å samle kanalpoeng på DropsAlerts.",
-  "support_progress": "{balance} / {cost} kanalpoeng til {days} dagers premiumpass for Twitch Alerts, Kick Alerts og Tickets",
+  "support_progress": "{balance} / {cost} kanalpoeng til {days} dagers premiumpass for Discord-botene Twitch Alerts, Kick Alerts og Tickets",
+  "support_progress_reached": "Klar til å løse inn",
   "support_redeem": "Løs inn belønningen automatisk i Twitch-chatten til DropsAlerts",
-  "support_setup_hint": "Ses bare når kanalene dine ikke er direkte: kanalpoengene låser gratis opp dager med premiumpass for botene. Du kan slå den av når som helst på siden Kanalpoeng.",
+  "support_setup_hint": "Ses bare når kanalene dine ikke er direkte: kanalpoengene låser gratis opp dager med premiumpass for Discord-botene. Du kan slå den av når som helst på siden Kanalpoeng.",
   "event_kind_owned_unfinishable": "Eget spill rekker ikke fram",
   "event_kind_steam_link_gone": "Steam-konto koblet fra",
+  "event_kind_steam_link_taken": "Steam-konto valgt",
   "ev_owned_unfinishable": "{campaign} kan ikke fullføres før den slutter (spillet er eid på Steam)",
   "ev_owned_unfinishable_game": "{campaign} kan ikke fullføres før den slutter ({game}, eid på Steam)",
   "ev_steam_link_gone": "Steam-kontoen {steam} er ikke lenger koblet til: spillene teller ikke lenger for denne kontoen",
+  "ev_steam_link_taken": "Steam-kontoen {steam}, den eneste tilkoblede, er valgt: spillene teller nå for denne kontoen",
   "request_kind_steam": "Steam-bibliotek",
   "request_kind_steam_hint": "Eide spill lest fra Steam",
   "steam_api_key": "Steam Web API-nøkkel",
@@ -2320,6 +2395,7 @@
   "overview_more_info": "Mer info",
   "overview_why": "Hvorfor?",
   "overview_why_campaign": "Hvorfor denne kampanjen",
+  "overview_why_reward": "Hvorfor denne belønningen",
   "overview_why_delays": "Hva som forsinker den",
   "overview_dates": "Fra {start} til {end}",
   "overview_support_row": "Vis DropsAlerts i kanallisten",
@@ -2465,8 +2541,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "En plass er ledig fordi kanallisten din er tom. Legg til kanaler eller slå på DropsAlerts for å støtte prosjektet og låse opp premium i botene gratis: den tar bare en ledig plass.",
-        "countPlural=*": "{formattedCount} plasser er ledige fordi kanallisten din er tom. Legg til kanaler eller slå på DropsAlerts for å støtte prosjektet og låse opp premium i botene gratis: den tar bare en ledig plass."
+        "countPlural=one": "En plass er ledig fordi kanallisten din er tom. Legg til kanaler eller slå på DropsAlerts for å støtte prosjektet og låse opp premium i Discord-botene gratis: den tar bare en ledig plass.",
+        "countPlural=*": "{formattedCount} plasser er ledige fordi kanallisten din er tom. Legg til kanaler eller slå på DropsAlerts for å støtte prosjektet og låse opp premium i Discord-botene gratis: den tar bare en ledig plass."
       }
     }
   ],
@@ -2475,14 +2551,16 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "En plass er ledig fordi ingen kanal på listen din er live. Legg til flere eller slå på DropsAlerts for å støtte prosjektet og låse opp premium i botene gratis: den tar bare en ledig plass.",
-        "countPlural=*": "{formattedCount} plasser er ledige fordi ingen kanal på listen din er live. Legg til flere eller slå på DropsAlerts for å støtte prosjektet og låse opp premium i botene gratis: den tar bare en ledig plass."
+        "countPlural=one": "En plass er ledig fordi ingen kanal på listen din er live. Legg til flere eller slå på DropsAlerts for å støtte prosjektet og låse opp premium i Discord-botene gratis: den tar bare en ledig plass.",
+        "countPlural=*": "{formattedCount} plasser er ledige fordi ingen kanal på listen din er live. Legg til flere eller slå på DropsAlerts for å støtte prosjektet og låse opp premium i Discord-botene gratis: den tar bare en ledig plass."
       }
     }
   ],
   "overview_idle_drops": "Ingenting å se akkurat nå: ingen Drops-kampanje og ingen merker har en livekanal.",
   "overview_idle_list_empty": "Ingenting å se: kanallisten din er tom.",
   "overview_idle_list_offline": "Ingenting å se akkurat nå: ingen kanal på listen din er live.",
+  "overview_points_none_empty": "Ingen kanal for kanalpoeng: kanallisten din er tom.",
+  "overview_points_none_offline": "Ingen kanal for kanalpoeng akkurat nå: ingen kanal på listen din er live.",
   "overview_idle_all": "Ingenting å se akkurat nå: ingen Drops-kampanje og ingen merker har en livekanal, og ingen kanal på listen din er live.",
   "overview_farm_off": "«{drops}» og «{badges}» er av: denne kontoen samler ingen kampanje.",
   "overview_farm_drops_only": "«{setting}» er av: hit kommer bare Drops.",
@@ -2597,7 +2675,6 @@
   "settings_section_account_drops": "Drops & merker",
   "settings_section_account_drops_hint": "Hentingen, og kanalen som ses for et Drop eller et merke.",
   "settings_section_account_points": "Kanalpoeng",
-  "settings_section_account_points_hint": "Hva kontoen gjør under et Drop, og hva den beholder.",
   "settings_section_account_remove_hint": "Den slutter å samle, og Twitch-økten dens trekkes tilbake. Innstillingene og kanalene dens går tapt.",
   "farm_hint_not_linked": "«{row}» er av i «{setting}»: koble utgiverkontoen for å samle den",
   "campaign_notice_unlinked_off": "«{row}» er av i «{setting}»: denne kampanjen samles ikke før utgiverkontoen er koblet til.",
@@ -2682,7 +2759,7 @@
   "home_import_skipped": "Ikke blant de valgte kontoene, utelatt: {names}.",
   "home_import_title": "Importer innstillinger",
   "home_more_actions": "Flere handlinger",
-  "home_select": "Velg / Rediger",
+  "selection_start": "Velg / Rediger",
   "home_select_account": "Velg {account}",
   "home_selected_count": [
     {
@@ -2695,10 +2772,10 @@
     }
   ],
   "home_selected_none": "Ingen konto valgt",
-  "home_selection_actions": "Handlinger for utvalget",
-  "home_selection_done": "Ferdig",
+  "selection_actions": "Handlinger for utvalget",
+  "selection_done": "Ferdig",
   "home_sync_count": "Av {account} sender {syncedCount} av {accountCount} dem allerede.",
-  "home_sync_hint": "En synkronisert konto sender statistikken sin til {domain}-kontoen din hvert {minutes}. minutt: seertid, Drops og kanalpoeng, synlige bare for deg.",
+  "home_sync_hint": "En synkronisert konto sender hvert {minutes}. minutt til {domain}-kontoen din hva den gjør (tilstanden, hva den ser på, kampanjene og problemene), og statistikken (seertid, Drops, kanalpoeng), som bare du ser.",
   "home_sync_off": "Slutt å synkronisere",
   "home_sync_on": "Synkroniser",
   "home_sync_title": "Synkroniser med Twitch Alerts",

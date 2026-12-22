@@ -42,10 +42,12 @@ from .api import (
 )
 from .const import (
     CONF_CHANNEL_POINTS,
+    CONF_DISCOVERY_TOKEN,
     CONF_HIDDEN_ACCOUNTS,
     DEFAULT_CHANNEL_POINTS,
     DOMAIN,
     MAX_CHANNEL_POINTS,
+    uses_discovery_token,
 )
 from .coordinator import TwitchMinerConfigEntry
 
@@ -166,12 +168,26 @@ class TwitchMinerConfigFlow(ConfigFlow, domain=DOMAIN):
         self._discovery_token = config[CONF_TOKEN]
 
         # ! The app's own slug is a stable unique id: a later discovery
-        # message (restart, update) updates this entry's token and reloads
-        # it instead of asking for a hand-typed one. A Control token
-        # the user typed through `async_step_user` has no unique id and is
-        # never touched here.
+        # message (restart, update) updates this entry's address, and its
+        # token while it still uses its discovery's, then reloads it instead
+        # of asking for a hand-typed one. A token the user typed (through
+        # `async_step_user`, reconfigure or reauthentication) is never replaced.
+        entry = self.hass.config_entries.async_entry_for_domain_unique_id(
+            DOMAIN, discovery_info.slug
+        )
+        follows = entry is not None and uses_discovery_token(entry.data, entry.source)
         self._abort_if_unique_id_configured(
-            updates={CONF_URL: self._discovery_url, CONF_API_TOKEN: self._discovery_token}
+            updates={
+                CONF_URL: self._discovery_url,
+                **(
+                    {
+                        CONF_API_TOKEN: self._discovery_token,
+                        CONF_DISCOVERY_TOKEN: self._discovery_token,
+                    }
+                    if follows
+                    else {}
+                ),
+            }
         )
 
         return await self.async_step_hassio_confirm()
@@ -192,7 +208,11 @@ class TwitchMinerConfigFlow(ConfigFlow, domain=DOMAIN):
 
                 return self.async_create_entry(
                     title=f"Twitch Miner ({URL(self._discovery_url).host})",
-                    data={CONF_URL: self._discovery_url, CONF_API_TOKEN: self._discovery_token},
+                    data={
+                        CONF_URL: self._discovery_url,
+                        CONF_API_TOKEN: self._discovery_token,
+                        CONF_DISCOVERY_TOKEN: self._discovery_token,
+                    },
                 )
 
         return self.async_show_form(

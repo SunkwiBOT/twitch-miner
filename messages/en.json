@@ -535,12 +535,22 @@
   "catalogue_empty": "No campaigns match.",
   "catalogue_none": "No Drops campaign is running right now.",
   "campaign_details": "Details",
-  "campaign_time_left": "{remainingTime} left",
+  "campaign_time_left": [
+    {
+      "declarations": ["input count", "input remainingTime", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=*": "{remainingTime} left" }
+    }
+  ],
   "campaign_ended": "Ended",
   "campaign_channels_any": "Any channel streaming the category",
   "campaign_channels_some": "Allowed channels: {channelCount}",
   "common_account": "Account",
   "campaign_progress": "{current}/{required} min",
+  "reward_open_campaign": "Open {campaign}",
+  "campaign_step": "Step {current} of {total}: {reward}",
+  "campaign_step_short": "Step {current}/{total}",
+  "reward_segment_after": "Comes after {reward}",
   "progress_done": "Done",
   "campaign_link_game": "Link the publisher account",
   "campaign_link_none": "No link address is known for this campaign.",
@@ -616,6 +626,9 @@
   "settings_account_signed_out_text": "Twitch Miner is not signed in to {domain}.",
   "settings_account_title": "Twitch Alerts account",
   "settings_account_sent_hint": "Every account's name and id are always sent; each account's “{setting}” switch adds its stats and what it is farming. This data is completely private: only you can access it.",
+  "settings_miner_name": "Name shown on Twitch Alerts",
+  "settings_miner_name_hint": "The name shown in “**My miners**” on {domain} and in notifications. By default, the installation type: never the computer's name.",
+  "settings_miner_name_default": "Empty: {name}.",
   "settings_feedback_text": "For a bug, open the {tab} tab in the “{journal}” and copy the logs: they contain no secrets.",
   "feedback_discord_text": "Open a ticket or chat with the community",
   "feedback_github_text": "Open an issue: a bug or an idea",
@@ -968,9 +981,6 @@
   "timeline_zoom_three_days": "3 days",
   "timeline_zoom_two_weeks": "2 weeks",
   "timeline_now": "Now {nowTime}",
-  "timeline_ends_today": "ends today {endTime}",
-  "timeline_ends_on": "ends {date} {endTime}",
-  "timeline_until": "until {date}",
   "timeline_left": "{remainingTime} left",
   "timeline_zoom": "Zoom",
   "catalogue_intro": "All Twitch Drops campaigns, refreshed every {minutes} minutes from {site}.",
@@ -1144,6 +1154,11 @@
   "chat_offline": "While the channel is offline",
   "chat_never": "Never (invisible)",
   "settings_start_minimized_hint": "The window stays hidden at startup; open it from the tray icon.",
+  "settings_interface_scale": "Interface size",
+  "settings_interface_scale_hint": "Makes everything in the window larger or smaller.",
+  "interface_scale_bigger": "Larger",
+  "interface_scale_smaller": "Smaller",
+  "interface_scale_reset": "Default size",
   "settings_data_folder": "Data folder",
   "settings_data_folder_hint": "Accounts, settings, history and logs are stored here.",
   "updates_check_now": "Check now",
@@ -1354,6 +1369,7 @@
   "inventory_search_placeholder": "Reward or campaign…",
   "inventory_search_empty": "No rewards match.",
   "reward_state_claimed": "Claimed",
+  "reward_state_waiting": "Waiting",
   "reward_state_ready": "To claim",
   "reward_state_owned": "Owned",
   "reward_claim": "Claim",
@@ -1365,6 +1381,7 @@
   "copy_drops_from_account": "Copy the Drops setup of another account",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Badges",
+  "badge_mining_drops_badges": "Drops & badges",
   "badge_mining_points": "Channel points",
   "import_entry_missing": "Not found on Twitch",
   "import_entry_unchecked": "Twitch did not answer for this channel",
@@ -1408,6 +1425,17 @@
   "confirm_removing": "Removing…",
   "confirm_remove_streamer_title": "Remove this channel?",
   "confirm_remove_streamer_text": "{streamer} will no longer be watched by this account for channel points, and its options are lost.",
+  "confirm_remove_streamers_title": "Remove these channels?",
+  "confirm_remove_streamers_text": [
+    {
+      "declarations": ["input count", "input streamerCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{streamerCount} channel will no longer be watched by this account for channel points, and its options are lost.",
+        "countPlural=*": "{streamerCount} channels will no longer be watched by this account for channel points, and their options are lost."
+      }
+    }
+  ],
   "confirm_remove_milestone_title": "Remove this goal?",
   "confirm_remove_milestone_text": "{streamer} loses this goal: {milestone}.",
   "confirm_remove_category_title": "Remove this priority category?",
@@ -1446,7 +1474,18 @@
   "campaign_state_done_not_linked": "**100%** · not linked",
   "campaign_notice_unlinked_done": "{drop} is done but cannot be claimed: link the publisher account.",
   "campaign_notice_unlinked_mining": "Publisher account not linked: Drops cannot be claimed.",
+  "campaign_rewards_toggle": "Reward details",
   "campaign_state_done_sub_required": "**100%** · subscription required",
+  "campaign_state_done_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "**100%** · {formattedCount} subscription required",
+        "countPlural=*": "**100%** · {formattedCount} subscriptions required"
+      }
+    }
+  ],
   "campaign_state_claim_failed": "Claim failed",
   "campaign_state_filtered": "Excluded by a rule",
   "campaign_state_evolution_locked": "Evolution locked",
@@ -1518,8 +1557,19 @@
   "channel_points_reason_streak_at_risk_hint": "Watched first to keep its watch streak",
   "channel_points_reason_subscribed_hint": "Watched first: the account is subscribed and Twitch gives it more channel points",
   "channel_points_reason_list_order_hint": "Watched in the order of the channel list",
-  "channel_points_edit_selected": "Edit ({selectedCount})",
   "channel_points_edit_none": "Tick the channels to edit first.",
+  "channel_points_selected_count": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} channel selected",
+        "countPlural=*": "{formattedCount} channels selected"
+      }
+    }
+  ],
+  "channel_points_selected_none": "No channel selected",
+  "channel_points_remove_none": "Tick the channels to remove first.",
   "channel_points_group_title": "Edit the selection",
   "channel_points_group_hint": "Only the options you change apply to these channels; an option marked “{mixed}” keeps each one's own value until you change it.",
   "streamer_option_mixed": "Mixed",
@@ -1636,8 +1686,6 @@
   "request_outcome_closed": "Connection lost",
   "request_not_modified": "unchanged",
   "request_not_modified_hint": "ETag: nothing changed, no request counted.",
-  "common_select_all_count": "Select all ({itemCount})",
-  "common_select_none_count": "Deselect all ({itemCount})",
   "nav_support_project": "Support the project",
   "nav_star_github": "Star the repo on GitHub",
   "nav_account_channel_points_spam": "Channel points spam",
@@ -1863,8 +1911,17 @@
   "badge_progress_set_aside": "Set aside",
   "badge_progress_not_offered": "Not in this account's campaigns",
   "campaign_progress_sub_required": "Subscription required",
+  "campaign_progress_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} subscription required",
+        "countPlural=*": "{formattedCount} subscriptions required"
+      }
+    }
+  ],
   "badge_dialog_subs": "Subscriptions to buy or gift yourself: {subCount}",
-  "badge_dialog_dates": "From {start} to {end}",
   "badge_dialog_from": "From {date}",
   "badge_dialog_open_campaign": "Open the campaign",
   "list_categories_title": "Categories",
@@ -1888,9 +1945,8 @@
   "ev_claim_refused": "Twitch refused the claim for {drop} ({status})",
   "quest_not_minable": "Not farmable",
   "badge_hint_quest_not_minable": "Twitch names no category or channel Twitch Miner can watch for it",
-  "account_sync_account": "Send stats to Twitch Alerts",
-  "account_sync_account_hint": "They are used only for your stats, visible only to you in your {domain} account (watch time, Drops, channel points), and soon for your year-end recap, like {recap}. Sent every {minutes} minutes.",
-  "account_sync_recap": "Twitch's annual recap",
+  "account_sync_account": "Sync with Twitch Alerts",
+  "account_sync_account_hint": "Sends to your {domain} account, every {minutes} minutes, what this account is doing (its state, what it watches, its campaigns' progress and its problems) and its stats (watch time, Drops, channel points). Visible only to you, in “**My miners**” and the {extension}extension{extension}; nothing can be controlled from there.",
   "change_settings_detail": "{account}'s settings changed.",
   "change_order_reset_detail": "{account}'s farming order follows the automatic order again.",
   "change_campaign_moved_detail": "{campaign} moved in the farming order of {account}.",
@@ -1919,6 +1975,22 @@
       "match": {
         "countPlural=one": "{streamerCount} channel was edited in {account}'s list.",
         "countPlural=*": "{streamerCount} channels were edited in {account}'s list."
+      }
+    }
+  ],
+  "change_streamers_removed": "Channels removed",
+  "change_streamers_removed_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input streamerCount",
+        "input account",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{streamerCount} channel was removed from {account}'s list.",
+        "countPlural=*": "{streamerCount} channels were removed from {account}'s list."
       }
     }
   ],
@@ -2135,7 +2207,7 @@
   "support_title": "Support DropsAlerts",
   "support_enabled": "Watch DropsAlerts when your channels are not live",
   "support_hint": "DropsAlerts is the **24/7** Twitch channel of Drops news, from the team behind the Twitch Alerts, Kick Alerts and Tickets bots. When on, it is watched only when the channels above it are not live, and it stays at the end of the list unless you move it.",
-  "support_rewards": "Every {cost} channel points redeemed unlock {days} days of premium pass for Twitch Alerts, Kick Alerts and Tickets: the premium applies to all {bots} bots at once, on up to {servers} servers of your choice, and with a higher limit on the ttv-alerts.com and kick-alerts.com APIs. A vote on top.gg helps the bots too.",
+  "support_rewards": "Every {cost} channel points redeemed unlock {days} days of premium pass for the Discord bots Twitch Alerts, Kick Alerts and Tickets: the premium applies to all {bots} bots at once, on up to {servers} servers of your choice, and with a higher limit on the ttv-alerts.com and kick-alerts.com APIs. A vote on top.gg helps the bots too.",
   "support_link_dashboard": "Dashboard",
   "support_link_vote": "Vote on top.gg",
   "support_badge": "Support",
@@ -2145,16 +2217,19 @@
   "support_banner_title": "Support the bots for free by watching DropsAlerts",
   "support_banner_where_below": "DropsAlerts is watched only when none of the channels below is live.",
   "support_banner_where_tab": "DropsAlerts is watched only when none of the channels in the {channels} tab is live.",
-  "support_banner_rewards": "Every {cost} channel points redeemed unlock {days} days of premium pass for Twitch Alerts, Kick Alerts and Tickets: the premium applies to all {bots} bots at once, on up to {servers} servers of your choice, and with a higher limit on the ttv-alerts.com and kick-alerts.com APIs.",
+  "support_banner_rewards": "Every {cost} channel points redeemed unlock {days} days of premium pass for the Discord bots Twitch Alerts, Kick Alerts and Tickets: the premium applies to all {bots} bots at once, on up to {servers} servers of your choice, and with a higher limit on the ttv-alerts.com and kick-alerts.com APIs.",
   "support_banner_time": "{cost} channel points is about {fast} to {slow} hours of watching. DropsAlerts is live **24/7**, so it takes about {fastDays} to {slowDays} days to unlock {days} days of premium pass. There is no limit: you can stay premium forever just by farming DropsAlerts channel points.",
-  "support_progress": "{balance} / {cost} channel points before {days} days of premium pass for Twitch Alerts, Kick Alerts and Tickets",
+  "support_progress": "{balance} / {cost} channel points before {days} days of premium pass for the Discord bots Twitch Alerts, Kick Alerts and Tickets",
+  "support_progress_reached": "Ready to redeem",
   "support_redeem": "Redeem the reward automatically in DropsAlerts’ Twitch chat",
-  "support_setup_hint": "Watched only when your channels are not live: its channel points unlock premium pass days for the bots, for free. You can turn it off at any time on the Channel points page.",
+  "support_setup_hint": "Watched only when your channels are not live: its channel points unlock premium pass days for the Discord bots, for free. You can turn it off at any time on the Channel points page.",
   "event_kind_owned_unfinishable": "Owned game: not enough time left",
   "event_kind_steam_link_gone": "Steam account unlinked",
+  "event_kind_steam_link_taken": "Steam account chosen",
   "ev_owned_unfinishable": "{campaign} cannot finish before it ends (game owned on Steam)",
   "ev_owned_unfinishable_game": "{campaign} cannot finish before it ends ({game}, owned on Steam)",
   "ev_steam_link_gone": "Steam account {steam} is no longer linked: its games no longer count for this account",
+  "ev_steam_link_taken": "Steam account {steam}, the only one linked, was chosen: its games now count for this account",
   "request_kind_steam": "Steam library",
   "request_kind_steam_hint": "Games owned, read from Steam",
   "steam_api_key": "Steam Web API key",
@@ -2480,6 +2555,7 @@
   "overview_more_info": "More info",
   "overview_why": "Why?",
   "overview_why_campaign": "Why this campaign",
+  "overview_why_reward": "Why this reward",
   "overview_why_delays": "What delays it",
   "overview_dates": "From {start} to {end}",
   "overview_support_row": "Show DropsAlerts in the channel list",
@@ -2625,8 +2701,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "One place is free because your channel list is empty. Add channels or turn on DropsAlerts to support the project and unlock the bots’ premium for free: it only takes a free place.",
-        "countPlural=*": "{formattedCount} places are free because your channel list is empty. Add channels or turn on DropsAlerts to support the project and unlock the bots’ premium for free: it only takes a free place."
+        "countPlural=one": "One place is free because your channel list is empty. Add channels or turn on DropsAlerts to support the project and unlock the Discord bots’ premium for free: it only takes a free place.",
+        "countPlural=*": "{formattedCount} places are free because your channel list is empty. Add channels or turn on DropsAlerts to support the project and unlock the Discord bots’ premium for free: it only takes a free place."
       }
     }
   ],
@@ -2635,14 +2711,16 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "One place is free because no channel of your list is live. Add more or turn on DropsAlerts to support the project and unlock the bots’ premium for free: it only takes a free place.",
-        "countPlural=*": "{formattedCount} places are free because no channel of your list is live. Add more or turn on DropsAlerts to support the project and unlock the bots’ premium for free: it only takes a free place."
+        "countPlural=one": "One place is free because no channel of your list is live. Add more or turn on DropsAlerts to support the project and unlock the Discord bots’ premium for free: it only takes a free place.",
+        "countPlural=*": "{formattedCount} places are free because no channel of your list is live. Add more or turn on DropsAlerts to support the project and unlock the Discord bots’ premium for free: it only takes a free place."
       }
     }
   ],
   "overview_idle_drops": "Nothing to watch for now: no Drops campaign and no badge has a live channel.",
   "overview_idle_list_empty": "Nothing to watch: your channel list is empty.",
   "overview_idle_list_offline": "Nothing to watch for now: no channel of your list is live.",
+  "overview_points_none_empty": "No channel for channel points: your channel list is empty.",
+  "overview_points_none_offline": "No channel for channel points for now: no channel of your list is live.",
   "overview_idle_all": "Nothing to watch for now: no Drops campaign and no badge has a live channel, and no channel of your list is live.",
   "overview_farm_off": "“{drops}” and “{badges}” are off: this account farms no campaign.",
   "overview_farm_drops_only": "“{setting}” is off: only Drops come here.",
@@ -2757,7 +2835,6 @@
   "settings_section_account_drops": "Drops & badges",
   "settings_section_account_drops_hint": "Claiming, and the channel watched for a Drop or a badge.",
   "settings_section_account_points": "Channel points",
-  "settings_section_account_points_hint": "What the account does during a Drop, and what it keeps.",
   "settings_section_account_remove_hint": "It stops farming and its Twitch session is revoked. Its settings and channels are lost.",
   "farm_hint_not_linked": "“{row}” is off in “{setting}”: link the publisher account to farm it",
   "campaign_notice_unlinked_off": "“{row}” is off in “{setting}”: this campaign is not farmed until the publisher account is linked.",
@@ -2842,7 +2919,7 @@
   "home_import_skipped": "Not among the chosen accounts, left out: {names}.",
   "home_import_title": "Import settings",
   "home_more_actions": "More actions",
-  "home_select": "Select / Edit",
+  "selection_start": "Select / Edit",
   "home_select_account": "Select {account}",
   "home_selected_count": [
     {
@@ -2855,10 +2932,10 @@
     }
   ],
   "home_selected_none": "No account selected",
-  "home_selection_actions": "Actions on the selection",
-  "home_selection_done": "Done",
+  "selection_actions": "Actions on the selection",
+  "selection_done": "Done",
   "home_sync_count": "Of {account}, {syncedCount} out of {accountCount} already send them.",
-  "home_sync_hint": "A synced account sends its statistics to your {domain} account every {minutes} minutes: watch time, Drops and channel points, seen only by you.",
+  "home_sync_hint": "A synced account sends to your {domain} account, every {minutes} minutes, what it is doing (its state, what it watches, its campaigns and its problems) and its stats (watch time, Drops, channel points), seen only by you.",
   "home_sync_off": "Stop syncing",
   "home_sync_on": "Sync",
   "home_sync_title": "Sync with Twitch Alerts",

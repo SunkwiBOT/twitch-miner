@@ -153,8 +153,9 @@ They need a **Control** token, and act on account devices:
 
 **Settings › System › Repairs** shows:
 
-- **The token is read-only**: raised while the connected token has no `*:write`
-  permission, so the Farming switch, the Refresh button and the actions stay hidden.
+- **The token is read-only**: raised while a token typed by hand has no `*:write`
+  permission, so the Farming switch, the Refresh button and the actions stay hidden (the
+  app's discovery token is read-only on purpose and raises none).
   Create a token with the **Control** preset and use **Reconfigure** to switch to it;
   the repair clears itself once the new token is in use.
 - **{account} needs to sign in again on Twitch**: raised while the miner shows that
@@ -169,6 +170,15 @@ They need a **Control** token, and act on account devices:
 A token that is revoked or has expired instead starts **Reauthenticate** on the
 integration (see [Set it up](#set-it-up) above).
 
+## Sidebar icon
+
+Once the integration is set up, the sidebar entries of the Twitch Miner app and of the
+Twitch Miner Proxy app show Twitch Miner's own mark instead of the app's stock icon, and
+the icon picker of any dashboard card or entity offers it as `twitch-miner:logo`. A
+browser reads the icon when it opens Home Assistant: a page already open when the
+integration was added shows the entry without an icon until it is reloaded. Without the
+integration, the apps keep their stock icon.
+
 ## Troubleshooting
 
 - **The miner did not answer**: the address must be reachable from Home Assistant
@@ -179,5 +189,5 @@ integration (see [Set it up](#set-it-up) above).
   preset.
 - **Drop campaigns shown by id**: the token lacks `drops:read`, which the presets have.
 - **Diagnostics** (the integration's menu **⋮ › Download diagnostics**) hold the miner's
-  state without the token, the address, the account names, any proxy or notification
-  secret, the Steam Web API key and Steam account, or the journal's sentences.
+  state without the token, the address, the accounts' names and ids, any proxy or
+  notification secret, the Steam Web API key and Steam accounts, or the journal's sentences.

@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import timedelta
-from typing import Final
+from typing import Any, Final
+
+from homeassistant.config_entries import SOURCE_HASSIO
+from homeassistant.const import CONF_API_TOKEN
 
 DOMAIN: Final = "twitch_miner"
 
 CONF_HIDDEN_ACCOUNTS: Final = "hidden_accounts"
 CONF_CHANNEL_POINTS: Final = "channel_points"
+# ! The token the app's discovery gave this entry: the entry follows a new one only while it still
+# uses that token, never once the user typed another through reconfigure or reauthentication.
+CONF_DISCOVERY_TOKEN: Final = "discovery_token"
 DEFAULT_CHANNEL_POINTS: Final = 5
 MAX_CHANNEL_POINTS: Final = 25
 
@@ -46,3 +53,12 @@ MINER_MANUFACTURER: Final = "Sunkwi"
 MINER_MODEL: Final = "Twitch Miner"
 ACCOUNT_MANUFACTURER: Final = "Twitch"
 ACCOUNT_MODEL: Final = "Twitch account"
+
+
+def uses_discovery_token(data: Mapping[str, Any], source: str) -> bool:
+    """Whether the entry still holds the token its discovery gave it."""
+    if CONF_DISCOVERY_TOKEN in data:
+        return bool(data[CONF_API_TOKEN] == data[CONF_DISCOVERY_TOKEN])
+
+    # ! An entry from before the marker: the discovery's own entries followed it.
+    return source == SOURCE_HASSIO

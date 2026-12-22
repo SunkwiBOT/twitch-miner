@@ -32,7 +32,7 @@
   import { ticker } from "../../lib/state/ticker.svelte";
   import { strong } from "../../lib/text.utils";
   import { secondClock } from "../../lib/time/clock.svelte";
-  import { relativeTime } from "../../lib/time/time.utils";
+  import { liveAgo } from "../../lib/time/time.utils";
   import BadgeCard from "./BadgeCard.svelte";
   import BadgeChooserDialog from "./BadgeChooserDialog.svelte";
   import Timeline from "../catalogue/Timeline.svelte";
@@ -42,7 +42,7 @@
   import Notice from "../ui/Notice.svelte";
   import PageHeader from "../ui/PageHeader.svelte";
   import RefreshButton from "../ui/RefreshButton.svelte";
-  import RichText from "../ui/RichText.svelte";
+  import LiveText from "../ui/LiveText.svelte";
   import Part from "../ui/Part.svelte";
   import Parts from "../ui/Parts.svelte";
   import SearchField from "../ui/SearchField.svelte";
@@ -113,6 +113,7 @@
       value,
       label: filterLabels[value](),
       count: matchingBadges(badgeList.badges, value, needle, ticker.now, snapshot.accounts).length,
+      total: matchingBadges(badgeList.badges, value, "", ticker.now, snapshot.accounts).length,
     })),
   );
 </script>
@@ -122,17 +123,19 @@
     {#if list.updated_at}
       <Parts>
         <Part>
-          <RichText
-            text={t.catalogue_last_update({
-              updatedTime: strong(relativeTime(list.updated_at, ticker.now)),
-            })}
+          <LiveText
+            live={liveAgo(list.updated_at, ticker.now, (updatedTime) =>
+              t.catalogue_last_update({ updatedTime }),
+            )}
           />
         </Part>{#if list.fetched_at}<Part>
-            <RichText
-              text={t.catalogue_fetched({
-                fetchedTime: strong(relativeTime(list.fetched_at, ticker.now)),
-                minutes: strong(Math.round(list.interval_seconds / 60)),
-              })}
+            <LiveText
+              live={liveAgo(list.fetched_at, ticker.now, (fetchedTime) =>
+                t.catalogue_fetched({
+                  fetchedTime,
+                  minutes: strong(Math.round(list.interval_seconds / 60)),
+                }),
+              )}
             />
           </Part>{/if}
       </Parts>

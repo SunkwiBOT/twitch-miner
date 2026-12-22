@@ -292,6 +292,10 @@ impl Manager {
                 .sign_out()
                 .await
                 .map_err(crate::account::failure)?,
+            Command::SetMinerName { name } => self
+                .site_account
+                .set_miner_name(name.as_deref())
+                .map_err(|error| Error::InvalidRequest(error.to_string()))?,
             Command::SetSteamKey { api_key, steam_id } => {
                 self.set_steam_key(api_key, steam_id).await?
             }

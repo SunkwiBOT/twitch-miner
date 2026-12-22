@@ -15,6 +15,7 @@ mod registry;
 mod session;
 mod setaside;
 mod shared_stats;
+mod sheet;
 mod slot_loop;
 mod slots;
 mod snapshot;
@@ -70,6 +71,7 @@ use crate::twitch::quests::{Quest, QuestGroup, QuestStatus};
 use crate::twitch::{
     self, TwitchClient, TwitchHttp, DIRECTORY_READS_AT_ONCE, POINTS_READS_AT_ONCE,
 };
+use miner_kit::account::sheet::AccountSheet;
 use miner_kit::account::site_events::{
     ActionEvent, ActionReason, BadgeEvent, CampaignEvent, PointsGainEvent, PointsGainReason,
     PredictionEvent as SitePrediction, SiteEventDetail,
@@ -79,7 +81,7 @@ use miner_kit::sync::sleep_until_some;
 use miner_kit::vault::Vault;
 
 use inventory::*;
-use registry::ClaimRegistry;
+use registry::{ClaimRegistry, Refusal};
 
 const TICK: Duration = Duration::from_secs(20);
 
@@ -224,6 +226,8 @@ pub struct AccountHandle {
     // ! The latest saved settings win: a save never waits behind an account busy in a long pass.
     pub settings: watch::Sender<AccountSettings>,
     pub snapshot: watch::Receiver<AccountSnapshot>,
+    // ! What the site's sheet tells of the account, kept only while it syncs.
+    pub sheet: watch::Receiver<AccountSheet>,
     pub cancel: CancellationToken,
     pub task: tokio::task::JoinHandle<()>,
     pub client: TwitchClient,
@@ -515,6 +519,7 @@ struct AccountMiner<T> {
     own_channel_told: bool,
     beside: beside::Beside,
     snapshot: watch::Sender<AccountSnapshot>,
+    sheet: watch::Sender<AccountSheet>,
     pubsub: Option<PubSub>,
     chat: Option<Chat>,
     mentioned_at: HashMap<(String, String), tokio::time::Instant>,
@@ -558,6 +563,7 @@ pub fn spawn(
     let (mut miner, snapshot) =
         AccountMiner::new(record, credential, context, client.clone(), cancel.clone());
     let id = miner.id.clone();
+    let sheet = miner.sheet.subscribe();
     let task = tokio::spawn(async move { miner.run(receiver, settings_changes).await });
 
     AccountHandle {
@@ -565,6 +571,7 @@ pub fn spawn(
         commands,
         settings,
         snapshot,
+        sheet,
         cancel,
         task,
         client,
@@ -739,6 +746,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             own_channel_told: false,
             beside: beside::Beside::default(),
             snapshot,
+            sheet: watch::Sender::new(AccountSheet::default()),
             pubsub: None,
             chat: None,
             mentioned_at: HashMap::new(),

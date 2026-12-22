@@ -229,7 +229,9 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     // ! An account farming neither side reads no inventory, yet knows its campaigns from the
-    // catalogue: a channel streaming one ignored on the channel points side stays paused.
+    // catalogue: a channel streaming one ignored on the channel points side stays paused. What an
+    // inventory read gave (one asked by hand, or the last before both sides went off) stays as read:
+    // its claimable rewards, repeating progress, link state and the campaigns only it knew.
     pub(super) async fn campaigns_from_catalog(&mut self) {
         let catalog = self.context.catalog.read().await.campaigns.clone();
         let badges = self.context.badges.read().await;
@@ -248,7 +250,15 @@ impl<T: TwitchApi> AccountMiner<T> {
         );
 
         drop(badges);
-        self.campaigns = merged.campaigns;
+
+        let mut campaigns = merged.campaigns;
+
+        campaigns.extend(
+            std::mem::take(&mut self.campaigns)
+                .into_iter()
+                .filter(|(_, campaign)| campaign.in_inventory),
+        );
+        self.campaigns = campaigns;
     }
 
     // ! Twitch sends no live progress for a quest: each inventory read writes the groups that moved.

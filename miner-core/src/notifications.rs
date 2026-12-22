@@ -131,6 +131,7 @@ pub fn event_key(kind: EventKind) -> Option<&'static str> {
         | EventKind::SupportRedeemed
         | EventKind::SupportRedeemRefused
         | EventKind::SteamLinkGone
+        | EventKind::SteamLinkTaken
         | EventKind::Paused
         | EventKind::Resumed => None,
     }

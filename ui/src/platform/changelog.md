@@ -4,6 +4,49 @@ Every release of Twitch Miner, newest first, with the same notes as its GitHub r
 
 ## Unreleased
 
+## v2.0.2
+
+### Features
+- An “Interface size” setting in the desktop app's settings makes the whole window larger or smaller, from 80 % to 150 %, and the app opens at that size. Ctrl with + or - changes it a step at a time and Ctrl with 0 puts it back to 100 %; in a browser, the dashboard follows the browser's own zoom.
+- Each Drop's progress bar says how many minutes are left to watch beside its count, wherever it counts minutes: 91/180 min · 89 min left.
+- A reward that takes more than one subscription, bought or gifted, says how many: “2 subscriptions required”, on the badge cards, a campaign's rewards, the priority categories and each account's progress.
+- Home Assistant: with the integration set up, the sidebar entries of the Twitch Miner app and of its proxy app show Twitch Miner's own mark instead of a stock icon, and the icon picker offers it as `twitch-miner:logo`.
+- “Sync with Twitch Alerts” sends what each account is doing (its state, what it watches, its campaigns' progress and its problems) to the site's miners page every 15 minutes, and at once when an account meets an error, a warning or a new problem, pauses or resumes, or when this installation is renamed, beside its stats. A new “Name shown on Twitch Alerts” setting in the app settings names this installation there and in notifications, the installation type by default.
+
+### Changes
+- The channel list of an account's Channel points page selects like the Home page: “Select / Edit” shows the boxes and the same bar at the bottom of the page, with the count of ticked channels, “Edit”, “Remove” for the ticked channels (after asking), “Cancel” and “Done”.
+- A channel or an account shows as its picture and its name, never in a box: a live channel with its LIVE badge and its name as a link, in “Edit the selection”, the new account's channels, a pasted list of channels and the accounts of a token import.
+- A campaign's progress is one bar, a stretch per reward as long as its minutes. Point at a stretch, tap it or reach it from the keyboard (Tab, then the arrows) and a bubble shows that reward: its picture, name and type, its minutes, its step and whether it is done, being farmed or waiting, and for a reward finished but not claimable, why, with “Link the publisher account”. The same bar shows on the Home page, on each campaign of the farming order, which opens to each reward's own bar, and above the rewards of the campaign an account farms. A campaign's name opens it, and a reward's problem in a list is its own “Why?”, never a large notice.
+- The dashboard password, the vault's, the “No connection” page and a startup problem show the same card.
+- The Home page shows the campaign each account farms as its own page does: its picture, name, game, why it is farmed and dates, the stream earning it with its viewers, then its one bar and, under it, the reward in progress with its step and minutes (“Step 2 of 3”), in the list and on the cards.
+- An account's name has its own line and its status badges always the next one, on the Home page, wide or narrow.
+- The notice of a campaign's sheet about its publisher account can be closed: closed, it leaves its question mark where it stood, which shows it again with “Link the publisher account”.
+- An account's badge names what it farms, as its switches say: “Drops”, “Badges” or “Drops & badges”, then “Channel points”, whatever its channels are watched for at that moment.
+- The DropsAlerts support bar keeps its sentence at every step, full too, with its count, beside “Ready to redeem” once full, and says the premium pass is for the Discord bots Twitch Alerts, Kick Alerts and Tickets, as do the support texts.
+- What a points place watches once no channel of the list is live, followed channels and DropsAlerts, is back at the bottom of the Watch order.
+- A campaign always shows its dates, “From 12/16/26 to 12/23/26”, beside its time left: in its sheet, the Drops order, the campaign cards, the calendar, the Inventory and the campaign choosers.
+- The account column of the Home list is only as wide as its names and badges, leaving the room to the Drop.
+- An account given the only Steam account by itself says so in its Journal (“Steam account chosen”). An account left without one in 2.0.0 takes it too, its Journal saying why its owned games are farmed.
+- The Spam Points button shows the cost under “Redeem”, so it is whole in every language and for any cost.
+- A chat mention in the Journal wears the grey label, and the event types are ordered by what they are about: a mention after the predictions, a campaign retried after one set aside.
+- A badge's dates show on its card and in the badge choosers too.
+- A reward's row, on an account's page and in the Drops order, opens its campaign's sheet on that reward, as does the reward named under a campaign's bar on the Home page.
+- “Recent activity”, on the Home page and on an account's page, is the Journal's own table: its columns, the account's on the Home page, while they fit, and one card per event once narrower.
+- For scripts and Home Assistant: `SET_MINER_NAME` sets the name shown on Twitch Alerts; `SET_GLOBAL_SETTINGS` requires `interface_scale`, like every other field; `STEAM_LINK_TAKEN` is a new Journal kind; `CAMPAIGN_LINK` is a new notice key; a farm order's campaign farmed for its badge alone carries `drops_unlinked`; the next Drop sensor carries `starts_at`.
+
+### Fixes
+- The Channel points and Spam Points pages, and every long list, no longer freeze while opening, scrolling or waiting for a countdown.
+- Nothing moves on a page any more while its live texts change: the Home list's columns, the totals, the Drops order and the catalogue's filters stay where they are as a count, a time or a search changes, and a button waiting for its answer, the Spam Points one included, keeps its size.
+- An account watching a Drop's stream while its channel list is empty, or none of it is live, no longer says it has nothing to watch: its channel points side says “No channel for channel points” and why.
+- In the list a “+N” opens, a row lights up under the pointer only when its name is a link.
+- With “Farm Drops” and “Farm badges” both off, an inventory read by hand stays as read: its rewards to claim, their progress and the publisher accounts' link no longer leave the Inventory page within 5 minutes.
+- A Drop + badge campaign farmed for its badge says its Drops wait for “Unlinked categories” only when that row is why: with “Farm Drops” off or its Drops excluded, it no longer blames that row.
+- A reason a farm row is off is written whole on its tag, on more lines if needed, instead of cut.
+- The cross of a channel in a new account's setup, and of a line in a token import, reads “Remove” and the name to screen readers.
+- The Channel points panel of an account's settings no longer carries a sentence about Drops.
+- Home Assistant: the integration's diagnostics file no longer holds the linked Steam accounts nor the Twitch accounts' ids.
+- Home Assistant: the Twitch Miner app announcing itself again no longer replaces a token you gave its integration when reconfiguring it or signing in again (a Control one).
+
 ## v2.0.1
 
 ### Features

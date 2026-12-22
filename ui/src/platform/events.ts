@@ -23,6 +23,7 @@ export const PLATFORM_EVENT_KIND_LABELS = {
   [EventKind.MILESTONE_REACHED]: () => t.event_kind_milestone_reached(),
   [EventKind.OWNED_CAMPAIGN_UNFINISHABLE]: () => t.event_kind_owned_unfinishable(),
   [EventKind.STEAM_LINK_GONE]: () => t.event_kind_steam_link_gone(),
+  [EventKind.STEAM_LINK_TAKEN]: () => t.event_kind_steam_link_taken(),
   [EventKind.GOAL_CONTRIBUTED]: () => t.event_kind_goal_contributed(),
   [EventKind.CHAT_MENTION]: () => t.event_kind_chat_mention(),
 };
@@ -30,6 +31,8 @@ export const PLATFORM_EVENT_KIND_LABELS = {
 export const PLATFORM_MINER_TEXTS = {
   [MinerKind.BADGES]: () => t.badge_mining_badges(),
 };
+
+export const PLATFORM_CAMPAIGN_MINERS_TEXT = (): string => t.badge_mining_drops_badges();
 
 export const PLATFORM_MINER_HINTS = {
   [MinerKind.BADGES]: () => t.badge_hint_mining_badges(),

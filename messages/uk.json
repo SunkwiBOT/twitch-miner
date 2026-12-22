@@ -560,12 +560,22 @@
   "catalogue_empty": "Жодна кампанія не підходить.",
   "catalogue_none": "Зараз не триває жодна кампанія Drops.",
   "campaign_details": "Деталі",
-  "campaign_time_left": "залишилося {remainingTime}",
+  "campaign_time_left": [
+    {
+      "declarations": ["input count", "input remainingTime", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=*": "залишилося {remainingTime}" }
+    }
+  ],
   "campaign_ended": "Завершено",
   "campaign_channels_any": "Будь-який канал зі стримом цієї категорії",
   "campaign_channels_some": "Дозволені канали: {channelCount}",
   "common_account": "Акаунт",
   "campaign_progress": "{current}/{required} хв",
+  "reward_open_campaign": "Відкрити {campaign}",
+  "campaign_step": "Етап {current} з {total}: {reward}",
+  "campaign_step_short": "Етап {current}/{total}",
+  "reward_segment_after": "Іде після {reward}",
   "progress_done": "Готово",
   "campaign_link_game": "Прив’язати акаунт видавця",
   "campaign_link_none": "Адреса прив’язки для цієї кампанії невідома.",
@@ -641,6 +651,9 @@
   "settings_account_signed_out_text": "Twitch Miner не авторизований на {domain}.",
   "settings_account_title": "Акаунт Twitch Alerts",
   "settings_account_sent_hint": "Ім’я та ID кожного акаунта надсилаються завжди; перемикач «{setting}» кожного акаунта додає його статистику й те, що він фармить. Ці дані повністю приватні: доступ до них маєте лише ви.",
+  "settings_miner_name": "Назва, що показується в Twitch Alerts",
+  "settings_miner_name_hint": "Назва, що показується в «**Мої майнери**» на {domain} і в сповіщеннях. Типово тип встановлення: ніколи не назва комп'ютера.",
+  "settings_miner_name_default": "Порожньо: {name}.",
   "settings_feedback_text": "Повідомляючи про помилку, відкрийте вкладку {tab} на сторінці «{journal}» і скопіюйте логи: у них немає секретних даних.",
   "feedback_discord_text": "Створіть тікет або поспілкуйтеся зі спільнотою",
   "feedback_github_text": "Відкрийте issue: помилка або ідея",
@@ -901,9 +914,6 @@
   "timeline_zoom_three_days": "3 дні",
   "timeline_zoom_two_weeks": "2 тижні",
   "timeline_now": "Зараз {nowTime}",
-  "timeline_ends_today": "завершується сьогодні о {endTime}",
-  "timeline_ends_on": "завершується {date} о {endTime}",
-  "timeline_until": "до {date}",
   "timeline_left": "залишилося {remainingTime}",
   "timeline_zoom": "Масштаб",
   "catalogue_intro": "Усі кампанії Twitch Drops із {site}, оновлення кожні {minutes} хв.",
@@ -1087,6 +1097,11 @@
   "chat_offline": "Поки канал офлайн",
   "chat_never": "Ніколи (невидимо)",
   "settings_start_minimized_hint": "Вікно залишається прихованим під час запуску; відкрийте його через значок у треї.",
+  "settings_interface_scale": "Розмір інтерфейсу",
+  "settings_interface_scale_hint": "Збільшує або зменшує весь вміст вікна.",
+  "interface_scale_bigger": "Більше",
+  "interface_scale_smaller": "Менше",
+  "interface_scale_reset": "Типовий розмір",
   "settings_data_folder": "Тека даних",
   "settings_data_folder_hint": "Тут зберігаються акаунти, налаштування, історія та логи.",
   "updates_check_now": "Перевірити зараз",
@@ -1281,6 +1296,7 @@
   "inventory_search_placeholder": "Нагорода або кампанія…",
   "inventory_search_empty": "Немає відповідних нагород.",
   "reward_state_claimed": "Отримано",
+  "reward_state_waiting": "Очікує",
   "reward_state_ready": "Можна отримати",
   "reward_state_owned": "Уже є",
   "reward_claim": "Отримати",
@@ -1292,6 +1308,7 @@
   "copy_drops_from_account": "Копіювати налаштування Drops з іншого акаунта",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Бейджі",
+  "badge_mining_drops_badges": "Drops & бейджі",
   "badge_mining_points": "Бали каналу",
   "import_entry_missing": "Не знайдено на Twitch’і",
   "import_entry_unchecked": "Twitch не відповів щодо цього каналу",
@@ -1335,6 +1352,18 @@
   "confirm_removing": "Вилучення…",
   "confirm_remove_streamer_title": "Вилучити цей канал?",
   "confirm_remove_streamer_text": "Цей акаунт більше не дивитиметься {streamer} заради балів каналу, а його налаштування буде втрачено.",
+  "confirm_remove_streamers_title": "Вилучити ці канали?",
+  "confirm_remove_streamers_text": [
+    {
+      "declarations": ["input count", "input streamerCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Цей акаунт більше не дивитиметься {streamerCount} канал заради балів каналу, а його налаштування буде втрачено.",
+        "countPlural=few": "Цей акаунт більше не дивитиметься {streamerCount} канали заради балів каналу, а їхні налаштування буде втрачено.",
+        "countPlural=*": "Цей акаунт більше не дивитиметься {streamerCount} каналів заради балів каналу, а їхні налаштування буде втрачено."
+      }
+    }
+  ],
   "confirm_remove_milestone_title": "Вилучити цю ціль?",
   "confirm_remove_milestone_text": "{streamer} втрачає цю ціль: {milestone}.",
   "confirm_remove_category_title": "Вилучити цю пріоритетну категорію?",
@@ -1373,7 +1402,19 @@
   "campaign_state_done_not_linked": "**100 %** · не прив’язана",
   "campaign_notice_unlinked_done": "{drop} виконано, але отримати не можна: прив’яжіть ігровий акаунт.",
   "campaign_notice_unlinked_mining": "Ігровий акаунт не прив’язано: Drops не можна отримати.",
+  "campaign_rewards_toggle": "Подробиці нагород",
   "campaign_state_done_sub_required": "**100 %** · потрібна підписка",
+  "campaign_state_done_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "**100 %** · потрібна {formattedCount} підписка",
+        "countPlural=few": "**100 %** · потрібні {formattedCount} підписки",
+        "countPlural=*": "**100 %** · потрібно {formattedCount} підписок"
+      }
+    }
+  ],
   "campaign_state_claim_failed": "Не вдалося отримати",
   "campaign_state_filtered": "Виключена правилом",
   "campaign_state_evolution_locked": "Еволюцію заблоковано",
@@ -1446,8 +1487,20 @@
   "channel_points_reason_streak_at_risk_hint": "Переглядається першим, щоб зберегти серію переглядів",
   "channel_points_reason_subscribed_hint": "Переглядається першим: акаунт має підписку, і Twitch дає тут більше балів каналу",
   "channel_points_reason_list_order_hint": "Переглядається в порядку списку каналів",
-  "channel_points_edit_selected": "Редагувати ({selectedCount})",
   "channel_points_edit_none": "Спочатку позначте канали, які хочете змінити.",
+  "channel_points_selected_count": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Вибрано {formattedCount} канал",
+        "countPlural=few": "Вибрано {formattedCount} канали",
+        "countPlural=*": "Вибрано {formattedCount} каналів"
+      }
+    }
+  ],
+  "channel_points_selected_none": "Канали не вибрано",
+  "channel_points_remove_none": "Спочатку позначте канали, які хочете вилучити.",
   "channel_points_group_title": "Редагування вибраних",
   "channel_points_group_hint": "Застосовуються лише параметри, які ви зміните; параметр із позначкою «{mixed}» зберігає значення кожного каналу, доки ви його не зміните.",
   "streamer_option_mixed": "Різні",
@@ -1542,8 +1595,6 @@
   "request_outcome_closed": "З’єднання втрачено",
   "request_not_modified": "без змін",
   "request_not_modified_hint": "ETag: нічого не змінилося, запит не враховано.",
-  "common_select_all_count": "Вибрати все ({itemCount})",
-  "common_select_none_count": "Зняти вибір ({itemCount})",
   "nav_support_project": "Підтримати проєкт",
   "nav_star_github": "Поставити зірку на GitHub",
   "nav_account_channel_points_spam": "Спам балами каналу",
@@ -1776,8 +1827,18 @@
   "badge_progress_set_aside": "Відкладено",
   "badge_progress_not_offered": "Немає в кампаніях цього акаунта",
   "campaign_progress_sub_required": "Потрібна підписка",
+  "campaign_progress_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Потрібна {formattedCount} підписка",
+        "countPlural=few": "Потрібні {formattedCount} підписки",
+        "countPlural=*": "Потрібно {formattedCount} підписок"
+      }
+    }
+  ],
   "badge_dialog_subs": "Підписки, які потрібно оформити або подарувати самостійно: {subCount}",
-  "badge_dialog_dates": "З {start} до {end}",
   "badge_dialog_from": "З {date}",
   "badge_dialog_open_campaign": "Відкрити кампанію",
   "list_categories_title": "Категорії",
@@ -1801,9 +1862,8 @@
   "ev_claim_refused": "Twitch відхилив отримання {drop} ({status})",
   "quest_not_minable": "Не можна фармити",
   "badge_hint_quest_not_minable": "Twitch не вказує категорії чи каналу, які Twitch Miner міг би дивитися для цього",
-  "account_sync_account": "Надсилати статистику в Twitch Alerts",
-  "account_sync_account_hint": "Вони потрібні лише для вашої статистики, яку бачите тільки ви у своєму акаунті {domain} (час перегляду, Drops, бали каналу), а незабаром і для вашого підсумку року, як {recap}. Надсилаються кожні {minutes} хвилин.",
-  "account_sync_recap": "річний підсумок Twitch",
+  "account_sync_account": "Синхронізація з Twitch Alerts",
+  "account_sync_account_hint": "Кожні {minutes} хвилин надсилає у ваш акаунт {domain}, що робить цей акаунт (його стан, що він дивиться, поступ його кампаній і його проблеми), і його статистику (час перегляду, Drops, бали каналу). Видно лише вам, у «**Мої майнери**» та в {extension}розширенні{extension}; звідти нічим не можна керувати.",
   "error_action_rate_limited": "Забагато спроб: зачекайте трохи і спробуйте ще раз.",
   "error_invalid_token": "Цей токен недійсний або прострочений. Вставте новий.",
   "ev_paused": "Призупинено",
@@ -1872,6 +1932,23 @@
         "countPlural=one": "Змінено {streamerCount} канал у списку акаунта {account}.",
         "countPlural=few": "Змінено {streamerCount} канали в списку акаунта {account}.",
         "countPlural=*": "Змінено {streamerCount} каналів у списку акаунта {account}."
+      }
+    }
+  ],
+  "change_streamers_removed": "Канали вилучено",
+  "change_streamers_removed_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input streamerCount",
+        "input account",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Вилучено {streamerCount} канал зі списку акаунта {account}.",
+        "countPlural=few": "Вилучено {streamerCount} канали зі списку акаунта {account}.",
+        "countPlural=*": "Вилучено {streamerCount} каналів зі списку акаунта {account}."
       }
     }
   ],
@@ -2089,7 +2166,7 @@
   "support_title": "Підтримати DropsAlerts",
   "support_enabled": "Дивитися DropsAlerts, коли ваші канали не в ефірі",
   "support_hint": "DropsAlerts є цілодобовим Twitch-каналом новин про Drops від команди ботів Twitch Alerts, Kick Alerts і Tickets. Якщо його ввімкнути, його дивляться лише тоді, коли канали над ним не в ефірі, і він лишається в кінці списку, доки ви його не перемістите.",
-  "support_rewards": "Кожні {cost} обміняних балів каналу відкривають {days} днів преміум-перепустки для Twitch Alerts, Kick Alerts і Tickets: преміум діє в усіх {bots} ботах одночасно, максимум на {servers} вибраних вами серверах, а також з вищим лімітом API ttv-alerts.com і kick-alerts.com. Голос на top.gg теж допомагає ботам.",
+  "support_rewards": "Кожні {cost} обміняних балів каналу відкривають {days} днів преміум-перепустки для Discord-ботів Twitch Alerts, Kick Alerts і Tickets: преміум діє в усіх {bots} ботах одночасно, максимум на {servers} вибраних вами серверах, а також з вищим лімітом API ttv-alerts.com і kick-alerts.com. Голос на top.gg теж допомагає ботам.",
   "support_link_dashboard": "Панель",
   "support_link_vote": "Проголосувати на top.gg",
   "support_badge": "Підтримка",
@@ -2099,16 +2176,19 @@
   "support_banner_title": "Підтримайте ботів безкоштовно, дивлячись DropsAlerts",
   "support_banner_where_below": "DropsAlerts дивляться лише тоді, коли жоден із каналів нижче не в ефірі.",
   "support_banner_where_tab": "DropsAlerts дивляться лише тоді, коли жоден із каналів на вкладці {channels} не в ефірі.",
-  "support_banner_rewards": "Кожні {cost} обміняних балів каналу відкривають {days} днів преміум-перепустки для Twitch Alerts, Kick Alerts і Tickets: преміум діє в усіх {bots} ботах одночасно, максимум на {servers} вибраних вами серверах, а також з вищим лімітом API ttv-alerts.com і kick-alerts.com.",
+  "support_banner_rewards": "Кожні {cost} обміняних балів каналу відкривають {days} днів преміум-перепустки для Discord-ботів Twitch Alerts, Kick Alerts і Tickets: преміум діє в усіх {bots} ботах одночасно, максимум на {servers} вибраних вами серверах, а також з вищим лімітом API ttv-alerts.com і kick-alerts.com.",
   "support_banner_time": "За {cost} балів каналу потрібно приблизно від {fast} до {slow} годин перегляду. DropsAlerts в ефірі цілодобово, тож на {days} днів преміум-перепустки йде приблизно від {fastDays} до {slowDays} днів. Без обмежень: можна лишатися з преміумом завжди, просто фармлячи бали каналу на DropsAlerts.",
-  "support_progress": "{balance} / {cost} балів каналу до {days} днів преміум-перепустки для Twitch Alerts, Kick Alerts і Tickets",
+  "support_progress": "{balance} / {cost} балів каналу до {days} днів преміум-перепустки для Discord-ботів Twitch Alerts, Kick Alerts і Tickets",
+  "support_progress_reached": "Можна обміняти",
   "support_redeem": "Обмінювати нагороду автоматично в чаті DropsAlerts на Twitch",
-  "support_setup_hint": "Його дивляться, лише коли ваші канали не в ефірі: його бали каналу безкоштовно відкривають дні преміум-перепустки в ботах. Його можна вимкнути будь-коли на сторінці «**Бали каналу**».",
+  "support_setup_hint": "Його дивляться, лише коли ваші канали не в ефірі: його бали каналу безкоштовно відкривають дні преміум-перепустки в Discord-ботах. Його можна вимкнути будь-коли на сторінці «**Бали каналу**».",
   "event_kind_owned_unfinishable": "Гра з бібліотеки не встигає",
   "event_kind_steam_link_gone": "Акаунт Steam відв’язано",
+  "event_kind_steam_link_taken": "Вибрано акаунт Steam",
   "ev_owned_unfinishable": "Кампанію {campaign} не вдасться завершити вчасно (гра є у Steam)",
   "ev_owned_unfinishable_game": "Кампанію {campaign} не вдасться завершити вчасно ({game}, є у Steam)",
   "ev_steam_link_gone": "Акаунт Steam {steam} більше не прив’язаний: його ігри більше не враховуються для цього акаунта",
+  "ev_steam_link_taken": "Вибрано акаунт Steam {steam}, єдиний прив’язаний: його ігри тепер враховуються для цього акаунта",
   "request_kind_steam": "Бібліотека Steam",
   "request_kind_steam_hint": "Ігри в бібліотеці, отримані зі Steam",
   "steam_api_key": "Ключ Steam Web API",
@@ -2427,6 +2507,7 @@
   "overview_more_info": "Докладніше",
   "overview_why": "Чому?",
   "overview_why_campaign": "Чому ця кампанія",
+  "overview_why_reward": "Чому ця нагорода",
   "overview_why_delays": "Що її затримує",
   "overview_dates": "З {start} по {end}",
   "overview_support_row": "Показати DropsAlerts у списку каналів",
@@ -2584,9 +2665,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Одне місце вільне, бо ваш список каналів порожній. Додайте канали або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум ботів: займає лише вільне місце.",
-        "countPlural=few": "{formattedCount} місця вільні, бо ваш список каналів порожній. Додайте канали або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум ботів: займає лише вільне місце.",
-        "countPlural=*": "{formattedCount} місць вільно, бо ваш список каналів порожній. Додайте канали або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум ботів: займає лише вільне місце."
+        "countPlural=one": "Одне місце вільне, бо ваш список каналів порожній. Додайте канали або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум Discord-ботів: займає лише вільне місце.",
+        "countPlural=few": "{formattedCount} місця вільні, бо ваш список каналів порожній. Додайте канали або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум Discord-ботів: займає лише вільне місце.",
+        "countPlural=*": "{formattedCount} місць вільно, бо ваш список каналів порожній. Додайте канали або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум Discord-ботів: займає лише вільне місце."
       }
     }
   ],
@@ -2595,15 +2676,17 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Одне місце вільне, бо жоден канал із вашого списку не в ефірі. Додайте ще або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум ботів: займає лише вільне місце.",
-        "countPlural=few": "{formattedCount} місця вільні, бо жоден канал із вашого списку не в ефірі. Додайте ще або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум ботів: займає лише вільне місце.",
-        "countPlural=*": "{formattedCount} місць вільно, бо жоден канал із вашого списку не в ефірі. Додайте ще або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум ботів: займає лише вільне місце."
+        "countPlural=one": "Одне місце вільне, бо жоден канал із вашого списку не в ефірі. Додайте ще або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум Discord-ботів: займає лише вільне місце.",
+        "countPlural=few": "{formattedCount} місця вільні, бо жоден канал із вашого списку не в ефірі. Додайте ще або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум Discord-ботів: займає лише вільне місце.",
+        "countPlural=*": "{formattedCount} місць вільно, бо жоден канал із вашого списку не в ефірі. Додайте ще або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити преміум Discord-ботів: займає лише вільне місце."
       }
     }
   ],
   "overview_idle_drops": "Наразі нічого дивитися: жодна кампанія Drops і жоден бейдж не має каналу в ефірі.",
   "overview_idle_list_empty": "Нічого дивитися: ваш список каналів порожній.",
   "overview_idle_list_offline": "Наразі нічого дивитися: жоден канал із вашого списку не в ефірі.",
+  "overview_points_none_empty": "Немає каналу для балів каналу: ваш список каналів порожній.",
+  "overview_points_none_offline": "Наразі немає каналу для балів каналу: жоден канал із вашого списку не в ефірі.",
   "overview_idle_all": "Наразі нічого дивитися: жодна кампанія Drops і жоден бейдж не має каналу в ефірі, і жоден канал із вашого списку не в ефірі.",
   "overview_farm_off": "«{drops}» і «{badges}» вимкнено: цей акаунт не фармить жодної кампанії.",
   "overview_farm_drops_only": "«{setting}» вимкнено: сюди потрапляють лише Drops.",
@@ -2718,7 +2801,6 @@
   "settings_section_account_drops": "Drops & бейджі",
   "settings_section_account_drops_hint": "Отримання нагород і канал, який дивляться заради Drop або бейджа.",
   "settings_section_account_points": "Бали каналу",
-  "settings_section_account_points_hint": "Що акаунт робить під час Drop і що він зберігає.",
   "settings_section_account_remove_hint": "Він перестає фармити, а його сесію Twitch відкликано. Його налаштування та канали втрачаються.",
   "farm_hint_not_linked": "«{row}» вимкнено в «{setting}»: прив'яжіть акаунт видавця, щоб фармити її",
   "campaign_notice_unlinked_off": "«{row}» вимкнено в «{setting}»: ця кампанія не фармиться, доки акаунт видавця не прив'язано.",
@@ -2804,7 +2886,7 @@
   "home_import_skipped": "Немає серед вибраних акаунтів, пропущено: {names}.",
   "home_import_title": "Імпорт налаштувань",
   "home_more_actions": "Інші дії",
-  "home_select": "Вибрати / Змінити",
+  "selection_start": "Вибрати / Змінити",
   "home_select_account": "Вибрати {account}",
   "home_selected_count": [
     {
@@ -2818,10 +2900,10 @@
     }
   ],
   "home_selected_none": "Акаунти не вибрано",
-  "home_selection_actions": "Дії з вибраним",
-  "home_selection_done": "Готово",
+  "selection_actions": "Дії з вибраним",
+  "selection_done": "Готово",
   "home_sync_count": "З {account} їх уже надсилають {syncedCount} з {accountCount}.",
-  "home_sync_hint": "Синхронізований акаунт щоразу через {minutes} хв надсилає статистику до вашого акаунта {domain}: час перегляду, Drops і бали каналу. Її бачите лише ви.",
+  "home_sync_hint": "Синхронізований акаунт кожні {minutes} хвилин надсилає у ваш акаунт {domain}, що він робить (свій стан, що дивиться, свої кампанії та проблеми), і свою статистику (час перегляду, Drops, бали каналу), яку бачите лише ви.",
   "home_sync_off": "Вимкнути синхронізацію",
   "home_sync_on": "Синхронізувати",
   "home_sync_title": "Синхронізація з Twitch Alerts",

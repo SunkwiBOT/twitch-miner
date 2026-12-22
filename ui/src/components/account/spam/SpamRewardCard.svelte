@@ -161,26 +161,30 @@
       </span>
       <span class="mt-auto">
         {#snippet button(props: Record<string, unknown>)}
+          <!-- ! The cost under the label: the button holds any cost in every language, never cut. -->
           <Button
             {...props}
-            class="w-full gap-2 aria-disabled:opacity-50"
+            class="h-auto min-h-9 w-full flex-col gap-0.5 py-1.5 aria-disabled:opacity-50"
             disabled={blocked}
             aria-disabled={needsText || undefined}
             aria-busy={sending !== null}
             onclick={redeem}
           >
-            {#if sending}
-              <Spinner size={14} />
-              <RichText text={progress} />
-            {:else}
-              <Icon name={IconName.ZAP} size={14} />
-              {t.spam_redeem()}
-              {#if !free}<span
-                  class="inline-flex items-center gap-1 border-l border-primary-foreground/40 pl-2 font-semibold tabular-nums"
-                >
-                  <Icon name={IconName.CHANNEL_POINTS} size={13} />{number(reward.cost * quantity)}
-                </span>{/if}
-            {/if}
+            <span class="inline-flex items-center gap-2">
+              {#if sending}
+                <Spinner size={14} />
+                <RichText text={progress} />
+              {:else}
+                <Icon name={IconName.ZAP} size={14} />
+                {t.spam_redeem()}
+              {/if}
+            </span>
+            {#if !free}<span
+                class="inline-flex items-center gap-1 font-semibold tabular-nums"
+                data-spam-cost
+              >
+                <Icon name={IconName.CHANNEL_POINTS} size={13} />{number(reward.cost * quantity)}
+              </span>{/if}
           </Button>
         {/snippet}
         {#if missing > 0}

@@ -541,12 +541,26 @@
   "catalogue_empty": "Žádná kampaň neodpovídá.",
   "catalogue_none": "Právě neprobíhá žádná kampaň Drops.",
   "campaign_details": "Podrobnosti",
-  "campaign_time_left": "zbývá {remainingTime}",
+  "campaign_time_left": [
+    {
+      "declarations": ["input count", "input remainingTime", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "zbývá {remainingTime}",
+        "countPlural=few": "zbývají {remainingTime}",
+        "countPlural=*": "zbývá {remainingTime}"
+      }
+    }
+  ],
   "campaign_ended": "Skončila",
   "campaign_channels_any": "Jakýkoli kanál, který vysílá kategorii",
   "campaign_channels_some": "Povolené kanály: {channelCount}",
   "common_account": "Účet",
   "campaign_progress": "{current}/{required} min",
+  "reward_open_campaign": "Otevřít {campaign}",
+  "campaign_step": "Krok {current} z {total}: {reward}",
+  "campaign_step_short": "Krok {current}/{total}",
+  "reward_segment_after": "Následuje po {reward}",
   "progress_done": "Hotovo",
   "campaign_link_game": "Propojit účet vydavatele",
   "campaign_link_none": "Pro tuto kampaň není známa žádná adresa k propojení.",
@@ -622,6 +636,9 @@
   "settings_account_signed_out_text": "Twitch Miner není přihlášen k {domain}.",
   "settings_account_title": "Účet Twitch Alerts",
   "settings_account_sent_hint": "Jméno a ID každého účtu se odesílají vždy; přepínač „{setting}“ u každého účtu přidává jeho statistiky a to, co farmí. Tato data jsou zcela soukromá: přístup k nim máte jen vy.",
+  "settings_miner_name": "Název zobrazený v Twitch Alerts",
+  "settings_miner_name_hint": "Název zobrazený v „**Moje minery**“ na {domain} a v oznámeních. Výchozí je typ instalace: nikdy název počítače.",
+  "settings_miner_name_default": "Prázdné: {name}.",
   "settings_feedback_text": "U chyby otevřete kartu {tab} na stránce „{journal}“ a zkopírujte logy: neobsahují žádné tajné údaje.",
   "feedback_discord_text": "Otevřít tiket nebo si popovídat s komunitou",
   "feedback_github_text": "Otevřít issue: chyba nebo nápad",
@@ -977,9 +994,6 @@
   "timeline_zoom_three_days": "3 dny",
   "timeline_zoom_two_weeks": "2 týdny",
   "timeline_now": "Teď {nowTime}",
-  "timeline_ends_today": "končí dnes v {endTime}",
-  "timeline_ends_on": "končí {date} v {endTime}",
-  "timeline_until": "do {date}",
   "timeline_left": "zbývá {remainingTime}",
   "timeline_zoom": "Přiblížení",
   "catalogue_intro": "Všechny kampaně Twitch Drops, obnovované každých {minutes} min z webu {site}.",
@@ -1155,6 +1169,11 @@
   "chat_offline": "Když kanál nevysílá",
   "chat_never": "Nikdy (neviditelný)",
   "settings_start_minimized_hint": "Okno zůstane po spuštění skryté; otevřete ho ikonou v liště.",
+  "settings_interface_scale": "Velikost rozhraní",
+  "settings_interface_scale_hint": "Zvětší nebo zmenší veškerý obsah okna.",
+  "interface_scale_bigger": "Větší",
+  "interface_scale_smaller": "Menší",
+  "interface_scale_reset": "Výchozí velikost",
   "settings_data_folder": "Složka s daty",
   "settings_data_folder_hint": "Jsou zde uloženy účty, nastavení, historie a logy.",
   "updates_check_now": "Zkontrolovat nyní",
@@ -1372,6 +1391,7 @@
   "inventory_search_placeholder": "Odměna nebo kampaň…",
   "inventory_search_empty": "Žádná odměna neodpovídá.",
   "reward_state_claimed": "Vyzvednuto",
+  "reward_state_waiting": "Čeká",
   "reward_state_ready": "K vyzvednutí",
   "reward_state_owned": "Získáno",
   "reward_claim": "Vyzvednout",
@@ -1383,6 +1403,7 @@
   "copy_drops_from_account": "Zkopírovat nastavení Drops z jiného účtu",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Odznaky",
+  "badge_mining_drops_badges": "Drops & odznaky",
   "badge_mining_points": "Body kanálu",
   "import_entry_missing": "Na Twitchi nenalezeno",
   "import_entry_unchecked": "Twitch pro tento kanál neodpověděl",
@@ -1426,6 +1447,18 @@
   "confirm_removing": "Odebírá se…",
   "confirm_remove_streamer_title": "Odebrat tento kanál?",
   "confirm_remove_streamer_text": "Tento účet už nebude sledovat {streamer} kvůli bodům kanálu a jeho možnosti se ztratí.",
+  "confirm_remove_streamers_title": "Odebrat tyto kanály?",
+  "confirm_remove_streamers_text": [
+    {
+      "declarations": ["input count", "input streamerCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Tento účet už nebude sledovat {streamerCount} kanál kvůli bodům kanálu a jeho možnosti se ztratí.",
+        "countPlural=few": "Tento účet už nebude sledovat {streamerCount} kanály kvůli bodům kanálu a jejich možnosti se ztratí.",
+        "countPlural=*": "Tento účet už nebude sledovat {streamerCount} kanálů kvůli bodům kanálu a jejich možnosti se ztratí."
+      }
+    }
+  ],
   "confirm_remove_milestone_title": "Odebrat tento cíl?",
   "confirm_remove_milestone_text": "{streamer} přijde o tento cíl: {milestone}.",
   "confirm_remove_category_title": "Odebrat tuto prioritní kategorii?",
@@ -1464,7 +1497,19 @@
   "campaign_state_done_not_linked": "**100 %** · nepropojeno",
   "campaign_notice_unlinked_done": "{drop} je hotový, ale nelze ho vyzvednout: propojte účet vydavatele.",
   "campaign_notice_unlinked_mining": "Účet vydavatele není propojen: dropy nelze vyzvednout.",
+  "campaign_rewards_toggle": "Podrobnosti odměn",
   "campaign_state_done_sub_required": "**100 %** · vyžaduje předplatné",
+  "campaign_state_done_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "**100 %** · vyžaduje {formattedCount} předplatné",
+        "countPlural=few": "**100 %** · vyžaduje {formattedCount} předplatná",
+        "countPlural=*": "**100 %** · vyžaduje {formattedCount} předplatných"
+      }
+    }
+  ],
   "campaign_state_claim_failed": "Vyzvednutí selhalo",
   "campaign_state_filtered": "Vyloučeno pravidlem",
   "campaign_state_evolution_locked": "Vývoj zamčen",
@@ -1537,8 +1582,20 @@
   "channel_points_reason_streak_at_risk_hint": "Sledován přednostně, aby si udržel sérii sledování",
   "channel_points_reason_subscribed_hint": "Sledován přednostně: účet má předplatné a Twitch zde dává více bodů kanálu",
   "channel_points_reason_list_order_hint": "Sledován v pořadí seznamu kanálů",
-  "channel_points_edit_selected": "Upravit ({selectedCount})",
   "channel_points_edit_none": "Nejdřív zaškrtněte kanály, které chcete upravit.",
+  "channel_points_selected_count": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Vybrán {formattedCount} kanál",
+        "countPlural=few": "Vybrány {formattedCount} kanály",
+        "countPlural=*": "Vybráno {formattedCount} kanálů"
+      }
+    }
+  ],
+  "channel_points_selected_none": "Není vybrán žádný kanál",
+  "channel_points_remove_none": "Nejdřív zaškrtněte kanály, které chcete odebrat.",
   "channel_points_group_title": "Upravit výběr",
   "channel_points_group_hint": "Použijí se jen možnosti, které změníte; možnost označená jako „{mixed}“ si u každého kanálu ponechá jeho hodnotu, dokud ji nezměníte.",
   "streamer_option_mixed": "Smíšené",
@@ -1658,8 +1715,6 @@
   "request_outcome_closed": "Spojení ztraceno",
   "request_not_modified": "beze změny",
   "request_not_modified_hint": "ETag: nic se nezměnilo, žádný požadavek se nezapočítal.",
-  "common_select_all_count": "Vybrat vše ({itemCount})",
-  "common_select_none_count": "Zrušit výběr ({itemCount})",
   "nav_support_project": "Podpořit projekt",
   "nav_star_github": "Dát hvězdičku na GitHubu",
   "nav_account_channel_points_spam": "Spam bodů kanálu",
@@ -1892,8 +1947,18 @@
   "badge_progress_set_aside": "Odloženo",
   "badge_progress_not_offered": "Není v kampaních tohoto účtu",
   "campaign_progress_sub_required": "Vyžaduje předplatné",
+  "campaign_progress_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Vyžaduje {formattedCount} předplatné",
+        "countPlural=few": "Vyžaduje {formattedCount} předplatná",
+        "countPlural=*": "Vyžaduje {formattedCount} předplatných"
+      }
+    }
+  ],
   "badge_dialog_subs": "Předplatná ke koupi nebo darování: {subCount}",
-  "badge_dialog_dates": "Od {start} do {end}",
   "badge_dialog_from": "Od {date}",
   "badge_dialog_open_campaign": "Otevřít kampaň",
   "list_categories_title": "Kategorie",
@@ -1917,9 +1982,8 @@
   "ev_claim_refused": "Twitch odmítl vyzvednutí dropu {drop} ({status})",
   "quest_not_minable": "Nelze farmit",
   "badge_hint_quest_not_minable": "Twitch k tomu neuvádí žádnou kategorii ani kanál, které by Twitch Miner mohl sledovat",
-  "account_sync_account": "Posílat statistiky do Twitch Alerts",
-  "account_sync_account_hint": "Slouží jen pro vaše statistiky, viditelné pouze vám ve vašem účtu {domain} (doba sledování, Drops, body kanálu), a brzy i pro vaše shrnutí roku, jako {recap}. Odesílají se každých {minutes} minut.",
-  "account_sync_recap": "roční shrnutí Twitche",
+  "account_sync_account": "Synchronizovat s Twitch Alerts",
+  "account_sync_account_hint": "Každých {minutes} minut odesílá do vašeho účtu {domain}, co tento účet dělá (jeho stav, co sleduje, postup jeho kampaní a jeho problémy), a jeho statistiky (doba sledování, Drops, body kanálu). Vidíte to jen vy, v „**Moje minery**“ a v {extension}rozšíření{extension}; odtud nelze nic ovládat.",
   "error_action_rate_limited": "Příliš mnoho pokusů: chvíli počkejte a zkuste to znovu.",
   "error_invalid_token": "Tento token je neplatný nebo vypršel. Vložte nový.",
   "ev_paused": "Pozastaveno",
@@ -1988,6 +2052,23 @@
         "countPlural=one": "Upraven {streamerCount} kanál v seznamu účtu {account}.",
         "countPlural=few": "Upraveny {streamerCount} kanály v seznamu účtu {account}.",
         "countPlural=*": "Upraveno {streamerCount} kanálů v seznamu účtu {account}."
+      }
+    }
+  ],
+  "change_streamers_removed": "Kanály odebrány",
+  "change_streamers_removed_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input streamerCount",
+        "input account",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Odebrán {streamerCount} kanál ze seznamu účtu {account}.",
+        "countPlural=few": "Odebrány {streamerCount} kanály ze seznamu účtu {account}.",
+        "countPlural=*": "Odebráno {streamerCount} kanálů ze seznamu účtu {account}."
       }
     }
   ],
@@ -2205,7 +2286,7 @@
   "support_title": "Podpořit DropsAlerts",
   "support_enabled": "Sledovat DropsAlerts, když vaše kanály nevysílají",
   "support_hint": "DropsAlerts je nonstop kanál na Twitchi s novinkami o Drops od týmu botů Twitch Alerts, Kick Alerts a Tickets. Zapnutý se sleduje jen tehdy, když kanály nad ním nevysílají, a zůstává na konci seznamu, dokud ho nepřesunete.",
-  "support_rewards": "Každých {cost} uplatněných bodů kanálu odemkne {days} dní prémiového pasu pro Twitch Alerts, Kick Alerts a Tickets: prémium platí pro všech {bots} botů najednou, až na {servers} serverech podle vašeho výběru, a s vyšším limitem v API ttv-alerts.com a kick-alerts.com. Hlas na top.gg botům také pomáhá.",
+  "support_rewards": "Každých {cost} uplatněných bodů kanálu odemkne {days} dní prémiového pasu pro discordové boty Twitch Alerts, Kick Alerts a Tickets: prémium platí pro všech {bots} botů najednou, až na {servers} serverech podle vašeho výběru, a s vyšším limitem v API ttv-alerts.com a kick-alerts.com. Hlas na top.gg botům také pomáhá.",
   "support_link_dashboard": "Ovládací panel",
   "support_link_vote": "Hlasovat na top.gg",
   "support_badge": "Podpora",
@@ -2215,16 +2296,19 @@
   "support_banner_title": "Podpořte boty zdarma sledováním DropsAlerts",
   "support_banner_where_below": "DropsAlerts se sleduje jen tehdy, když žádný z kanálů níže nevysílá.",
   "support_banner_where_tab": "DropsAlerts se sleduje jen tehdy, když žádný z kanálů na kartě {channels} nevysílá.",
-  "support_banner_rewards": "Každých {cost} uplatněných bodů kanálu odemkne {days} dní prémiového pasu pro Twitch Alerts, Kick Alerts a Tickets: prémium platí pro všech {bots} botů najednou, až na {servers} serverech podle vašeho výběru, a s vyšším limitem v API ttv-alerts.com a kick-alerts.com.",
+  "support_banner_rewards": "Každých {cost} uplatněných bodů kanálu odemkne {days} dní prémiového pasu pro discordové boty Twitch Alerts, Kick Alerts a Tickets: prémium platí pro všech {bots} botů najednou, až na {servers} serverech podle vašeho výběru, a s vyšším limitem v API ttv-alerts.com a kick-alerts.com.",
   "support_banner_time": "{cost} bodů kanálu je zhruba {fast} až {slow} hodin sledování. DropsAlerts vysílá nonstop, takže odemknout {days} dní prémiového pasu trvá zhruba {fastDays} až {slowDays} dní. Bez limitu: prémium si můžete nechat navždy, jen farmením bodů kanálu na DropsAlerts.",
-  "support_progress": "{balance} / {cost} bodů kanálu do {days} dní prémiového pasu pro Twitch Alerts, Kick Alerts a Tickets",
+  "support_progress": "{balance} / {cost} bodů kanálu do {days} dní prémiového pasu pro discordové boty Twitch Alerts, Kick Alerts a Tickets",
+  "support_progress_reached": "Připraveno k uplatnění",
   "support_redeem": "Automaticky uplatnit odměnu v Twitch chatu DropsAlerts",
-  "support_setup_hint": "Sleduje se jen tehdy, když vaše kanály nevysílají: jeho body kanálu zdarma odemykají dny prémiového pasu pro boty. Kdykoli ho můžete vypnout na stránce Body kanálu.",
+  "support_setup_hint": "Sleduje se jen tehdy, když vaše kanály nevysílají: jeho body kanálu zdarma odemykají dny prémiového pasu pro discordové boty. Kdykoli ho můžete vypnout na stránce Body kanálu.",
   "event_kind_owned_unfinishable": "Vlastněná hra: nedostatek času",
   "event_kind_steam_link_gone": "Účet Steam odpojen",
+  "event_kind_steam_link_taken": "Účet Steam vybrán",
   "ev_owned_unfinishable": "{campaign} nelze dokončit před koncem (hra vlastněná na Steamu)",
   "ev_owned_unfinishable_game": "{campaign} nelze dokončit před koncem ({game}, vlastněno na Steamu)",
   "ev_steam_link_gone": "Účet Steam {steam} už není propojený: jeho hry se pro tento účet už nepočítají",
+  "ev_steam_link_taken": "Účet Steam {steam}, jediný propojený, byl vybrán: jeho hry se pro tento účet nyní počítají",
   "request_kind_steam": "Knihovna Steam",
   "request_kind_steam_hint": "Vlastněné hry načtené ze Steamu",
   "steam_api_key": "Klíč Steam Web API",
@@ -2552,6 +2636,7 @@
   "overview_more_info": "Další informace",
   "overview_why": "Proč?",
   "overview_why_campaign": "Proč tato kampaň",
+  "overview_why_reward": "Proč tato odměna",
   "overview_why_delays": "Co ji zdržuje",
   "overview_dates": "Od {start} do {end}",
   "overview_support_row": "Zobrazit DropsAlerts v seznamu kanálů",
@@ -2709,9 +2794,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Jedno místo je volné, protože váš seznam kanálů je prázdný. Přidejte kanály nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u botů: zabere jen volné místo.",
-        "countPlural=few": "{formattedCount} místa jsou volná, protože váš seznam kanálů je prázdný. Přidejte kanály nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u botů: zabere jen volné místo.",
-        "countPlural=*": "{formattedCount} míst je volných, protože váš seznam kanálů je prázdný. Přidejte kanály nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u botů: zabere jen volné místo."
+        "countPlural=one": "Jedno místo je volné, protože váš seznam kanálů je prázdný. Přidejte kanály nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u discordových botů: zabere jen volné místo.",
+        "countPlural=few": "{formattedCount} místa jsou volná, protože váš seznam kanálů je prázdný. Přidejte kanály nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u discordových botů: zabere jen volné místo.",
+        "countPlural=*": "{formattedCount} míst je volných, protože váš seznam kanálů je prázdný. Přidejte kanály nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u discordových botů: zabere jen volné místo."
       }
     }
   ],
@@ -2720,15 +2805,17 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Jedno místo je volné, protože žádný kanál z vašeho seznamu nevysílá. Přidejte další nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u botů: zabere jen volné místo.",
-        "countPlural=few": "{formattedCount} místa jsou volná, protože žádný kanál z vašeho seznamu nevysílá. Přidejte další nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u botů: zabere jen volné místo.",
-        "countPlural=*": "{formattedCount} míst je volných, protože žádný kanál z vašeho seznamu nevysílá. Přidejte další nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u botů: zabere jen volné místo."
+        "countPlural=one": "Jedno místo je volné, protože žádný kanál z vašeho seznamu nevysílá. Přidejte další nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u discordových botů: zabere jen volné místo.",
+        "countPlural=few": "{formattedCount} místa jsou volná, protože žádný kanál z vašeho seznamu nevysílá. Přidejte další nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u discordových botů: zabere jen volné místo.",
+        "countPlural=*": "{formattedCount} míst je volných, protože žádný kanál z vašeho seznamu nevysílá. Přidejte další nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli prémium u discordových botů: zabere jen volné místo."
       }
     }
   ],
   "overview_idle_drops": "Zatím není co sledovat: žádná kampaň Drops ani žádný odznak nemá kanál naživo.",
   "overview_idle_list_empty": "Není co sledovat: váš seznam kanálů je prázdný.",
   "overview_idle_list_offline": "Zatím není co sledovat: žádný kanál z vašeho seznamu nevysílá.",
+  "overview_points_none_empty": "Žádný kanál pro body kanálu: váš seznam kanálů je prázdný.",
+  "overview_points_none_offline": "Zatím žádný kanál pro body kanálu: žádný kanál z vašeho seznamu nevysílá.",
   "overview_idle_all": "Zatím není co sledovat: žádná kampaň Drops ani žádný odznak nemá kanál naživo a žádný kanál z vašeho seznamu nevysílá.",
   "overview_farm_off": "„{drops}“ a „{badges}“ jsou vypnuté: tento účet nefarmí žádnou kampaň.",
   "overview_farm_drops_only": "„{setting}“ je vypnuto: sem přicházejí jen dropy.",
@@ -2843,7 +2930,6 @@
   "settings_section_account_drops": "Drops & odznaky",
   "settings_section_account_drops_hint": "Vyzvedávání a kanál sledovaný kvůli dropu nebo odznaku.",
   "settings_section_account_points": "Body kanálu",
-  "settings_section_account_points_hint": "Co účet dělá během dropu a co si ponechává.",
   "settings_section_account_remove_hint": "Přestane farmit a jeho relace Twitch se zruší. Jeho nastavení a kanály se ztratí.",
   "farm_hint_not_linked": "„{row}“ je v „{setting}“ vypnuté: propojte účet vydavatele, abyste ji farmili",
   "campaign_notice_unlinked_off": "„{row}“ je v „{setting}“ vypnuté: tato kampaň se nefarmí, dokud nepropojíte účet vydavatele.",
@@ -2929,7 +3015,7 @@
   "home_import_skipped": "Nejsou mezi vybranými účty, vynecháno: {names}.",
   "home_import_title": "Importovat nastavení",
   "home_more_actions": "Další akce",
-  "home_select": "Vybrat / Upravit",
+  "selection_start": "Vybrat / Upravit",
   "home_select_account": "Vybrat {account}",
   "home_selected_count": [
     {
@@ -2943,10 +3029,10 @@
     }
   ],
   "home_selected_none": "Není vybrán žádný účet",
-  "home_selection_actions": "Akce s výběrem",
-  "home_selection_done": "Hotovo",
+  "selection_actions": "Akce s výběrem",
+  "selection_done": "Hotovo",
   "home_sync_count": "Z {account} je už posílá {syncedCount} z {accountCount}.",
-  "home_sync_hint": "Synchronizovaný účet posílá každých {minutes} minut své statistiky na váš účet {domain}: dobu sledování, Dropy a body kanálu, viditelné jen pro vás.",
+  "home_sync_hint": "Synchronizovaný účet odesílá každých {minutes} minut do vašeho účtu {domain}, co dělá (svůj stav, co sleduje, své kampaně a problémy), a své statistiky (doba sledování, Drops, body kanálu), viditelné jen pro vás.",
   "home_sync_off": "Přestat synchronizovat",
   "home_sync_on": "Synchronizovat",
   "home_sync_title": "Synchronizovat s Twitch Alerts",

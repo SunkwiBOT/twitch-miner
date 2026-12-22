@@ -42,13 +42,16 @@ export const badgeMinable = (badge: GlobalBadgeType, now: number): boolean =>
   time(badge.requirement.starts_at) <= now &&
   time(badge.requirement.ends_at) > now;
 
-export const badgeNeedsSub = (badge: GlobalBadgeType): boolean =>
-  (badge.requirement?.required_subs ?? 0) > 0;
+export const badgeSubs = (badge: GlobalBadgeType): number => badge.requirement?.required_subs ?? 0;
 
 // ! The core watches only quest groups without subscriptions (`quests.rs`): any count it lacks, or no
 // watch time at all, leaves the group to a subscription.
 export const questSubsOnly = (group: QuestGroupType): boolean =>
   group.current_subs < group.required_subs || group.required_minutes === 0;
+
+// ! A group left to a subscription asks for at least one, whatever count Twitch gives.
+export const questSubs = (group: QuestGroupType): number =>
+  questSubsOnly(group) ? Math.max(1, group.required_subs) : 0;
 
 export const badgeIsNew = (badge: GlobalBadgeType, now: number): boolean =>
   now - time(badge.first_seen_at) < NEW_BADGE_MS;
@@ -83,7 +86,7 @@ const filtered: Record<
   (badge: GlobalBadgeType, now: number, accounts: readonly AccountSnapshotType[]) => boolean
 > = {
   [BadgeFilter.WATCH]: badgeMinable,
-  [BadgeFilter.SUB]: (badge) => badgeNeedsSub(badge),
+  [BadgeFilter.SUB]: (badge) => badgeSubs(badge) > 0,
   [BadgeFilter.UPCOMING]: badgeUpcoming,
   [BadgeFilter.OWNED]: (badge, _, accounts) => badgeOwnedByAny(badge, accounts),
   [BadgeFilter.ALL]: () => true,

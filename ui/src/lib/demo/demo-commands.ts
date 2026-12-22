@@ -238,6 +238,18 @@ export const handleCommand = (command: CommandType): void => {
       demo.site_account = {
         connection: { type: "SIGNED_OUT" },
         sync_minutes: demo.site_account.sync_minutes,
+        miner_name: demo.site_account.miner_name,
+      };
+      break;
+    }
+
+    case "SET_MINER_NAME": {
+      demo.site_account = {
+        ...demo.site_account,
+        miner_name: {
+          ...demo.site_account.miner_name,
+          name: command.name?.trim() || undefined,
+        },
       };
       break;
     }

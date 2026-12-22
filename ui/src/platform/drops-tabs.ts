@@ -1,7 +1,7 @@
 import AccountBadges from "../components/account/AccountBadges.svelte";
 import AccountDailyBadges from "../components/account/AccountDailyBadges.svelte";
 import DropsSteamTab from "../components/account/drops/DropsSteamTab.svelte";
-import { PlatformDropsTab } from "../lib/accounts/accounts.constants";
+import { PlatformDropsTab } from "../lib/steam.constants";
 import type { DropsPlatformTabType, OrderColumnType } from "../lib/accounts/drops-platform.types";
 import { badgeList } from "../lib/badges/badges.svelte";
 import { ownedBadges } from "../lib/badges/badges.utils";

@@ -322,16 +322,19 @@ pub fn plan(
             .map(Vec::as_slice)
             .unwrap_or(&[]);
         let ignored = &campaign_ignored(input, campaign, now);
+        let for_sides = farmed_for(
+            settings,
+            campaign,
+            CampaignSides::of(campaign, now, &input.ignored),
+        );
         let mut item = QueueItem {
             campaign_id: campaign.id.clone(),
             name: campaign.name.clone(),
             category: campaign.category.clone(),
             reason,
-            farmed_for: farmed_for(
-                settings,
-                campaign,
-                CampaignSides::of(campaign, now, &input.ignored),
-            ),
+            farmed_for: for_sides,
+            drops_unlinked: for_sides == Some(FarmedFor::Badges)
+                && drops_unlinked(settings, campaign),
             live_channels: live.iter().filter(|c| c.live).count(),
             remaining_minutes: campaign.remaining_minutes(now, ignored),
             ends_at: campaign.ends_at,

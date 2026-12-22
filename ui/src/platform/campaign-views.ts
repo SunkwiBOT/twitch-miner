@@ -10,12 +10,14 @@ import type { AccountCampaignType } from "../lib/accounts/campaign-groups.utils"
 import type { CampaignStateViewType, StateViewType } from "../lib/accounts/campaign-states.utils";
 import { FarmedFor } from "../lib/bindings/FarmedFor";
 import type { QueueItemType } from "../lib/bindings/QueueItemType";
+import { subsRequiredOf } from "../lib/accounts/drops.utils";
 import {
   EQUIP_REFUSED_VIEW,
   EVOLUTION_OFF_VIEW,
   OWNED_VIEW,
-  SUB_REQUIRED_VIEW,
+  subRequiredText,
 } from "../lib/badge-views.constants";
+import { number } from "../lib/format.utils";
 import { CHEST_NOT_HELD_VIEW } from "../lib/badges/badges.constants";
 import { t } from "../lib/i18n/i18n.svelte";
 import { IconName } from "../lib/icons.constants";
@@ -37,6 +39,10 @@ const evolutionHint = (campaign: CampaignType): string => {
     : t.badge_hint_evolution_unknown();
 };
 
+// ! What the campaign's first reward left to a subscription asks for, among those the account farms.
+const campaignSubs = (entry: AccountCampaignType | undefined): number =>
+  entry ? subsRequiredOf(entry.campaign.drops.filter((drop) => !entry.excluded.has(drop.id))) : 1;
+
 export const PLATFORM_STATE_VIEWS: Record<PlatformCampaignState, StateViewType> = {
   [CampaignState.DROPS_HELD]: {
     text: () => t.dashboard_queue_blocked_drops_held(),
@@ -46,9 +52,20 @@ export const PLATFORM_STATE_VIEWS: Record<PlatformCampaignState, StateViewType> 
   },
   [CampaignState.OWNED]: OWNED_VIEW,
   [CampaignState.EVOLUTIONS_OFF]: EVOLUTION_OFF_VIEW,
-  [CampaignState.SUB_REQUIRED]: SUB_REQUIRED_VIEW,
+  [CampaignState.SUB_REQUIRED]: {
+    text: (entry) => subRequiredText(campaignSubs(entry)),
+    meaning: BadgeMeaning.ATTENTION,
+    icon: IconName.ALERT,
+    hint: () => t.badge_hint_sub_only(),
+  },
   [CampaignState.DONE_SUB_REQUIRED]: {
-    text: () => t.campaign_state_done_sub_required(),
+    text: (entry) => {
+      const count = campaignSubs(entry);
+
+      return count > 1
+        ? t.campaign_state_done_subs_required({ count, formattedCount: strong(number(count)) })
+        : t.campaign_state_done_sub_required();
+    },
     meaning: BadgeMeaning.ATTENTION,
     icon: IconName.ALERT,
     hint: () => t.campaign_hint_done_sub_required(),
@@ -167,8 +184,9 @@ const FARMED_FOR_ICONS: Record<FarmedFor, IconName> = {
   [FarmedFor.DROPS]: IconName.GIFT,
 };
 
-export const farmedWithoutDrops = (item: QueueItemType): boolean =>
-  item.farmed_for === FarmedFor.BADGES;
+// ! Farmed for its badge only because « Unlinked categories » keeps its Drops out, never because
+// « Farm Drops » is off or an exclusion closes its Drops (the core tells which).
+export const dropsKeptOutUnlinked = (item: QueueItemType): boolean => item.drops_unlinked === true;
 
 export const farmedForView = (item: QueueItemType): CampaignStateViewType | null =>
   item.farmed_for

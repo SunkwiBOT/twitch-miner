@@ -134,6 +134,7 @@ pub fn command_permission(command: &Command) -> Permission {
         Command::SetGlobalSettings { .. }
         | Command::CancelAccountSignIn {}
         | Command::SignOutAccount {}
+        | Command::SetMinerName { .. }
         | Command::SetSteamKey { .. }
         | Command::UnlinkSteamLink { .. } => Permission::SettingsWrite,
         Command::ReadSteamLinks {} | Command::RefreshSteamLink { .. } => Permission::AccountsWrite,

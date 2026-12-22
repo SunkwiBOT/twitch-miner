@@ -504,12 +504,22 @@
   "catalogue_empty": "Ei vastaavia kampanjoita.",
   "catalogue_none": "Yhtään Drops-kampanjaa ei ole nyt käynnissä.",
   "campaign_details": "Tiedot",
-  "campaign_time_left": "{remainingTime} jäljellä",
+  "campaign_time_left": [
+    {
+      "declarations": ["input count", "input remainingTime", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=*": "{remainingTime} jäljellä" }
+    }
+  ],
   "campaign_ended": "Päättynyt",
   "campaign_channels_any": "Mikä tahansa kanava, joka lähettää tätä kategoriaa",
   "campaign_channels_some": "Sallitut kanavat: {channelCount}",
   "common_account": "Tili",
   "campaign_progress": "{current}/{required} min",
+  "reward_open_campaign": "Avaa {campaign}",
+  "campaign_step": "Vaihe {current}/{total}: {reward}",
+  "campaign_step_short": "Vaihe {current}/{total}",
+  "reward_segment_after": "Tätä ennen: {reward}",
   "progress_done": "Valmis",
   "campaign_link_game": "Linkitä julkaisijatili",
   "campaign_link_none": "Tälle kampanjalle ei tunneta linkitysosoitetta.",
@@ -585,6 +595,9 @@
   "settings_account_signed_out_text": "Twitch Miner ei ole kirjautunut palveluun {domain}.",
   "settings_account_title": "Twitch Alerts -tili",
   "settings_account_sent_hint": "Jokaisen tilin nimi ja tunnus lähetetään aina; tilin kytkin ”{setting}” lisää sen tilastot ja sen, mitä se kerää. Nämä tiedot ovat täysin yksityisiä: vain sinä pääset niihin.",
+  "settings_miner_name": "Twitch Alerts-palvelussa näkyvä nimi",
+  "settings_miner_name_hint": "Nimi, joka näkyy kohdassa ”**Minerini**” sivustolla {domain} ja ilmoituksissa. Oletuksena asennustyyppi: ei koskaan tietokoneen nimeä.",
+  "settings_miner_name_default": "Tyhjä: {name}.",
   "settings_feedback_text": "Avaa bugia varten välilehti {tab} sivulla ”{journal}” ja kopioi lokit: ne eivät sisällä salaisuuksia.",
   "feedback_discord_text": "Avaa tiketti tai juttele yhteisön kanssa",
   "feedback_github_text": "Avaa issue: bugi tai idea",
@@ -919,9 +932,6 @@
   "timeline_zoom_three_days": "3 päivää",
   "timeline_zoom_two_weeks": "2 viikkoa",
   "timeline_now": "Nyt {nowTime}",
-  "timeline_ends_today": "päättyy tänään klo {endTime}",
-  "timeline_ends_on": "päättyy {date} klo {endTime}",
-  "timeline_until": "{date} asti",
   "timeline_left": "{remainingTime} jäljellä",
   "timeline_zoom": "Zoomaus",
   "catalogue_intro": "Kaikki Twitch Drops -kampanjat, päivitetään {minutes} minuutin välein lähteestä {site}.",
@@ -1070,6 +1080,11 @@
   "chat_offline": "Kun kanava on offline-tilassa",
   "chat_never": "Ei koskaan (näkymätön)",
   "settings_start_minimized_hint": "Ikkuna pysyy piilossa käynnistyksessä; avaa se ilmoitusalueen kuvakkeesta.",
+  "settings_interface_scale": "Käyttöliittymän koko",
+  "settings_interface_scale_hint": "Suurentaa tai pienentää koko ikkunan sisältöä.",
+  "interface_scale_bigger": "Suurempi",
+  "interface_scale_smaller": "Pienempi",
+  "interface_scale_reset": "Oletuskoko",
   "settings_data_folder": "Datakansio",
   "settings_data_folder_hint": "Tilit, asetukset, historia ja lokit tallennetaan tänne.",
   "updates_check_now": "Tarkista nyt",
@@ -1280,6 +1295,7 @@
   "inventory_search_placeholder": "Palkinto tai kampanja…",
   "inventory_search_empty": "Ei vastaavia palkintoja.",
   "reward_state_claimed": "Lunastettu",
+  "reward_state_waiting": "Odottaa",
   "reward_state_ready": "Lunastettavissa",
   "reward_state_owned": "Omistettu",
   "reward_claim": "Lunasta",
@@ -1291,6 +1307,7 @@
   "copy_drops_from_account": "Kopioi toisen tilin Drops-asetukset",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Merkit",
+  "badge_mining_drops_badges": "Dropsit & merkit",
   "badge_mining_points": "Kanavapisteet",
   "import_entry_missing": "Ei löytynyt Twitchistä",
   "import_entry_unchecked": "Twitch ei vastannut tämän kanavan osalta",
@@ -1334,6 +1351,17 @@
   "confirm_removing": "Poistetaan…",
   "confirm_remove_streamer_title": "Poistetaanko tämä kanava?",
   "confirm_remove_streamer_text": "Tämä tili ei enää katso kanavaa {streamer} kanavapisteiden vuoksi, ja sen asetukset menetetään.",
+  "confirm_remove_streamers_title": "Poistetaanko nämä kanavat?",
+  "confirm_remove_streamers_text": [
+    {
+      "declarations": ["input count", "input streamerCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{streamerCount} kanava poistuu tämän tilin kanavapisteiden katselusta, ja sen asetukset menetetään.",
+        "countPlural=*": "{streamerCount} kanavaa poistuu tämän tilin kanavapisteiden katselusta, ja niiden asetukset menetetään."
+      }
+    }
+  ],
   "confirm_remove_milestone_title": "Poistetaanko tämä tavoite?",
   "confirm_remove_milestone_text": "{streamer} menettää tämän tavoitteen: {milestone}.",
   "confirm_remove_category_title": "Poistetaanko tämä prioriteettikategoria?",
@@ -1372,7 +1400,18 @@
   "campaign_state_done_not_linked": "**100 %** · ei linkitetty",
   "campaign_notice_unlinked_done": "{drop} on valmis, mutta sitä ei voi lunastaa: linkitä pelitili.",
   "campaign_notice_unlinked_mining": "Pelitiliä ei ole linkitetty: dropeja ei voi lunastaa.",
+  "campaign_rewards_toggle": "Palkintojen tiedot",
   "campaign_state_done_sub_required": "**100 %** · tilaus vaaditaan",
+  "campaign_state_done_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "**100 %** · {formattedCount} tilaus vaaditaan",
+        "countPlural=*": "**100 %** · {formattedCount} tilausta vaaditaan"
+      }
+    }
+  ],
   "campaign_state_claim_failed": "Lunastus epäonnistui",
   "campaign_state_filtered": "Säännön poissulkema",
   "campaign_state_evolution_locked": "Kehitys lukittu",
@@ -1444,8 +1483,19 @@
   "channel_points_reason_streak_at_risk_hint": "Katsotaan ensin katseluputken säilyttämiseksi",
   "channel_points_reason_subscribed_hint": "Katsotaan ensin: tili on tilannut kanavan ja Twitch antaa siellä enemmän kanavapisteitä",
   "channel_points_reason_list_order_hint": "Katsotaan kanavalistan järjestyksessä",
-  "channel_points_edit_selected": "Muokkaa ({selectedCount})",
   "channel_points_edit_none": "Valitse ensin muokattavat kanavat.",
+  "channel_points_selected_count": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} kanava valittu",
+        "countPlural=*": "{formattedCount} kanavaa valittu"
+      }
+    }
+  ],
+  "channel_points_selected_none": "Ei valittuja kanavia",
+  "channel_points_remove_none": "Valitse ensin poistettavat kanavat.",
   "channel_points_group_title": "Muokkaa valintaa",
   "channel_points_group_hint": "Vain muuttamasi asetukset koskevat näitä kanavia; asetus, jossa lukee ”{mixed}”, säilyttää kunkin oman arvon, kunnes muutat sitä.",
   "streamer_option_mixed": "Vaihtelee",
@@ -1562,8 +1612,6 @@
   "request_outcome_closed": "Yhteys katkesi",
   "request_not_modified": "muuttumaton",
   "request_not_modified_hint": "ETag: mikään ei muuttunut, pyyntöä ei laskettu.",
-  "common_select_all_count": "Valitse kaikki ({itemCount})",
-  "common_select_none_count": "Poista valinnat ({itemCount})",
   "nav_support_project": "Tue projektia",
   "nav_star_github": "Anna tähti GitHubissa",
   "nav_account_channel_points_spam": "Kanavapisteiden spämmi",
@@ -1789,8 +1837,17 @@
   "badge_progress_set_aside": "Siirretty sivuun",
   "badge_progress_not_offered": "Ei tämän tilin kampanjoissa",
   "campaign_progress_sub_required": "Tilaus vaaditaan",
+  "campaign_progress_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} tilaus vaaditaan",
+        "countPlural=*": "{formattedCount} tilausta vaaditaan"
+      }
+    }
+  ],
   "badge_dialog_subs": "Itse ostettavat tai lahjoitettavat tilaukset: {subCount}",
-  "badge_dialog_dates": "{start}–{end}",
   "badge_dialog_from": "Alkaen {date}",
   "badge_dialog_open_campaign": "Avaa kampanja",
   "list_categories_title": "Kategoriat",
@@ -1814,9 +1871,8 @@
   "ev_claim_refused": "Twitch hylkäsi dropin {drop} lunastuksen ({status})",
   "quest_not_minable": "Ei kerättävissä",
   "badge_hint_quest_not_minable": "Twitch ei nimeä kategoriaa tai kanavaa, jota Twitch Miner voisi katsoa sitä varten",
-  "account_sync_account": "Lähetä tilastot Twitch Alerts:iin",
-  "account_sync_account_hint": "Niitä käytetään vain tilastoihisi, jotka näet vain sinä {domain}-tililläsi (katseluaika, Dropsit, kanavapisteet), ja pian vuoden lopun koosteeseesi, kuten {recap}. Lähetetään {minutes} minuutin välein.",
-  "account_sync_recap": "Twitchin vuosikooste",
+  "account_sync_account": "Synkronoi Twitch Alertsiin",
+  "account_sync_account_hint": "Lähettää {domain}-tilillesi {minutes} minuutin välein, mitä tämä tili tekee (sen tilan, mitä se katsoo, sen kampanjoiden edistymisen ja sen ongelmat), sekä sen tilastot (katseluaika, Dropsit, kanavapisteet). Näkyy vain sinulle, kohdassa ”**Minerini**” ja {extension}laajennuksessa{extension}; sieltä ei voi ohjata mitään.",
   "error_action_rate_limited": "Liian monta yritystä: odota hetki ja yritä uudelleen.",
   "error_invalid_token": "Tämä token on virheellinen tai vanhentunut. Liitä uusi.",
   "ev_paused": "Keskeytetty",
@@ -1884,6 +1940,22 @@
       "match": {
         "countPlural=one": "{streamerCount} kanava muokattu tilin {account} listalla.",
         "countPlural=*": "{streamerCount} kanavaa muokattu tilin {account} listalla."
+      }
+    }
+  ],
+  "change_streamers_removed": "Kanavat poistettu",
+  "change_streamers_removed_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input streamerCount",
+        "input account",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{streamerCount} kanava poistettiin tilin {account} listalta.",
+        "countPlural=*": "{streamerCount} kanavaa poistettiin tilin {account} listalta."
       }
     }
   ],
@@ -2100,7 +2172,7 @@
   "support_title": "Tue DropsAlertsia",
   "support_enabled": "Katso DropsAlertsia, kun kanavasi eivät ole livenä",
   "support_hint": "DropsAlerts on ympäri vuorokauden lähettävä Drops-uutisten Twitch-kanava Twitch Alerts-, Kick Alerts- ja Tickets-bottien tiimiltä. Kun se on päällä, sitä katsotaan vain, kun sen yläpuolella olevat kanavat eivät ole livenä, ja se pysyy listan lopussa, ellet siirrä sitä.",
-  "support_rewards": "Jokainen {cost} lunastettua kanavapistettä avaa {days} päivää premium-passia Twitch Alertsiin, Kick Alertsiin ja Ticketsiin: premium koskee kaikkia {bots} bottia kerralla, enintään {servers} valitsemallasi palvelimella, ja lisäksi ttv-alerts.comin ja kick-alerts.comin API:ssa on korkeampi raja. Ääni top.gg:ssä auttaa myös botteja.",
+  "support_rewards": "Jokainen {cost} lunastettua kanavapistettä avaa {days} päivää premium-passia Discord-botteihin Twitch Alerts, Kick Alerts ja Tickets: premium koskee kaikkia {bots} bottia kerralla, enintään {servers} valitsemallasi palvelimella, ja lisäksi ttv-alerts.comin ja kick-alerts.comin API:ssa on korkeampi raja. Ääni top.gg:ssä auttaa myös botteja.",
   "support_link_dashboard": "Hallintapaneeli",
   "support_link_vote": "Äänestä top.gg-palvelussa",
   "support_badge": "Tuki",
@@ -2110,16 +2182,19 @@
   "support_banner_title": "Tue botteja ilmaiseksi katsomalla DropsAlertsia",
   "support_banner_where_below": "DropsAlertsia katsotaan vain, kun mikään alla olevista kanavista ei ole livenä.",
   "support_banner_where_tab": "DropsAlertsia katsotaan vain, kun mikään välilehden {channels} kanavista ei ole livenä.",
-  "support_banner_rewards": "Jokainen {cost} lunastettua kanavapistettä avaa {days} päivää premium-passia Twitch Alertsiin, Kick Alertsiin ja Ticketsiin: premium koskee kaikkia {bots} bottia kerralla, enintään {servers} valitsemallasi palvelimella, ja lisäksi ttv-alerts.comin ja kick-alerts.comin API:ssa on korkeampi raja.",
+  "support_banner_rewards": "Jokainen {cost} lunastettua kanavapistettä avaa {days} päivää premium-passia Discord-botteihin Twitch Alerts, Kick Alerts ja Tickets: premium koskee kaikkia {bots} bottia kerralla, enintään {servers} valitsemallasi palvelimella, ja lisäksi ttv-alerts.comin ja kick-alerts.comin API:ssa on korkeampi raja.",
   "support_banner_time": "{cost} kanavapistettä on noin {fast}–{slow} tuntia katselua. DropsAlerts on livenä ympäri vuorokauden, joten {days} päivän premium-passin avaaminen vie noin {fastDays}–{slowDays} päivää. Ei rajaa: voit pysyä premiumina ikuisesti pelkästään keräämällä DropsAlertsin kanavapisteitä.",
-  "support_progress": "{balance} / {cost} kanavapistettä {days} päivän Twitch Alerts-, Kick Alerts- ja Tickets-premium-passiin",
+  "support_progress": "{balance} / {cost} kanavapistettä {days} päivän premium-passiin Discord-boteille Twitch Alerts, Kick Alerts ja Tickets",
+  "support_progress_reached": "Valmis lunastettavaksi",
   "support_redeem": "Lunasta palkinto automaattisesti DropsAlertsin Twitch-chatissa",
-  "support_setup_hint": "Katsotaan vain, kun kanavasi eivät ole livenä: sen kanavapisteet avaavat ilmaiseksi premium-passin päiviä botteihin. Voit poistaa sen käytöstä milloin tahansa Kanavapisteet-sivulla.",
+  "support_setup_hint": "Katsotaan vain, kun kanavasi eivät ole livenä: sen kanavapisteet avaavat ilmaiseksi premium-passin päiviä Discord-botteihin. Voit poistaa sen käytöstä milloin tahansa Kanavapisteet-sivulla.",
   "event_kind_owned_unfinishable": "Omistetun pelin aika ei riitä",
   "event_kind_steam_link_gone": "Steam-tili irrotettu",
+  "event_kind_steam_link_taken": "Steam-tili valittu",
   "ev_owned_unfinishable": "{campaign} ei ehdi valmistua ennen loppuaan (peli omistettu Steamissa)",
   "ev_owned_unfinishable_game": "{campaign} ei ehdi valmistua ennen loppuaan ({game}, omistettu Steamissa)",
   "ev_steam_link_gone": "Steam-tili {steam} ei ole enää linkitetty: sen pelit eivät enää kuulu tälle tilille",
+  "ev_steam_link_taken": "Steam-tili {steam}, ainoa linkitetty, valittiin: sen pelit kuuluvat nyt tälle tilille",
   "request_kind_steam": "Steam-kirjasto",
   "request_kind_steam_hint": "Omistetut pelit, luettu Steamista",
   "steam_api_key": "Steam Web API -avain",
@@ -2445,6 +2520,7 @@
   "overview_more_info": "Lisätietoja",
   "overview_why": "Miksi?",
   "overview_why_campaign": "Miksi tämä kampanja",
+  "overview_why_reward": "Miksi tämä palkinto",
   "overview_why_delays": "Mikä sitä viivästyttää",
   "overview_dates": "{start}–{end}",
   "overview_support_row": "Näytä DropsAlerts kanavalistassa",
@@ -2590,8 +2666,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Yksi paikka on vapaana, koska kanavalistasi on tyhjä. Lisää kanavia tai ota käyttöön DropsAlerts tukeaksesi projektia ja avataksesi bottien premiumin ilmaiseksi: se vie vain vapaan paikan.",
-        "countPlural=*": "{formattedCount} paikkaa on vapaana, koska kanavalistasi on tyhjä. Lisää kanavia tai ota käyttöön DropsAlerts tukeaksesi projektia ja avataksesi bottien premiumin ilmaiseksi: se vie vain vapaan paikan."
+        "countPlural=one": "Yksi paikka on vapaana, koska kanavalistasi on tyhjä. Lisää kanavia tai ota käyttöön DropsAlerts tukeaksesi projektia ja avataksesi Discord-bottien premiumin ilmaiseksi: se vie vain vapaan paikan.",
+        "countPlural=*": "{formattedCount} paikkaa on vapaana, koska kanavalistasi on tyhjä. Lisää kanavia tai ota käyttöön DropsAlerts tukeaksesi projektia ja avataksesi Discord-bottien premiumin ilmaiseksi: se vie vain vapaan paikan."
       }
     }
   ],
@@ -2600,14 +2676,16 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Yksi paikka on vapaana, koska mikään listasi kanava ei ole livenä. Lisää kanavia tai ota käyttöön DropsAlerts tukeaksesi projektia ja avataksesi bottien premiumin ilmaiseksi: se vie vain vapaan paikan.",
-        "countPlural=*": "{formattedCount} paikkaa on vapaana, koska mikään listasi kanava ei ole livenä. Lisää kanavia tai ota käyttöön DropsAlerts tukeaksesi projektia ja avataksesi bottien premiumin ilmaiseksi: se vie vain vapaan paikan."
+        "countPlural=one": "Yksi paikka on vapaana, koska mikään listasi kanava ei ole livenä. Lisää kanavia tai ota käyttöön DropsAlerts tukeaksesi projektia ja avataksesi Discord-bottien premiumin ilmaiseksi: se vie vain vapaan paikan.",
+        "countPlural=*": "{formattedCount} paikkaa on vapaana, koska mikään listasi kanava ei ole livenä. Lisää kanavia tai ota käyttöön DropsAlerts tukeaksesi projektia ja avataksesi Discord-bottien premiumin ilmaiseksi: se vie vain vapaan paikan."
       }
     }
   ],
   "overview_idle_drops": "Ei katsottavaa juuri nyt: millään Drops-kampanjalla tai merkillä ei ole livekanavaa.",
   "overview_idle_list_empty": "Ei katsottavaa: kanavalistasi on tyhjä.",
   "overview_idle_list_offline": "Ei katsottavaa juuri nyt: mikään listasi kanava ei ole livenä.",
+  "overview_points_none_empty": "Ei kanavaa kanavapisteille: kanavalistasi on tyhjä.",
+  "overview_points_none_offline": "Ei kanavaa kanavapisteille juuri nyt: mikään listasi kanava ei ole livenä.",
   "overview_idle_all": "Ei katsottavaa juuri nyt: millään Drops-kampanjalla tai merkillä ei ole livekanavaa, eikä mikään listasi kanava ole livenä.",
   "overview_farm_off": "”{drops}” ja ”{badges}” ovat pois: tämä tili ei kerää yhtään kampanjaa.",
   "overview_farm_drops_only": "”{setting}” on pois: tänne tulevat vain dropsit.",
@@ -2722,7 +2800,6 @@
   "settings_section_account_drops": "Dropsit & merkit",
   "settings_section_account_drops_hint": "Lunastus, ja kanava, jota katsotaan Dropin tai merkin takia.",
   "settings_section_account_points": "Kanavapisteet",
-  "settings_section_account_points_hint": "Mitä tili tekee Dropin aikana, ja mitä se pitää.",
   "settings_section_account_remove_hint": "Se lopettaa keräämisen ja sen Twitch-istunto mitätöidään. Sen asetukset ja kanavat menetetään.",
   "farm_hint_not_linked": "”{row}” on pois päältä kohdassa ”{setting}”: linkitä julkaisijatili kerätäksesi sen",
   "campaign_notice_unlinked_off": "”{row}” on pois päältä kohdassa ”{setting}”: tätä kampanjaa ei kerätä, ennen kuin julkaisijatili on linkitetty.",
@@ -2807,7 +2884,7 @@
   "home_import_skipped": "Eivät ole valittujen tilien joukossa, ohitettu: {names}.",
   "home_import_title": "Tuo asetuksia",
   "home_more_actions": "Lisää toimintoja",
-  "home_select": "Valitse / Muokkaa",
+  "selection_start": "Valitse / Muokkaa",
   "home_select_account": "Valitse {account}",
   "home_selected_count": [
     {
@@ -2820,10 +2897,10 @@
     }
   ],
   "home_selected_none": "Ei valittuja tilejä",
-  "home_selection_actions": "Valinnan toiminnot",
-  "home_selection_done": "Valmis",
+  "selection_actions": "Valinnan toiminnot",
+  "selection_done": "Valmis",
   "home_sync_count": "Tileistä {account} jo {syncedCount}/{accountCount} lähettää ne.",
-  "home_sync_hint": "Synkronoitu tili lähettää tilastonsa {domain}-tilillesi {minutes} minuutin välein: katseluajan, Dropit ja kanavapisteet, vain sinun nähtäväksesi.",
+  "home_sync_hint": "Synkronoitu tili lähettää {domain}-tilillesi {minutes} minuutin välein, mitä se tekee (tilansa, mitä se katsoo, kampanjansa ja ongelmansa), sekä tilastonsa (katseluaika, Dropsit, kanavapisteet), jotka näet vain sinä.",
   "home_sync_off": "Lopeta synkronointi",
   "home_sync_on": "Synkronoi",
   "home_sync_title": "Synkronoi Twitch Alertsiin",

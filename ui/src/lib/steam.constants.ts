@@ -57,3 +57,8 @@ export const steamProblemText = (
       return { text: t.steam_problem_site_unreachable({ domain }), links: [] };
   }
 };
+
+export enum PlatformDropsTab {
+  COLLECTION = "collection",
+  STEAM = "steam",
+}

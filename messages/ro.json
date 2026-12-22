@@ -542,12 +542,22 @@
   "catalogue_empty": "Nicio campanie nu se potrivește.",
   "catalogue_none": "Nu rulează nicio campanie de Dropuri în acest moment.",
   "campaign_details": "Detalii",
-  "campaign_time_left": "Timp rămas: {remainingTime}",
+  "campaign_time_left": [
+    {
+      "declarations": ["input count", "input remainingTime", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=*": "Timp rămas: {remainingTime}" }
+    }
+  ],
   "campaign_ended": "Încheiată",
   "campaign_channels_any": "Orice canal care transmite categoria",
   "campaign_channels_some": "Canale permise: {channelCount}",
   "common_account": "Cont",
   "campaign_progress": "{current}/{required} min",
+  "reward_open_campaign": "Deschide {campaign}",
+  "campaign_step": "Etapa {current} din {total}: {reward}",
+  "campaign_step_short": "Etapa {current}/{total}",
+  "reward_segment_after": "Urmează după {reward}",
   "progress_done": "Finalizat",
   "campaign_link_game": "Conectează contul de editor",
   "campaign_link_none": "Nu se știe nicio adresă de conectare pentru această campanie.",
@@ -623,6 +633,9 @@
   "settings_account_signed_out_text": "Twitch Miner nu este autentificat pe {domain}.",
   "settings_account_title": "Cont Twitch Alerts",
   "settings_account_sent_hint": "Numele și ID-ul fiecărui cont sunt trimise mereu; comutatorul „{setting}” al fiecărui cont adaugă statisticile lui și ce farmează. Aceste date sunt complet private: doar tu ai acces la ele.",
+  "settings_miner_name": "Numele afișat pe Twitch Alerts",
+  "settings_miner_name_hint": "Numele afișat în „**Minerii mei**” pe {domain} și în notificări. Implicit, tipul instalării: niciodată numele computerului.",
+  "settings_miner_name_default": "Gol: {name}.",
   "settings_feedback_text": "Pentru o eroare, deschide fila {tab} din „{journal}” și copiază logurile: nu conțin niciun secret.",
   "feedback_discord_text": "Deschide un tichet sau discută cu comunitatea",
   "feedback_github_text": "Deschide un issue: o eroare sau o idee",
@@ -978,9 +991,6 @@
   "timeline_zoom_three_days": "3 zile",
   "timeline_zoom_two_weeks": "2 săptămâni",
   "timeline_now": "Acum {nowTime}",
-  "timeline_ends_today": "se încheie azi la {endTime}",
-  "timeline_ends_on": "se încheie pe {date} la {endTime}",
-  "timeline_until": "până pe {date}",
   "timeline_left": "{remainingTime} rămase",
   "timeline_zoom": "Zoom",
   "catalogue_intro": "Toate campaniile de Dropuri Twitch, reîmprospătate la fiecare {minutes} min de pe {site}.",
@@ -1141,6 +1151,11 @@
   "chat_offline": "Cât timp canalul e offline",
   "chat_never": "Niciodată (invizibil)",
   "settings_start_minimized_hint": "Fereastra rămâne ascunsă la pornire; deschide-o din pictograma din bara de sistem.",
+  "settings_interface_scale": "Dimensiunea interfeței",
+  "settings_interface_scale_hint": "Mărește sau micșorează tot conținutul ferestrei.",
+  "interface_scale_bigger": "Mai mare",
+  "interface_scale_smaller": "Mai mic",
+  "interface_scale_reset": "Dimensiune implicită",
   "settings_data_folder": "Dosarul de date",
   "settings_data_folder_hint": "Conturile, setările, istoricul și logurile sunt stocate aici.",
   "updates_check_now": "Caută acum",
@@ -1358,6 +1373,7 @@
   "inventory_search_placeholder": "Recompensă sau campanie…",
   "inventory_search_empty": "Nicio recompensă nu se potrivește.",
   "reward_state_claimed": "Revendicată",
+  "reward_state_waiting": "În așteptare",
   "reward_state_ready": "De revendicat",
   "reward_state_owned": "Obținută",
   "reward_claim": "Revendică",
@@ -1369,6 +1385,7 @@
   "copy_drops_from_account": "Copiază configurația de Dropuri de la alt cont",
   "badge_mining_drops": "Dropuri",
   "badge_mining_badges": "Embleme",
+  "badge_mining_drops_badges": "Dropuri & embleme",
   "badge_mining_points": "Puncte de canal",
   "import_entry_missing": "Negăsit pe Twitch",
   "import_entry_unchecked": "Twitch nu a răspuns pentru acest canal",
@@ -1412,6 +1429,18 @@
   "confirm_removing": "Se elimină…",
   "confirm_remove_streamer_title": "Elimini acest canal?",
   "confirm_remove_streamer_text": "Acest cont nu va mai viziona {streamer} pentru puncte de canal, iar opțiunile lui se pierd.",
+  "confirm_remove_streamers_title": "Elimini aceste canale?",
+  "confirm_remove_streamers_text": [
+    {
+      "declarations": ["input count", "input streamerCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Acest cont nu va mai viziona {streamerCount} canal pentru puncte de canal, iar opțiunile lui se pierd.",
+        "countPlural=few": "Acest cont nu va mai viziona {streamerCount} canale pentru puncte de canal, iar opțiunile lor se pierd.",
+        "countPlural=*": "Acest cont nu va mai viziona {streamerCount} de canale pentru puncte de canal, iar opțiunile lor se pierd."
+      }
+    }
+  ],
   "confirm_remove_milestone_title": "Elimini acest obiectiv?",
   "confirm_remove_milestone_text": "{streamer} pierde acest obiectiv: {milestone}.",
   "confirm_remove_category_title": "Elimini această categorie prioritară?",
@@ -1450,7 +1479,19 @@
   "campaign_state_done_not_linked": "**100%** · neconectată",
   "campaign_notice_unlinked_done": "{drop} este gata, dar nu poate fi revendicat: conectează contul de editor.",
   "campaign_notice_unlinked_mining": "Contul de editor nu este conectat: Dropurile nu pot fi revendicate.",
+  "campaign_rewards_toggle": "Detaliile recompenselor",
   "campaign_state_done_sub_required": "**100%** · abonament necesar",
+  "campaign_state_done_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "**100%** · {formattedCount} abonament necesar",
+        "countPlural=few": "**100%** · {formattedCount} abonamente necesare",
+        "countPlural=*": "**100%** · {formattedCount} de abonamente necesare"
+      }
+    }
+  ],
   "campaign_state_claim_failed": "Revendicare eșuată",
   "campaign_state_filtered": "Exclusă de o regulă",
   "campaign_state_evolution_locked": "Evoluție blocată",
@@ -1523,8 +1564,20 @@
   "channel_points_reason_streak_at_risk_hint": "Vizionat primul pentru a-și păstra seria de vizionare",
   "channel_points_reason_subscribed_hint": "Vizionat primul: contul e abonat și Twitch îi dă mai multe puncte de canal",
   "channel_points_reason_list_order_hint": "Vizionat în ordinea listei de canale",
-  "channel_points_edit_selected": "Editează ({selectedCount})",
   "channel_points_edit_none": "Bifează mai întâi canalele de editat.",
+  "channel_points_selected_count": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} canal selectat",
+        "countPlural=few": "{formattedCount} canale selectate",
+        "countPlural=*": "{formattedCount} de canale selectate"
+      }
+    }
+  ],
+  "channel_points_selected_none": "Niciun canal selectat",
+  "channel_points_remove_none": "Bifează mai întâi canalele de eliminat.",
   "channel_points_group_title": "Editează selecția",
   "channel_points_group_hint": "Doar opțiunile pe care le schimbi se aplică acestor canale; o opțiune marcată „{mixed}” păstrează valoarea fiecărui canal până când o schimbi.",
   "streamer_option_mixed": "Mixt",
@@ -1644,8 +1697,6 @@
   "request_outcome_closed": "Conexiune pierdută",
   "request_not_modified": "neschimbat",
   "request_not_modified_hint": "ETag: nimic nu s-a schimbat, nicio cerere nu a fost contorizată.",
-  "common_select_all_count": "Selectează tot ({itemCount})",
-  "common_select_none_count": "Deselectează tot ({itemCount})",
   "nav_support_project": "Susține proiectul",
   "nav_star_github": "Dă o stea pe GitHub",
   "nav_account_channel_points_spam": "Spam de puncte de canal",
@@ -1878,8 +1929,18 @@
   "badge_progress_set_aside": "Amânată",
   "badge_progress_not_offered": "Nu e în campaniile acestui cont",
   "campaign_progress_sub_required": "Abonament necesar",
+  "campaign_progress_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} abonament necesar",
+        "countPlural=few": "{formattedCount} abonamente necesare",
+        "countPlural=*": "{formattedCount} de abonamente necesare"
+      }
+    }
+  ],
   "badge_dialog_subs": "Abonamente de cumpărat sau de oferit cadou chiar de tine: {subCount}",
-  "badge_dialog_dates": "De la {start} până la {end}",
   "badge_dialog_from": "De la {date}",
   "badge_dialog_open_campaign": "Deschide campania",
   "list_categories_title": "Categorii",
@@ -1903,9 +1964,8 @@
   "ev_claim_refused": "Twitch a refuzat revendicarea lui {drop} ({status})",
   "quest_not_minable": "Nu se poate colecta",
   "badge_hint_quest_not_minable": "Twitch nu indică nicio categorie sau canal pe care Twitch Miner să le poată viziona pentru asta",
-  "account_sync_account": "Trimite statisticile către Twitch Alerts",
-  "account_sync_account_hint": "Servesc doar statisticilor tale, vizibile doar pentru tine în contul tău {domain} (timp de vizionare, Drops, puncte de canal), și în curând recapitulării tale de final de an, ca {recap}. Trimise la fiecare {minutes} minute.",
-  "account_sync_recap": "recapitularea anuală Twitch",
+  "account_sync_account": "Sincronizează cu Twitch Alerts",
+  "account_sync_account_hint": "Trimite în contul tău {domain}, la fiecare {minutes} minute, ce face acest cont (starea lui, ce urmărește, progresul campaniilor lui și problemele lui) și statisticile lui (timp de vizionare, Drops, puncte de canal). Vizibil doar pentru tine, în „**Minerii mei**” și în {extension}extensie{extension}; de acolo nu se poate controla nimic.",
   "error_action_rate_limited": "Prea multe încercări: așteaptă puțin și încearcă din nou.",
   "error_invalid_token": "Acest token este invalid sau a expirat. Lipește unul nou.",
   "ev_paused": "În pauză",
@@ -1974,6 +2034,23 @@
         "countPlural=one": "{streamerCount} canal modificat în lista contului {account}.",
         "countPlural=few": "{streamerCount} canale modificate în lista contului {account}.",
         "countPlural=*": "{streamerCount} de canale modificate în lista contului {account}."
+      }
+    }
+  ],
+  "change_streamers_removed": "Canale eliminate",
+  "change_streamers_removed_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input streamerCount",
+        "input account",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{streamerCount} canal eliminat din lista contului {account}.",
+        "countPlural=few": "{streamerCount} canale eliminate din lista contului {account}.",
+        "countPlural=*": "{streamerCount} de canale eliminate din lista contului {account}."
       }
     }
   ],
@@ -2191,7 +2268,7 @@
   "support_title": "Sprijină DropsAlerts",
   "support_enabled": "Urmărește DropsAlerts când canalele tale nu sunt live",
   "support_hint": "DropsAlerts e canalul Twitch de știri despre Dropuri, live non-stop, de la echipa boților Twitch Alerts, Kick Alerts și Tickets. Activat, e urmărit doar când canalele de deasupra lui nu sunt live și rămâne la finalul listei, dacă nu îl muți.",
-  "support_rewards": "Fiecare {cost} de puncte de canal revendicate deblochează {days} zile de permis premium pentru Twitch Alerts, Kick Alerts și Tickets: premiumul se aplică tuturor celor {bots} boți deodată, pe până la {servers} servere alese de tine, și cu o limită mai mare pe API-urile ttv-alerts.com și kick-alerts.com. Un vot pe top.gg ajută și el boții.",
+  "support_rewards": "Fiecare {cost} de puncte de canal revendicate deblochează {days} zile de permis premium pentru boții de Discord Twitch Alerts, Kick Alerts și Tickets: premiumul se aplică tuturor celor {bots} boți deodată, pe până la {servers} servere alese de tine, și cu o limită mai mare pe API-urile ttv-alerts.com și kick-alerts.com. Un vot pe top.gg ajută și el boții.",
   "support_link_dashboard": "Panou",
   "support_link_vote": "Votează pe top.gg",
   "support_badge": "Sprijin",
@@ -2201,16 +2278,19 @@
   "support_banner_title": "Susține gratuit boții urmărind DropsAlerts",
   "support_banner_where_below": "DropsAlerts e urmărit doar când niciunul dintre canalele de mai jos nu e live.",
   "support_banner_where_tab": "DropsAlerts e urmărit doar când niciunul dintre canalele din fila {channels} nu e live.",
-  "support_banner_rewards": "Fiecare {cost} de puncte de canal revendicate deblochează {days} zile de permis premium pentru Twitch Alerts, Kick Alerts și Tickets: premiumul se aplică tuturor celor {bots} boți deodată, pe până la {servers} servere alese de tine, și cu o limită mai mare pe API-urile ttv-alerts.com și kick-alerts.com.",
+  "support_banner_rewards": "Fiecare {cost} de puncte de canal revendicate deblochează {days} zile de permis premium pentru boții de Discord Twitch Alerts, Kick Alerts și Tickets: premiumul se aplică tuturor celor {bots} boți deodată, pe până la {servers} servere alese de tine, și cu o limită mai mare pe API-urile ttv-alerts.com și kick-alerts.com.",
   "support_banner_time": "{cost} de puncte de canal înseamnă cam {fast}–{slow} ore de vizionare. DropsAlerts e live non-stop, deci durează cam {fastDays}–{slowDays} zile ca să deblochezi {days} zile de permis premium. Fără limită: poți rămâne premium pentru totdeauna doar colectând puncte de canal pe DropsAlerts.",
-  "support_progress": "{balance} / {cost} puncte de canal până la {days} zile de permis premium pentru Twitch Alerts, Kick Alerts și Tickets",
+  "support_progress": "{balance} / {cost} puncte de canal până la {days} zile de permis premium pentru boții de Discord Twitch Alerts, Kick Alerts și Tickets",
+  "support_progress_reached": "Gata de revendicat",
   "support_redeem": "Revendică recompensa automat în chatul Twitch al DropsAlerts",
-  "support_setup_hint": "Urmărit doar când canalele tale nu sunt live: punctele sale de canal deblochează gratuit zile de permis premium pentru boți. Îl poți dezactiva oricând din pagina Puncte de canal.",
+  "support_setup_hint": "Urmărit doar când canalele tale nu sunt live: punctele sale de canal deblochează gratuit zile de permis premium pentru boții de Discord. Îl poți dezactiva oricând din pagina Puncte de canal.",
   "event_kind_owned_unfinishable": "Joc deținut, timp insuficient",
   "event_kind_steam_link_gone": "Cont Steam deconectat",
+  "event_kind_steam_link_taken": "Cont Steam ales",
   "ev_owned_unfinishable": "{campaign} nu se poate termina înainte de final (joc deținut pe Steam)",
   "ev_owned_unfinishable_game": "{campaign} nu se poate termina înainte de final ({game}, deținut pe Steam)",
   "ev_steam_link_gone": "Contul Steam {steam} nu mai este conectat: jocurile lui nu mai contează pentru acest cont",
+  "ev_steam_link_taken": "Contul Steam {steam}, singurul conectat, a fost ales: jocurile lui contează acum pentru acest cont",
   "request_kind_steam": "Biblioteca Steam",
   "request_kind_steam_hint": "Jocuri deținute, citite de pe Steam",
   "steam_api_key": "Cheie Steam Web API",
@@ -2538,6 +2618,7 @@
   "overview_more_info": "Mai multe informații",
   "overview_why": "De ce?",
   "overview_why_campaign": "De ce această campanie",
+  "overview_why_reward": "De ce această recompensă",
   "overview_why_delays": "Ce o întârzie",
   "overview_dates": "Din {start} până pe {end}",
   "overview_support_row": "Arată DropsAlerts în lista de canale",
@@ -2695,9 +2776,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Un loc este liber pentru că lista ta de canale este goală. Adaugă canale sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boți: ocupă doar un loc liber.",
-        "countPlural=few": "{formattedCount} locuri sunt libere pentru că lista ta de canale este goală. Adaugă canale sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boți: ocupă doar un loc liber.",
-        "countPlural=*": "{formattedCount} de locuri sunt libere pentru că lista ta de canale este goală. Adaugă canale sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boți: ocupă doar un loc liber."
+        "countPlural=one": "Un loc este liber pentru că lista ta de canale este goală. Adaugă canale sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boții de Discord: ocupă doar un loc liber.",
+        "countPlural=few": "{formattedCount} locuri sunt libere pentru că lista ta de canale este goală. Adaugă canale sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boții de Discord: ocupă doar un loc liber.",
+        "countPlural=*": "{formattedCount} de locuri sunt libere pentru că lista ta de canale este goală. Adaugă canale sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boții de Discord: ocupă doar un loc liber."
       }
     }
   ],
@@ -2706,15 +2787,17 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Un loc este liber pentru că niciun canal din lista ta nu este live. Adaugă altele sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boți: ocupă doar un loc liber.",
-        "countPlural=few": "{formattedCount} locuri sunt libere pentru că niciun canal din lista ta nu este live. Adaugă altele sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boți: ocupă doar un loc liber.",
-        "countPlural=*": "{formattedCount} de locuri sunt libere pentru că niciun canal din lista ta nu este live. Adaugă altele sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boți: ocupă doar un loc liber."
+        "countPlural=one": "Un loc este liber pentru că niciun canal din lista ta nu este live. Adaugă altele sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boții de Discord: ocupă doar un loc liber.",
+        "countPlural=few": "{formattedCount} locuri sunt libere pentru că niciun canal din lista ta nu este live. Adaugă altele sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boții de Discord: ocupă doar un loc liber.",
+        "countPlural=*": "{formattedCount} de locuri sunt libere pentru că niciun canal din lista ta nu este live. Adaugă altele sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit premium la boții de Discord: ocupă doar un loc liber."
       }
     }
   ],
   "overview_idle_drops": "Deocamdată nimic de vizionat: nicio campanie de Dropuri și nicio emblemă nu are un canal live.",
   "overview_idle_list_empty": "Nimic de vizionat: lista ta de canale este goală.",
   "overview_idle_list_offline": "Deocamdată nimic de vizionat: niciun canal din lista ta nu este live.",
+  "overview_points_none_empty": "Niciun canal pentru punctele de canal: lista ta de canale este goală.",
+  "overview_points_none_offline": "Deocamdată niciun canal pentru punctele de canal: niciun canal din lista ta nu este live.",
   "overview_idle_all": "Deocamdată nimic de vizionat: nicio campanie de Dropuri și nicio emblemă nu are un canal live, iar niciun canal din lista ta nu este live.",
   "overview_farm_off": "„{drops}” și „{badges}” sunt dezactivate: acest cont nu colectează nicio campanie.",
   "overview_farm_drops_only": "„{setting}” este dezactivat: aici ajung doar Dropuri.",
@@ -2829,7 +2912,6 @@
   "settings_section_account_drops": "Dropuri & embleme",
   "settings_section_account_drops_hint": "Revendicarea, și canalul vizionat pentru un Drop sau o emblemă.",
   "settings_section_account_points": "Puncte de canal",
-  "settings_section_account_points_hint": "Ce face contul în timpul unui Drop, și ce păstrează.",
   "settings_section_account_remove_hint": "Nu mai colectează, iar sesiunea lui Twitch e revocată. Setările și canalele lui se pierd.",
   "farm_hint_not_linked": "„{row}” e dezactivat în „{setting}”: conectează contul de editor ca s-o colectezi",
   "campaign_notice_unlinked_off": "„{row}” e dezactivat în „{setting}”: această campanie nu se colectează până nu conectezi contul de editor.",
@@ -2915,7 +2997,7 @@
   "home_import_skipped": "Nu sunt printre conturile alese, omise: {names}.",
   "home_import_title": "Importă setări",
   "home_more_actions": "Mai multe acțiuni",
-  "home_select": "Selectează / Editează",
+  "selection_start": "Selectează / Editează",
   "home_select_account": "Selectează {account}",
   "home_selected_count": [
     {
@@ -2929,10 +3011,10 @@
     }
   ],
   "home_selected_none": "Niciun cont selectat",
-  "home_selection_actions": "Acțiuni pentru selecție",
-  "home_selection_done": "Gata",
+  "selection_actions": "Acțiuni pentru selecție",
+  "selection_done": "Gata",
   "home_sync_count": "Dintre {account}, {syncedCount} din {accountCount} le trimit deja.",
-  "home_sync_hint": "Un cont sincronizat își trimite statisticile în contul tău {domain} la fiecare {minutes} minute: timp de vizionare, Drops și puncte de canal, vizibile doar pentru tine.",
+  "home_sync_hint": "Un cont sincronizat trimite în contul tău {domain}, la fiecare {minutes} minute, ce face (starea lui, ce urmărește, campaniile și problemele lui) și statisticile lui (timp de vizionare, Drops, puncte de canal), vizibile doar pentru tine.",
   "home_sync_off": "Oprește sincronizarea",
   "home_sync_on": "Sincronizează",
   "home_sync_title": "Sincronizează cu Twitch Alerts",

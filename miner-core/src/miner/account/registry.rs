@@ -2,6 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use jiff::Timestamp;
+use miner_kit::account::sheet::ProblemCode;
 use tokio::time::Instant;
 
 use crate::domain::{Campaign, CampaignKind};
@@ -18,6 +19,23 @@ struct FailedClaim {
     retry_at: Instant,
 }
 
+// ! Why a drop's claim stays undelivered: Twitch refused it until the game account is linked, or
+// took it without it ever reaching the inventory.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Refusal {
+    NeedsLink,
+    NotInInventory,
+}
+
+impl Refusal {
+    fn problem(self) -> ProblemCode {
+        match self {
+            Self::NeedsLink => ProblemCode::AccountLinkRequired,
+            Self::NotInInventory => ProblemCode::ClaimNotInInventory,
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct ClaimRegistry {
     pub drops: HashSet<String>,
@@ -26,7 +44,11 @@ pub(super) struct ClaimRegistry {
     // ! A quest group repeats on rolling windows: a claim or refusal holds for its window, named by the grant count.
     windows: HashMap<String, u32>,
     refused_windows: HashMap<String, u32>,
-    refused: HashMap<String, Option<bool>>,
+    // ! By drop: the campaign's link state when refused, and how.
+    refused: HashMap<String, (Option<bool>, Refusal)>,
+    // ! Drops whose last claim Twitch answered with a refusal (`TwitchRejected`), until one goes
+    // through.
+    rejected: HashSet<String>,
     pub finished: HashSet<String>,
     // ! An unlinked campaign's drop never becomes `claimed`: told once, not every tick.
     told_unlinked: HashSet<String>,
@@ -68,6 +90,11 @@ impl ClaimRegistry {
 
     pub fn claim_answered(&mut self, drop_id: &str) {
         self.failed.remove(drop_id);
+        self.rejected.remove(drop_id);
+    }
+
+    pub fn claim_rejected(&mut self, drop_id: &str) {
+        self.rejected.insert(drop_id.to_owned());
     }
 
     // ! Drops and campaigns the account no longer reads are never asked about again.
@@ -84,11 +111,14 @@ impl ClaimRegistry {
     }
 
     pub fn forget_stale_failures(&mut self, campaigns: &HashMap<String, Campaign>) {
-        self.failed.retain(|drop_id, _| {
+        let known = |drop_id: &String| {
             campaigns
                 .values()
                 .any(|c| c.drops.iter().any(|d| &d.id == drop_id))
-        });
+        };
+
+        self.failed.retain(|drop_id, _| known(drop_id));
+        self.rejected.retain(known);
     }
 
     pub fn integrity_paused(&self, now: Timestamp) -> bool {
@@ -117,6 +147,7 @@ impl ClaimRegistry {
         now: Timestamp,
     ) {
         self.failed.remove(drop_id);
+        self.rejected.remove(drop_id);
 
         if let Some(grant) = quest_grant {
             self.windows.insert(drop_id.to_owned(), grant);
@@ -140,17 +171,29 @@ impl ClaimRegistry {
     }
 
     // ! Twitch refuses it again at every inventory read until the game account is linked: told once.
-    pub fn refuse(&mut self, drop_id: &str, linked: Option<bool>) -> bool {
-        self.refused.insert(drop_id.to_owned(), linked).is_none()
+    pub fn refuse(&mut self, drop_id: &str, linked: Option<bool>, refusal: Refusal) -> bool {
+        self.refused
+            .insert(drop_id.to_owned(), (linked, refusal))
+            .is_none()
     }
 
     pub fn forget_stale_refusals(&mut self, campaigns: &HashMap<String, Campaign>) {
-        self.refused.retain(|drop_id, linked| {
+        self.refused.retain(|drop_id, (linked, _)| {
             campaigns
                 .values()
                 .find(|c| c.drops.iter().any(|d| &d.id == drop_id))
                 .is_some_and(|c| c.linked == *linked)
         });
+    }
+
+    // ! What keeps a drop's claim from reaching the account, as the site's sheet names it.
+    pub fn claim_problem(&self, drop_id: &str) -> Option<ProblemCode> {
+        if let Some((_, refusal)) = self.refused.get(drop_id) {
+            return Some(refusal.problem());
+        }
+
+        (self.refused_windows.contains_key(drop_id) || self.rejected.contains(drop_id))
+            .then_some(ProblemCode::ClaimRefused)
     }
 
     pub fn refused_drops(&self) -> Vec<String> {

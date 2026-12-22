@@ -50,6 +50,7 @@ impl GlobalSettings {
     pub fn keep_window_settings(&mut self, stored: &Self) {
         self.close_action = stored.close_action;
         self.start_minimized = stored.start_minimized;
+        self.interface_scale = stored.interface_scale;
         self.local_api = stored.local_api;
     }
 
@@ -66,6 +67,10 @@ impl GlobalSettings {
 
         if !language(&self.language) {
             return invalid("language");
+        }
+
+        if !miner_kit::interface_scale::is_interface_scale(self.interface_scale) {
+            return invalid("interface_scale");
         }
 
         if !language(&self.notifications.language) {
@@ -361,6 +366,13 @@ impl QuietWindowSettings {
             minutes >= self.start_minutes || minutes < self.end_minutes
         }
     }
+
+    // ! When the window under way ends, `None` outside it.
+    pub fn ends_after(&self, now: Timestamp) -> Option<Timestamp> {
+        self.active_at(now)
+            .then(|| miner_kit::tz::next_minutes_of_day(now, &self.time_zone, self.end_minutes))
+            .flatten()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -376,6 +388,8 @@ pub struct GlobalSettings {
     pub notifications: NotificationSettings,
     pub close_action: CloseAction,
     pub start_minimized: bool,
+    // ! The desktop window's size in percent (`miner_kit::interface_scale`).
+    pub interface_scale: u16,
     pub update_interval: UpdateInterval,
     pub auto_lock: AutoLock,
     pub theme: Theme,
@@ -544,6 +558,7 @@ impl Default for GlobalSettings {
             notifications: NotificationSettings::default(),
             close_action: CloseAction::Ask,
             start_minimized: false,
+            interface_scale: miner_kit::interface_scale::DEFAULT_INTERFACE_SCALE,
             update_interval: UpdateInterval::Hours1,
             auto_lock: AutoLock::Minutes5,
             theme: Theme::Dark,

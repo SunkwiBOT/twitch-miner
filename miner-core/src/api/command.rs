@@ -118,6 +118,10 @@ commands! {
         // ! Revokes the sign-in on ttv-alerts.com too; the local sign-in goes
         // even when the site cannot be reached.
         SignOutAccount {},
+        // ! This installation's name on ttv-alerts.com; `None` or blank goes back to the default.
+        SetMinerName {
+            name: Option<String>,
+        },
         // ! Each Steam change on its own: a page's stale copy of the whole
         // settings never undoes another one.
         SetSteamKey {
@@ -243,6 +247,9 @@ impl std::fmt::Debug for Command {
                 .finish(),
             Self::CancelAccountSignIn {} => f.write_str("CancelAccountSignIn"),
             Self::SignOutAccount {} => f.write_str("SignOutAccount"),
+            Self::SetMinerName { name } => {
+                f.debug_struct("SetMinerName").field("name", name).finish()
+            }
             Self::SetSteamKey { .. } => f.debug_struct("SetSteamKey").finish_non_exhaustive(),
             Self::ReadSteamLinks {} => f.write_str("ReadSteamLinks"),
             Self::RefreshSteamLink { steam_id } => f

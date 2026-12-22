@@ -5,6 +5,7 @@ import LiveUpdatesCount from "../components/account/points/LiveUpdatesCount.svel
 import MilestoneReachedBadge from "../components/account/points/MilestoneReachedBadge.svelte";
 import StreakAtRiskBadge from "../components/account/points/StreakAtRiskBadge.svelte";
 import SupportProgress from "../components/account/points/SupportProgress.svelte";
+import { streamerView } from "../lib/accounts/streamer-view.utils";
 import type {
   StreamerBadgePropsType,
   StreamerListNotePropsType,
@@ -76,7 +77,7 @@ export const PLATFORM_POINTS_RULES: Record<PointsRule, PointsRuleViewType> = {
       set: (settings, on) => (settings.channel_points.streak_priority = on),
     },
     takes: (account, login) =>
-      account.streamers.some((view) => view.login === login && view.streak_at_risk) ||
+      streamerView(account, login)?.streak_at_risk === true ||
       account.slots.some(
         (slot) =>
           slot.channel.login === login &&
@@ -92,8 +93,7 @@ export const PLATFORM_POINTS_RULES: Record<PointsRule, PointsRuleViewType> = {
       on: (settings) => settings.channel_points.subscriber_priority,
       set: (settings, on) => (settings.channel_points.subscriber_priority = on),
     },
-    takes: (account, login) =>
-      account.streamers.some((view) => view.login === login && view.points.subscribed),
+    takes: (account, login) => streamerView(account, login)?.points.subscribed === true,
   },
   [PointsRule.LIST_ORDER]: {
     reasons: [PointsReason.LIST_ORDER],
@@ -107,13 +107,13 @@ export const PLATFORM_POINTS_RULES: Record<PointsRule, PointsRuleViewType> = {
     title: null,
     text: () => t.farm_viewing_milestone(),
     toggle: null,
-    takes: (account, login) =>
-      account.streamers.some((view) => view.login === login && view.milestones_reached.length > 0),
+    takes: (account, login) => (streamerView(account, login)?.milestones_reached.length ?? 0) > 0,
   },
 };
 
 // ! DropsAlerts, last of the list: watched only when nothing else is live.
 export const PLATFORM_POINTS_SUPPORT: PointsSupportViewType | null = {
+  title: () => t.support_title(),
   text: () => t.farm_viewing_support(),
   switchLabel: () => t.farm_viewing_support_switch(),
   placeText: (place) => t.farm_viewing_support_place({ place: strong(number(place)) }),

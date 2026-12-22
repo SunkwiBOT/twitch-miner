@@ -597,7 +597,11 @@ impl Manager {
     async fn pick_lone_steam_link(&self, settings: &SteamSettings) {
         let _guard = self.account_settings.lock().await;
         // ! Read under the lock: a Steam account unlinked meanwhile is never the one taken.
-        let known = locked(&self.steam.held).known(settings);
+        let (known, names) = {
+            let held = locked(&self.steam.held);
+
+            (held.known(settings), held.names())
+        };
         let mut known = known.into_iter();
         let lone = match (known.next(), known.next()) {
             (Some(steam_id), None) => Some(steam_id),
@@ -646,6 +650,18 @@ impl Manager {
 
             chosen.insert(record.id.clone());
             self.send_settings(&record.id, settings).await;
+
+            // ! Told in its journal: an account left without one on purpose sees why it farms more.
+            let name = names.get(steam_id).unwrap_or(steam_id).clone();
+            let mut event = MinerEvent::new(
+                &record.id,
+                &record.login,
+                EventKind::SteamLinkTaken,
+                format!("The Steam account {name}, the only one linked, was chosen: its games joined the owned Steam games row"),
+            );
+
+            event.context.steam_account = Some(name);
+            record_account_event(&self.store, &self.events, event);
         }
 
         if chosen != before {

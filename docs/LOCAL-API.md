@@ -129,9 +129,10 @@ Likewise, a token without `accounts:write` gets no pending Twitch sign-in code
 nor token import in its snapshot: only a token that may add accounts sees
 the code another person is about to approve.
 
-An account's `settings.sync_account` (“Send stats to Twitch Alerts”) decides
-whether it sends its hourly stats and its live status (the channel and
-campaign farmed for Drops, the drop's progress, the points channel) to
+An account's `settings.sync_account` (“Sync with Twitch Alerts”) decides
+whether it sends its hourly stats and its live status (its state, every
+channel it watches, the campaign farmed for Drops with each drop's progress,
+its problems and the next campaigns in its queue) to
 ttv-alerts.com, every 15 minutes, while the app is signed in; signed
 out, nothing is sent. It is on by default for new accounts (and for an
 account carried over from 1.x); an account switched off before stays off.
@@ -834,6 +835,7 @@ the bindings.
 | `DISMISS_NOTICE` | `account_id`, `notice` (`NoticeKey`) | `accounts:write` | Close one of the dashboard's tips for that account for good: it joins its `dismissed_notices` |
 | `CANCEL_ACCOUNT_SIGN_IN` | — | `settings:write` | Cancel the pending ttv-alerts.com sign-in |
 | `SIGN_OUT_ACCOUNT` | — | `settings:write` | Sign out of ttv-alerts.com, revoking the sign-in there too |
+| `SET_MINER_NAME` | `name` (`string` or `null`) | `settings:write` | This installation's name on ttv-alerts.com: 1 to 40 characters once trimmed, no control character; `null` or blank goes back to the default ttv-alerts.com gives it. Sent with the next live status |
 | `SET_STEAM_KEY` | `api_key`, `steam_id` (both empty to remove them) | `settings:write` | Read one more Steam library with your own Steam Web API key and SteamID64 |
 | `READ_STEAM_LINKS` | — | `accounts:write` | Read ttv-alerts.com's list of linked Steam accounts now (one just linked there joins); answers once read |
 | `REFRESH_STEAM_LINK` | `steam_id` | `accounts:write` | Read that Steam account again now: ttv-alerts.com reads Steam again (at most once every 15 minutes, else its last read is taken), your own key's is read with the key; answers once read |
@@ -1016,7 +1018,7 @@ The event names are the journal's own kinds: `INFO`, `ERROR`,
 `SESSION_EXPIRED`, `LOGIN_COMPLETED`, `LOGIN_REFRESHED`, `UPDATE_AVAILABLE`, `VERSION_UPDATED`,
 `REWARD_REDEEMED`, `PAUSED`, `RESUMED`, `MILESTONE_REACHED`,
 `OWNED_CAMPAIGN_UNFINISHABLE`, `DROP_UNLINKED`, `CAMPAIGN_UNLINKED`,
-`SUPPORT_REDEEMED`, `SUPPORT_REDEEM_REFUSED`, `STEAM_LINK_GONE`.
+`SUPPORT_REDEEMED`, `SUPPORT_REDEEM_REFUSED`, `STEAM_LINK_GONE`, `STEAM_LINK_TAKEN`.
 
 `CAMPAIGN_UNLINKED` is the journal line an account gets once per campaign
 when an active campaign of one of its priority categories or of a game its
@@ -1029,6 +1031,10 @@ that makes it the user's own (`PRIORITY_CATEGORIES` or `STEAM_GAMES`), with
 its `steam_links` named is no longer linked on ttv-alerts.com (unlinked
 there or from the app): the app lets it go from that account, and
 `context.steam_account` names it (its Steam name, else its SteamID64).
+
+`STEAM_LINK_TAKEN` is the journal line an account gets when it had chosen
+no Steam account and the app reads only one: that account takes it, so its
+“Owned Steam games” row works at once, and `context.steam_account` names it.
 
 An `ERROR` event a reader may act on names its cause in `context.error_code`, an
 error code: `INTEGRITY_CHECK_FAILED` when Twitch refused a Drop claim over an
@@ -1048,6 +1054,10 @@ it, built from its `farm` settings (below):
   only, says which side is farmed: `BOTH`, `DROPS` or `BADGES` (`FarmedFor`),
   the other one being turned off or excluded, or, for `BADGES`, its Drops
   kept out by the `UNLINKED` row (below).
+  `drops_unlinked`, present and `true` only on such a campaign farmed for
+  its badge, says its Drops wait for the `UNLINKED` row alone: its publisher
+  account is not linked while the Drops side is otherwise open (`Farm Drops`
+  on, no exclusion).
 - `left_out`: every other campaign the account could see, with its `reason`
   (`LeftOutReason`): among them `NOT_PINNED` (only a row taking pinned
   campaigns would take it), `NOT_LINKED` (only the turned-off `UNLINKED` row
@@ -1134,6 +1144,7 @@ auto-lock off or lengthen it (shortening it or turning it on needs only
 | `notifications` | `NotificationSettingsType` | (below) | Discord, Telegram, webhook and system notifications |
 | `close_action` | `CloseAction` | desktop window | What closing the window does |
 | `start_minimized` | `boolean` | desktop window | Start hidden in the tray |
+| `interface_scale` | `number` | desktop window | The window's interface size, in percent: `80`, `90`, `100`, `110`, `125` or `150` |
 | `update_interval` | `UpdateInterval` | `settings:write` | How often the app looks for a new version, on the desktop and on a server alike |
 | `auto_lock` | `AutoLock` | `settings:write` to shorten or turn on, `admin` to lengthen or turn off | The idle time after which a dashboard session signed in with the password ends. A header or token sign-in has no idle limit, and the desktop app never locks by itself: its app password locks it at start and from the window's own lock button |
 | `theme` | `Theme` | `settings:write` | Dark or light |
@@ -1304,9 +1315,9 @@ only: Drops and badges off).
 | `slots_mode` | `SlotsMode` | `accounts:write` | Next to a farmed campaign, keep two channel-points channels (`TWO_POINTS_CHANNELS`, the automatic fallback to one when the other stops earning or the Drop slows still applies) or one (`ONE_POINTS_CHANNEL`); or farm a single channel at a time (`SINGLE_CHANNEL`), by `single_priority` |
 | `single_priority` | `Array<SlotPurposeKind>` | `accounts:write` | Only read while `slots_mode` is `SINGLE_CHANNEL`: the two sides, in the order the single channel tries them (each tried only while its switch lets it farm: `farm.masters` for `DROP`, `channel_points.enabled` for `POINTS`) |
 | `proxy` | `string` | `admin` | This account's own proxy, empty for `default_proxy` |
-| `sync_account` | `boolean` | `accounts:write` | “Send stats to Twitch Alerts” (above), on by default for new accounts |
+| `sync_account` | `boolean` | `accounts:write` | “Sync with Twitch Alerts” (above), on by default for new accounts |
 | `paused_until` | `string` | read only | The end of a timed pause (RFC 3339), absent when none: set by `PAUSE_ACCOUNT`, never by this command (leave it out) |
-| `dismissed_notices` | `Array<NoticeKey>` | read only | The dashboard's tips closed for this account (`FREE_PLACES`, `PREDICTION_HISTORY`, `SUPPORT_BANNER`, `SPAM_GUIDE`, `SPAM_SUGGESTION`), absent when none: added by `DISMISS_NOTICE`, never by this command (leave it out) |
+| `dismissed_notices` | `Array<NoticeKey>` | read only | The dashboard's tips closed for this account (`FREE_PLACES`, `PREDICTION_HISTORY`, `SUPPORT_BANNER`, `SPAM_GUIDE`, `SPAM_SUGGESTION`, `CAMPAIGN_LINK`), absent when none: added by `DISMISS_NOTICE`, never by this command (leave it out) |
 
 #### `FarmSettingsType`
 
@@ -1508,7 +1519,7 @@ A Twitch category.
 | `MilestoneStep` | `EVERY5`, `EVERY25`, `CUSTOM` |
 | `SlotsMode` | `TWO_POINTS_CHANNELS`, `ONE_POINTS_CHANNEL`, `SINGLE_CHANNEL` |
 | `SlotPurposeKind` | `DROP`, `POINTS` |
-| `NoticeKey` | `FREE_PLACES`, `PREDICTION_HISTORY`, `SUPPORT_BANNER`, `SPAM_GUIDE`, `SPAM_SUGGESTION` |
+| `NoticeKey` | `FREE_PLACES`, `PREDICTION_HISTORY`, `SUPPORT_BANNER`, `SPAM_GUIDE`, `SPAM_SUGGESTION`, `CAMPAIGN_LINK` |
 | `FarmRowKind` | `PRIORITY_CATEGORIES`, `STEAM_GAMES`, `SUBSCRIBER_ONLY`, `BADGES`, `IN_GAME_ITEMS`, `EMOTES`, `LINKED`, `UNLINKED` |
 | `FarmSort` | `ENDING_SOONEST`, `LOWEST_REMAINING` |
 | `BonusChests` | `ALWAYS`, `FOLLOWED`, `NEVER` |

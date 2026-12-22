@@ -224,6 +224,12 @@ fn unlinked_refusal(settings: &AccountSettings, campaign: &Campaign) -> Option<L
     }
 }
 
+// ! Its Drops side open but for « Unlinked categories ».
+pub fn drops_unlinked(settings: &AccountSettings, campaign: &Campaign) -> bool {
+    side_open(settings, campaign, ExclusionSide::Drops)
+        && unlinked_refusal(settings, campaign).is_some()
+}
+
 // ! For a campaign with both sides, the ones it is farmed for.
 pub fn farmed_for(
     settings: &AccountSettings,

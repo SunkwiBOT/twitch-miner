@@ -635,6 +635,10 @@ export const eventText = (
         return context.steam_account
           ? t.ev_steam_link_gone({ steam: strong(context.steam_account) })
           : fallback;
+      case EventKind.STEAM_LINK_TAKEN:
+        return context.steam_account
+          ? t.ev_steam_link_taken({ steam: strong(context.steam_account) })
+          : fallback;
     }
   })();
 

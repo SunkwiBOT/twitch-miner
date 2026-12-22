@@ -8,12 +8,12 @@ import { CommandName } from "../lib/bindings/CommandName";
 import { peopleMarkers } from "../lib/format.utils";
 import type { SlotViewType } from "../lib/bindings/SlotViewType";
 import { WatchSignals } from "../lib/bindings/WatchSignals";
-import { number } from "../lib/format.utils";
+import { liveCount, number } from "../lib/format.utils";
 import { t } from "../lib/i18n/i18n.svelte";
 import { app } from "../lib/state/app.svelte";
 import { ticker } from "../lib/state/ticker.svelte";
-import { code, personMarker, strong } from "../lib/text.utils";
-import { relativeTime } from "../lib/time/time.utils";
+import { code, type LiveTextType, personMarker, strong } from "../lib/text.utils";
+import { liveAgo } from "../lib/time/time.utils";
 import { TWITCH_ACTIVATE_ADDRESS } from "./platform.constants";
 import { supportChannelOf } from "./support";
 
@@ -35,16 +35,27 @@ export const accountAlert = (account: AccountSnapshotType): string | null => {
     : t.beside_fallback_drop();
 };
 
-export const accountStats = (account: AccountSnapshotType): string[] => [
-  account.stats.bonuses_claimed > 0
-    ? t.accounts_stats_bonuses({ bonusCount: strong(number(account.stats.bonuses_claimed)) })
-    : "",
-  account.stats.predictions_won + account.stats.predictions_lost > 0
-    ? t.accounts_stats_bets({
-        won: strong(number(account.stats.predictions_won)),
-        lost: strong(number(account.stats.predictions_lost)),
-      })
-    : "",
+const BONUS_DIGITS = 5;
+
+export const accountStats = ({ stats }: AccountSnapshotType): LiveTextType[] => [
+  ...(stats.bonuses_claimed > 0
+    ? [
+        liveCount(stats.bonuses_claimed, BONUS_DIGITS, (bonusCount) =>
+          t.accounts_stats_bonuses({ bonusCount }),
+        ),
+      ]
+    : []),
+  ...(stats.predictions_won + stats.predictions_lost > 0
+    ? [
+        {
+          text: t.accounts_stats_bets({
+            won: strong(number(stats.predictions_won)),
+            lost: strong(number(stats.predictions_lost)),
+          }),
+          widest: [],
+        },
+      ]
+    : []),
 ];
 
 // ! A session signed in with a code is always revoked on Twitch; one from an imported token only
@@ -73,23 +84,29 @@ export const noAccountsText = (): string =>
   t.dashboard_no_accounts_text({ activateAddress: code(TWITCH_ACTIVATE_ADDRESS) });
 
 // ! When Twitch last counted a watched minute on this slot.
-export const slotLastMinute = (slot: SlotViewType): string | null =>
+export const slotLastMinute = (slot: SlotViewType): LiveTextType | null =>
   slot.last_beacon_at
-    ? t.slot_last_minute({ lastMinuteTime: strong(relativeTime(slot.last_beacon_at, ticker.now)) })
+    ? liveAgo(slot.last_beacon_at, ticker.now, (lastMinuteTime) =>
+        t.slot_last_minute({ lastMinuteTime }),
+      )
     : null;
+
+const SEGMENT_DIGITS = 4;
 
 // ! How many video segments Twitch was asked for on this slot, and a Drop's stream that only
 // gets the video says so: its channel earns no points.
-export const slotSegments = (slot: SlotViewType): string | null => {
-  const segmentCount = strong(number(slot.segments_requested));
-
+export const slotSegments = (slot: SlotViewType): LiveTextType | null => {
   switch (slot.signals) {
     case WatchSignals.BEACON_ONLY:
       return null;
     case WatchSignals.VIDEO_ONLY:
-      return t.slot_video_only({ segmentCount });
+      return liveCount(slot.segments_requested, SEGMENT_DIGITS, (segmentCount) =>
+        t.slot_video_only({ segmentCount }),
+      );
     case WatchSignals.FULL:
-      return t.slot_segments({ segmentCount });
+      return liveCount(slot.segments_requested, SEGMENT_DIGITS, (segmentCount) =>
+        t.slot_segments({ segmentCount }),
+      );
   }
 };
 

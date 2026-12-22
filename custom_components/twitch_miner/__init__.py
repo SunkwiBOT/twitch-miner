@@ -19,6 +19,7 @@ from .const import (
     LOGIN_REQUIRED_STATUS,
     READ_ONLY_TOKEN_ISSUE,
     login_required_issue_id,
+    uses_discovery_token,
 )
 from .coordinator import (
     TwitchMinerConfigEntry,
@@ -27,6 +28,7 @@ from .coordinator import (
     miner_identifier,
 )
 from .services import async_setup_services
+from .sidebar import async_setup_sidebar_icon
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -41,8 +43,9 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the actions."""
+    """Register the actions and the sidebar icon."""
     async_setup_services(hass)
+    await async_setup_sidebar_icon(hass)
 
     return True
 
@@ -105,9 +108,8 @@ def _sync_read_only_issue(
 
     # ! The discovery token is always read-only by design (the app mints
     # it with the read-only preset): only a token the user typed in by hand
-    # warrants suggesting a wider one. A discovered entry carries the
-    # app's slug as its unique id; a hand-added one never does.
-    if coordinator.can_write or entry.unique_id is not None:
+    # warrants suggesting a wider one.
+    if coordinator.can_write or uses_discovery_token(entry.data, entry.source):
         ir.async_delete_issue(hass, DOMAIN, issue_id)
         return
 

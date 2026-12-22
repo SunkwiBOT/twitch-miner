@@ -131,6 +131,11 @@ pub struct QueueItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub farmed_for: Option<FarmedFor>,
+    // ! Farmed for its badge only because « Unlinked categories » keeps its Drops out: its Drops
+    // side is otherwise open (« Farm Drops » on, no exclusion).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub drops_unlinked: bool,
     pub live_channels: usize,
     pub remaining_minutes: u32,
     pub ends_at: Timestamp,

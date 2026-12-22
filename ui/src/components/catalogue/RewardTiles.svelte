@@ -5,7 +5,7 @@
   import type { CampaignType } from "../../lib/bindings/CampaignType";
   import type { TimedDropType } from "../../lib/bindings/TimedDropType";
   import { dropTotals, periodsText, watchText } from "../../lib/catalogue/campaign.utils";
-  import { dropDone, dropEvent, dropNeedsSub } from "../../platform/drops";
+  import { dropDone, dropEvent, dropNeedsSub, dropSubsRequired } from "../../platform/drops";
   import { CLAIMED_VIEW, OWNED_VIEW, READY_VIEW } from "../../lib/badge-views.constants";
   import { badgeProps } from "../../lib/badge-views.utils";
   import { shortDuration } from "../../lib/format.utils";
@@ -35,9 +35,13 @@
     onclaim?: (instanceId: string) => Promise<boolean>;
     onignore?: (dropId: string, ignored: boolean) => Promise<unknown>;
     mined: (dropId: string) => boolean;
+    // ! The reward the sheet was opened from (its row elsewhere): marked, and scrolled to.
+    highlight: string | null;
   };
 
-  let { campaign, ignored, onclaim, onignore, mined }: RewardTilesPropsType = $props();
+  let { campaign, ignored, onclaim, onignore, mined, highlight }: RewardTilesPropsType = $props();
+
+  const reveal = (tile: HTMLElement): void => tile.scrollIntoView({ block: "nearest" });
 
   let claiming = $state<string | null>(null);
   let claimedHere = $state<string[]>([]);
@@ -148,7 +152,11 @@
         (state === RewardState.CLAIMED || state === RewardState.OWNED) &&
           "ring-success-emphasis/60",
         state === RewardState.READY && "ring-2 ring-primary",
+        highlight === d.id && "bg-primary/10 ring-2 ring-primary",
       )}
+      data-reward-tile={d.id}
+      data-reward-highlight={highlight === d.id ? "" : undefined}
+      {@attach highlight === d.id && reveal}
     >
       <span class="relative grid aspect-square place-items-center bg-muted text-muted-foreground">
         {#if benefit && showImage(benefit.image_url)}<img
@@ -166,7 +174,10 @@
           <span
             class="absolute top-1.5 left-1.5 flex max-w-[calc(100%-0.75rem)] flex-col items-start gap-1"
           >
-            {#if dropNeedsSub(d)}<SubRequiredBadge class={TILE_BADGE_CLASS} />{/if}
+            {#if dropNeedsSub(d)}<SubRequiredBadge
+                count={dropSubsRequired(d)}
+                class={TILE_BADGE_CLASS}
+              />{/if}
             {#if state === RewardState.CLAIMED}<Badge
                 {...badgeProps(CLAIMED_VIEW)}
                 class={TILE_BADGE_CLASS}

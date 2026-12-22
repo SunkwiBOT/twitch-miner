@@ -165,6 +165,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         };
 
         publish_changed(&self.snapshot, snapshot);
+        self.push_sheet();
     }
 }
 

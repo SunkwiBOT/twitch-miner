@@ -530,12 +530,25 @@
   "catalogue_empty": "Καμία καμπάνια δεν ταιριάζει.",
   "catalogue_none": "Καμία καμπάνια Drop δεν είναι σε εξέλιξη αυτή τη στιγμή.",
   "campaign_details": "Λεπτομέρειες",
-  "campaign_time_left": "απομένουν {remainingTime}",
+  "campaign_time_left": [
+    {
+      "declarations": ["input count", "input remainingTime", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "απομένει {remainingTime}",
+        "countPlural=*": "απομένουν {remainingTime}"
+      }
+    }
+  ],
   "campaign_ended": "Έληξε",
   "campaign_channels_any": "Οποιοδήποτε κανάλι μεταδίδει την κατηγορία",
   "campaign_channels_some": "Επιτρεπόμενα κανάλια: {channelCount}",
   "common_account": "Λογαριασμός",
   "campaign_progress": "{current}/{required} λεπτά",
+  "reward_open_campaign": "Άνοιγμα {campaign}",
+  "campaign_step": "Βήμα {current} από {total}: {reward}",
+  "campaign_step_short": "Βήμα {current}/{total}",
+  "reward_segment_after": "Έρχεται μετά από: {reward}",
   "progress_done": "Τέλος",
   "campaign_link_game": "Σύνδεση λογαριασμού εκδότη",
   "campaign_link_none": "Δεν είναι γνωστή διεύθυνση σύνδεσης για αυτή την καμπάνια.",
@@ -611,6 +624,9 @@
   "settings_account_signed_out_text": "Το Twitch Miner δεν είναι συνδεδεμένο στο {domain}.",
   "settings_account_title": "Λογαριασμός Twitch Alerts",
   "settings_account_sent_hint": "Το όνομα και το αναγνωριστικό κάθε λογαριασμού αποστέλλονται πάντα· ο διακόπτης «{setting}» κάθε λογαριασμού προσθέτει τα στατιστικά του και ό,τι κάνει farm. Αυτά τα δεδομένα είναι εντελώς ιδιωτικά: μόνο εσείς έχετε πρόσβαση σε αυτά.",
+  "settings_miner_name": "Όνομα που εμφανίζεται στο Twitch Alerts",
+  "settings_miner_name_hint": "Το όνομα που εμφανίζεται στο «**Οι miners μου**» στο {domain} και στις ειδοποιήσεις. Από προεπιλογή, ο τύπος εγκατάστασης: ποτέ το όνομα του υπολογιστή.",
+  "settings_miner_name_default": "Κενό: {name}.",
   "settings_feedback_text": "Για ένα σφάλμα, ανοίξτε την καρτέλα {tab} στη σελίδα «{journal}» και αντιγράψτε τις καταγραφές: δεν περιέχουν μυστικά.",
   "feedback_discord_text": "Ανοίξτε ένα ticket ή συζητήστε με την κοινότητα",
   "feedback_github_text": "Ανοίξτε ένα issue: ένα σφάλμα ή μια ιδέα",
@@ -945,9 +961,6 @@
   "timeline_zoom_three_days": "3 ημέρες",
   "timeline_zoom_two_weeks": "2 εβδομάδες",
   "timeline_now": "Τώρα {nowTime}",
-  "timeline_ends_today": "λήγει σήμερα στις {endTime}",
-  "timeline_ends_on": "λήγει {date} στις {endTime}",
-  "timeline_until": "έως {date}",
   "timeline_left": "απομένουν {remainingTime}",
   "timeline_zoom": "Ζουμ",
   "catalogue_intro": "Όλες οι καμπάνιες Drop του Twitch, με ανανέωση κάθε {minutes} λεπτά από το {site}.",
@@ -1105,6 +1118,11 @@
   "chat_offline": "Όσο το κανάλι είναι εκτός σύνδεσης",
   "chat_never": "Ποτέ (αόρατος)",
   "settings_start_minimized_hint": "Το παράθυρο μένει κρυφό κατά την εκκίνηση. Ανοίξτε το από το εικονίδιο στη γραμμή συστήματος.",
+  "settings_interface_scale": "Μέγεθος διεπαφής",
+  "settings_interface_scale_hint": "Μεγεθύνει ή σμικρύνει όλο το περιεχόμενο του παραθύρου.",
+  "interface_scale_bigger": "Μεγαλύτερο",
+  "interface_scale_smaller": "Μικρότερο",
+  "interface_scale_reset": "Προεπιλεγμένο μέγεθος",
   "settings_data_folder": "Φάκελος δεδομένων",
   "settings_data_folder_hint": "Οι λογαριασμοί, οι ρυθμίσεις, το ιστορικό και τα αρχεία καταγραφής αποθηκεύονται εδώ.",
   "updates_check_now": "Έλεγχος τώρα",
@@ -1315,6 +1333,7 @@
   "inventory_search_placeholder": "Ανταμοιβή ή καμπάνια…",
   "inventory_search_empty": "Καμία ανταμοιβή δεν ταιριάζει.",
   "reward_state_claimed": "Παραλήφθηκε",
+  "reward_state_waiting": "Σε αναμονή",
   "reward_state_ready": "Προς παραλαβή",
   "reward_state_owned": "Αποκτήθηκε",
   "reward_claim": "Παραλαβή",
@@ -1326,6 +1345,7 @@
   "copy_drops_from_account": "Αντιγραφή ρυθμίσεων Drop από άλλον λογαριασμό",
   "badge_mining_drops": "Drop",
   "badge_mining_badges": "Σήματα",
+  "badge_mining_drops_badges": "Drop & σήματα",
   "badge_mining_points": "Πόντοι καναλιού",
   "import_entry_missing": "Δεν βρέθηκε στο Twitch",
   "import_entry_unchecked": "Το Twitch δεν απάντησε για αυτό το κανάλι",
@@ -1369,6 +1389,17 @@
   "confirm_removing": "Αφαίρεση…",
   "confirm_remove_streamer_title": "Αφαίρεση αυτού του καναλιού;",
   "confirm_remove_streamer_text": "Αυτός ο λογαριασμός δεν θα παρακολουθεί πλέον το {streamer} για πόντους καναλιού, και οι ρυθμίσεις του θα χαθούν.",
+  "confirm_remove_streamers_title": "Αφαίρεση αυτών των καναλιών;",
+  "confirm_remove_streamers_text": [
+    {
+      "declarations": ["input count", "input streamerCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Αυτός ο λογαριασμός δεν θα παρακολουθεί πλέον {streamerCount} κανάλι για πόντους καναλιού, και οι ρυθμίσεις του θα χαθούν.",
+        "countPlural=*": "Αυτός ο λογαριασμός δεν θα παρακολουθεί πλέον {streamerCount} κανάλια για πόντους καναλιού, και οι ρυθμίσεις τους θα χαθούν."
+      }
+    }
+  ],
   "confirm_remove_milestone_title": "Αφαίρεση αυτού του στόχου;",
   "confirm_remove_milestone_text": "Το {streamer} χάνει αυτόν τον στόχο: {milestone}.",
   "confirm_remove_category_title": "Αφαίρεση αυτής της κατηγορίας προτεραιότητας;",
@@ -1407,7 +1438,18 @@
   "campaign_state_done_not_linked": "**100%** · μη συνδεδεμένη",
   "campaign_notice_unlinked_done": "Το {drop} ολοκληρώθηκε αλλά δεν μπορεί να παραληφθεί: συνδέστε τον λογαριασμό εκδότη.",
   "campaign_notice_unlinked_mining": "Ο λογαριασμός εκδότη δεν είναι συνδεδεμένος: τα Drop δεν μπορούν να παραληφθούν.",
+  "campaign_rewards_toggle": "Λεπτομέρειες ανταμοιβών",
   "campaign_state_done_sub_required": "**100%** · απαιτείται συνδρομή",
+  "campaign_state_done_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "**100%** · απαιτείται {formattedCount} συνδρομή",
+        "countPlural=*": "**100%** · απαιτούνται {formattedCount} συνδρομές"
+      }
+    }
+  ],
   "campaign_state_claim_failed": "Αποτυχία παραλαβής",
   "campaign_state_filtered": "Εξαιρέθηκε από κανόνα",
   "campaign_state_evolution_locked": "Η εξέλιξη είναι κλειδωμένη",
@@ -1479,8 +1521,19 @@
   "channel_points_reason_streak_at_risk_hint": "Παρακολουθείται πρώτο για να διατηρήσει το σερί παρακολούθησής του",
   "channel_points_reason_subscribed_hint": "Παρακολουθείται πρώτο: ο λογαριασμός έχει συνδρομή και το Twitch δίνει εδώ περισσότερους πόντους καναλιού",
   "channel_points_reason_list_order_hint": "Παρακολουθείται με τη σειρά της λίστας καναλιών",
-  "channel_points_edit_selected": "Επεξεργασία ({selectedCount})",
   "channel_points_edit_none": "Επιλέξτε πρώτα τα κανάλια που θέλετε να επεξεργαστείτε.",
+  "channel_points_selected_count": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Επιλέχθηκε {formattedCount} κανάλι",
+        "countPlural=*": "Επιλέχθηκαν {formattedCount} κανάλια"
+      }
+    }
+  ],
+  "channel_points_selected_none": "Δεν επιλέχθηκε κανάλι",
+  "channel_points_remove_none": "Επιλέξτε πρώτα τα κανάλια που θέλετε να αφαιρέσετε.",
   "channel_points_group_title": "Επεξεργασία επιλογής",
   "channel_points_group_hint": "Σε αυτά τα κανάλια εφαρμόζονται μόνο οι επιλογές που αλλάζετε. Μια επιλογή με την ένδειξη «{mixed}» κρατά την τιμή του καθενός μέχρι να την αλλάξετε.",
   "streamer_option_mixed": "Μικτό",
@@ -1597,8 +1650,6 @@
   "request_outcome_closed": "Η σύνδεση χάθηκε",
   "request_not_modified": "αμετάβλητο",
   "request_not_modified_hint": "ETag: τίποτα δεν άλλαξε, δεν μετρήθηκε αίτημα.",
-  "common_select_all_count": "Επιλογή όλων ({itemCount})",
-  "common_select_none_count": "Αποεπιλογή όλων ({itemCount})",
   "nav_support_project": "Στήριξη του έργου",
   "nav_star_github": "Προσθήκη αστεριού στο GitHub",
   "nav_account_channel_points_spam": "Spam πόντων καναλιού",
@@ -1824,8 +1875,17 @@
   "badge_progress_set_aside": "Στην άκρη",
   "badge_progress_not_offered": "Δεν υπάρχει στις καμπάνιες αυτού του λογαριασμού",
   "campaign_progress_sub_required": "Απαιτείται συνδρομή",
+  "campaign_progress_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Απαιτείται {formattedCount} συνδρομή",
+        "countPlural=*": "Απαιτούνται {formattedCount} συνδρομές"
+      }
+    }
+  ],
   "badge_dialog_subs": "Συνδρομές που πρέπει να κάνετε ή να χαρίσετε εσείς: {subCount}",
-  "badge_dialog_dates": "Από {start} έως {end}",
   "badge_dialog_from": "Από {date}",
   "badge_dialog_open_campaign": "Άνοιγμα της καμπάνιας",
   "list_categories_title": "Κατηγορίες",
@@ -1849,9 +1909,8 @@
   "ev_claim_refused": "Το Twitch απέρριψε την παραλαβή: {drop} ({status})",
   "quest_not_minable": "Δεν μαζεύεται",
   "badge_hint_quest_not_minable": "Το Twitch δεν δηλώνει καμία κατηγορία ή κανάλι που το Twitch Miner θα μπορούσε να παρακολουθήσει γι’ αυτό",
-  "account_sync_account": "Αποστολή των στατιστικών στο Twitch Alerts",
-  "account_sync_account_hint": "Χρησιμοποιούνται μόνο για τα στατιστικά σας, ορατά μόνο σε εσάς στον λογαριασμό σας στο {domain} (χρόνος παρακολούθησης, Drops, πόντοι καναλιού), και σύντομα για τη σύνοψη της χρονιάς σας, όπως {recap}. Αποστέλλονται κάθε {minutes} λεπτά.",
-  "account_sync_recap": "η ετήσια σύνοψη του Twitch",
+  "account_sync_account": "Συγχρονισμός με Twitch Alerts",
+  "account_sync_account_hint": "Στέλνει στον λογαριασμό σας στο {domain}, κάθε {minutes} λεπτά, τι κάνει αυτός ο λογαριασμός (την κατάστασή του, τι παρακολουθεί, την πρόοδο των καμπανιών του και τα προβλήματά του) και τα στατιστικά του (χρόνος παρακολούθησης, Drops, πόντοι καναλιού). Ορατό μόνο σε εσάς, στο «**Οι miners μου**» και στην {extension}επέκταση{extension}. Από εκεί δεν ελέγχεται τίποτα.",
   "error_action_rate_limited": "Πάρα πολλές προσπάθειες: περιμένετε λίγο και δοκιμάστε ξανά.",
   "error_invalid_token": "Αυτό το token δεν είναι έγκυρο ή έχει λήξει. Επικολλήστε ένα νέο.",
   "ev_paused": "Σε παύση",
@@ -1919,6 +1978,22 @@
       "match": {
         "countPlural=one": "{streamerCount} κανάλι τροποποιήθηκε στη λίστα του {account}.",
         "countPlural=*": "{streamerCount} κανάλια τροποποιήθηκαν στη λίστα του {account}."
+      }
+    }
+  ],
+  "change_streamers_removed": "Τα κανάλια αφαιρέθηκαν",
+  "change_streamers_removed_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input streamerCount",
+        "input account",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{streamerCount} κανάλι αφαιρέθηκε από τη λίστα του {account}.",
+        "countPlural=*": "{streamerCount} κανάλια αφαιρέθηκαν από τη λίστα του {account}."
       }
     }
   ],
@@ -2135,7 +2210,7 @@
   "support_title": "Υποστήριξη του DropsAlerts",
   "support_enabled": "Παρακολούθηση του DropsAlerts όταν τα κανάλια σου δεν είναι ζωντανά",
   "support_hint": "Το DropsAlerts είναι το **24/7** κανάλι Twitch με νέα για Drop, από την ομάδα των bot Twitch Alerts, Kick Alerts και Tickets. Αν ενεργοποιηθεί, παρακολουθείται μόνο όταν τα κανάλια πάνω από αυτό δεν είναι ζωντανά, και μένει στο τέλος της λίστας, εκτός αν το μετακινήσεις.",
-  "support_rewards": "Κάθε {cost} πόντοι καναλιού που εξαργυρώνεις ξεκλειδώνουν {days} ημέρες premium πάσου για τα Twitch Alerts, Kick Alerts και Tickets: το premium ισχύει και για τα {bots} bot ταυτόχρονα, σε έως {servers} διακομιστές της επιλογής σου, και με υψηλότερο όριο στα API του ttv-alerts.com και του kick-alerts.com. Μια ψήφος στο top.gg βοηθά επίσης τα bot.",
+  "support_rewards": "Κάθε {cost} πόντοι καναλιού που εξαργυρώνεις ξεκλειδώνουν {days} ημέρες premium πάσου για τα Discord bots Twitch Alerts, Kick Alerts και Tickets: το premium ισχύει και για τα {bots} bot ταυτόχρονα, σε έως {servers} διακομιστές της επιλογής σου, και με υψηλότερο όριο στα API του ttv-alerts.com και του kick-alerts.com. Μια ψήφος στο top.gg βοηθά επίσης τα bot.",
   "support_link_dashboard": "Πίνακας ελέγχου",
   "support_link_vote": "Ψήφος στο top.gg",
   "support_badge": "Υποστήριξη",
@@ -2145,16 +2220,19 @@
   "support_banner_title": "Στήριξε δωρεάν τα bot βλέποντας το DropsAlerts",
   "support_banner_where_below": "Το DropsAlerts παρακολουθείται μόνο όταν κανένα από τα παρακάτω κανάλια δεν είναι ζωντανά.",
   "support_banner_where_tab": "Το DropsAlerts παρακολουθείται μόνο όταν κανένα από τα κανάλια της καρτέλας {channels} δεν είναι ζωντανά.",
-  "support_banner_rewards": "Κάθε {cost} πόντοι καναλιού που εξαργυρώνεις ξεκλειδώνουν {days} ημέρες premium πάσου για τα Twitch Alerts, Kick Alerts και Tickets: το premium ισχύει και για τα {bots} bot ταυτόχρονα, σε έως {servers} διακομιστές της επιλογής σου, και με υψηλότερο όριο στα API του ttv-alerts.com και του kick-alerts.com.",
+  "support_banner_rewards": "Κάθε {cost} πόντοι καναλιού που εξαργυρώνεις ξεκλειδώνουν {days} ημέρες premium πάσου για τα Discord bots Twitch Alerts, Kick Alerts και Tickets: το premium ισχύει και για τα {bots} bot ταυτόχρονα, σε έως {servers} διακομιστές της επιλογής σου, και με υψηλότερο όριο στα API του ttv-alerts.com και του kick-alerts.com.",
   "support_banner_time": "{cost} πόντοι καναλιού είναι περίπου {fast} έως {slow} ώρες παρακολούθησης. Το DropsAlerts είναι ζωντανά **24/7**, άρα χρειάζονται περίπου {fastDays} έως {slowDays} ημέρες για να ξεκλειδώσεις {days} ημέρες premium πάσου. Χωρίς όριο: μπορείς να μείνεις premium για πάντα, απλώς μαζεύοντας πόντους καναλιού στο DropsAlerts.",
-  "support_progress": "{balance} / {cost} πόντοι καναλιού μέχρι {days} ημέρες premium πάσου για τα Twitch Alerts, Kick Alerts και Tickets",
+  "support_progress": "{balance} / {cost} πόντοι καναλιού μέχρι {days} ημέρες premium πάσου για τα Discord bots Twitch Alerts, Kick Alerts και Tickets",
+  "support_progress_reached": "Έτοιμο για εξαργύρωση",
   "support_redeem": "Αυτόματη εξαργύρωση της ανταμοιβής στο Twitch chat του DropsAlerts",
-  "support_setup_hint": "Παρακολουθείται μόνο όταν τα κανάλια σου δεν είναι ζωντανά: οι πόντοι καναλιού του ξεκλειδώνουν δωρεάν ημέρες premium πάσου για τα bot. Μπορείς να το απενεργοποιήσεις οποιαδήποτε στιγμή στη σελίδα Πόντοι καναλιού.",
+  "support_setup_hint": "Παρακολουθείται μόνο όταν τα κανάλια σου δεν είναι ζωντανά: οι πόντοι καναλιού του ξεκλειδώνουν δωρεάν ημέρες premium πάσου για τα Discord bot. Μπορείς να το απενεργοποιήσεις οποιαδήποτε στιγμή στη σελίδα Πόντοι καναλιού.",
   "event_kind_owned_unfinishable": "Καμπάνια δικού σας παιχνιδιού εκτός χρόνου",
   "event_kind_steam_link_gone": "Ο λογαριασμός Steam αποσυνδέθηκε",
+  "event_kind_steam_link_taken": "Επιλέχθηκε λογαριασμός Steam",
   "ev_owned_unfinishable": "Η καμπάνια {campaign} δεν μπορεί να ολοκληρωθεί πριν λήξει (το παιχνίδι είναι στη βιβλιοθήκη Steam)",
   "ev_owned_unfinishable_game": "Η καμπάνια {campaign} δεν μπορεί να ολοκληρωθεί πριν λήξει ({game}, στη βιβλιοθήκη Steam)",
   "ev_steam_link_gone": "Ο λογαριασμός Steam {steam} δεν είναι πλέον συνδεδεμένος: τα παιχνίδια του δεν μετράνε πια για αυτόν τον λογαριασμό",
+  "ev_steam_link_taken": "Ο λογαριασμός Steam {steam}, ο μόνος συνδεδεμένος, επιλέχθηκε: τα παιχνίδια του μετράνε πλέον για αυτόν τον λογαριασμό",
   "request_kind_steam": "Βιβλιοθήκη Steam",
   "request_kind_steam_hint": "Παιχνίδια που έχετε, από το Steam",
   "steam_api_key": "Κλειδί Steam Web API",
@@ -2480,6 +2558,7 @@
   "overview_more_info": "Περισσότερα",
   "overview_why": "Γιατί;",
   "overview_why_campaign": "Γιατί αυτή η καμπάνια",
+  "overview_why_reward": "Γιατί αυτή η ανταμοιβή",
   "overview_why_delays": "Τι την καθυστερεί",
   "overview_dates": "Από {start} έως {end}",
   "overview_support_row": "Εμφάνιση του DropsAlerts στη λίστα καναλιών",
@@ -2625,8 +2704,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Μία θέση είναι ελεύθερη επειδή η λίστα καναλιών σας είναι κενή. Προσθέστε κανάλια ή ενεργοποιήστε το DropsAlerts για να στηρίξετε το έργο και να ξεκλειδώσετε δωρεάν το premium στα bots: πιάνει μόνο μια ελεύθερη θέση.",
-        "countPlural=*": "{formattedCount} θέσεις είναι ελεύθερες επειδή η λίστα καναλιών σας είναι κενή. Προσθέστε κανάλια ή ενεργοποιήστε το DropsAlerts για να στηρίξετε το έργο και να ξεκλειδώσετε δωρεάν το premium στα bots: πιάνει μόνο μια ελεύθερη θέση."
+        "countPlural=one": "Μία θέση είναι ελεύθερη επειδή η λίστα καναλιών σας είναι κενή. Προσθέστε κανάλια ή ενεργοποιήστε το DropsAlerts για να στηρίξετε το έργο και να ξεκλειδώσετε δωρεάν το premium στα Discord bots: πιάνει μόνο μια ελεύθερη θέση.",
+        "countPlural=*": "{formattedCount} θέσεις είναι ελεύθερες επειδή η λίστα καναλιών σας είναι κενή. Προσθέστε κανάλια ή ενεργοποιήστε το DropsAlerts για να στηρίξετε το έργο και να ξεκλειδώσετε δωρεάν το premium στα Discord bots: πιάνει μόνο μια ελεύθερη θέση."
       }
     }
   ],
@@ -2635,14 +2714,16 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Μία θέση είναι ελεύθερη επειδή κανένα κανάλι της λίστας σας δεν είναι ζωντανό. Προσθέστε κι άλλα ή ενεργοποιήστε το DropsAlerts για να στηρίξετε το έργο και να ξεκλειδώσετε δωρεάν το premium στα bots: πιάνει μόνο μια ελεύθερη θέση.",
-        "countPlural=*": "{formattedCount} θέσεις είναι ελεύθερες επειδή κανένα κανάλι της λίστας σας δεν είναι ζωντανό. Προσθέστε κι άλλα ή ενεργοποιήστε το DropsAlerts για να στηρίξετε το έργο και να ξεκλειδώσετε δωρεάν το premium στα bots: πιάνει μόνο μια ελεύθερη θέση."
+        "countPlural=one": "Μία θέση είναι ελεύθερη επειδή κανένα κανάλι της λίστας σας δεν είναι ζωντανό. Προσθέστε κι άλλα ή ενεργοποιήστε το DropsAlerts για να στηρίξετε το έργο και να ξεκλειδώσετε δωρεάν το premium στα Discord bots: πιάνει μόνο μια ελεύθερη θέση.",
+        "countPlural=*": "{formattedCount} θέσεις είναι ελεύθερες επειδή κανένα κανάλι της λίστας σας δεν είναι ζωντανό. Προσθέστε κι άλλα ή ενεργοποιήστε το DropsAlerts για να στηρίξετε το έργο και να ξεκλειδώσετε δωρεάν το premium στα Discord bots: πιάνει μόνο μια ελεύθερη θέση."
       }
     }
   ],
   "overview_idle_drops": "Τίποτα για παρακολούθηση προς το παρόν: καμία καμπάνια Drop και κανένα σήμα δεν έχει ζωντανό κανάλι.",
   "overview_idle_list_empty": "Τίποτα για παρακολούθηση: η λίστα καναλιών σας είναι κενή.",
   "overview_idle_list_offline": "Τίποτα για παρακολούθηση προς το παρόν: κανένα κανάλι της λίστας σας δεν είναι ζωντανό.",
+  "overview_points_none_empty": "Κανένα κανάλι για πόντους καναλιού: η λίστα καναλιών σας είναι κενή.",
+  "overview_points_none_offline": "Κανένα κανάλι για πόντους καναλιού προς το παρόν: κανένα κανάλι της λίστας σας δεν είναι ζωντανό.",
   "overview_idle_all": "Τίποτα για παρακολούθηση προς το παρόν: καμία καμπάνια Drop και κανένα σήμα δεν έχει ζωντανό κανάλι, και κανένα κανάλι της λίστας σας δεν είναι ζωντανό.",
   "overview_farm_off": "Τα «{drops}» και «{badges}» είναι απενεργοποιημένα: αυτός ο λογαριασμός δεν μαζεύει καμία καμπάνια.",
   "overview_farm_drops_only": "Το «{setting}» είναι απενεργοποιημένο: εδώ έρχονται μόνο Drop.",
@@ -2757,7 +2838,6 @@
   "settings_section_account_drops": "Drop & σήματα",
   "settings_section_account_drops_hint": "Η παραλαβή, και το κανάλι που παρακολουθείται για Drop ή σήμα.",
   "settings_section_account_points": "Πόντοι καναλιού",
-  "settings_section_account_points_hint": "Τι κάνει ο λογαριασμός κατά τη διάρκεια ενός Drop, και τι κρατά.",
   "settings_section_account_remove_hint": "Σταματά να μαζεύει και η συνεδρία του στο Twitch ανακαλείται. Οι ρυθμίσεις και τα κανάλια του χάνονται.",
   "farm_hint_not_linked": "«{row}» είναι ανενεργό στο «{setting}»: σύνδεσε τον λογαριασμό εκδότη για να τη μαζεύεις",
   "campaign_notice_unlinked_off": "«{row}» είναι ανενεργό στο «{setting}»: αυτή η καμπάνια δεν μαζεύεται μέχρι να συνδεθεί ο λογαριασμός εκδότη.",
@@ -2842,7 +2922,7 @@
   "home_import_skipped": "Δεν είναι στους επιλεγμένους λογαριασμούς, παραλείφθηκαν: {names}.",
   "home_import_title": "Εισαγωγή ρυθμίσεων",
   "home_more_actions": "Περισσότερες ενέργειες",
-  "home_select": "Επιλογή / Επεξεργασία",
+  "selection_start": "Επιλογή / Επεξεργασία",
   "home_select_account": "Επιλογή {account}",
   "home_selected_count": [
     {
@@ -2855,10 +2935,10 @@
     }
   ],
   "home_selected_none": "Δεν επιλέχθηκε λογαριασμός",
-  "home_selection_actions": "Ενέργειες για την επιλογή",
-  "home_selection_done": "Τέλος",
+  "selection_actions": "Ενέργειες για την επιλογή",
+  "selection_done": "Τέλος",
   "home_sync_count": "Από τους {account}, τα στέλνουν ήδη {syncedCount} από {accountCount}.",
-  "home_sync_hint": "Ένας συγχρονισμένος λογαριασμός στέλνει τα στατιστικά του στον λογαριασμό σας {domain} κάθε {minutes} λεπτά: χρόνο παρακολούθησης, Drops και πόντους καναλιού, ορατά μόνο σε εσάς.",
+  "home_sync_hint": "Ένας συγχρονισμένος λογαριασμός στέλνει στον λογαριασμό σας στο {domain}, κάθε {minutes} λεπτά, τι κάνει (την κατάστασή του, τι παρακολουθεί, τις καμπάνιες και τα προβλήματά του) και τα στατιστικά του (χρόνος παρακολούθησης, Drops, πόντοι καναλιού), ορατά μόνο σε εσάς.",
   "home_sync_off": "Διακοπή συγχρονισμού",
   "home_sync_on": "Συγχρονισμός",
   "home_sync_title": "Συγχρονισμός με Twitch Alerts",

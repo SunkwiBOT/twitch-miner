@@ -529,12 +529,22 @@
   "catalogue_empty": "Geen campagne gevonden.",
   "catalogue_none": "Er loopt nu geen Drops-campagne.",
   "campaign_details": "Details",
-  "campaign_time_left": "nog {remainingTime}",
+  "campaign_time_left": [
+    {
+      "declarations": ["input count", "input remainingTime", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=*": "nog {remainingTime}" }
+    }
+  ],
   "campaign_ended": "Afgelopen",
   "campaign_channels_any": "Elk kanaal dat de categorie streamt",
   "campaign_channels_some": "Toegestane kanalen: {channelCount}",
   "common_account": "Account",
   "campaign_progress": "{current}/{required} min",
+  "reward_open_campaign": "{campaign} openen",
+  "campaign_step": "Stap {current} van {total}: {reward}",
+  "campaign_step_short": "Stap {current}/{total}",
+  "reward_segment_after": "Komt na {reward}",
   "progress_done": "Voltooid",
   "campaign_link_game": "Uitgeversaccount koppelen",
   "campaign_link_none": "Voor deze campagne is geen koppeladres bekend.",
@@ -610,6 +620,9 @@
   "settings_account_signed_out_text": "Twitch Miner is niet ingelogd bij {domain}.",
   "settings_account_title": "Twitch Alerts-account",
   "settings_account_sent_hint": "De naam en het id van elk account worden altijd verstuurd; de schakelaar ‘{setting}’ van elk account voegt daar de statistieken aan toe en wat het farmt. Deze gegevens zijn volledig privé: alleen jij hebt er toegang toe.",
+  "settings_miner_name": "Naam op Twitch Alerts",
+  "settings_miner_name_hint": "De naam die in \"**Mijn miners**\" op {domain} en in meldingen verschijnt. Standaard het installatietype: nooit de naam van de computer.",
+  "settings_miner_name_default": "Leeg: {name}.",
   "settings_feedback_text": "Open bij een bug het tabblad {tab} in \"{journal}\" en kopieer het logboek: het bevat geen geheimen.",
   "feedback_discord_text": "Open een ticket of praat met de community",
   "feedback_github_text": "Open een issue: een bug of een idee",
@@ -944,9 +957,6 @@
   "timeline_zoom_three_days": "3 dagen",
   "timeline_zoom_two_weeks": "2 weken",
   "timeline_now": "Nu {nowTime}",
-  "timeline_ends_today": "eindigt vandaag om {endTime}",
-  "timeline_ends_on": "eindigt op {date} om {endTime}",
-  "timeline_until": "tot {date}",
   "timeline_left": "nog {remainingTime}",
   "timeline_zoom": "Zoom",
   "catalogue_intro": "Alle Twitch Drops-campagnes, elke {minutes} minuten vernieuwd vanaf {site}.",
@@ -1104,6 +1114,11 @@
   "chat_offline": "Als het kanaal offline is",
   "chat_never": "Nooit (onzichtbaar)",
   "settings_start_minimized_hint": "Het venster blijft verborgen bij het starten; open het via het pictogram in het systeemvak.",
+  "settings_interface_scale": "Grootte van de interface",
+  "settings_interface_scale_hint": "Maakt alles in het venster groter of kleiner.",
+  "interface_scale_bigger": "Groter",
+  "interface_scale_smaller": "Kleiner",
+  "interface_scale_reset": "Standaardgrootte",
   "settings_data_folder": "Gegevensmap",
   "settings_data_folder_hint": "Accounts, instellingen, geschiedenis en logboeken worden hier opgeslagen.",
   "updates_check_now": "Nu controleren",
@@ -1314,6 +1329,7 @@
   "inventory_search_placeholder": "Beloning of campagne…",
   "inventory_search_empty": "Geen beloning gevonden.",
   "reward_state_claimed": "Geclaimd",
+  "reward_state_waiting": "Wacht",
   "reward_state_ready": "Te claimen",
   "reward_state_owned": "Behaald",
   "reward_claim": "Claimen",
@@ -1325,6 +1341,7 @@
   "copy_drops_from_account": "Drops-instellingen van een ander account kopiëren",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Badges",
+  "badge_mining_drops_badges": "Drops & badges",
   "badge_mining_points": "Kanaalpunten",
   "import_entry_missing": "Niet gevonden op Twitch",
   "import_entry_unchecked": "Twitch gaf geen antwoord voor dit kanaal",
@@ -1368,6 +1385,17 @@
   "confirm_removing": "Verwijderen…",
   "confirm_remove_streamer_title": "Dit kanaal verwijderen?",
   "confirm_remove_streamer_text": "Dit account kijkt niet meer naar {streamer} voor kanaalpunten en de opties gaan verloren.",
+  "confirm_remove_streamers_title": "Deze kanalen verwijderen?",
+  "confirm_remove_streamers_text": [
+    {
+      "declarations": ["input count", "input streamerCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Dit account kijkt niet meer naar {streamerCount} kanaal voor kanaalpunten en de opties gaan verloren.",
+        "countPlural=*": "Dit account kijkt niet meer naar {streamerCount} kanalen voor kanaalpunten en de opties gaan verloren."
+      }
+    }
+  ],
   "confirm_remove_milestone_title": "Dit doel verwijderen?",
   "confirm_remove_milestone_text": "{streamer} verliest dit doel: {milestone}.",
   "confirm_remove_category_title": "Deze prioriteitscategorie verwijderen?",
@@ -1406,7 +1434,18 @@
   "campaign_state_done_not_linked": "**100%** · niet gekoppeld",
   "campaign_notice_unlinked_done": "{drop} is klaar maar kan niet worden geclaimd: koppel het game-account.",
   "campaign_notice_unlinked_mining": "Game-account niet gekoppeld: Drops kunnen niet worden geclaimd.",
+  "campaign_rewards_toggle": "Details van de beloningen",
   "campaign_state_done_sub_required": "**100%** · abonnement vereist",
+  "campaign_state_done_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "**100%** · {formattedCount} abonnement vereist",
+        "countPlural=*": "**100%** · {formattedCount} abonnementen vereist"
+      }
+    }
+  ],
   "campaign_state_claim_failed": "Claimen mislukt",
   "campaign_state_filtered": "Uitgesloten door een regel",
   "campaign_state_evolution_locked": "Evolutie vergrendeld",
@@ -1478,8 +1517,19 @@
   "channel_points_reason_streak_at_risk_hint": "Eerst bekeken om de kijkreeks te behouden",
   "channel_points_reason_subscribed_hint": "Eerst bekeken: het account is geabonneerd en Twitch geeft hier meer kanaalpunten",
   "channel_points_reason_list_order_hint": "Bekeken in de volgorde van de kanalenlijst",
-  "channel_points_edit_selected": "Bewerken ({selectedCount})",
   "channel_points_edit_none": "Vink eerst de kanalen aan die je wilt bewerken.",
+  "channel_points_selected_count": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} kanaal geselecteerd",
+        "countPlural=*": "{formattedCount} kanalen geselecteerd"
+      }
+    }
+  ],
+  "channel_points_selected_none": "Geen kanaal geselecteerd",
+  "channel_points_remove_none": "Vink eerst de kanalen aan die je wilt verwijderen.",
   "channel_points_group_title": "Selectie bewerken",
   "channel_points_group_hint": "Alleen de opties die je wijzigt gelden voor deze kanalen; een optie met \"{mixed}\" houdt per kanaal de eigen waarde tot je die wijzigt.",
   "streamer_option_mixed": "Gemengd",
@@ -1596,8 +1646,6 @@
   "request_outcome_closed": "Verbinding verbroken",
   "request_not_modified": "ongewijzigd",
   "request_not_modified_hint": "ETag: er is niets veranderd, geen verzoek geteld.",
-  "common_select_all_count": "Alles selecteren ({itemCount})",
-  "common_select_none_count": "Niets selecteren ({itemCount})",
   "nav_support_project": "Project steunen",
   "nav_star_github": "De repo een ster geven op GitHub",
   "nav_account_channel_points_spam": "Kanaalpuntenspam",
@@ -1823,8 +1871,17 @@
   "badge_progress_set_aside": "Opzijgezet",
   "badge_progress_not_offered": "Niet in de campagnes van dit account",
   "campaign_progress_sub_required": "Abonnement vereist",
+  "campaign_progress_subs_required": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} abonnement vereist",
+        "countPlural=*": "{formattedCount} abonnementen vereist"
+      }
+    }
+  ],
   "badge_dialog_subs": "Abonnementen die je zelf neemt of cadeau doet: {subCount}",
-  "badge_dialog_dates": "Van {start} tot {end}",
   "badge_dialog_from": "Vanaf {date}",
   "badge_dialog_open_campaign": "Campagne openen",
   "list_categories_title": "Categorieën",
@@ -1848,9 +1905,8 @@
   "ev_claim_refused": "Twitch weigerde het claimen van {drop} ({status})",
   "quest_not_minable": "Niet farmbaar",
   "badge_hint_quest_not_minable": "Twitch noemt geen categorie of kanaal die Twitch Miner hiervoor kan bekijken",
-  "account_sync_account": "Statistieken naar Twitch Alerts sturen",
-  "account_sync_account_hint": "Ze dienen alleen voor je statistieken, alleen zichtbaar voor jou in je {domain}-account (kijktijd, Drops, kanaalpunten), en binnenkort voor je jaaroverzicht, zoals {recap}. Elke {minutes} minuten verstuurd.",
-  "account_sync_recap": "het jaaroverzicht van Twitch",
+  "account_sync_account": "Synchroniseren met Twitch Alerts",
+  "account_sync_account_hint": "Stuurt elke {minutes} minuten naar je {domain}-account wat dit account doet (zijn status, wat het kijkt, de voortgang van zijn campagnes en zijn problemen) en zijn statistieken (kijktijd, Drops, kanaalpunten). Alleen zichtbaar voor jou, in \"**Mijn miners**\" en in de {extension}extensie{extension}; van daaruit is niets te bedienen.",
   "error_action_rate_limited": "Te veel pogingen: wacht even en probeer het opnieuw.",
   "error_invalid_token": "Dit token is ongeldig of verlopen. Plak een nieuw token.",
   "ev_paused": "Gepauzeerd",
@@ -1918,6 +1974,22 @@
       "match": {
         "countPlural=one": "{streamerCount} kanaal bewerkt in de lijst van {account}.",
         "countPlural=*": "{streamerCount} kanalen bewerkt in de lijst van {account}."
+      }
+    }
+  ],
+  "change_streamers_removed": "Kanalen verwijderd",
+  "change_streamers_removed_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input streamerCount",
+        "input account",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{streamerCount} kanaal verwijderd uit de lijst van {account}.",
+        "countPlural=*": "{streamerCount} kanalen verwijderd uit de lijst van {account}."
       }
     }
   ],
@@ -2134,7 +2206,7 @@
   "support_title": "DropsAlerts steunen",
   "support_enabled": "DropsAlerts kijken als je kanalen niet live zijn",
   "support_hint": "DropsAlerts is het **24/7** Twitch-kanaal met Drops-nieuws, van het team achter de bots Twitch Alerts, Kick Alerts en Tickets. Ingeschakeld wordt het alleen bekeken als de kanalen erboven niet live zijn, en het blijft onderaan de lijst, tenzij je het verplaatst.",
-  "support_rewards": "Elke {cost} kanaalpunten die je inwisselt, ontgrendelen {days} dagen premiumpas voor Twitch Alerts, Kick Alerts en Tickets: de premium geldt voor alle {bots} bots tegelijk, op maximaal {servers} servers naar keuze, en met een hogere limiet op de API's van ttv-alerts.com en kick-alerts.com. Een stem op top.gg helpt de bots ook.",
+  "support_rewards": "Elke {cost} kanaalpunten die je inwisselt, ontgrendelen {days} dagen premiumpas voor de Discord-bots Twitch Alerts, Kick Alerts en Tickets: de premium geldt voor alle {bots} bots tegelijk, op maximaal {servers} servers naar keuze, en met een hogere limiet op de API's van ttv-alerts.com en kick-alerts.com. Een stem op top.gg helpt de bots ook.",
   "support_link_dashboard": "Dashboard",
   "support_link_vote": "Stemmen op top.gg",
   "support_badge": "Steun",
@@ -2144,16 +2216,19 @@
   "support_banner_title": "Steun de bots gratis door DropsAlerts te kijken",
   "support_banner_where_below": "DropsAlerts wordt alleen bekeken als geen van de kanalen hieronder live is.",
   "support_banner_where_tab": "DropsAlerts wordt alleen bekeken als geen van de kanalen in het tabblad {channels} live is.",
-  "support_banner_rewards": "Elke {cost} kanaalpunten die je inwisselt, ontgrendelen {days} dagen premiumpas voor Twitch Alerts, Kick Alerts en Tickets: de premium geldt voor alle {bots} bots tegelijk, op maximaal {servers} servers naar keuze, en met een hogere limiet op de API's van ttv-alerts.com en kick-alerts.com.",
+  "support_banner_rewards": "Elke {cost} kanaalpunten die je inwisselt, ontgrendelen {days} dagen premiumpas voor de Discord-bots Twitch Alerts, Kick Alerts en Tickets: de premium geldt voor alle {bots} bots tegelijk, op maximaal {servers} servers naar keuze, en met een hogere limiet op de API's van ttv-alerts.com en kick-alerts.com.",
   "support_banner_time": "{cost} kanaalpunten is ongeveer {fast} tot {slow} uur kijken. DropsAlerts is **24/7** live, dus het duurt ongeveer {fastDays} tot {slowDays} dagen om {days} dagen premiumpas te ontgrendelen. Geen limiet: je kunt voor altijd premium blijven door alleen kanaalpunten op DropsAlerts te farmen.",
-  "support_progress": "{balance} / {cost} kanaalpunten tot {days} dagen premiumpas voor Twitch Alerts, Kick Alerts en Tickets",
+  "support_progress": "{balance} / {cost} kanaalpunten tot {days} dagen premiumpas voor de Discord-bots Twitch Alerts, Kick Alerts en Tickets",
+  "support_progress_reached": "Klaar om in te wisselen",
   "support_redeem": "De beloning automatisch inwisselen in de Twitch-chat van DropsAlerts",
-  "support_setup_hint": "Alleen bekeken als je kanalen niet live zijn: de kanaalpunten ontgrendelen gratis dagen premiumpas voor de bots. Je kunt het altijd uitzetten op de pagina Kanaalpunten.",
+  "support_setup_hint": "Alleen bekeken als je kanalen niet live zijn: de kanaalpunten ontgrendelen gratis dagen premiumpas voor de Discord-bots. Je kunt het altijd uitzetten op de pagina Kanaalpunten.",
   "event_kind_owned_unfinishable": "Game in bezit: te weinig tijd",
   "event_kind_steam_link_gone": "Steam-account ontkoppeld",
+  "event_kind_steam_link_taken": "Steam-account gekozen",
   "ev_owned_unfinishable": "{campaign} kan niet worden afgerond voor het einde (game in je Steam-bibliotheek)",
   "ev_owned_unfinishable_game": "{campaign} kan niet worden afgerond voor het einde ({game}, in je Steam-bibliotheek)",
   "ev_steam_link_gone": "Het Steam-account {steam} is niet meer gekoppeld: de games tellen niet meer mee voor dit account",
+  "ev_steam_link_taken": "Het Steam-account {steam}, het enige gekoppelde, is gekozen: de games tellen nu mee voor dit account",
   "request_kind_steam": "Steam-bibliotheek",
   "request_kind_steam_hint": "Games in je bezit, gelezen op Steam",
   "steam_api_key": "Steam Web API-sleutel",
@@ -2479,6 +2554,7 @@
   "overview_more_info": "Meer info",
   "overview_why": "Waarom?",
   "overview_why_campaign": "Waarom deze campagne",
+  "overview_why_reward": "Waarom deze beloning",
   "overview_why_delays": "Wat haar vertraagt",
   "overview_dates": "Van {start} tot {end}",
   "overview_support_row": "DropsAlerts tonen in de kanaallijst",
@@ -2624,8 +2700,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Er is een plek vrij omdat je kanaallijst leeg is. Voeg kanalen toe of zet DropsAlerts aan om het project te steunen en gratis premium bij de bots te ontgrendelen: het neemt alleen een vrije plek in.",
-        "countPlural=*": "Er zijn {formattedCount} plekken vrij omdat je kanaallijst leeg is. Voeg kanalen toe of zet DropsAlerts aan om het project te steunen en gratis premium bij de bots te ontgrendelen: het neemt alleen een vrije plek in."
+        "countPlural=one": "Er is een plek vrij omdat je kanaallijst leeg is. Voeg kanalen toe of zet DropsAlerts aan om het project te steunen en gratis premium bij de Discord-bots te ontgrendelen: het neemt alleen een vrije plek in.",
+        "countPlural=*": "Er zijn {formattedCount} plekken vrij omdat je kanaallijst leeg is. Voeg kanalen toe of zet DropsAlerts aan om het project te steunen en gratis premium bij de Discord-bots te ontgrendelen: het neemt alleen een vrije plek in."
       }
     }
   ],
@@ -2634,14 +2710,16 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Er is een plek vrij omdat geen kanaal uit je lijst live is. Voeg er meer toe of zet DropsAlerts aan om het project te steunen en gratis premium bij de bots te ontgrendelen: het neemt alleen een vrije plek in.",
-        "countPlural=*": "Er zijn {formattedCount} plekken vrij omdat geen kanaal uit je lijst live is. Voeg er meer toe of zet DropsAlerts aan om het project te steunen en gratis premium bij de bots te ontgrendelen: het neemt alleen een vrije plek in."
+        "countPlural=one": "Er is een plek vrij omdat geen kanaal uit je lijst live is. Voeg er meer toe of zet DropsAlerts aan om het project te steunen en gratis premium bij de Discord-bots te ontgrendelen: het neemt alleen een vrije plek in.",
+        "countPlural=*": "Er zijn {formattedCount} plekken vrij omdat geen kanaal uit je lijst live is. Voeg er meer toe of zet DropsAlerts aan om het project te steunen en gratis premium bij de Discord-bots te ontgrendelen: het neemt alleen een vrije plek in."
       }
     }
   ],
   "overview_idle_drops": "Nu niets te kijken: geen Drops-campagne en geen badge heeft een live kanaal.",
   "overview_idle_list_empty": "Niets te kijken: je kanaallijst is leeg.",
   "overview_idle_list_offline": "Nu niets te kijken: geen kanaal uit je lijst is live.",
+  "overview_points_none_empty": "Geen kanaal voor kanaalpunten: je kanaallijst is leeg.",
+  "overview_points_none_offline": "Nu geen kanaal voor kanaalpunten: geen kanaal uit je lijst is live.",
   "overview_idle_all": "Nu niets te kijken: geen Drops-campagne en geen badge heeft een live kanaal, en geen kanaal uit je lijst is live.",
   "overview_farm_off": "\"{drops}\" en \"{badges}\" staan uit: dit account farmt geen campagne.",
   "overview_farm_drops_only": "\"{setting}\" staat uit: hier komen alleen Drops.",
@@ -2756,7 +2834,6 @@
   "settings_section_account_drops": "Drops & badges",
   "settings_section_account_drops_hint": "Het claimen, en het kanaal dat voor een Drop of badge wordt bekeken.",
   "settings_section_account_points": "Kanaalpunten",
-  "settings_section_account_points_hint": "Wat het account doet tijdens een Drop, en wat het houdt.",
   "settings_section_account_remove_hint": "Het stopt met farmen en de Twitch-sessie ervan wordt ingetrokken. De instellingen en kanalen ervan gaan verloren.",
   "farm_hint_not_linked": "\"{row}\" staat uit in \"{setting}\": koppel het uitgeversaccount om haar te farmen",
   "campaign_notice_unlinked_off": "\"{row}\" staat uit in \"{setting}\": deze campagne wordt pas gefarmd als het uitgeversaccount gekoppeld is.",
@@ -2841,7 +2918,7 @@
   "home_import_skipped": "Niet bij de gekozen accounts, overgeslagen: {names}.",
   "home_import_title": "Instellingen importeren",
   "home_more_actions": "Meer acties",
-  "home_select": "Selecteren / Bewerken",
+  "selection_start": "Selecteren / Bewerken",
   "home_select_account": "{account} selecteren",
   "home_selected_count": [
     {
@@ -2854,10 +2931,10 @@
     }
   ],
   "home_selected_none": "Geen account geselecteerd",
-  "home_selection_actions": "Acties voor de selectie",
-  "home_selection_done": "Klaar",
+  "selection_actions": "Acties voor de selectie",
+  "selection_done": "Klaar",
   "home_sync_count": "Van {account} sturen {syncedCount} van de {accountCount} ze al.",
-  "home_sync_hint": "Een gesynchroniseerd account stuurt elke {minutes} minuten zijn statistieken naar je {domain}-account: kijktijd, Drops en kanaalpunten, alleen voor jou zichtbaar.",
+  "home_sync_hint": "Een gesynchroniseerd account stuurt elke {minutes} minuten naar je {domain}-account wat het doet (zijn status, wat het kijkt, zijn campagnes en problemen) en zijn statistieken (kijktijd, Drops, kanaalpunten), alleen zichtbaar voor jou.",
   "home_sync_off": "Niet meer synchroniseren",
   "home_sync_on": "Synchroniseren",
   "home_sync_title": "Synchroniseren met Twitch Alerts",

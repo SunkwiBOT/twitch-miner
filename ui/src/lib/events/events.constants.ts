@@ -54,7 +54,7 @@ export const EVENT_MEANINGS: Record<EventKind, BadgeMeaning> = {
   [EventKind.STREAK_RECOVERED]: BadgeMeaning.LABEL,
   [EventKind.MILESTONE_REACHED]: BadgeMeaning.DONE,
   [EventKind.GOAL_CONTRIBUTED]: BadgeMeaning.LABEL,
-  [EventKind.CHAT_MENTION]: BadgeMeaning.NEW,
+  [EventKind.CHAT_MENTION]: BadgeMeaning.LABEL,
   [EventKind.SESSION_EXPIRED]: BadgeMeaning.ERROR,
   [EventKind.LOGIN_COMPLETED]: BadgeMeaning.DONE,
   [EventKind.LOGIN_REFRESHED]: BadgeMeaning.DONE,
@@ -63,6 +63,7 @@ export const EVENT_MEANINGS: Record<EventKind, BadgeMeaning> = {
   [EventKind.PAUSED]: BadgeMeaning.PAUSED,
   [EventKind.RESUMED]: BadgeMeaning.ACTIVE,
   [EventKind.STEAM_LINK_GONE]: BadgeMeaning.ATTENTION,
+  [EventKind.STEAM_LINK_TAKEN]: BadgeMeaning.LABEL,
 };
 
 export const EVENT_ICONS: Record<EventKind, IconName> = {
@@ -103,6 +104,7 @@ export const EVENT_ICONS: Record<EventKind, IconName> = {
   [EventKind.PAUSED]: IconName.PAUSE,
   [EventKind.RESUMED]: IconName.PLAY,
   [EventKind.STEAM_LINK_GONE]: IconName.STEAM,
+  [EventKind.STEAM_LINK_TAKEN]: IconName.STEAM,
 };
 
 export const MINER_MEANINGS: Record<MinerKind, BadgeMeaning> = {
@@ -149,10 +151,10 @@ export const KIND_GROUPS: { group: KindGroup; kinds: EventKind[]; categories: Ev
         EventKind.DROP_CLAIMED,
         EventKind.CAMPAIGN_FINISHED,
         EventKind.CAMPAIGN_SET_ASIDE,
+        EventKind.CAMPAIGN_RETRIED,
         EventKind.OWNED_CAMPAIGN_UNFINISHABLE,
         EventKind.DROP_UNLINKED,
         EventKind.CAMPAIGN_UNLINKED,
-        EventKind.CAMPAIGN_RETRIED,
       ],
       categories: [EventCategory.DROPS, EventCategory.BADGES],
     },
@@ -168,14 +170,14 @@ export const KIND_GROUPS: { group: KindGroup; kinds: EventKind[]; categories: Ev
         EventKind.PREDICTION_PLACED,
         EventKind.PREDICTION_SKIPPED,
         EventKind.PREDICTION_RESULT,
+        EventKind.CHAT_MENTION,
         EventKind.RAID_JOINED,
         EventKind.MOMENT_CLAIMED,
         EventKind.STREAK_RECOVERED,
-        EventKind.MILESTONE_REACHED,
-        EventKind.GOAL_CONTRIBUTED,
         EventKind.STREAM_ONLINE,
         EventKind.STREAM_OFFLINE,
-        EventKind.CHAT_MENTION,
+        EventKind.MILESTONE_REACHED,
+        EventKind.GOAL_CONTRIBUTED,
       ],
       categories: [EventCategory.POINTS],
     },
@@ -205,6 +207,7 @@ export const KIND_GROUPS: { group: KindGroup; kinds: EventKind[]; categories: Ev
         EventKind.PAUSED,
         EventKind.RESUMED,
         EventKind.STEAM_LINK_GONE,
+        EventKind.STEAM_LINK_TAKEN,
       ],
       categories: [EventCategory.OTHER],
     },

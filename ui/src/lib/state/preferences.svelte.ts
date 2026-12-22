@@ -11,13 +11,14 @@ import { sameValue } from "../compare.utils";
 import { applyLanguage, t } from "../i18n/i18n.svelte";
 import { applyTimePreferences } from "../time/time.svelte";
 import { app } from "./app.svelte";
+import { applyInterfaceScale } from "./interface-scale";
 import { refresh, reportFailure, run } from "./session";
 import { ToastKind } from "./state.constants";
 import { KEY_STORAGE_PREFERENCES, STORAGE_PREFIX } from "./storage.constants";
 import { recall, remember } from "./storage.utils";
 import { toast } from "./toasts";
 
-type PreferencesType = { theme?: Theme; language?: string };
+type PreferencesType = { theme?: Theme; language?: string; interface_scale?: number };
 
 type ViewerPreferencesType = Partial<
   Pick<GlobalSettingsType, "language" | "theme" | "time_zone" | "date_format" | "clock_format">
@@ -92,7 +93,10 @@ export const applyTheme = (theme: Theme): void => {
 };
 
 export const preferencesPending = (): boolean =>
-  pending.theme !== undefined || pending.language !== undefined || pendingSpam !== null;
+  pending.theme !== undefined ||
+  pending.language !== undefined ||
+  pending.interface_scale !== undefined ||
+  pendingSpam !== null;
 
 export const keepPendingPreferences = (snapshot: SnapshotType): void => {
   if (perViewer()) {
@@ -116,6 +120,14 @@ export const keepPendingPreferences = (snapshot: SnapshotType): void => {
     }
   }
 
+  if (pending.interface_scale !== undefined) {
+    if (snapshot.settings.interface_scale === pending.interface_scale) {
+      delete pending.interface_scale;
+    } else {
+      snapshot.settings.interface_scale = pending.interface_scale;
+    }
+  }
+
   if (pendingSpam) {
     if (sameValue(snapshot.settings.spam_points, pendingSpam)) {
       pendingSpam = null;
@@ -129,6 +141,7 @@ export const showPreferences = (settings: GlobalSettingsType): void => {
   switchLanguage(settings.language);
   applyTimePreferences(settings);
   applyTheme(settings.theme);
+  applyInterfaceScale(settings.interface_scale);
 };
 
 export const saveGlobalSettings = (settings: GlobalSettingsType): Promise<boolean> => {
@@ -182,6 +195,11 @@ export const setPreference = async (change: PreferencesType): Promise<void> => {
     switchLanguage(change.language);
   }
 
+  if (change.interface_scale !== undefined) {
+    pending.interface_scale = change.interface_scale;
+    applyInterfaceScale(change.interface_scale);
+  }
+
   app.snapshot.settings = settings;
 
   try {
@@ -189,6 +207,7 @@ export const setPreference = async (change: PreferencesType): Promise<void> => {
   } catch (e: unknown) {
     delete pending.theme;
     delete pending.language;
+    delete pending.interface_scale;
     reportFailure(e);
   }
 };

@@ -10,6 +10,7 @@ export type QueueItemType = {
   category: CategoryType;
   reason: QueueReason;
   farmed_for?: FarmedFor;
+  drops_unlinked?: boolean;
   live_channels: number;
   remaining_minutes: number;
   ends_at: string;

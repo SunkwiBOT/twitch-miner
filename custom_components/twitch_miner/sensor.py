@@ -154,6 +154,7 @@ def _next_drop_attributes(data: MinerData, account: Account) -> dict[str, Any]:
         "reason": item["reason"].lower(),
         "remaining_minutes": item["remaining_minutes"],
         "live_channels": item["live_channels"],
+        "starts_at": campaign.get("starts_at"),
         "ends_at": item["ends_at"],
         "expected_start": item.get("expected_start"),
     }

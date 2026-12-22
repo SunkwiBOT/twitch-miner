@@ -15,7 +15,6 @@
   import { maskId } from "../../lib/format.utils";
   import { t } from "../../lib/i18n/i18n.svelte";
   import { IconName } from "../../lib/icons.constants";
-  import { TWITCH_ANNUAL_RECAP_URL } from "../../lib/partners.constants";
   import { setSupportEnabled } from "../../lib/points/support.svelte";
   import { app } from "../../lib/state/app.svelte";
   import { editsOf } from "../../lib/state/edits.svelte";
@@ -23,7 +22,7 @@
   import { AccountSettingRow, AccountSettingsSection } from "../../lib/state/routes.constants";
   import { run } from "../../lib/state/session";
   import { AccountField, Page } from "../../lib/state/state.constants";
-  import { linkMarker, strong } from "../../lib/text.utils";
+  import { EXTENSION_MARK, strong } from "../../lib/text.utils";
   import AccountHeading from "../ui/AccountHeading.svelte";
   import ConfirmDialog from "../ui/ConfirmDialog.svelte";
   import CopyButton from "../ui/CopyButton.svelte";
@@ -241,9 +240,8 @@
         description={t.account_sync_account_hint({
           domain: strong(siteHost()),
           minutes: strong(snapshot.site_account.sync_minutes),
-          recap: linkMarker(0),
+          extension: EXTENSION_MARK,
         })}
-        descriptionLinks={[{ label: t.account_sync_recap(), url: TWITCH_ANNUAL_RECAP_URL }]}
         checked={shown.sync_account}
         disabled={false}
         onchange={(value) =>
@@ -293,10 +291,8 @@
 {/snippet}
 
 {#snippet pointsSection()}
-  <Panel
-    title={t.settings_section_account_points()}
-    description={t.settings_section_account_points_hint()}
-  >
+  <!-- ! No sentence under its title, as Kick Miner's: its switches say what it holds. -->
+  <Panel title={t.settings_section_account_points()}>
     {@render switches(pointsSwitches, false)}
     {#if supportLogin && supportReward}
       <div class="flex flex-col gap-2 border-t pt-1" data-setting-row="support">
