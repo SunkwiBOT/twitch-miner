@@ -512,6 +512,7 @@ export type OwnedBadgeType = {
   badge: GlobalBadgeType | null;
 };
 
+// ! The latest obtained first, then by title the ones Twitch gives no date for.
 export const ownedBadges = (
   account: AccountSnapshotType,
   catalogue: GlobalBadgeType[],
@@ -519,6 +520,9 @@ export const ownedBadges = (
   const global = new Map(
     catalogue.map((badge) => [badgeKey(badge.set_id, badge.version_id), badge]),
   );
+
+  const obtainedAt = (badge: OwnedBadgeType): number =>
+    time(account.owned_badge_dates[badge.key]) || 0;
 
   return account.owned_badges
     .filter((owned) => !HIDDEN_BADGE_SETS.has(owned.set_id))
@@ -530,7 +534,7 @@ export const ownedBadges = (
       image: known?.image_url ?? owned.image_url,
       badge: known ?? null,
     }))
-    .sort((a, b) => a.title.localeCompare(b.title));
+    .sort((a, b) => obtainedAt(b) - obtainedAt(a) || a.title.localeCompare(b.title));
 };
 
 export const collectionText = (rule: BadgeRequirementType): string => {
