@@ -572,6 +572,50 @@ jobs:
           .github/scripts/release.sh twitch "$RELEASE_VERSION" <<< "$RELEASE_NOTES"
           git push origin HEAD:main
 
+  # ! The Marketplace only compares release tags: from this repository it offers an update of the
+  # integration, so a Home Assistant restart, at every release of the miner. Its own repository
+  # gets a release only when the integration changed.
+  home-assistant-integration:
+    needs: [version, finalize]
+    if: ${{ !inputs.dry_run && github.repository == 'SunkwiBOT/twitch-miner' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      INTEGRATION_REPOSITORY: SunkwiBOT/home-assistant-twitch-miner
+    steps:
+      - name: Check the integration token
+        id: token
+        env:
+          HA_INTEGRATION_TOKEN: ${{ secrets.HA_INTEGRATION_TOKEN }}
+        run: |
+          if [ -z "$HA_INTEGRATION_TOKEN" ]; then
+            echo "::notice::HA_INTEGRATION_TOKEN is not set, skipping the Home Assistant integration release"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.token.outputs.present == 'true'
+        with:
+          ref: ${{ needs.version.outputs.ref }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.token.outputs.present == 'true'
+        with:
+          repository: ${{ env.INTEGRATION_REPOSITORY }}
+          token: ${{ secrets.HA_INTEGRATION_TOKEN }}
+          fetch-depth: 0
+          path: integration
+
+      - name: Release the integration if it changed
+        if: steps.token.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.HA_INTEGRATION_TOKEN }}
+          GH_REPO: ${{ env.INTEGRATION_REPOSITORY }}
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: .github/release-integration.sh integration "$RELEASE_VERSION"
+
   # ! After a failed run start a NEW run: "Re-run failed jobs" would check out
   # the withdrawn tag and fail. Past "Publish the complete release" a new run is
   # refused (the version is published): the steps left are done by hand.
