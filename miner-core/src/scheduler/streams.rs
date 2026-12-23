@@ -16,6 +16,8 @@ use crate::domain::{Campaign, CampaignKind, Channel, PointsState};
 pub enum PointsReason {
     StreakAtRisk,
     StreakBonus,
+    // ! A goal under way there: a community goal, or the user's own.
+    Goal,
     Subscribed,
     ListOrder,
     // ! A listed streamer one of whose reached milestones lowers it.
@@ -31,6 +33,7 @@ impl PointsReason {
         match self {
             Self::StreakAtRisk => "streak at risk",
             Self::StreakBonus => "streak bonus",
+            Self::Goal => "goal under way",
             Self::Subscribed => "subscribed",
             Self::ListOrder => "list order",
             Self::MilestoneReached => "milestone reached",
@@ -143,6 +146,7 @@ pub struct StreamerState<'a> {
     pub channel: Option<&'a Channel>,
     pub points: &'a PointsState,
     pub streak_bonus: Option<&'a StreakBonus>,
+    pub goal_pending: bool,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -407,6 +411,9 @@ fn rule_rank(
                 None => (3, None),
             }
         }
+        PointsRule::Goal if !lowered && points.goal_priority && streamer.goal_pending => {
+            (0, Some(PointsReason::Goal))
+        }
         PointsRule::Subscribed
             if !lowered && points.subscriber_priority && streamer.points.subscribed =>
         {
@@ -416,7 +423,7 @@ fn rule_rank(
         PointsRule::MilestoneReached if lowered => (0, Some(PointsReason::MilestoneReached)),
         PointsRule::Streak => (3, None),
         PointsRule::ListOrder => (usize::MAX, None),
-        PointsRule::Subscribed | PointsRule::MilestoneReached => (1, None),
+        PointsRule::Goal | PointsRule::Subscribed | PointsRule::MilestoneReached => (1, None),
     }
 }
 

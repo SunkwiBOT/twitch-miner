@@ -3,7 +3,6 @@
   import type { AccountSnapshotType } from "../../../lib/bindings/AccountSnapshotType";
   import { listAll, number } from "../../../lib/format.utils";
   import { t } from "../../../lib/i18n/i18n.svelte";
-  import { IconName } from "../../../lib/icons.constants";
   import { app } from "../../../lib/state/app.svelte";
   import { AccountSettingsSection } from "../../../lib/state/routes.constants";
   import { openSettingsSection } from "../../../lib/state/section-spy.svelte";
@@ -52,7 +51,6 @@
           matched: strong(number(link.twitch_games.length)),
         }),
         image: link.avatar_url,
-        icon: link.avatar_url ? undefined : IconName.STEAM,
       }))}
       label={t.steam_links_title()}
       allLabel={t.steam_links_all()}

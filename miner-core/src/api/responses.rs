@@ -393,6 +393,46 @@ pub struct SpamBalanceResponse {
     pub balance: SpamBalance,
 }
 
+// ! DropsAlerts' premium reward as Twitch shows it to the account now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "SupportRewardViewType")]
+pub struct SupportRewardView {
+    pub cost: i64,
+    pub balance: i64,
+    // ! Why it cannot be redeemed now, in Twitch's own refusal codes (`PAUSED`,
+    // `NOT_ENOUGH_POINTS`…).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub blocked: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "SupportRewardResponseType")]
+pub struct SupportRewardResponse {
+    pub reward: SupportRewardView,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum SupportRedeemOutcome {
+    Redeemed,
+    // ! `reward.blocked` says why; nothing was spent.
+    Refused,
+    // ! The cost went up or the balance down since they were shown: nothing was sent, `reward`
+    // holds what to confirm again.
+    Changed,
+    // ! Twitch's answer was lost and the balance read since does not show the reward paid.
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "SupportRedeemResponseType")]
+pub struct SupportRedeemResponse {
+    pub outcome: SupportRedeemOutcome,
+    pub reward: SupportRewardView,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "RedeemResponseType")]
 pub struct RedeemResponse {

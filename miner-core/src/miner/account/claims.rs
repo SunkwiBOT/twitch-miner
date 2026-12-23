@@ -32,6 +32,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     // not this account claims on its own: what the user has to do is link it.
     pub(super) async fn claim_available_drops(&mut self) {
         self.tell_unlinked_drops();
+        self.tell_ready_drops();
 
         if !self.settings.drops.auto_claim || self.claims.integrity_paused(Timestamp::now()) {
             return;
@@ -556,7 +557,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .site(site);
 
             self.publish(event);
-            self.channels_at = None;
+            self.look_up_again();
         }
     }
 

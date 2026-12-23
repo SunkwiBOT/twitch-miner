@@ -222,17 +222,14 @@ impl<T: TwitchApi> AccountMiner<T> {
             .iter()
             .map(|s| StreamerState {
                 settings: s,
-                tier: if s.login == SUPPORT_LOGIN && self.settings.channel_points.support_last() {
-                    WatchTier::Support
-                } else {
-                    self.watch_tier(s)
-                },
+                tier: self.points_tier(s),
                 channel: self
                     .streamer_channels
                     .get(&s.login)
                     .filter(|channel| !self.banned_from(&channel.id)),
                 points: self.streamer_points.get(&s.login).unwrap_or(&empty),
                 streak_bonus: self.streak_bonuses.get(&s.login),
+                goal_pending: self.goal_pending(s),
             })
             .chain(followed.iter().map(|(channel, settings)| StreamerState {
                 settings,
@@ -240,6 +237,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 channel: Some(*channel),
                 points: &empty,
                 streak_bonus: None,
+                goal_pending: false,
             }))
             .collect();
         let current = self.slots.iter().find_map(|s| match &s.purpose {

@@ -1,9 +1,9 @@
 use std::convert::Infallible;
 
-use axum::extract::ws::Utf8Bytes;
 use axum::response::sse::{Event, KeepAlive, Sse};
 use futures_util::{Stream, StreamExt};
 use miner_core::api::RevokedLocalApiTokenResponse;
+use miner_kit::server::feed::Published;
 use tokio::sync::broadcast::error::RecvError;
 
 use super::*;
@@ -178,22 +178,22 @@ impl Shown {
 }
 
 // ! The published snapshot as readers without some permissions get it: built
-// once per published text for every client of the same permissions, never
+// once per published snapshot for every client of the same permissions, never
 // once per client.
 #[derive(Default)]
 pub struct HiddenSnapshots(std::sync::Mutex<Option<HiddenVariants>>);
 
 struct HiddenVariants {
-    source: Utf8Bytes,
+    source: u64,
     texts: [Option<Option<String>>; 8],
 }
 
 impl HiddenSnapshots {
-    fn event(&self, text: &Utf8Bytes, shown: Shown) -> Option<Event> {
+    fn event(&self, published: &Published, shown: Shown) -> Option<Event> {
         let event = Event::default().event(SNAPSHOT_EVENT);
 
         if shown.everything() {
-            return Some(event.data(text.as_str()));
+            return Some(event.data(published.plain_message()));
         }
 
         let mut cache = self
@@ -202,28 +202,28 @@ impl HiddenSnapshots {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let current = cache
             .as_ref()
-            .is_some_and(|variants| std::ptr::eq(variants.source.as_str(), text.as_str()));
+            .is_some_and(|variants| variants.source == published.number());
 
         if !current {
             *cache = None;
         }
 
         let variants = cache.get_or_insert_with(|| HiddenVariants {
-            source: text.clone(),
+            source: published.number(),
             texts: Default::default(),
         });
         let hidden = variants.texts[shown.index()]
-            .get_or_insert_with(|| hidden_text(text, shown))
+            .get_or_insert_with(|| hidden_text(&published.plain_message(), shown))
             .as_deref()?;
 
         Some(event.data(hidden))
     }
 }
 
-fn hidden_text(text: &Utf8Bytes, shown: Shown) -> Option<String> {
-    let mut message: ServerMessage = serde_json::from_str(text.as_str()).ok()?;
+fn hidden_text(text: &str, shown: Shown) -> Option<String> {
+    let mut message: ServerMessage = serde_json::from_str(text).ok()?;
 
-    if let ServerMessage::Snapshot { snapshot } = &mut message {
+    if let ServerMessage::Snapshot { snapshot, .. } = &mut message {
         shown.hide(snapshot);
     }
 
@@ -253,7 +253,7 @@ pub(super) async fn local_api_events(
     let first = snapshots.borrow_and_update().clone();
     let initial = futures_util::stream::iter(
         first
-            .and_then(|text| state.hidden_snapshots.event(&text, shown))
+            .and_then(|published| state.hidden_snapshots.event(&published, shown))
             .map(Ok),
     );
     let rest = futures_util::stream::unfold(
@@ -271,8 +271,8 @@ pub(super) async fn local_api_events(
                             return None;
                         }
 
-                        let Some(text) = snapshots.borrow_and_update().clone() else { continue };
-                        let Some(event) = state.hidden_snapshots.event(&text, shown) else { continue };
+                        let Some(published) = snapshots.borrow_and_update().clone() else { continue };
+                        let Some(event) = state.hidden_snapshots.event(&published, shown) else { continue };
 
                         return Some((Ok(event), (snapshots, events, lease, state)));
                     }

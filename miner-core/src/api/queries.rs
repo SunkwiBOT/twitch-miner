@@ -35,6 +35,24 @@ pub struct FollowsQuery {
     pub account_id: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(rename = "SupportRewardQueryType")]
+pub struct SupportRewardQuery {
+    pub account_id: String,
+}
+
+// ! `cost` and `balance` as the user confirmed them (`SupportRewardView`): a cost that went up or a
+// balance that went down since spends nothing.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(rename = "SupportRedeemRequestType")]
+pub struct SupportRedeemRequest {
+    pub account_id: String,
+    pub cost: i64,
+    pub balance: i64,
+}
+
 fn listed<'de, D, T>(deserializer: D) -> Result<Option<Vec<T>>, D::Error>
 where
     D: Deserializer<'de>,

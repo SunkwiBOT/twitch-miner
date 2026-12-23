@@ -13,6 +13,7 @@ export type CommandType =
   | { command: "SET_GLOBAL_SETTINGS"; settings: GlobalSettingsType }
   | { command: "REFRESH_ACCOUNT"; account_id: string }
   | { command: "REFRESH_INVENTORY"; account_id: string }
+  | { command: "SYNC_FOLLOWS"; account_id: string }
   | { command: "CLAIM_DROP"; account_id: string; drop_instance_id: string }
   | { command: "SET_PASSPHRASE"; current: string | null; next: string | null }
   | { command: "UNLOCK"; passphrase: string }
@@ -26,6 +27,7 @@ export type CommandType =
   | { command: "PAUSE_ALL_ACCOUNTS"; until?: string }
   | { command: "SET_ACCOUNT_MINING_ENABLED"; account_id: string; enabled: boolean }
   | { command: "DISMISS_NOTICE"; account_id: string; notice: NoticeKey }
+  | { command: "SET_ACCOUNT_NICKNAME"; account_id: string; nickname: string | null }
   | { command: "CANCEL_ACCOUNT_SIGN_IN" }
   | { command: "SIGN_OUT_ACCOUNT" }
   | { command: "SET_MINER_NAME"; name: string | null }

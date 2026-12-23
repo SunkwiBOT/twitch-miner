@@ -158,6 +158,7 @@
   "device_automation": {
     "trigger_type": {
       "drop_claimed": "Un Drop a été récupéré",
+      "drop_ready": "Un Drop est prêt à récupérer",
       "badge_earned": "Un badge a été obtenu",
       "bonus_claimed": "Un coffre bonus a été récupéré",
       "raid_joined": "Un raid a été rejoint",

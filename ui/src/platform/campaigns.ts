@@ -5,6 +5,7 @@ import type { CategoryEntryType } from "../lib/bindings/CategoryEntryType";
 import type { DropStateType } from "../lib/bindings/DropStateType";
 import type { TimedDropType } from "../lib/bindings/TimedDropType";
 import { sitewideQuest } from "../lib/catalogue/campaign.utils";
+import { t } from "../lib/i18n/i18n.svelte";
 
 const IMAGE_PLACEHOLDER = "/CAMPAIGN/default.png";
 
@@ -42,3 +43,6 @@ export const campaignNeedsLink = (campaign: CampaignType): boolean => campaign.n
 // ! A quest has no link standing (`Campaign::link_standing`), whatever its drops ask.
 export const campaignLinkRanked = (campaign: CampaignType): boolean =>
   campaign.kind !== CampaignKind.QUEST && campaign.needs_link;
+
+// ! A pinned campaign is farmed whatever its row: what its missing link costs.
+export const pinnedUnlinkedText = (): string => t.pin_unlinked();

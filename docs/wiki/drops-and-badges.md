@@ -17,7 +17,8 @@ The catalogue of every campaign and badge, each account's farm list, exclusions,
   what comes first, row by row: priority categories, owned Steam games, subscription required,
   Twitch badges and quests, in-game items, emotes, linked categories, unlinked categories.
   Drag the rows into your order, switch one off, or keep only your pinned campaigns or badges
-  in a row. Campaigns you place by hand stay on top; then, within a row, the soonest end or
+  in a row: a campaign not pinned then waits, even placed by hand, and says so, unless it is
+  one of your priority categories, Steam games or subscription campaigns. Campaigns you place by hand stay on top; then, within a row, the soonest end or
   the fewest minutes left goes first. “Farm Drops” and “Farm badges” turn each side off at once,
   and a campaign that gives both keeps the side still on. Every change saves at once, with
   “Apply to other accounts”.
@@ -37,12 +38,16 @@ The catalogue of every campaign and badge, each account's farm list, exclusions,
   channel for the next one of your list. Each campaign left out says why, and by which
   exclusion.
 
+  <img src="../media/en/exclusions.avif" alt="A category and a word excluded, then a side switched off">
+
 - **Your Steam games first.** Link one or more Steam accounts on ttv-alerts.com (several
   per ttv-alerts.com account), and choose under the “Owned Steam games” row which ones count for each
   account. The only Steam account linked is chosen by itself. For a private profile, enter your
   own Steam Web API key and SteamID64 instead; the key never leaves Twitch Miner but for Steam.
   Each library is read again every 6 hours; a
   notification says when a campaign of an owned game can no longer finish before it ends.
+
+  <img src="../media/en/steam-games.avif" alt="A Steam account and its owned games, then the “Owned Steam games” row">
 
 - **Inventory and “Claim all”.** Each account's **Twitch inventory** page sorts rewards into
   “To claim”, “Waiting for the publisher account to be linked” and “Claimed”. Claim them one
@@ -94,7 +99,7 @@ subscription already running, a Prime subscription or a renewal does not count),
 watched every day waits for its next day, nothing is farmed before its campaign starts, and a
 Drop that follows another one waits until the first is done. With “Farm Drops” and “Farm
 badges” both off, Twitch Miner picks no campaign. Placing a campaign by hand, from its details or the queue,
-puts it above every row; an ignored campaign comes back from the **Exclusions** tab.
+puts it above every row, and pins it when placed from its details; an ignored campaign comes back from the **Exclusions** tab.
 In a campaign's details or the queue, “Ignore” offers two choices: “Ignore this campaign”
 skips only that campaign, so the category's next campaign is still farmed, while “Exclude the
 category” skips all its campaigns, future ones included. Each exclusion has its sides: Drops,

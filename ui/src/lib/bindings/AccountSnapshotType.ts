@@ -10,8 +10,12 @@ import type { CampaignProgressType } from "./CampaignProgressType";
 import type { CampaignType } from "./CampaignType";
 import type { DailyWatchGoalType } from "./DailyWatchGoalType";
 import type { ErrorApiMessage } from "./ErrorApiMessage";
+import type { FarmRowKind } from "./FarmRowKind";
+import type { FollowSyncViewType } from "./FollowSyncViewType";
 import type { LeftOutCampaignType } from "./LeftOutCampaignType";
 import type { LiveTransport } from "./LiveTransport";
+import type { LiveUpdatesState } from "./LiveUpdatesState";
+import type { PinnedRulesType } from "./PinnedRulesType";
 import type { QuestType } from "./QuestType";
 import type { QueueItemType } from "./QueueItemType";
 import type { SlotViewType } from "./SlotViewType";
@@ -22,6 +26,7 @@ export type AccountSnapshotType = {
   id: string;
   login: string;
   display_name: string;
+  nickname?: string;
   source: AccountSource;
   avatar_url?: string;
   settings: AccountSettingsType;
@@ -31,6 +36,8 @@ export type AccountSnapshotType = {
   slots: Array<SlotViewType>;
   capacity: number;
   live_update_channels: number;
+  live_updated_channels: number;
+  live_updates_state: LiveUpdatesState;
   queue: Array<QueueItemType>;
   left_out: Array<LeftOutCampaignType>;
   streamers: Array<StreamerViewType>;
@@ -52,4 +59,7 @@ export type AccountSnapshotType = {
   daily_watches: Array<DailyWatchGoalType>;
   beside_fallback?: BesideFallbackType;
   duplicate_elsewhere: boolean;
+  farm_rows_set_aside: Array<FarmRowKind>;
+  pinned_rules?: PinnedRulesType;
+  follow_sync: FollowSyncViewType;
 };

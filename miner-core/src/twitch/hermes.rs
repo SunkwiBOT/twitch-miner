@@ -8,7 +8,10 @@ use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
 use url::Url;
 
-use super::pubsub::{parse_event, topic_kinds, PubSubEvent, UNAUTHORIZED_PAUSE};
+use super::pubsub::{
+    is_own, parse_event, tell_refused, topic_kinds, Asking, HeldTopics, PubSubEvent, HERMES_RETRY,
+    UNAUTHORIZED_PAUSE,
+};
 use super::socket::{send_text, text_frame, Frame, Socket, SocketPlace, SocketSession};
 use super::{text, TwitchClient, HERMES_URL};
 use crate::error::{Error, Result};
@@ -204,27 +207,32 @@ impl Tally {
 
 pub(super) struct HermesSession {
     events: mpsc::Sender<PubSubEvent>,
+    held: HeldTopics,
     session_id: Option<String>,
     // ! Keyed by subscription id: notifications name only that.
     subscriptions: HashMap<String, String>,
+    // ! Asked, not answered yet: a socket that drops meanwhile asks for them again.
+    pending: HashSet<String>,
     recovery_url: Option<String>,
     last_message_id: Option<String>,
     dropped_at: Option<Instant>,
     reconnect_url: Option<String>,
     resuming: bool,
     seen: SeenIds,
-    // ! A refused topic ends the socket: the shard carries on over PubSub.
+    // ! One of the account's own topics refused ends the socket: the shard carries on over PubSub.
     pub(super) refusal: Option<String>,
     // ! Set while the shard is on PubSub: the account hears when Hermes takes the topics again.
     pub(super) returning: bool,
 }
 
 impl HermesSession {
-    pub(super) fn new(events: mpsc::Sender<PubSubEvent>) -> Self {
+    pub(super) fn new(events: mpsc::Sender<PubSubEvent>, held: HeldTopics) -> Self {
         Self {
             events,
+            held,
             session_id: None,
             subscriptions: HashMap::new(),
+            pending: HashSet::new(),
             recovery_url: None,
             last_message_id: None,
             dropped_at: None,
@@ -361,27 +369,39 @@ impl HermesSession {
             self.session_id = Some(session_id);
         }
 
+        for id in std::mem::take(&mut self.pending) {
+            self.subscriptions.remove(&id);
+        }
+
+        self.held.opened();
+        self.held.add(self.subscriptions.values().cloned());
+
         let mut tally = Tally {
             kept: self.subscriptions.len(),
             ..Tally::default()
         };
-        let mut pending: HashSet<String> = HashSet::new();
+        // ! Channel topics Hermes ended or refused, asked for again later, further apart each time.
         let mut revoked: BTreeSet<String> = BTreeSet::new();
         let mut retry_at: Option<Instant> = None;
+        let mut retry_wait = SUBSCRIBE_RETRY;
         let mut report_at = Some(Instant::now() + SUBSCRIBE_TIMEOUT);
         let mut alive_until = Instant::now() + keepalive + KEEPALIVE_GRACE;
+        let mut asking = Asking::default();
 
         loop {
             if retry_at.is_some_and(|at| at <= Instant::now()) {
                 revoked.clear();
                 retry_at = None;
+                retry_wait = (retry_wait * 2).min(HERMES_RETRY);
+            } else if retry_at.is_none() && self.pending.is_empty() && asking.all_asked {
+                retry_wait = SUBSCRIBE_RETRY;
             }
 
             let wanted = desired.borrow().clone();
 
             revoked.retain(|topic| wanted.contains(topic));
 
-            let to_add: Vec<String> = {
+            let missing: Vec<String> = {
                 let held: HashSet<&String> = self.subscriptions.values().collect();
 
                 wanted
@@ -390,6 +410,7 @@ impl HermesSession {
                     .cloned()
                     .collect()
             };
+            let to_add = asking.next(missing);
             let to_remove: Vec<String> = self
                 .subscriptions
                 .iter()
@@ -403,8 +424,11 @@ impl HermesSession {
                     json!({"type": "unsubscribe", "id": message_id(), "unsubscribe": {"id": id}}),
                 )
                 .await?;
-                self.subscriptions.remove(&id);
-                pending.remove(&id);
+                self.pending.remove(&id);
+
+                if let Some(topic) = self.subscriptions.remove(&id) {
+                    self.held.remove(&topic);
+                }
             }
 
             for topic in to_add {
@@ -419,18 +443,18 @@ impl HermesSession {
                     }),
                 )
                 .await?;
-                pending.insert(id.clone());
+                self.pending.insert(id.clone());
                 self.subscriptions.insert(id, topic);
             }
 
-            if announce {
+            if announce && asking.all_asked {
                 announce = false;
                 if self.events.send(PubSubEvent::Reconnected).await.is_err() {
                     return Ok(());
                 }
             }
 
-            if pending.is_empty() && report_at.take().is_some() {
+            if self.pending.is_empty() && asking.all_asked && report_at.take().is_some() {
                 tally.report(client, resumed, 0);
 
                 if std::mem::take(&mut self.returning)
@@ -449,9 +473,10 @@ impl HermesSession {
                     if changed.is_err() { return Ok(()); }
                 }
                 _ = sleep_until_some(retry_at) => {}
+                _ = sleep_until_some(asking.next_at) => {}
                 _ = sleep_until_some(report_at) => {
                     report_at = None;
-                    tally.report(client, resumed, pending.len());
+                    tally.report(client, resumed, self.pending.len());
                 }
                 _ = tokio::time::sleep_until(alive_until) => {
                     return Err(Error::Network("hermes keepalive timeout".into()));
@@ -469,10 +494,11 @@ impl HermesSession {
                             return Ok(());
                         }
                         Incoming::Subscribed { subscription_id, error, existing_id } => {
-                            if !pending.remove(&subscription_id) { continue; }
+                            if !self.pending.remove(&subscription_id) { continue; }
 
                             let Some(error) = error else {
                                 tally.accepted += 1;
+                                self.held.add(self.subscriptions.get(&subscription_id).cloned());
                                 continue;
                             };
                             let Some(topic) = self.subscriptions.remove(&subscription_id) else { continue };
@@ -480,7 +506,25 @@ impl HermesSession {
                             match existing_id.filter(|_| error == SUBSCRIPTION_EXISTS) {
                                 Some(existing) => {
                                     tally.accepted += 1;
+                                    self.held.add([topic.clone()]);
                                     self.subscriptions.insert(existing, topic);
+                                }
+                                // ! A channel's topic refused costs that topic alone: its socket
+                                // holds others, and a read of the channel tells its start.
+                                None if !is_own(&topic) => {
+                                    if retry_at.is_none() {
+                                        tracing::warn!(
+                                            account = %client.login,
+                                            %error,
+                                            topics = %topic_kinds(std::slice::from_ref(&topic)),
+                                            retry_in_s = retry_wait.as_secs(),
+                                            "Hermes refused a channel's topic"
+                                        );
+                                    }
+
+                                    tell_refused(&self.events, &topic, &error).await;
+                                    revoked.insert(topic);
+                                    retry_at.get_or_insert(Instant::now() + retry_wait);
                                 }
                                 None => {
                                     tracing::warn!(
@@ -501,15 +545,17 @@ impl HermesSession {
                         Incoming::Revoked { subscription_id, reason } => {
                             let Some(topic) = self.subscriptions.remove(&subscription_id) else { continue };
 
-                            pending.remove(&subscription_id);
+                            self.pending.remove(&subscription_id);
+                            self.held.remove(&topic);
                             tracing::warn!(
                                 account = %client.login,
                                 %reason,
                                 topics = %topic_kinds(std::slice::from_ref(&topic)),
                                 "Hermes subscription revoked"
                             );
+                            tell_refused(&self.events, &topic, &reason).await;
                             revoked.insert(topic);
-                            retry_at.get_or_insert(Instant::now() + SUBSCRIBE_RETRY);
+                            retry_at.get_or_insert(Instant::now() + retry_wait);
                         }
                         Incoming::Notification { subscription_id, pubsub } => {
                             let Some(topic) = self.subscriptions.get(&subscription_id) else { continue };

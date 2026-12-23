@@ -1,3 +1,6 @@
+import { MilestoneKind } from "../bindings/MilestoneKind";
+import { DEMO_FOLLOWED_CHANNELS, demoFollowSync } from "./demo-follow-sync";
+import { PointsReason } from "../bindings/PointsReason";
 import type { AccountSettingsPatchType } from "../bindings/AccountSettingsPatchType";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import type { CampaignProgressType } from "../bindings/CampaignProgressType";
@@ -7,6 +10,7 @@ import type { DropProgressViewType } from "../bindings/DropProgressViewType";
 import type { DropStateType } from "../bindings/DropStateType";
 import type { EventCategory } from "../bindings/EventCategory";
 import type { EventKind } from "../bindings/EventKind";
+import { LiveUpdatesState } from "../bindings/LiveUpdatesState";
 import { InstallKind } from "../bindings/InstallKind";
 import type { MinerEventType } from "../bindings/MinerEventType";
 import { MinerKind } from "../bindings/MinerKind";
@@ -22,6 +26,7 @@ import type { StreamerViewType } from "../bindings/StreamerViewType";
 import { VaultMode } from "../bindings/VaultMode";
 import {
   DEMO_SUPPORT_CHANNEL,
+  DEMO_SUPPORT_COST,
   DEMO_SUPPORT_CHANNEL_ID,
   demoChannel,
   demoNewStreamer,
@@ -271,15 +276,37 @@ export const dropSlot = (account: DemoAccountType): SlotViewType | null => {
   };
 };
 
+// ! A channel points goal of the user's not reached yet, as the core counts one under way.
+const goalPending = (account: DemoAccountType, login: string, balance: number): boolean =>
+  account.settings.channel_points.streamers.some(
+    (streamer) =>
+      streamer.login === login &&
+      streamer.milestones.some(
+        (milestone) => milestone.kind === MilestoneKind.POINTS && balance < milestone.value,
+      ),
+  );
+
+const pointsBalance = (account: DemoAccountType, login: string): number =>
+  (REAL_BALANCE[login] ?? 0) + account.stats.points_earned;
+
+const watchReason = (account: DemoAccountType, slot: PointsSlotType): PointsReason => {
+  const { login } = slot.channel;
+
+  return account.settings.channel_points.goal_priority &&
+    goalPending(account, login, pointsBalance(account, login))
+    ? PointsReason.GOAL
+    : slot.reason;
+};
+
 const pointsSlotView = (account: DemoAccountType, slot: PointsSlotType): SlotViewType => ({
   channel: slot.channel,
-  purpose: { kind: "POINTS", reason: slot.reason },
+  purpose: { kind: "POINTS", reason: watchReason(account, slot) },
   signals: WatchSignals.FULL,
   miner: MinerKind.POINTS,
   since: account.watchSince,
   segments_requested: 1,
   points: {
-    balance: (REAL_BALANCE[slot.channel.login] ?? 0) + account.stats.points_earned,
+    balance: pointsBalance(account, slot.channel.login),
     enabled: true,
     earned_session: account.stats.points_earned,
     subscribed: slot.channel.login === "kaicenat",
@@ -327,13 +354,14 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     login: slot.channel.login,
     channel: slot.channel,
     points: {
-      balance: (REAL_BALANCE[slot.channel.login] ?? 0) + account.stats.points_earned,
+      balance: pointsBalance(account, slot.channel.login),
       enabled: true,
       earned_session: account.stats.points_earned,
       subscribed: slot.channel.login === "kaicenat",
     },
     watching: true,
     streak_at_risk: false,
+    goal_pending: false,
     milestones_reached: [],
     live_updates: true,
   }));
@@ -360,6 +388,7 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
       watching: false,
       streak_at_risk: entry.streakAtRisk ?? false,
       paused: entry.paused,
+      goal_pending: false,
       milestones_reached: [],
       live_updates: true,
     }));
@@ -369,7 +398,7 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
   const support: StreamerViewType = {
     login: DEMO_SUPPORT_CHANNEL,
     points: {
-      balance: REAL_BALANCE[DEMO_SUPPORT_CHANNEL] ?? 0,
+      balance: (REAL_BALANCE[DEMO_SUPPORT_CHANNEL] ?? 0) - (account.supportSpent ?? 0),
       enabled: account.settings.channel_points.streamers.some(
         (streamer) => streamer.login === DEMO_SUPPORT_CHANNEL && streamer.enabled,
       ),
@@ -378,18 +407,41 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     },
     watching: false,
     streak_at_risk: false,
+    goal_pending: false,
     milestones_reached: [],
     live_updates: false,
   };
 
-  return [...watching, ...last, support];
+  const known = new Set([...watchingLogins, ...last.map((view) => view.login), support.login]);
+  const synced = DEMO_FOLLOWED_CHANNELS.filter(
+    (channel) =>
+      !known.has(channel.login) &&
+      account.settings.channel_points.streamers.some((s) => s.login === channel.login),
+  ).map((channel): StreamerViewType => ({
+    login: channel.login,
+    channel: { ...channel, drops_enabled: false },
+    points: { balance: 0, enabled: true, earned_session: 0, subscribed: false },
+    watching: false,
+    streak_at_risk: false,
+    goal_pending: false,
+    milestones_reached: [],
+    live_updates: true,
+  }));
+
+  return [...watching, ...last, ...synced, support].map((view) => ({
+    ...view,
+    goal_pending: goalPending(account, view.login, view.points.balance),
+  }));
 };
 
 // ! Like the core: beside a Drop, the points channels Twitch credits come on top of the Drop's; the
 // channels asking for live updates are the watched ones, then the list's turned on.
 const slotsAndCapacity = (
   account: DemoAccountType,
-): Pick<AccountSnapshotType, "slots" | "capacity" | "live_update_channels"> => {
+): Pick<
+  AccountSnapshotType,
+  "slots" | "capacity" | "live_update_channels" | "live_updated_channels" | "live_updates_state"
+> => {
   const slots = slotsFor(account);
   const { count, beside: besideOn } = slotsModeCapacity(account);
   const beside =
@@ -401,13 +453,20 @@ const slotsAndCapacity = (
       .map((streamer) => streamer.login),
   ]);
 
-  return { slots, capacity: beside ? count + 1 : count, live_update_channels: asking.size };
+  return {
+    slots,
+    capacity: beside ? count + 1 : count,
+    live_update_channels: asking.size,
+    live_updated_channels: asking.size,
+    live_updates_state: LiveUpdatesState.ON,
+  };
 };
 
 const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => ({
   id: account.id,
   login: account.login,
   display_name: account.display_name,
+  nickname: account.nickname,
   source: account.source,
   avatar_url: account.avatar_url,
   settings: account.settings,
@@ -424,6 +483,8 @@ const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => 
   inventory_read_at: iso(account.inventoryReadAt),
   drops_held: account.drops_held,
   ...emptyAccountExtras,
+  farm_rows_set_aside: account.rowsSetAside ?? [],
+  follow_sync: demoFollowSync(account.id),
   duplicate_elsewhere: account.duplicate_elsewhere ?? false,
   drop_dates: Object.fromEntries(
     [...account.progress].flatMap(([dropId, state]) =>
@@ -436,30 +497,33 @@ const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => 
   daily_watches: account.daily_watches,
 });
 
-export const buildSnapshot = (): SnapshotType => ({
-  version: `${__APP_VERSION__} · demo`,
-  install_kind: InstallKind.SERVER,
-  star_prompt: demo.starPrompt,
-  accounts: demo.accounts.map(buildAccountSnapshot),
-  catalog: scenarioCatalogView(demo.catalogMeta),
-  badges: demo.badgesMeta,
-  settings: demo.globalSettings,
-  history_retention_days: 90,
-  quiet_window_active: demo.globalSettings.quiet_window.enabled,
-  vault: { mode: VaultMode.KEY_FILE, unlocked: demo.vaultUnlocked },
-  recent_events: demo.journal.slice(0, 20),
-  login: demo.login ?? undefined,
-  import: demo.pendingImport ?? undefined,
-  limits: CORE_LIMITS,
-  support_channel: DEMO_SUPPORT_CHANNEL,
-  support_channel_id: DEMO_SUPPORT_CHANNEL_ID,
-  support_reward: { title: "7 days of Premium", cost: 30_000, days: 7, servers: 3 },
-  steam: demoSteamView(demo.steamLinks),
-  import_default_patch: { proxy: "" } satisfies AccountSettingsPatchType,
-  new_streamer: demoNewStreamer,
-  site_account: demo.site_account,
-  site_url: SITE.url,
-});
+// ! A copy, as a server's own snapshots are: the demo goes on changing its objects in place, and
+// the dashboard compares each snapshot with the one before (`snapshot-share.ts`).
+export const buildSnapshot = (): SnapshotType =>
+  structuredClone<SnapshotType>({
+    version: `${__APP_VERSION__} · demo`,
+    install_kind: InstallKind.SERVER,
+    star_prompt: demo.starPrompt,
+    accounts: demo.accounts.map(buildAccountSnapshot),
+    catalog: scenarioCatalogView(demo.catalogMeta),
+    badges: demo.badgesMeta,
+    settings: demo.globalSettings,
+    history_retention_days: 90,
+    quiet_window_active: demo.globalSettings.quiet_window.enabled,
+    vault: { mode: VaultMode.KEY_FILE, unlocked: demo.vaultUnlocked },
+    recent_events: demo.journal.slice(0, 20),
+    login: demo.login ?? undefined,
+    import: demo.pendingImport ?? undefined,
+    limits: CORE_LIMITS,
+    support_channel: DEMO_SUPPORT_CHANNEL,
+    support_channel_id: DEMO_SUPPORT_CHANNEL_ID,
+    support_reward: { title: "7 days of Premium", cost: DEMO_SUPPORT_COST, days: 7, servers: 3 },
+    steam: demoSteamView(demo.steamLinks),
+    import_default_patch: { proxy: "" } satisfies AccountSettingsPatchType,
+    new_streamer: demoNewStreamer,
+    site_account: demo.site_account,
+    site_url: SITE.url,
+  });
 
 export const push = (): void => demo.listeners?.onSnapshot(buildSnapshot());
 

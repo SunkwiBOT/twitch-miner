@@ -39,6 +39,8 @@ export enum RoutesApi {
   SPAM_CHANNEL = "/api/spam/channel",
   SPAM_BALANCE = "/api/spam/balance",
   SPAM_REDEEM = "/api/spam/redeem",
+  SUPPORT_REWARD = "/api/support/reward",
+  SUPPORT_REDEEM = "/api/support/redeem",
   LOCAL_API_SWITCH = "/api/local-api/switch",
   LOCAL_API_TOKENS = "/api/local-api/tokens",
   LOCAL_API_TOKENS_REVOKE = "/api/local-api/tokens/revoke",

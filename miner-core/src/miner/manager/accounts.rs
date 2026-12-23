@@ -106,6 +106,7 @@ impl Manager {
             http: Arc::new(http),
             catalog: self.catalog.state.clone(),
             box_arts: self.box_arts.clone(),
+            channel_reads: self.channel_reads.clone(),
             badges: self.badges.state.clone(),
             install_id: self.install_id.clone(),
             spread_rank,
@@ -113,6 +114,7 @@ impl Manager {
             stats,
             spends: self.spam.spends(&record.id),
             quiet_window: self.quiet_window.subscribe(),
+            drop_ready: self.drop_ready.subscribe(),
             site_account: self.site_account.clone(),
             owned_games: self.steam.owned.subscribe(),
             clock: miner_kit::clock::shared(),
@@ -298,6 +300,21 @@ impl Manager {
                 settings.proxy.clone_from(&stored.settings.proxy);
             }
 
+            if account_id != crate::config::SUPPORT_CHANNEL_ID {
+                settings
+                    .channel_points
+                    .keep_support(&stored.settings.channel_points);
+            }
+
+            // ! Before the checks below: a followed channel may take what the group setting turns on.
+            let follows = self
+                .follows_saved(
+                    account_id,
+                    &stored.settings.channel_points,
+                    &mut settings.channel_points,
+                )
+                .await;
+
             if !caller.spends_points
                 && settings
                     .channel_points
@@ -325,13 +342,14 @@ impl Manager {
             settings
                 .dismissed_notices
                 .clone_from(&stored.settings.dismissed_notices);
-            if account_id != crate::config::SUPPORT_CHANNEL_ID {
-                settings
-                    .channel_points
-                    .keep_support(&stored.settings.channel_points);
-            }
 
-            self.store.save_account_settings(account_id, &settings)?;
+            self.follow_pinned_only(account_id, &stored.settings, &mut settings)?;
+            self.store
+                .save_settings_and_follows(account_id, &settings, follows.as_ref())?;
+
+            if let Some(follows) = follows {
+                self.follow_syncs.keep(account_id, follows);
+            }
 
             // ! Chosen by hand, none included: the only Steam account is never taken in its place.
             if settings.steam_links != stored.settings.steam_links {
@@ -364,6 +382,10 @@ impl Manager {
             self.site_account.wake_status();
         }
 
+        if settings.channel_points.follow_sync.enabled {
+            self.follow_syncs.wake();
+        }
+
         self.changed.notify_waiters();
 
         Ok(())
@@ -384,6 +406,17 @@ impl Manager {
             self.send_settings(account_id, settings).await;
             self.changed.notify_waiters();
         }
+
+        Ok(())
+    }
+
+    pub fn set_account_nickname(&self, account_id: &str, nickname: Option<&str>) -> Result<()> {
+        let nickname = miner_kit::nickname::normalized(nickname)
+            .map_err(|error| Error::InvalidRequest(error.to_string()))?;
+
+        self.store
+            .save_account_nickname(account_id, nickname.as_deref())?;
+        self.changed.notify_waiters();
 
         Ok(())
     }
@@ -433,6 +466,12 @@ impl Manager {
         {
             let _guard = self.account_settings.lock().await;
 
+            self.forget_pins(account_id);
+        }
+
+        {
+            let _guard = self.account_settings.lock().await;
+
             match self.steam_links_chosen() {
                 Ok(mut chosen) => {
                     if chosen.remove(account_id) {
@@ -447,6 +486,7 @@ impl Manager {
 
         self.recent().retain(|event| event.account_id != account_id);
         self.start_failures().remove(account_id);
+        self.follow_syncs.forget(account_id);
 
         // ! Deleted here either way: what Twitch did not confirm is told, with
         // the way to end that session from Twitch itself.
@@ -518,6 +558,38 @@ impl Manager {
         answer
             .await
             .map_err(|_| Error::UnknownAccount(account_id.to_owned()))?
+    }
+
+    pub async fn support_reward(&self, account_id: &str) -> Result<SupportRewardView> {
+        let (reply, answer) = oneshot::channel();
+
+        self.send_command(account_id, AccountCommand::SupportReward(reply))
+            .await?;
+
+        answer
+            .await
+            .map_err(|_| Error::UnknownAccount(account_id.to_owned()))?
+    }
+
+    pub async fn redeem_support(
+        &self,
+        request: SupportRedeemRequest,
+    ) -> Result<SupportRedeemResponse> {
+        let (reply, answer) = oneshot::channel();
+
+        self.send_command(
+            &request.account_id,
+            AccountCommand::RedeemSupport {
+                cost: request.cost,
+                balance: request.balance,
+                reply,
+            },
+        )
+        .await?;
+
+        answer
+            .await
+            .map_err(|_| Error::UnknownAccount(request.account_id))?
     }
 
     pub async fn claim_drop(&self, account_id: &str, instance: &str) -> Result<()> {

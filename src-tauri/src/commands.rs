@@ -160,6 +160,28 @@ pub(super) async fn spam_balance(
 }
 
 #[tauri::command]
+pub(super) async fn support_reward(
+    state: tauri::State<'_, AppState>,
+    account_id: String,
+) -> Answer<SupportRewardResponse> {
+    unlocked(&state).await?;
+
+    Ok(SupportRewardResponse {
+        reward: state.manager.support_reward(&account_id).await?,
+    })
+}
+
+#[tauri::command]
+pub(super) async fn redeem_support(
+    state: tauri::State<'_, AppState>,
+    request: SupportRedeemRequest,
+) -> Answer<SupportRedeemResponse> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.redeem_support(request).await?)
+}
+
+#[tauri::command]
 pub(super) async fn redeem(
     state: tauri::State<'_, AppState>,
     request: RedeemRequest,
@@ -501,6 +523,12 @@ pub(super) async fn requests(
 #[tauri::command]
 pub(super) fn set_window_shown(app: AppHandle, shown: bool) {
     window_shown(&app, shown);
+}
+
+// ! The window listens from now on: the next push is the whole snapshot.
+#[tauri::command]
+pub(super) fn resend_snapshot(asked: tauri::State<'_, SnapshotAsked>) {
+    asked.0.notify_one();
 }
 
 #[tauri::command]

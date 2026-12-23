@@ -9,6 +9,12 @@ Discord, Telegram, webhooks, desktop and browser notifications.
   progress at the milestones you choose, and a live preview of each message as Discord and
   Telegram show it, taking your accounts in turn.
 
+  <img src="../media/en/notifications.avif" alt="The message formats: normal, compact or custom">
+
+- **Drop ready to claim**, for the accounts where “Claim Drops automatically” is off: a message
+  for each Drop, or one when the whole campaign is ready, with the date it can be claimed until,
+  then a single reminder 24 hours before the end if it is still not claimed.
+
 - 29 languages, dark and light themes, desktop notifications, a tray icon, start with the
   system. On a server, **Browser notifications** shows the chosen events in the browser
   while the dashboard is open, which browsers allow only over HTTPS (a reverse proxy) or on

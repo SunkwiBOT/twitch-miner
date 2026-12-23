@@ -158,6 +158,7 @@
   "device_automation": {
     "trigger_type": {
       "drop_claimed": "A Drop was claimed",
+      "drop_ready": "A Drop is ready to claim",
       "badge_earned": "A badge was earned",
       "bonus_claimed": "A bonus chest was claimed",
       "raid_joined": "A raid was joined",

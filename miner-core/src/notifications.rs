@@ -9,12 +9,13 @@ use miner_kit::notifications::{
     Targets,
 };
 use miner_kit::sync::{read_locked, write_locked};
+use miner_kit::tz::MomentFormat;
 use miner_kit::updates;
 
 pub use miner_kit::notifications::{NotificationTarget, NotificationTestRequest};
 
 use crate::api::{InstallKind, NotificationTest};
-use crate::config::{FarmRowKind, NotificationEvents, NotificationSettings};
+use crate::config::{FarmRowKind, GlobalSettings, NotificationEvents, NotificationSettings};
 use crate::error::{Error, Result};
 use crate::events::{EventContext, EventKind, MinerEvent};
 use crate::i18n;
@@ -69,8 +70,9 @@ pub async fn open_desktop(
 
 // ! Every event the user can switch on, by its settings key, and what its
 // line may name.
-pub const EVENTS: [(&str, Topic); 17] = [
+pub const EVENTS: [(&str, Topic); 18] = [
     ("drop_claimed", Topic::Drops),
+    ("drop_ready", Topic::Drops),
     ("drop_progress", Topic::Drops),
     ("campaign_set_aside", Topic::Drops),
     ("drop_unlinked", Topic::Drops),
@@ -100,6 +102,7 @@ pub fn variables(key: &str) -> Option<&'static [&'static str]> {
 pub fn event_key(kind: EventKind) -> Option<&'static str> {
     match kind {
         EventKind::DropClaimed | EventKind::CampaignFinished => Some("drop_claimed"),
+        EventKind::DropReady | EventKind::CampaignReady => Some("drop_ready"),
         EventKind::DropProgress => Some("drop_progress"),
         EventKind::CampaignSetAside | EventKind::CampaignRetried => Some("campaign_set_aside"),
         EventKind::DropUnlinked => Some("drop_unlinked"),
@@ -139,11 +142,15 @@ pub fn event_key(kind: EventKind) -> Option<&'static str> {
 
 // ! A kind under another's switch: that line, default or edited, speaks of the other kind
 // (« got », « set aside », « Update available »), so this one always reads as the compact line.
-fn shares_line(kind: EventKind) -> bool {
-    matches!(
-        kind,
-        EventKind::CampaignFinished | EventKind::CampaignRetried | EventKind::VersionUpdated
-    )
+// So do several Drops ready at once: the line names one.
+fn shares_line(event: &MinerEvent) -> bool {
+    match event.kind {
+        EventKind::CampaignFinished | EventKind::CampaignRetried | EventKind::VersionUpdated => {
+            true
+        }
+        EventKind::DropReady | EventKind::CampaignReady => event.context.drop_name.is_none(),
+        _ => false,
+    }
 }
 
 pub fn wanted(events: &NotificationEvents, kind: EventKind) -> bool {
@@ -201,10 +208,10 @@ pub fn browser_wanted(settings: &NotificationSettings, event: &MinerEvent) -> bo
 }
 
 // ! Tagged with the event's journal id: every open dashboard shows it under the same tag.
-pub fn browser_notice(event: MinerEvent, language: &str) -> kit::BrowserNotice {
+pub fn browser_notice(event: MinerEvent, settings: &GlobalSettings) -> kit::BrowserNotice {
     let tag = format!("event-{}", event.id);
 
-    kit::BrowserNotice::of(&BRAND, &notice(event, language), tag)
+    kit::BrowserNotice::of(&BRAND, &notice(event, settings), tag)
 }
 
 fn targets(settings: &NotificationSettings) -> Targets {
@@ -215,22 +222,40 @@ fn targets(settings: &NotificationSettings) -> Targets {
     }
 }
 
+// ! The language a message is written in, and how it writes a moment.
+#[derive(Clone)]
+struct Voice {
+    language: &'static str,
+    moments: MomentFormat,
+}
+
+impl Voice {
+    fn of(settings: &GlobalSettings) -> Self {
+        Self {
+            language: i18n::resolve(settings.notification_language()),
+            moments: settings.moments(),
+        }
+    }
+}
+
 struct Choice {
     events: NotificationEvents,
     format: NotificationFormat,
     milestones: DropMilestones,
     muted: Vec<String>,
-    language: String,
+    voice: Voice,
 }
 
 impl Choice {
-    fn of(settings: NotificationSettings, language: &str) -> Self {
+    fn of(settings: &GlobalSettings) -> Self {
+        let notifications = &settings.notifications;
+
         Self {
-            events: settings.events,
-            format: settings.format,
-            milestones: settings.drop_milestones,
-            muted: settings.muted_accounts,
-            language: language.to_owned(),
+            events: notifications.events.clone(),
+            format: notifications.format.clone(),
+            milestones: notifications.drop_milestones.clone(),
+            muted: notifications.muted_accounts.clone(),
+            voice: Voice::of(settings),
         }
     }
 }
@@ -243,8 +268,7 @@ pub struct Notifier {
 
 impl Notifier {
     pub fn new(
-        settings: NotificationSettings,
-        language: &str,
+        settings: &GlobalSettings,
         requests: RequestLog,
         install_kind: InstallKind,
     ) -> Result<Self> {
@@ -253,22 +277,22 @@ impl Notifier {
             &BRAND,
             KINDS,
             requests,
-            targets(&settings),
+            targets(&settings.notifications),
         )?;
 
         Ok(Self {
             sender,
-            choice: Arc::new(RwLock::new(Choice::of(settings, language))),
+            choice: Arc::new(RwLock::new(Choice::of(settings))),
         })
     }
 
-    pub fn update(&self, settings: NotificationSettings, language: &str) {
-        self.sender.update(targets(&settings));
-        *write_locked(&self.choice) = Choice::of(settings, language);
+    pub fn update(&self, settings: &GlobalSettings) {
+        self.sender.update(targets(&settings.notifications));
+        *write_locked(&self.choice) = Choice::of(settings);
     }
 
     fn language(&self) -> &'static str {
-        i18n::resolve(&read_locked(&self.choice).language)
+        read_locked(&self.choice).voice.language
     }
 
     pub fn notify(&self, event: MinerEvent) {
@@ -283,7 +307,7 @@ impl Notifier {
                 return;
             }
 
-            formatted(event, i18n::resolve(&choice.language), &choice.format)
+            formatted(event, &choice.voice, &choice.format)
         };
 
         self.sender.notify(notice);
@@ -299,6 +323,11 @@ impl Notifier {
         language: &'static str,
         recent: &Recent,
     ) -> Vec<NotificationPreviewEntry> {
+        let voice = Voice {
+            language,
+            moments: read_locked(&self.choice).voice.moments.clone(),
+        };
+
         EVENTS
             .iter()
             .map(|(key, topic)| {
@@ -313,14 +342,12 @@ impl Notifier {
                     .map(|sample| {
                         let event = preview_event(key, language, sample, recent);
 
-                        self.sender.preview(
-                            &formatted(event, language, &request.format),
-                            request.identity,
-                        )
+                        self.sender
+                            .preview(&formatted(event, &voice, &request.format), request.identity)
                     })
                     .collect();
 
-                if let Some(notice) = merged_sample(key, language, request, recent) {
+                if let Some(notice) = merged_sample(key, &voice, request, recent) {
                     previews.push(self.sender.preview(&notice, request.identity));
                 }
 
@@ -374,12 +401,12 @@ impl Notifier {
 
 // ! The event as a notification in that language, its secrets masked, in
 // full: the desktop's and the webhook's.
-pub fn notice(event: MinerEvent, language: &str) -> Notice {
-    let language = i18n::resolve(language);
+pub fn notice(event: MinerEvent, settings: &GlobalSettings) -> Notice {
+    let voice = Voice::of(settings);
 
     notice_of(
-        redacted(localized(event, language)),
-        language,
+        redacted(localized(event, voice.language)),
+        &voice,
         None,
         Layout::Full,
     )
@@ -387,7 +414,8 @@ pub fn notice(event: MinerEvent, language: &str) -> Notice {
 
 // ! The event as Discord and Telegram get it: in full, as the compact line,
 // or as the user's own line for its kind.
-fn formatted(event: MinerEvent, language: &'static str, format: &NotificationFormat) -> Notice {
+fn formatted(event: MinerEvent, voice: &Voice, format: &NotificationFormat) -> Notice {
+    let language = voice.language;
     // ! Read before the title becomes the sentence: the line links its channel where it stands.
     let sentence = i18n::notice_text(language, &event, Some(CHANNEL_MARK))
         .unwrap_or_else(|| i18n::event_text(language, &event));
@@ -395,7 +423,7 @@ fn formatted(event: MinerEvent, language: &'static str, format: &NotificationFor
     let event = redacted(localized(event, language));
     let layout = layout(&event, language, format, &sentence);
 
-    notice_of(event, language, None, layout)
+    notice_of(event, voice, None, layout)
 }
 
 fn layout(
@@ -409,7 +437,7 @@ fn layout(
     }
 
     let line = event_key(event.kind)
-        .filter(|_| !shares_line(event.kind))
+        .filter(|_| !shares_line(event))
         .and_then(|key| format.template(key, || default_template(language, key)))
         .and_then(|template| Line::template(&template, |name| value(event, language, name)))
         .unwrap_or_else(|| Line::sentence(icon_for(event.kind), sentence));
@@ -425,6 +453,7 @@ fn layout(
 pub fn default_template(language: &str, key: &str) -> Option<String> {
     let text = match key {
         "drop_claimed" => "notify_default_drop_claimed",
+        "drop_ready" => "notify_default_drop_ready",
         "drop_progress" => "notify_default_drop_progress",
         "campaign_set_aside" => "notify_default_campaign_set_aside",
         "drop_unlinked" => "notify_default_drop_unlinked",
@@ -467,14 +496,10 @@ fn value(event: &MinerEvent, language: &str, name: &str) -> Option<String> {
     let count = |value: i64| i18n::number(language, value);
 
     match name {
-        var::ACCOUNT => context
-            .account_name
-            .clone()
-            .or_else(|| Some(event.account_login.clone()))
-            .filter(|name| !name.is_empty()),
+        var::ACCOUNT => Some(event.account_label().to_owned()).filter(|name| !name.is_empty()),
         // ! Asked only inside a link's address (`Line::template`): the login a channel page needs.
         var::CHANNEL => context.channel.clone().filter(|login| !login.is_empty()),
-        var::EVENT => Some(i18n::kind_label(language, event.kind)),
+        var::EVENT => Some(i18n::event_label(language, event)),
         // ! A chat mention's message is the chatter's own words, whole.
         var::MESSAGE => match event.kind {
             EventKind::ChatMention => event.detail.clone(),
@@ -528,6 +553,7 @@ pub(crate) fn icon_for(kind: EventKind) -> &'static str {
     match kind {
         EventKind::DropClaimed => "🏆",
         EventKind::CampaignFinished => "🏁",
+        EventKind::DropReady | EventKind::CampaignReady => "🎁",
         EventKind::DropProgress => "⏳",
         EventKind::CampaignSetAside | EventKind::CampaignRetried => "⏸️",
         EventKind::BonusClaimed => "🎁",
@@ -569,13 +595,13 @@ fn group_key(kind: EventKind, channel: &str) -> String {
 // sample's account, the app's test account where the page names no other.
 fn merged_sample(
     key: &str,
-    language: &'static str,
+    voice: &Voice,
     request: &NotificationPreviewRequest,
     recent: &Recent,
 ) -> Option<Notice> {
     let mut samples = request.samples();
     let first = samples.next()?;
-    let event = preview_event(key, language, first, recent);
+    let event = preview_event(key, voice.language, first, recent);
 
     if !merges(event.kind) {
         return None;
@@ -591,8 +617,8 @@ fn merged_sample(
     let other = samples
         .filter_map(|sample| sample.account_name.clone())
         .find(|name| first.account_name.as_ref() != Some(name))
-        .unwrap_or_else(|| i18n::text(language, "notify_test_account", &[]));
-    let mut notice = formatted(event, language, &request.format);
+        .unwrap_or_else(|| i18n::text(voice.language, "notify_test_account", &[]));
+    let mut notice = formatted(event, voice, &request.format);
 
     notice
         .group_key
@@ -615,12 +641,8 @@ pub fn told_once(told: &mut kit::Recent, event: &MinerEvent) -> bool {
     merge_group_key(event).is_none_or(|key| told.first(&key))
 }
 
-fn notice_of(
-    event: MinerEvent,
-    language: &'static str,
-    lead: Option<String>,
-    layout: Layout,
-) -> Notice {
+fn notice_of(event: MinerEvent, voice: &Voice, lead: Option<String>, layout: Layout) -> Notice {
+    let language = voice.language;
     let context = &event.context;
     let group_key = merge_group_key(&event);
     // ! A chat mention's detail is the chatter's own words: quoted as typed, never as markdown.
@@ -630,10 +652,13 @@ fn notice_of(
     };
 
     Notice {
-        label: i18n::kind_label(language, event.kind),
+        label: i18n::event_label(language, &event),
         color: color_for(event.kind),
         context: Context {
-            account_name: context.account_name.clone(),
+            account_name: context
+                .account_nickname
+                .clone()
+                .or_else(|| context.account_name.clone()),
             account_avatar: context.account_avatar.clone(),
             channel: context.channel.clone(),
             channel_name: context.channel_name.clone(),
@@ -642,6 +667,13 @@ fn notice_of(
             avatar: context.avatar.clone(),
             art: context.art.clone(),
             reward: context.reward.clone(),
+            fact: context
+                .ends_at
+                .filter(|_| matches!(event.kind, EventKind::DropReady | EventKind::CampaignReady))
+                .map(|at| kit::Fact {
+                    name: i18n::text(language, "notify_claim_before", &[]),
+                    value: voice.moments.write(language, at),
+                }),
         },
         title: event.title.clone(),
         detail,
@@ -665,7 +697,12 @@ pub(crate) fn sample_in(language: &'static str) -> Notice {
     let event = sample_event(language);
     let lead = i18n::event_text(language, &event);
 
-    notice_of(event, language, Some(lead), Layout::Full)
+    let voice = Voice {
+        language,
+        moments: GlobalSettings::default().moments(),
+    };
+
+    notice_of(event, &voice, Some(lead), Layout::Full)
 }
 
 fn sample_event(language: &'static str) -> MinerEvent {
@@ -800,6 +837,19 @@ fn sample_for(key: &str, language: &'static str, sample: &NotificationSample) ->
     let balance = sample.balance.map_or(SAMPLE_BALANCE, i64::from);
     let (kind, context) = match key {
         "drop_claimed" => (EventKind::DropClaimed, drops),
+        "drop_ready" => (
+            EventKind::DropReady,
+            EventContext {
+                count: Some(1),
+                ends_at: Timestamp::now()
+                    .checked_add(SAMPLE_CLAIM_HOURS.hours())
+                    .ok(),
+                channel: None,
+                channel_name: None,
+                avatar: None,
+                ..drops
+            },
+        ),
         "drop_progress" => (
             EventKind::DropProgress,
             EventContext {
@@ -901,6 +951,7 @@ fn sample_for(key: &str, language: &'static str, sample: &NotificationSample) ->
 }
 
 const SAMPLE_MINUTES: u32 = 60;
+const SAMPLE_CLAIM_HOURS: i64 = 72;
 const SAMPLE_REQUIRED: u32 = 120;
 const SAMPLE_BONUS: i64 = 50;
 const SAMPLE_BALANCE: i64 = 12_340;
@@ -934,7 +985,10 @@ pub(crate) fn redacted(mut event: MinerEvent) -> MinerEvent {
 
 pub(crate) fn color_for(kind: EventKind) -> u32 {
     match kind {
-        EventKind::DropClaimed | EventKind::CampaignFinished => 0x9146ff,
+        EventKind::DropClaimed
+        | EventKind::CampaignFinished
+        | EventKind::DropReady
+        | EventKind::CampaignReady => 0x9146ff,
         EventKind::BonusClaimed | EventKind::PointsEarned => 0x00f593,
         EventKind::PredictionPlaced | EventKind::ChatMention => 0x2b9bff,
         EventKind::PredictionResult | EventKind::MilestoneReached => 0xffb31a,

@@ -1,5 +1,6 @@
 pub mod account;
 mod banners;
+pub(crate) mod channel_reads;
 pub mod manager;
 mod spam_points;
 mod twitch_api;
@@ -19,7 +20,7 @@ pub(crate) fn record_event(
         Err(error) => tracing::warn!(%error, "history write failed"),
     }
 
-    announce(events, event);
+    announce(store, events, event);
 }
 
 // ! `false`: the account was removed meanwhile, and the line with it.
@@ -34,12 +35,19 @@ pub(crate) fn record_account_event(
         Err(error) => tracing::warn!(%error, "history write failed"),
     }
 
-    announce(events, event);
+    announce(store, events, event);
 
     true
 }
 
-fn announce(events: &broadcast::Sender<MinerEvent>, event: MinerEvent) {
+fn announce(store: &Store, events: &broadcast::Sender<MinerEvent>, mut event: MinerEvent) {
+    if !event.account_id.is_empty() {
+        match store.account_nickname(&event.account_id) {
+            Ok(nickname) => event.context.account_nickname = nickname,
+            Err(error) => tracing::warn!(%error, "the account's nickname could not be read"),
+        }
+    }
+
     let account = Some(event.account_login.as_str()).filter(|login| !login.is_empty());
 
     match event.kind {

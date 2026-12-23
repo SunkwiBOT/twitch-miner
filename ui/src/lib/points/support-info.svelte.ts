@@ -1,5 +1,5 @@
 import { revealRow } from "../../components/ui/list-window.svelte";
-import { navigateTab } from "../state/router";
+import { navigateTab, showSearch } from "../state/router";
 import { ACCOUNT_POINTS_TAB_PARAM, AccountPointsTab } from "../state/routes.constants";
 import { Page } from "../state/state.constants";
 
@@ -22,6 +22,7 @@ const ROW_WAIT_MS = 3_000;
 export const showSupportRow = (accountId: string, login: string): void => {
   closeSupportInfo();
   navigateTab(Page.ACCOUNT_POINTS, ACCOUNT_POINTS_TAB_PARAM, AccountPointsTab.STREAMERS, accountId);
+  showSearch("");
 
   const until = Date.now() + ROW_WAIT_MS;
   const find = (): void => {

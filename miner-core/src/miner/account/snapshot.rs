@@ -50,12 +50,20 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
             })
             .collect();
-        let live_update_channels = self.live_update_channels();
-        let updated: HashSet<&str> = live_update_channels
-            .iter()
-            .take(pubsub::MAX_CHANNELS)
-            .map(String::as_str)
-            .collect();
+        let needs = self.channel_needs();
+        let topics: HashSet<String> = pubsub::topics_for(&self.id, &needs).into_iter().collect();
+        let updated = pubsub::served(&needs, |topic| topics.contains(topic));
+        let (live_updates_state, live_updated_channels) = match &self.pubsub {
+            Some(pubsub) if self.effectively_mining() => (
+                if pubsub.connected() {
+                    LiveUpdatesState::On
+                } else {
+                    LiveUpdatesState::Connecting
+                },
+                pubsub::served(&needs, |topic| pubsub.follows(topic)).len(),
+            ),
+            _ => (LiveUpdatesState::Off, 0),
+        };
         let streamers = self
             .settings
             .channel_points
@@ -96,6 +104,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .iter()
                         .filter_map(|milestone| self.reached(&s.login, milestone).copied())
                         .collect(),
+                    goal_pending: self.goal_pending(s),
                     live_updates: self
                         .streamer_channels
                         .get(&s.login)
@@ -124,6 +133,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             id: self.id.clone(),
             login: self.login.clone(),
             display_name: self.display_name.clone(),
+            nickname: None,
             source: self.source,
             avatar_url: self.avatar_url.clone(),
             settings: self.settings.clone(),
@@ -132,7 +142,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             state: self.status.state(self.problem),
             slots,
             capacity: self.last_capacity,
-            live_update_channels: live_update_channels.len() as u32,
+            live_update_channels: needs.len() as u32,
+            live_updated_channels: live_updated_channels as u32,
+            live_updates_state,
             queue: self.last_queue.clone(),
             left_out: self.last_left_out.clone(),
             streamers,
@@ -162,6 +174,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             // ! Overwritten centrally by `Manager::snapshot`: the account's own task never
             // talks to the site account directly.
             duplicate_elsewhere: false,
+            farm_rows_set_aside: Vec::new(),
+            pinned_rules: None,
+            follow_sync: Default::default(),
         };
 
         publish_changed(&self.snapshot, snapshot);

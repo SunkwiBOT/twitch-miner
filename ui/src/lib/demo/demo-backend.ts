@@ -57,12 +57,24 @@ import { WebhookDeliveryOutcome } from "../bindings/WebhookDeliveryOutcome";
 import type { WebhookDeliveryType } from "../bindings/WebhookDeliveryType";
 import type { WebhookIdRequestType } from "../bindings/WebhookIdRequestType";
 import type { WebhookViewType } from "../bindings/WebhookViewType";
+import type { StreamerViewType } from "../bindings/StreamerViewType";
+import { SupportRedeemOutcome } from "../bindings/SupportRedeemOutcome";
+import type { SupportRedeemRequestType } from "../bindings/SupportRedeemRequestType";
+import type { SupportRedeemResponseType } from "../bindings/SupportRedeemResponseType";
+import type { SupportRewardResponseType } from "../bindings/SupportRewardResponseType";
+import type { SupportRewardViewType } from "../bindings/SupportRewardViewType";
 import { TauriCommand } from "../api/api.constants";
 import { demoAppInfo } from "./demo-app-info";
 import { demoLogsPage, demoRequestsPage } from "./demo-technical";
 import type { ListenersType, RoutedCommandType } from "../api/client";
 import { DEMO_LIVE_REFRESH_MS, DEMO_TICK_MS } from "./demo.constants";
-import { demoChannel, demoSpamReward, realChannelType } from "./demo-fixtures";
+import {
+  DEMO_SUPPORT_CHANNEL,
+  DEMO_SUPPORT_COST,
+  demoChannel,
+  demoSpamReward,
+  realChannelType,
+} from "./demo-fixtures";
 import { newAccount, nextAccountChannel, realChannel, usedLogins } from "./demo-accounts";
 import { addMiningAccount, handleCommand, randomCode, settleLogin } from "./demo-commands";
 import { channelBook } from "./demo-history";
@@ -81,6 +93,16 @@ import {
   startScenario,
 } from "./demo-scenarios";
 import { farmsCampaigns } from "../accounts/farm-switches";
+
+const supportStreamer = (accountId: string): StreamerViewType | undefined =>
+  buildSnapshot()
+    .accounts.find((account) => account.id === accountId)
+    ?.streamers.find((streamer) => streamer.login === DEMO_SUPPORT_CHANNEL);
+
+const supportRewardOf = (accountId: string): SupportRewardViewType => ({
+  cost: DEMO_SUPPORT_COST,
+  balance: supportStreamer(accountId)?.points.balance ?? 0,
+});
 
 export const demoSubscribe = (l: ListenersType): (() => void) => {
   demo.listeners = l;
@@ -339,6 +361,28 @@ export const demoTransport = async (
           rewards,
         } satisfies SpamChannelViewType,
       };
+    }
+
+    case TauriCommand.SUPPORT_REWARD: {
+      const { account_id } = request.params as { account_id: string };
+
+      return { reward: supportRewardOf(account_id) } satisfies SupportRewardResponseType;
+    }
+
+    case TauriCommand.REDEEM_SUPPORT: {
+      const { account_id, cost } = request.data as SupportRedeemRequestType;
+      const account = demo.accounts.find((a) => a.id === account_id);
+
+      if (account) {
+        account.supportSpent = (account.supportSpent ?? 0) + cost;
+      }
+
+      push();
+
+      return {
+        outcome: SupportRedeemOutcome.REDEEMED,
+        reward: supportRewardOf(account_id),
+      } satisfies SupportRedeemResponseType;
     }
 
     case TauriCommand.SPAM_BALANCE: {

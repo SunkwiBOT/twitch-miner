@@ -1,4 +1,5 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use futures_util::StreamExt;
@@ -15,20 +16,32 @@ use super::socket::{
 use super::transport::ShardSession;
 use super::{saturated, text, TwitchClient, PUBSUB_URL};
 use crate::error::{Error, Result};
+use crate::events::LiveUpdate;
 use crate::requests::RequestKind;
 use miner_kit::ids::random_hex;
 use miner_kit::predictions::{PredictionEvent, PredictionOutcome};
-use miner_kit::sync::sleep_until_some;
+use miner_kit::sync::{locked, sleep_until_some};
 
 // ! Twitch PubSub takes at most 50 topics per socket. Hermes states no limit, but any shard may
 // fall back to PubSub, so every socket keeps to PubSub's cap.
 const TOPICS_PER_SOCKET: usize = 50;
 const SHARDS: usize = 4;
-const USER_TOPICS: usize = 4;
-const TOPICS_PER_CHANNEL: usize = 4;
-// ! A channel's topics stay together: a socket with 3 free places refuses the next channel.
-pub const MAX_CHANNELS: usize =
-    (SHARDS * (TOPICS_PER_SOCKET - TOPICS_PER_CHANNEL + 1) - USER_TOPICS) / TOPICS_PER_CHANNEL;
+pub const TOPICS_MAX: usize = SHARDS * TOPICS_PER_SOCKET;
+// ! The rest of each socket is for the raids and moments of the channels that start.
+const LASTING_PER_SOCKET: usize = 40;
+// ! The first channels of the list are told their predictions before the stream too.
+const FIRST_CHANNELS: usize = 46;
+// ! A topic asked for longer ago than this without an answer is not followed.
+const CONFIRMED_WITHIN: Duration = Duration::from_secs(30);
+const OWN_TOPICS: [&str; 4] = [
+    "community-points-user-v1",
+    "user-drop-events",
+    "predictions-user-v1",
+    "viewer-milestones",
+];
+// ! Many channels may start at once: each socket asks for this many topics, then waits.
+const SUBSCRIBE_AT_ONCE: usize = 10;
+const SUBSCRIBE_PACE: Duration = Duration::from_secs(1);
 const PING_INTERVAL: Duration = Duration::from_secs(240);
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
 const LISTEN_RETRY: Duration = Duration::from_secs(60);
@@ -118,6 +131,15 @@ pub enum PubSubEvent {
         reason: String,
     },
     BackOnHermes,
+    // ! Twitch refused, or took back, a topic of this kind.
+    TopicRefused {
+        update: LiveUpdate,
+        code: String,
+    },
+    // ! Neither Hermes nor PubSub keeps this shard's socket.
+    ConnectionFailed {
+        reason: String,
+    },
 }
 
 // ! Twitch repeats `raid_update_v2` every second of the countdown: a failed join waits this long before another.
@@ -164,31 +186,154 @@ impl RaidJoins {
     }
 }
 
-pub fn topics_for(user_id: &str, channels: &[String], predictions: &[String]) -> Vec<String> {
-    let mut topics = vec![
-        format!("community-points-user-v1.{user_id}"),
-        format!("user-drop-events.{user_id}"),
-        format!("predictions-user-v1.{user_id}"),
-        format!("viewer-milestones.{user_id}"),
-    ];
+// ! What an account wants told of one channel. Twitch opens raids and moments on a live channel
+// only; a prediction can open before the stream.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ChannelNeeds {
+    pub channel_id: String,
+    pub watched: bool,
+    pub live: bool,
+    pub raids: bool,
+    pub moments: bool,
+    pub predictions: bool,
+}
 
-    for id in channels.iter().take(MAX_CHANNELS).collect::<BTreeSet<_>>() {
-        topics.push(format!("video-playback-by-id.{id}"));
-        topics.push(format!("raid.{id}"));
-        topics.push(format!("community-moments-channel-v1.{id}"));
+pub(super) fn is_own(topic: &str) -> bool {
+    topic
+        .split('.')
+        .next()
+        .is_some_and(|kind| OWN_TOPICS.contains(&kind))
+}
 
-        if predictions.contains(id) {
-            topics.push(format!("predictions-channel-v1.{id}"));
-        }
+fn while_live(topic: &str) -> bool {
+    topic.starts_with("raid.") || topic.starts_with("community-moments-channel-v1.")
+}
+
+fn start_topic(channel_id: &str) -> String {
+    format!("video-playback-by-id.{channel_id}")
+}
+
+impl ChannelNeeds {
+    fn on_air(&self) -> bool {
+        self.watched || self.live
     }
 
-    topics
+    fn prediction_topic(&self) -> Option<String> {
+        self.predictions
+            .then(|| format!("predictions-channel-v1.{}", self.channel_id))
+    }
+
+    fn topics(&self) -> impl Iterator<Item = String> {
+        let id = &self.channel_id;
+
+        [
+            Some(start_topic(id)),
+            (self.raids && self.on_air()).then(|| format!("raid.{id}")),
+            (self.moments && self.on_air()).then(|| format!("community-moments-channel-v1.{id}")),
+            self.prediction_topic(),
+        ]
+        .into_iter()
+        .flatten()
+    }
+}
+
+// ! The topics an account follows, the most useful first, cut where its sockets are full: the
+// account's own, all of a watched channel's, all of a live one's, the first others' starts and
+// predictions, then the rest's starts and last their predictions.
+pub fn topics_for(user_id: &str, channels: &[ChannelNeeds]) -> Vec<String> {
+    let own = OWN_TOPICS.map(|topic| format!("{topic}.{user_id}"));
+    let (first, rest) = channels.split_at(channels.len().min(FIRST_CHANNELS));
+    let start = |channel: &ChannelNeeds| start_topic(&channel.channel_id);
+    let mut known = HashSet::new();
+
+    own.into_iter()
+        .chain(
+            channels
+                .iter()
+                .filter(|channel| channel.watched)
+                .flat_map(ChannelNeeds::topics),
+        )
+        .chain(
+            channels
+                .iter()
+                .filter(|channel| channel.live)
+                .flat_map(ChannelNeeds::topics),
+        )
+        .chain(first.iter().flat_map(ChannelNeeds::topics))
+        .chain(rest.iter().map(start))
+        .chain(rest.iter().filter_map(ChannelNeeds::prediction_topic))
+        .filter(|topic| known.insert(topic.clone()))
+        .take(TOPICS_MAX)
+        .collect()
+}
+
+// ! The channels that get live updates by `followed`: every topic of one on the air, the start of
+// another.
+pub fn served(channels: &[ChannelNeeds], followed: impl Fn(&String) -> bool) -> HashSet<String> {
+    channels
+        .iter()
+        .filter(|channel| {
+            if channel.on_air() {
+                channel.topics().all(|topic| followed(&topic))
+            } else {
+                followed(&start_topic(&channel.channel_id))
+            }
+        })
+        .map(|channel| channel.channel_id.clone())
+        .collect()
+}
+
+#[derive(Debug, Default)]
+struct Held {
+    open: bool,
+    topics: HashSet<String>,
+}
+
+// ! One shard's socket: whether it is open, and the topics Twitch confirmed on it.
+#[derive(Debug, Clone, Default)]
+pub(super) struct HeldTopics(Arc<Mutex<Held>>);
+
+impl HeldTopics {
+    pub(super) fn opened(&self) {
+        locked(&self.0).open = true;
+    }
+
+    pub(super) fn closed(&self) {
+        *locked(&self.0) = Held::default();
+    }
+
+    pub(super) fn add(&self, topics: impl IntoIterator<Item = String>) {
+        locked(&self.0).topics.extend(topics);
+    }
+
+    pub(super) fn remove(&self, topic: &str) {
+        locked(&self.0).topics.remove(topic);
+    }
+
+    fn has(&self, topic: &str) -> bool {
+        locked(&self.0).topics.contains(topic)
+    }
+
+    fn is_open(&self) -> bool {
+        locked(&self.0).open
+    }
+}
+
+struct Shard {
+    wanted: watch::Sender<BTreeSet<String>>,
+    held: HeldTopics,
+    asked_at: HashMap<String, Instant>,
+}
+
+impl Shard {
+    fn connected(&self) -> bool {
+        self.held.is_open()
+    }
 }
 
 // ! Twitch's pubsub topics, carried by Hermes or, for a shard Hermes failed, by the legacy PubSub.
 pub struct PubSub {
-    shards: Vec<watch::Sender<BTreeSet<String>>>,
-    placed: HashMap<String, usize>,
+    shards: Vec<Shard>,
     cancel: CancellationToken,
     tasks: JoinSet<()>,
 }
@@ -202,66 +347,104 @@ impl PubSub {
         let mut tasks = JoinSet::new();
         let shards = (0..SHARDS)
             .map(|_| {
-                let (send, receive) = watch::channel(BTreeSet::new());
+                let (wanted, receive) = watch::channel(BTreeSet::new());
+                let held = HeldTopics::default();
 
                 tasks.spawn(keep_open(
                     client.clone(),
                     receive,
                     cancel.clone(),
-                    ShardSession::new(&client.login, events.clone()),
+                    ShardSession::new(&client.login, events.clone(), held.clone()),
                 ));
 
-                send
+                Shard {
+                    wanted,
+                    held,
+                    asked_at: HashMap::new(),
+                }
             })
             .collect();
 
         Self {
             shards,
-            placed: HashMap::new(),
             cancel,
             tasks,
         }
     }
 
-    // ! A channel's topics stay on their socket: one coming or going never moves the others.
+    // ! Whether Twitch would tell now that the channel starts or stops.
+    pub fn hears(&self, channel_id: &str) -> bool {
+        let topic = start_topic(channel_id);
+
+        self.shards.iter().any(|shard| shard.held.has(&topic))
+    }
+
+    // ! Whether Twitch sends the topic's messages, one just asked for on an open socket included.
+    pub fn follows(&self, topic: &str) -> bool {
+        self.shards.iter().any(|shard| {
+            shard.held.has(topic)
+                || (shard.connected()
+                    && shard
+                        .asked_at
+                        .get(topic)
+                        .is_some_and(|at| at.elapsed() < CONFIRMED_WITHIN))
+        })
+    }
+
+    pub fn any_connected(&self) -> bool {
+        self.shards.iter().any(Shard::connected)
+    }
+
+    pub fn connected(&self) -> bool {
+        self.shards
+            .iter()
+            .all(|shard| shard.wanted.borrow().is_empty() || shard.connected())
+    }
+
+    // ! At most `TOPICS_MAX`. A topic stays on its socket: one coming or going never moves the
+    // others. A new one fills the first socket with room, so an account opens no more of them than
+    // it needs; what comes and goes with each stream finds some room kept beside the rest.
     pub fn set_topics(&mut self, topics: Vec<String>) {
-        let mut groups: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        let mut desired: Vec<BTreeSet<String>> = vec![BTreeSet::new(); self.shards.len()];
+        let mut new = Vec::new();
 
         for topic in topics {
-            let id = topic.rsplit('.').next().unwrap_or_default().to_owned();
+            let held_by = self
+                .shards
+                .iter()
+                .position(|shard| shard.wanted.borrow().contains(&topic));
 
-            groups.entry(id).or_default().push(topic);
-        }
-
-        let mut desired: Vec<BTreeSet<String>> = vec![BTreeSet::new(); self.shards.len()];
-        let previous = std::mem::take(&mut self.placed);
-
-        for (id, group) in &groups {
-            if let Some(&shard) = previous.get(id) {
-                if desired[shard].len() + group.len() <= TOPICS_PER_SOCKET {
-                    desired[shard].extend(group.iter().cloned());
-                    self.placed.insert(id.clone(), shard);
+            match held_by {
+                Some(shard) => {
+                    desired[shard].insert(topic);
                 }
+                None => new.push(topic),
             }
         }
 
-        for (id, group) in &groups {
-            if self.placed.contains_key(id) {
-                continue;
-            }
+        let now = Instant::now();
 
-            let room = (0..desired.len())
-                .filter(|shard| desired[*shard].len() + group.len() <= TOPICS_PER_SOCKET)
-                .min_by_key(|shard| desired[*shard].len());
+        for topic in new {
+            let free = |topics: &BTreeSet<String>| topics.len() < TOPICS_PER_SOCKET;
+            let roomy = |topics: &BTreeSet<String>| {
+                let lasting = topics.iter().filter(|topic| !while_live(topic)).count();
 
-            if let Some(shard) = room {
-                desired[shard].extend(group.iter().cloned());
-                self.placed.insert(id.clone(), shard);
+                free(topics) && (while_live(&topic) || lasting < LASTING_PER_SOCKET)
+            };
+            let place = desired
+                .iter()
+                .position(roomy)
+                .or_else(|| desired.iter().position(free));
+
+            if let Some(place) = place {
+                self.shards[place].asked_at.insert(topic.clone(), now);
+                desired[place].insert(topic);
             }
         }
 
-        for (sender, desired) in self.shards.iter().zip(desired) {
-            sender.send_if_modified(|current| {
+        for (shard, desired) in self.shards.iter_mut().zip(desired) {
+            shard.asked_at.retain(|topic, _| desired.contains(topic));
+            shard.wanted.send_if_modified(|current| {
                 if *current == desired {
                     false
                 } else {
@@ -281,11 +464,39 @@ impl PubSub {
 
 pub(super) struct PubSubSession {
     events: mpsc::Sender<PubSubEvent>,
+    held: HeldTopics,
 }
 
 impl PubSubSession {
-    pub(super) fn new(events: mpsc::Sender<PubSubEvent>) -> Self {
-        Self { events }
+    pub(super) fn new(events: mpsc::Sender<PubSubEvent>, held: HeldTopics) -> Self {
+        Self { events, held }
+    }
+}
+
+// ! Topics asked a few at a time, the account's own first and the stream starts, which a read of
+// the channel also tells, last.
+#[derive(Default)]
+pub(super) struct Asking {
+    pub(super) next_at: Option<Instant>,
+    pub(super) all_asked: bool,
+}
+
+impl Asking {
+    pub(super) fn next(&mut self, mut missing: Vec<String>) -> Vec<String> {
+        let now = Instant::now();
+
+        if self.next_at.is_some_and(|at| at > now) {
+            self.all_asked = missing.is_empty();
+
+            return Vec::new();
+        }
+
+        self.all_asked = missing.len() <= SUBSCRIBE_AT_ONCE;
+        self.next_at = (!missing.is_empty()).then(|| now + SUBSCRIBE_PACE);
+        missing.sort_by_key(|topic| (!is_own(topic), topic.starts_with("video-playback-by-id.")));
+        missing.truncate(SUBSCRIBE_AT_ONCE);
+
+        missing
     }
 }
 
@@ -301,7 +512,15 @@ impl SocketSession for PubSubSession {
         desired: &mut watch::Receiver<BTreeSet<String>>,
         reconnected: bool,
     ) -> Result<()> {
-        connection(client, socket, desired, &self.events, reconnected).await
+        connection(
+            client,
+            socket,
+            desired,
+            &self.events,
+            &self.held,
+            reconnected,
+        )
+        .await
     }
 
     async fn refused(&mut self, _client: &TwitchClient) -> Duration {
@@ -342,6 +561,7 @@ async fn connection(
     socket: &mut Socket,
     desired: &mut watch::Receiver<BTreeSet<String>>,
     events: &mpsc::Sender<PubSubEvent>,
+    held: &HeldTopics,
     reconnected: bool,
 ) -> Result<()> {
     let token = client.token().await;
@@ -352,6 +572,9 @@ async fn connection(
     let mut pending: HashMap<String, (&'static str, Vec<String>)> = HashMap::new();
     let mut heartbeat = Heartbeat::new(&PLACE, PING_INTERVAL, Instant::now());
     let mut announce = reconnected;
+    let mut asking = Asking::default();
+
+    held.opened();
 
     loop {
         if retry_at.is_some_and(|at| at <= Instant::now()) {
@@ -360,11 +583,12 @@ async fn connection(
         }
 
         let wanted = desired.borrow().clone();
-        let to_add: Vec<String> = wanted
+        let missing: Vec<String> = wanted
             .difference(&subscribed)
             .filter(|topic| !refused.contains(*topic))
             .cloned()
             .collect();
+        let to_add = asking.next(missing);
         let to_remove: Vec<String> = subscribed.difference(&wanted).cloned().collect();
 
         refused.retain(|topic| wanted.contains(topic));
@@ -383,6 +607,7 @@ async fn connection(
 
             for topic in to_remove {
                 subscribed.remove(&topic);
+                held.remove(&topic);
             }
         }
 
@@ -395,12 +620,14 @@ async fn connection(
 
             listen(socket, "LISTEN", grouped, 10, &token, &mut pending).await?;
             listen(socket, "LISTEN", alone, 1, &token, &mut pending).await?;
+            for topic in &to_add {
+                retrying.remove(topic);
+            }
+
             subscribed.extend(to_add);
         }
 
-        retrying.clear();
-
-        if announce {
+        if announce && asking.all_asked {
             announce = false;
             if events.send(PubSubEvent::Reconnected).await.is_err() {
                 return Ok(());
@@ -416,6 +643,7 @@ async fn connection(
                 if changed.is_err() { return Ok(()); }
             }
             _ = sleep_until_some(retry_at) => {}
+            _ = sleep_until_some(asking.next_at) => {}
             beat = heartbeat.due() => {
                 beat?;
                 send(socket, json!({"type": "PING"})).await?;
@@ -432,6 +660,9 @@ async fn connection(
                         let (verb, asked) = value["nonce"].as_str().and_then(|nonce| pending.remove(nonce)).unwrap_or_default();
 
                         match value["error"].as_str().unwrap_or("") {
+                            "" if verb == "LISTEN" => {
+                                held.add(asked.into_iter().filter(|topic| subscribed.contains(topic)));
+                            }
                             "" => {}
                             "ERR_BADAUTH" => return Err(Error::Unauthorized),
                             other => {
@@ -443,6 +674,11 @@ async fn connection(
                                 );
 
                                 if verb == "LISTEN" {
+                                    // ! One bad topic refuses its whole message: only a topic asked alone is known refused.
+                                    if let [topic] = asked.as_slice() {
+                                        tell_refused(events, topic, other).await;
+                                    }
+
                                     for topic in asked {
                                         subscribed.remove(&topic);
                                         refused.insert(topic);
@@ -468,6 +704,30 @@ async fn connection(
                 }
             }
         }
+    }
+}
+
+pub(super) fn topic_update(topic: &str) -> Option<LiveUpdate> {
+    Some(match topic.split('.').next()? {
+        "video-playback-by-id" => LiveUpdate::Starts,
+        "raid" => LiveUpdate::Raids,
+        "community-moments-channel-v1" => LiveUpdate::Moments,
+        "predictions-channel-v1" | "predictions-user-v1" => LiveUpdate::Predictions,
+        "community-points-user-v1" => LiveUpdate::Points,
+        "user-drop-events" => LiveUpdate::Drops,
+        "viewer-milestones" => LiveUpdate::Streaks,
+        _ => return None,
+    })
+}
+
+pub(super) async fn tell_refused(events: &mpsc::Sender<PubSubEvent>, topic: &str, code: &str) {
+    if let Some(update) = topic_update(topic) {
+        let _ = events
+            .send(PubSubEvent::TopicRefused {
+                update,
+                code: code.to_owned(),
+            })
+            .await;
     }
 }
 

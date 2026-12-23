@@ -72,6 +72,7 @@ export const PLATFORM_POINTS_RULES: Record<PointsRule, PointsRuleViewType> = {
     reasons: [PointsReason.STREAK_AT_RISK, PointsReason.STREAK_BONUS],
     title: () => t.account_points_streak_priority(),
     text: () => t.channel_points_streak_priority_hint(),
+    summary: () => t.channel_points_order_streaks(),
     toggle: {
       on: (settings) => settings.channel_points.streak_priority,
       set: (settings, on) => (settings.channel_points.streak_priority = on),
@@ -85,10 +86,24 @@ export const PLATFORM_POINTS_RULES: Record<PointsRule, PointsRuleViewType> = {
           slot.purpose.reason === PointsReason.STREAK_BONUS,
       ),
   },
+  [PointsRule.GOAL]: {
+    reasons: [PointsReason.GOAL],
+    title: () => t.channel_points_reason_goal(),
+    info: () => t.channel_points_goal_priority_info(),
+    text: () => t.channel_points_goal_priority_hint(),
+    summary: () => t.channel_points_reason_goal(),
+    note: () => t.channel_points_goal_priority_note(),
+    toggle: {
+      on: (settings) => settings.channel_points.goal_priority,
+      set: (settings, on) => (settings.channel_points.goal_priority = on),
+    },
+    takes: (account, login) => streamerView(account, login)?.goal_pending === true,
+  },
   [PointsRule.SUBSCRIBED]: {
     reasons: [PointsReason.SUBSCRIBED],
     title: () => t.channel_points_subscriber_priority(),
     text: () => subscriberPriorityHint(SUB_POINTS_MULTIPLIERS),
+    summary: () => t.channel_points_order_subscriptions(),
     toggle: {
       on: (settings) => settings.channel_points.subscriber_priority,
       set: (settings, on) => (settings.channel_points.subscriber_priority = on),
@@ -99,6 +114,7 @@ export const PLATFORM_POINTS_RULES: Record<PointsRule, PointsRuleViewType> = {
     reasons: [PointsReason.LIST_ORDER],
     title: null,
     text: () => t.farm_viewing_list_order(),
+    summary: () => t.channel_points_order_list(),
     toggle: null,
     takes: () => true,
   },
@@ -106,6 +122,7 @@ export const PLATFORM_POINTS_RULES: Record<PointsRule, PointsRuleViewType> = {
     reasons: [PointsReason.MILESTONE_REACHED],
     title: null,
     text: () => t.farm_viewing_milestone(),
+    summary: null,
     toggle: null,
     takes: (account, login) => (streamerView(account, login)?.milestones_reached.length ?? 0) > 0,
   },
@@ -117,6 +134,10 @@ export const PLATFORM_POINTS_SUPPORT: PointsSupportViewType | null = {
   text: () => t.farm_viewing_support(),
   switchLabel: () => t.farm_viewing_support_switch(),
   placeText: (place) => t.farm_viewing_support_place({ place: strong(number(place)) }),
+  goalText: () => t.channel_points_support_goal({ rule: strong(t.channel_points_reason_goal()) }),
+  lifted: (account, login) =>
+    account.settings.channel_points.goal_priority &&
+    streamerView(account, login)?.goal_pending === true,
 };
 
 export const PLATFORM_POINTS_FALLBACK: PointsFallbackViewType = {

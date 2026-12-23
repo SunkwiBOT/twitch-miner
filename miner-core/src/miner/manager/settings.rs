@@ -296,10 +296,9 @@ impl Manager {
 
         let steam_changed = current.steam != settings.steam;
 
-        self.notifier.update(
-            settings.notifications.clone(),
-            settings.notification_language(),
-        );
+        self.notifier.update(&settings);
+        self.drop_ready
+            .send_replace(settings.notifications.drop_ready);
         *self.settings.write().await = settings;
 
         // ! Once the new settings are in place: the Steam loop reads them.

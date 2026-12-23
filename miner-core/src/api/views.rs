@@ -2,11 +2,14 @@ use std::collections::HashMap;
 
 use jiff::Timestamp;
 use miner_kit::account::status::AccountState;
+use miner_kit::follow_sync::FollowSyncView;
 use miner_kit::updates::AvailableUpdate;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::config::{AccountSettings, AccountSettingsPatch, GlobalSettings, StreamerSettings};
+use crate::config::{
+    AccountSettings, AccountSettingsPatch, FarmRowKind, GlobalSettings, StreamerSettings,
+};
 use crate::daily_watch::DailyWatchGoal;
 use crate::domain::{BadgeRef, Campaign, Channel, PointsState};
 use crate::error::ErrorCode;
@@ -55,6 +58,17 @@ impl AccountStatus {
 pub enum LiveTransport {
     Hermes,
     Pubsub,
+}
+
+// ! `Off` while the account farms nothing, `Connecting` while one of its sockets is down.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum LiveUpdatesState {
+    On,
+    Connecting,
+    #[default]
+    Off,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -114,11 +128,15 @@ pub struct StreamerView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub paused_by: Option<ExcludedBy>,
+    // ! A goal is under way there, a community goal this account gives to or the user's own: the
+    // viewing order's `GOAL` rule takes it while it is live.
+    #[serde(default)]
+    pub goal_pending: bool,
     // ! The streamer's milestones already reached, kept until changed or removed.
     #[serde(default)]
     pub milestones_reached: Vec<ReachedMilestone>,
-    // ! Among the channels Twitch sends live updates for (raids, predictions, moments, stream
-    // starts): only the first `CoreLimits::live_update_channels_max` asking get them.
+    // ! The account has room to be told of this channel: its start, and while it is live all it
+    // wants of its raids, moments and predictions.
     #[serde(default)]
     pub live_updates: bool,
 }
@@ -186,6 +204,11 @@ pub struct AccountSnapshot {
     pub id: String,
     pub login: String,
     pub display_name: String,
+    // ! The user's own name for the account, shown for `display_name` inside the app. Set centrally
+    // in `Manager::snapshot`, never by the account's own task.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub nickname: Option<String>,
     pub source: AccountSource,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -203,6 +226,12 @@ pub struct AccountSnapshot {
     // ! How many channels ask for live updates: the watched ones, then the list's turned on.
     #[serde(default)]
     pub live_update_channels: u32,
+    // ! How many of them get live updates now, as Twitch confirmed: all they ask for while on the
+    // air, else word of their start.
+    #[serde(default)]
+    pub live_updated_channels: u32,
+    #[serde(default)]
+    pub live_updates_state: LiveUpdatesState,
     pub queue: Vec<QueueItem>,
     // ! From the same plan as `queue`: every running campaign out of it, with why.
     #[serde(default)]
@@ -258,6 +287,27 @@ pub struct AccountSnapshot {
     // in `Manager::snapshot`, from `SiteAccount::elsewhere`, never by the account's own task.
     #[serde(default)]
     pub duplicate_elsewhere: bool,
+    // ! The rows « Only my pinned campaigns » switched off and gives back once it is left. Set
+    // centrally in `Manager::snapshot`.
+    #[serde(default)]
+    pub farm_rows_set_aside: Vec<FarmRowKind>,
+    // ! What this account farms otherwise since the update, told once (`NoticeKey::PinnedRules`).
+    // Set centrally in `Manager::snapshot`, as `duplicate_elsewhere`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub pinned_rules: Option<PinnedRulesView>,
+    // ! What « Add the channels I follow » did, set centrally in `Manager::snapshot`.
+    #[serde(default)]
+    pub follow_sync: FollowSyncView,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "PinnedRulesType")]
+pub struct PinnedRulesView {
+    // ! « Only my pinned campaigns » now holds for the reward rows and the campaigns placed by hand.
+    pub narrowed: bool,
+    // ! The campaigns pinned before the update that are farmed though their row is off.
+    pub farmed: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -482,7 +532,6 @@ pub struct CoreLimits {
     pub spam_redeem_text_max_chars: u32,
     pub requests_bucket_minutes: u32,
     pub max_watched_channels: u32,
-    pub live_update_channels_max: u32,
     // ! The most lines a bug report holds, per source: the logs, the requests.
     pub report_lines_max: u32,
     pub bet_percentage_min: u32,
@@ -497,6 +546,7 @@ pub struct CoreLimits {
     pub bet_gap_percent_max: u32,
     pub bet_min_bettors_min: u32,
     pub bet_min_bettors_max: u32,
+    pub nickname_max_length: u32,
     pub milestones_max: u32,
     pub milestone_points_max: u32,
     pub milestone_streak_max: u32,
@@ -507,6 +557,7 @@ pub struct CoreLimits {
     pub interface_scale_default: u16,
     pub notify_template_max_chars: u32,
     pub drop_milestones_max: u32,
+    pub drop_ready_reminder_hours: u32,
     pub notify_preview_samples_max: u32,
     pub snapshot_push_ms: u32,
 }
@@ -544,7 +595,6 @@ impl CoreLimits {
         spam_redeem_text_max_chars: crate::spam::REDEEM_TEXT_MAX_CHARS as u32,
         requests_bucket_minutes: crate::requests::BUCKET_MINUTES as u32,
         max_watched_channels: crate::config::MAX_WATCHED_CHANNELS as u32,
-        live_update_channels_max: crate::twitch::pubsub::MAX_CHANNELS as u32,
         report_lines_max: miner_kit::requests::REPORT_MAX as u32,
         bet_percentage_min: *crate::config::BET_PERCENTAGE.start() as u32,
         bet_percentage_max: *crate::config::BET_PERCENTAGE.end() as u32,
@@ -558,6 +608,7 @@ impl CoreLimits {
         bet_gap_percent_max: *crate::config::BET_GAP_PERCENT.end() as u32,
         bet_min_bettors_min: *crate::config::BET_MIN_BETTORS.start(),
         bet_min_bettors_max: *crate::config::BET_MIN_BETTORS.end(),
+        nickname_max_length: miner_kit::nickname::NICKNAME_MAX_LENGTH as u32,
         milestones_max: crate::config::MILESTONES_MAX as u32,
         milestone_points_max: *crate::config::MILESTONE_POINTS.end(),
         milestone_streak_max: *crate::config::MILESTONE_STREAK.end(),
@@ -566,6 +617,7 @@ impl CoreLimits {
         interface_scale_default: miner_kit::interface_scale::DEFAULT_INTERFACE_SCALE,
         notify_template_max_chars: miner_kit::notifications::format::TEMPLATE_MAX_CHARS as u32,
         drop_milestones_max: miner_kit::notifications::format::MILESTONES_MAX as u32,
+        drop_ready_reminder_hours: miner_kit::ready_drops::REMINDER_HOURS,
         notify_preview_samples_max: miner_kit::notifications::PREVIEW_SAMPLES_MAX as u32,
         snapshot_push_ms: crate::api::SNAPSHOT_PUSH_DEBOUNCE_MS as u32,
     };

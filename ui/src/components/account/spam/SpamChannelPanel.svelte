@@ -22,7 +22,7 @@
   import { saveSpamSettings } from "../../../lib/state/preferences.svelte";
   import { isLocked, reportFailure, sessionEndedBy } from "../../../lib/state/session";
   import { toast } from "../../../lib/state/toasts";
-  import { personMarker, strong } from "../../../lib/text.utils";
+  import { accountPerson, personMarker, strong } from "../../../lib/text.utils";
   import { secondClock } from "../../../lib/time/clock.svelte";
   import { SECOND_MS } from "../../../lib/time/time.constants";
   import Badge from "../../ui/Badge.svelte";
@@ -116,7 +116,7 @@
       toast(kind, title, {
         description: text,
         people: [
-          { name: account.display_name, avatar: account.avatar_url, channel: null },
+          accountPerson(account),
           { name: channel.name, avatar: channel.avatar, channel: channel.login },
         ],
       });

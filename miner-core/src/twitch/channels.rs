@@ -18,7 +18,7 @@ pub const DIRECTORY_LIMIT: usize = 30;
 // filtered Drops read gets, with no extra request either way.
 pub const SITEWIDE_DIRECTORY_LIMIT: usize = 100;
 
-const LOOKUP_BATCH: usize = 20;
+pub(crate) const LOOKUP_BATCH: usize = 20;
 
 impl TwitchClient {
     pub async fn channel(&self, login: &str) -> Result<Option<Channel>> {
@@ -118,7 +118,7 @@ impl TwitchClient {
     // ! Twitch leaves names and pictures out of the follow list: they are looked
     // up in batches.
     pub async fn followed_channels(&self, max: usize) -> Result<Vec<Channel>> {
-        let mut found = self.follows(max).await?;
+        let mut found = self.follows(max).await?.channels;
         let bare: Vec<String> = found
             .iter()
             .filter(|channel| channel.avatar_url.is_none())
@@ -144,7 +144,7 @@ impl TwitchClient {
         Ok(found)
     }
 
-    pub async fn follows(&self, max: usize) -> Result<Vec<Channel>> {
+    pub async fn follows(&self, max: usize) -> Result<FollowsRead> {
         let mut walk = FollowsWalk::default();
         let mut cursor = String::new();
 
@@ -159,9 +159,14 @@ impl TwitchClient {
             }
         }
 
+        let complete = walk.complete && walk.found.len() < max;
+
         walk.found.truncate(max);
 
-        Ok(walk.found)
+        Ok(FollowsRead {
+            channels: walk.found,
+            complete,
+        })
     }
 
     pub async fn category_directory(
@@ -209,6 +214,14 @@ impl TwitchClient {
     }
 }
 
+// ! `complete`: every page was read, every channel on them understood, and the caller's limit not
+// reached. Only then does a channel missing from the list mean it is no longer followed.
+#[derive(Debug, Clone, Default)]
+pub struct FollowsRead {
+    pub channels: Vec<Channel>,
+    pub complete: bool,
+}
+
 // ! Two pages in a row adding no channel end the walk as a failed read.
 const FOLLOWS_IDLE_PAGES_MAX: u8 = 2;
 
@@ -221,6 +234,8 @@ pub(crate) struct FollowsWalk {
     logins: HashSet<String>,
     cursors: HashSet<String>,
     idle: u8,
+    unread: bool,
+    pub(crate) complete: bool,
 }
 
 impl FollowsWalk {
@@ -239,6 +254,8 @@ impl FollowsWalk {
                     self.found.push(channel);
                     added += 1;
                 }
+            } else {
+                self.unread = true;
             }
 
             last = text(&edge["cursor"]);
@@ -246,9 +263,11 @@ impl FollowsWalk {
 
         note_left_out("follows", edges, added);
 
-        let more = follows["pageInfo"]["hasNextPage"]
-            .as_bool()
-            .unwrap_or(false);
+        let has_next = follows["pageInfo"]["hasNextPage"].as_bool();
+        let more = has_next.unwrap_or(false);
+
+        self.complete = has_next == Some(false) && !self.unread;
+
         let Some(next) = last.filter(|_| more && self.found.len() < max) else {
             return Ok(None);
         };

@@ -4,6 +4,7 @@ import type { BetResult } from "./BetResult";
 import type { ErrorApiMessage } from "./ErrorApiMessage";
 import type { ExcludedByType } from "./ExcludedByType";
 import type { FarmRowKind } from "./FarmRowKind";
+import type { LiveUpdate } from "./LiveUpdate";
 import type { MinerKind } from "./MinerKind";
 import type { Notice } from "./Notice";
 import type { PauseReason } from "./PauseReason";
@@ -14,6 +15,7 @@ import type { QueueBlock } from "./QueueBlock";
 
 export type EventContextType = {
   account_name?: string;
+  account_nickname?: string;
   miner?: MinerKind;
   account_avatar?: string;
   channel?: string;
@@ -28,6 +30,8 @@ export type EventContextType = {
   drop_id?: string;
   drop_name?: string;
   set_aside_until?: string;
+  ends_at?: string;
+  reminder?: boolean;
   watch_reason?: PointsReason;
   queue_block?: QueueBlock;
   points_pause?: PointsPause;
@@ -69,4 +73,5 @@ export type EventContextType = {
   farm_row?: FarmRowKind;
   steam_account?: string;
   notice?: Notice;
+  live_update?: LiveUpdate;
 };

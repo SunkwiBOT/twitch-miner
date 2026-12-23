@@ -10,3 +10,5 @@ Scripts and other apps that read and control Twitch Miner, and the dashboard on 
   reachable from this computer only or from the local network; on a server, at the
   dashboard's address. **App settings › Security & proxy › Remote access** opens the
   dashboard on your phone through Cloudflare Quick Tunnel or Tailscale, with a QR code.
+
+  <img src="../media/en/remote-access.avif" alt="Remote access opened through a Cloudflare Quick Tunnel, with its address and QR code">

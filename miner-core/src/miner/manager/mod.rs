@@ -1,11 +1,13 @@
 mod accounts;
 mod channels;
 mod feeds;
+mod follow_sync;
 mod history;
 mod import;
 mod local_api;
 mod login;
 mod pause;
+mod pins;
 mod settings;
 mod snapshot;
 mod steam;
@@ -34,13 +36,14 @@ use crate::api::{
     CreateLocalApiTokenResponse, CreateWebhookRequest, CreateWebhookResponse, DropsByCategory,
     HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse,
     HistoryQuery, HistoryResponse, HistoryStatsQuery, HistoryStatsResponse, ImportTokenOutcome,
-    ImportTokensFlowStatus, ImportTokensFlowView, InstallKind, Installation, LocalApiPermission,
-    LocalApiPreset, LocalApiTokenExpiry, LocalApiTokenView, LoginFlowStatus, LoginFlowView,
-    LogsQuery, LogsResponse, NotificationPreviewEntry, NotificationPreviewRequest,
+    ImportTokensFlowStatus, ImportTokensFlowView, InstallKind, Installation, LiveUpdatesState,
+    LocalApiPermission, LocalApiPreset, LocalApiTokenExpiry, LocalApiTokenView, LoginFlowStatus,
+    LoginFlowView, LogsQuery, LogsResponse, NotificationPreviewEntry, NotificationPreviewRequest,
     NotificationTarget, NotificationTest, NotificationTestRequest, PointsByDay,
     PredictionExportQuery, PredictionExportResponse, ProxyTestResponse, ProxyTestTarget,
     RedeemRequest, RefreshCount, RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse,
-    SettingsCaller, Snapshot, StreamerMinutes, StreamerPoints, StreamerPredictions, TokenCheck,
+    SettingsCaller, Snapshot, StreamerMinutes, StreamerPoints, StreamerPredictions,
+    SupportRedeemRequest, SupportRedeemResponse, SupportRewardView, TokenCheck,
     UpdateWebhookRequest, WebhookView, BINARY_ASSET_PREFIX, CHANNELS_LOOKUP_MAX, FOLLOWS_MAX,
     HISTORY_EXPORT_MAX, HISTORY_LIMIT_DEFAULT, HISTORY_LIMIT_MAX, HISTORY_STATS_DAY_CHANNELS_MAX,
     HISTORY_STATS_MAX_SPAN_DAYS, HISTORY_STATS_TOP_MAX, LOGS_LIMIT_DEFAULT, LOGS_LIMIT_MAX,
@@ -52,6 +55,7 @@ use crate::config::{AccountSettings, AccountSettingsPatch, GlobalSettings, Notic
 use crate::domain::{BoxArts, Campaign, Channel};
 use crate::error::{Error, ErrorCode, Result};
 use crate::events::{EventContext, EventKind, MinerEvent, MinerKind, Notice, PauseReason};
+use crate::miner::channel_reads::ChannelReads;
 use crate::notifications::Notifier;
 use crate::requests::{RequestCursor, RequestFilter, RequestLog};
 use crate::spam::{BurstProgress, SpamBalance, SpamChannelView};
@@ -346,6 +350,7 @@ pub struct Manager {
     install_id: String,
     catalog: Feed<Catalog, Store>,
     box_arts: BoxArts,
+    channel_reads: ChannelReads,
     badges: Feed<BadgeCatalog, Store>,
     installation: Installation,
     settings: RwLock<GlobalSettings>,
@@ -356,6 +361,7 @@ pub struct Manager {
     // go, so none of them can clobber another's change with a stale copy, in the store
     // or in the running account.
     account_settings: Mutex<()>,
+    follow_syncs: follow_sync::FollowSyncs,
     // ! One global settings save at a time: two would each read the current
     // proxies, and the slower one could swap in clients the store no longer
     // names.
@@ -393,6 +399,7 @@ pub struct Manager {
     // journal line on an actual transition, not every tick it stays the same.
     // ! Every running account follows it: an edge reaches each one without a command queued.
     quiet_window: watch::Sender<bool>,
+    drop_ready: watch::Sender<crate::config::DropReadyNotice>,
     proxy_test_at: std::sync::Mutex<Option<tokio::time::Instant>>,
     // ! One gate per target: testing Discord does not block Telegram.
     notification_test_at: std::sync::Mutex<HashMap<NotificationTarget, tokio::time::Instant>>,
@@ -445,6 +452,8 @@ impl Manager {
         let whats_new = WhatsNew::open(&store, crate::VERSION, last_run.as_deref())
             .map_err(|error| Error::Storage(error.to_string()))?;
 
+        pins::note_before(&store, last_run.is_some())?;
+
         let vault: SharedVault = Arc::new(std::sync::RwLock::new(store.open_default_vault()?));
 
         let catalog = Catalog::kept(&store);
@@ -454,6 +463,7 @@ impl Manager {
         let badges = BadgeCatalog::kept(&store);
         box_arts.remember_categories(badges.categories());
         let recent = read_recent(&store)?;
+        let follow_syncs = follow_sync::FollowSyncs::open(&store)?;
         let (events, _) = broadcast::channel(512);
         let changed = Arc::new(Notify::new());
         let cancel = CancellationToken::new();
@@ -486,12 +496,7 @@ impl Manager {
         let feed_store = Arc::new(store.clone());
 
         Ok(Arc::new(Self {
-            notifier: Notifier::new(
-                settings.notifications.clone(),
-                settings.notification_language(),
-                requests.clone(),
-                installation.kind,
-            )?,
+            notifier: Notifier::new(&settings, requests.clone(), installation.kind)?,
             store,
             _data_lock: data_lock,
             vault,
@@ -501,11 +506,14 @@ impl Manager {
             install_id,
             catalog: Feed::new(catalog, catalog_client, feed_store.clone(), changed.clone()),
             box_arts,
+            channel_reads: ChannelReads::default(),
             badges: Feed::new(badges, badges_client, feed_store, changed.clone()),
             installation,
+            drop_ready: watch::Sender::new(settings.notifications.drop_ready),
             settings: RwLock::new(settings),
             accounts: Mutex::new(HashMap::new()),
             account_settings: Mutex::new(()),
+            follow_syncs,
             global_settings: Mutex::new(()),
             carried_stats: std::sync::Mutex::new(HashMap::new()),
             events,
@@ -569,6 +577,9 @@ impl Manager {
 
         let this = self.clone();
         tokio::spawn(async move { this.steam_loop().await });
+
+        let this = self.clone();
+        tokio::spawn(async move { this.follow_sync_loop().await });
 
         let this = self.clone();
         tokio::spawn(async move { this.event_loop(event_receiver).await });

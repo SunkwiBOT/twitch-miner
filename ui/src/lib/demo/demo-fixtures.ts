@@ -1,5 +1,9 @@
 // ! Sample data for the public demo (`npm run build:demo`): invented accounts, public channels, no
 // token. Shapes follow the generated bindings; `demo-backend.ts` ticks the numbers at runtime.
+import { DropReadyNotice } from "../bindings/DropReadyNotice";
+import { FollowSyncInterval } from "../bindings/FollowSyncInterval";
+import type { FollowSyncOptionsType } from "../bindings/FollowSyncOptionsType";
+import { asOptions } from "../points/follow-sync.utils";
 import { APP_ICON_URL } from "../partners.constants";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import type { AccountSettingsType } from "../bindings/AccountSettingsType";
@@ -45,6 +49,7 @@ export const DEMO_ACCOUNT_CHANNELS: readonly { login: string; displayName: strin
 // ! The channel the core offers in every account's channel list, last and off until turned on
 // (`SUPPORT_LOGIN`).
 export const DEMO_SUPPORT_CHANNEL = "dropsalerts";
+export const DEMO_SUPPORT_COST = 30_000;
 export const DEMO_SUPPORT_CHANNEL_ID = "1613659323";
 
 export const demoChannel = (id: string, login: string): ChannelRefType => ({
@@ -151,6 +156,12 @@ export const demoNewStreamer: StreamerSettingsType = {
   milestones: [],
 };
 
+// ! As the core's: what spends channel points is off until it is turned on.
+const defaultFollowOptions = (): FollowSyncOptionsType => ({
+  ...asOptions(structuredClone(demoNewStreamer)),
+  community_goals: false,
+});
+
 export const defaultAccountSettings = ({
   proxy = "",
   campaigns = true,
@@ -195,13 +206,21 @@ export const defaultAccountSettings = ({
     streamers,
     rule_order: [
       PointsRule.STREAK,
+      PointsRule.GOAL,
       PointsRule.SUBSCRIBED,
       PointsRule.LIST_ORDER,
       PointsRule.MILESTONE_REACHED,
     ],
     streak_priority: true,
+    goal_priority: true,
     subscriber_priority: true,
     prediction_history: false,
+    follow_sync: {
+      enabled: false,
+      interval: FollowSyncInterval.HOURS6,
+      options: defaultFollowOptions(),
+      revision: 0,
+    },
     follows: { enabled: false, claim_bonus: true, follow_raids: false, claim_moments: true },
     support_redeem: false,
   },
@@ -241,6 +260,7 @@ export const defaultGlobalSettings = (now = Date.now()): GlobalSettingsType => (
     },
     events: {
       drop_claimed: true,
+      drop_ready: true,
       drop_progress: false,
       campaign_set_aside: true,
       drop_unlinked: true,
@@ -260,6 +280,7 @@ export const defaultGlobalSettings = (now = Date.now()): GlobalSettingsType => (
     },
     language: Language.AUTO,
     format: { mode: NotificationMode.NORMAL, show_image: false, templates: {} },
+    drop_ready: DropReadyNotice.EACH,
     drop_milestones: { step: MilestoneStep.EVERY25, custom: [50, 90, 100] },
     muted_accounts: [],
   },

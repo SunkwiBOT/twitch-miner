@@ -2,7 +2,35 @@
 
 Every release of Twitch Miner, newest first, with the same notes as its GitHub release. After an update, the dashboard's “What's new” window lists the releases after the version the user had before.
 
-## Unreleased
+## v2.1.0
+
+### Features
+- Channel points and Drops & badges have an “Order” tab: the order is one click away, however long your lists get.
+- Search in your channel list, and add up several searches in one selection.
+- A nickname for each account, shown everywhere in the app and in your notifications.
+- “Add the channels I follow”, off by default: followed channels join your list by themselves, and leave it once unfollowed.
+- “Redeem now” on DropsAlerts once you have the points: you confirm the cost, then see Twitch's real answer.
+- “Goal under way”, in the watch order: channels with a community goal you give to, or a goal you set, come first.
+- “Drop ready to claim” notification, for accounts that do not claim by themselves, with a reminder 24 hours before the end.
+
+### Changes
+- The badge collection shows the latest badge obtained first (thanks to Encore28, #28).
+- Live updates cover more channels: up to 150 per account when about 20 are live, about 65 when all are, instead of 46.
+- Far fewer requests to Twitch: accounts listing the same channels share one read of them.
+- Pinning a campaign is enough to farm it, even when its row is off. An exclusion always comes first.
+- “Only my pinned campaigns” means only those: the rows of your other choices switch off, and come back when you leave it.
+- In the farming order, only the campaign being farmed shows its rewards.
+- “Not linked” and “Link unknown” open what is wrong, with “Link the publisher account”.
+- With “Unlinked categories” off, a campaign not linked is not sent to Twitch Alerts as a problem, unless it is farmed.
+- A tall channel row shows its buttons in a column, and a narrow window folds each block of priorities and exclusions.
+
+### Fixes
+- The desktop window opens with the size, the place and the maximized state it had. On Linux with Wayland, the system picks the place.
+- A campaign's bar moves while one of its rewards is farmed, like the reward's own bar.
+- A long list no longer jumps while you read it and a row above changes.
+- Windows, buttons and counts keep their size and their place when a number changes.
+
+Only if you wrote your own script for the local API: `SET_ACCOUNT_SETTINGS` and `SET_GLOBAL_SETTINGS` have new required fields (`goal_priority`, `follow_sync`, `drop_ready`). Nothing changes for Docker, the apps or Home Assistant.
 
 ## v2.0.3
 

@@ -26,6 +26,8 @@ LIVE_TRANSPORTS = {"HERMES": "hermes", "PUBSUB": "pubsub"}
 JOURNAL_EVENT_TYPES = {
     "DROP_CLAIMED": "drop_claimed",
     "CAMPAIGN_FINISHED": "campaign_finished",
+    "DROP_READY": "drop_ready",
+    "CAMPAIGN_READY": "campaign_ready",
     "BONUS_CLAIMED": "bonus_claimed",
     "PREDICTION_PLACED": "prediction_placed",
     "RAID_JOINED": "raid_joined",

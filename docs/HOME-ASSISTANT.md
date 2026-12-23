@@ -96,6 +96,8 @@ Every account event of the miner's journal worth acting on also fires a
 | `type` | When |
 |---|---|
 | `drop_claimed` | A Drop was claimed |
+| `drop_ready` | A Drop waits to be claimed, on an account that does not claim its Drops by itself (`drop_name`, `campaign_name`, `ends_at`; `count` alone when several are ready at once). `reminder` is `true` for the single reminder sent 24 hours before the campaign ends |
+| `campaign_ready` | The same, once per campaign when nothing is left to watch in it: comes instead of `drop_ready` when the miner is set to tell whole campaigns (`campaign_name`, `count`, `ends_at`) |
 | `badge_earned` | A badge Drop was claimed |
 | `campaign_finished` | Every Drop of a campaign is claimed |
 | `bonus_claimed` | A bonus chest was claimed |
@@ -115,12 +117,12 @@ Every account event of the miner's journal worth acting on also fires a
 | `campaign_unlinked` | A campaign of a priority category or of a game owned on Steam is not farmed until its publisher account is linked (`campaign_name`, `category`) |
 
 The event also carries `device_id` (the account's device), `account_id`,
-`account_login`, `title` (the journal's own line), `at`, and the journal entry's details
+`account_login`, `account_nickname` (when it has one), `title` (the journal's own line), `at`, and the journal entry's details
 (`channel`, `campaign_name`, `drop_name`, `badge`, `points`, `bet_result`, …); the Events
 entity's own attributes are the same ones, minus the identity fields its device already
 carries.
 
-The account devices offer the main ones as device triggers: Drop claimed, badge
+The account devices offer the main ones as device triggers: Drop claimed, Drop ready to claim, badge
 earned, bonus chest claimed, raid joined, prediction won, prediction lost, signed out,
 integrity refusal.
 

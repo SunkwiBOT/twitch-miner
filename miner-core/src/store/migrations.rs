@@ -379,8 +379,8 @@ fn section<T: for<'de> Deserialize<'de> + Default>(
 // `reward_priority`'s order, on as a new account's while « Other campaigns »
 // was on, and 1.x's « Other campaigns » split into linked then unlinked.
 // « Linked only » on either side is the unlinked row turned off. « Only my
-// selection » keeps the reward kinds off: they take no pinned-only option and
-// would farm unselected campaigns ahead of the pinned-only linked row.
+// selection » keeps the reward kinds off: 1.x then farmed no campaign for its
+// reward alone.
 fn farm_rows_from_1x(drops: &Drops1x, badges: &Badges1x) -> Vec<FarmRow> {
     let mut lanes: Vec<(Lane1x, bool)> = Vec::new();
 

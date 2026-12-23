@@ -6,6 +6,10 @@ import type { RefreshCountType } from "../lib/bindings/RefreshCountType";
 import type { SpamBalanceType } from "../lib/bindings/SpamBalanceType";
 import type { SpamChannelQueryType } from "../lib/bindings/SpamChannelQueryType";
 import type { SpamChannelViewType } from "../lib/bindings/SpamChannelViewType";
+import type { SupportRedeemRequestType } from "../lib/bindings/SupportRedeemRequestType";
+import type { SupportRedeemResponseType } from "../lib/bindings/SupportRedeemResponseType";
+import type { SupportRewardQueryType } from "../lib/bindings/SupportRewardQueryType";
+import type { SupportRewardViewType } from "../lib/bindings/SupportRewardViewType";
 import type { SteamLibraryResponseType } from "../lib/bindings/SteamLibraryResponseType";
 import { TauriCommand } from "../lib/api/api.constants";
 import { openUrl, transport } from "../lib/api/client";
@@ -53,6 +57,20 @@ export const fetchSpamBalance = async (
 
 export const redeemRewards = async (request: RedeemRequestType): Promise<string> =>
   (await transport(TauriCommand.REDEEM, { data: request }, { request })).burst_id;
+
+export const fetchSupportReward = async (accountId: string): Promise<SupportRewardViewType> =>
+  (
+    await transport(
+      TauriCommand.SUPPORT_REWARD,
+      { params: { account_id: accountId } satisfies SupportRewardQueryType },
+      { accountId },
+    )
+  ).reward;
+
+export const redeemSupport = async (
+  request: SupportRedeemRequestType,
+): Promise<SupportRedeemResponseType> =>
+  transport(TauriCommand.REDEEM_SUPPORT, { data: request }, { request });
 
 export const fetchBadges = async (): Promise<BadgesResponseType> =>
   transport(TauriCommand.BADGES, {});

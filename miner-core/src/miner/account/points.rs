@@ -36,6 +36,8 @@ impl<T: TwitchApi> AccountMiner<T> {
 
             let open: Vec<Goal> = goals.into_iter().filter(Goal::open).collect();
 
+            self.goals_left.remove(&login);
+
             if open.is_empty() {
                 continue;
             }
@@ -52,9 +54,12 @@ impl<T: TwitchApi> AccountMiner<T> {
                 let balance = self.streamer_points.get(&login).map_or(0, |p| p.balance);
                 let left_for_user =
                     goal.per_stream_user_maximum - given.get(&goal.id).copied().unwrap_or(0);
-                let amount = (goal.amount_needed - goal.points_contributed)
-                    .min(left_for_user)
-                    .min(balance);
+                let left = (goal.amount_needed - goal.points_contributed).min(left_for_user);
+                let amount = left.min(balance);
+
+                if left > 0 {
+                    *self.goals_left.entry(login.clone()).or_default() += left;
+                }
 
                 if amount <= 0 {
                     continue;
@@ -67,6 +72,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                 {
                     Ok(()) => {
                         self.spent_here(&login, amount);
+
+                        if let Some(left) = self.goals_left.get_mut(&login) {
+                            *left -= amount;
+                        }
 
                         let name = self.channel_name(&login);
                         let event = self
@@ -229,8 +238,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             .is_none_or(|at| now.duration_since(at) >= FOLLOWS_INTERVAL)
         {
             match self.client.follows(FOLLOWS_MAX).await {
-                Ok(channels) => {
-                    self.followed = channels.into_iter().map(|c| c.login).collect();
+                Ok(read) => {
+                    self.followed = read.channels.into_iter().map(|c| c.login).collect();
                     self.followed_at = Some(now);
                     self.followed_live_at = None;
                 }

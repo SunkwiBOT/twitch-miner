@@ -145,6 +145,16 @@ impl<T: TwitchApi> AccountMiner<T> {
         })
     }
 
+    // ! With « Unlinked categories » off, a publisher account left unlinked is the user's choice, no
+    // problem, unless the account farms the campaign.
+    fn link_awaited(&self, campaign: &Campaign) -> bool {
+        !scheduler::unlinked_off(&self.settings, campaign)
+            || self
+                .last_queue
+                .iter()
+                .any(|item| item.campaign_id == campaign.id)
+    }
+
     fn sheet_problems(&self) -> Vec<SheetProblem> {
         let problem = |code, campaign: &Campaign, drop: Option<&TimedDrop>| SheetProblem {
             code,
@@ -173,7 +183,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             campaign.drops.iter().filter_map(move |drop| {
                 let code = self
                     .drop_problem(campaign, drop)
-                    .filter(|_| !drop.claimed)?;
+                    .filter(|_| !drop.claimed)
+                    .filter(|code| {
+                        *code != ProblemCode::AccountLinkRequired || self.link_awaited(campaign)
+                    })?;
 
                 Some(problem(code, campaign, Some(drop)))
             })
@@ -187,7 +200,8 @@ impl<T: TwitchApi> AccountMiner<T> {
 
 fn queue_reason(reason: QueueReason) -> SlotReason {
     match reason {
-        QueueReason::Ordered => SlotReason::Ordered,
+        // ! The site knows no pin: the user's own pick either way.
+        QueueReason::Ordered | QueueReason::Pinned => SlotReason::Ordered,
         QueueReason::PriorityCategories => SlotReason::PriorityCategories,
         QueueReason::SteamGames => SlotReason::SteamGames,
         QueueReason::SubscriberOnly => SlotReason::SubscriberOnly,
@@ -204,7 +218,8 @@ fn points_reason(reason: PointsReason) -> SlotReason {
         PointsReason::StreakAtRisk => SlotReason::StreakAtRisk,
         PointsReason::StreakBonus => SlotReason::StreakBonus,
         PointsReason::Subscribed => SlotReason::Subscribed,
-        PointsReason::ListOrder => SlotReason::ListOrder,
+        // ! The site knows no reason of its own for a goal under way.
+        PointsReason::Goal | PointsReason::ListOrder => SlotReason::ListOrder,
         PointsReason::MilestoneReached => SlotReason::MilestoneReached,
         PointsReason::Followed => SlotReason::Followed,
         PointsReason::Support => SlotReason::Support,
@@ -221,11 +236,10 @@ fn drop_kind(kind: BenefitKind) -> SheetDropKind {
 }
 
 // ! Only what keeps a campaign from being farmed against the user's will: a choice of theirs
-// (ignored, filtered, a row or a master off, not pinned) or a campaign done or not started is no
-// problem.
+// (ignored, filtered, a row or a master off, « Unlinked categories » included, not pinned) or a
+// campaign done or not started is no problem.
 fn left_out_problem(reason: LeftOutReason) -> Option<ProblemCode> {
     match reason {
-        LeftOutReason::NotLinked => Some(ProblemCode::AccountLinkRequired),
         LeftOutReason::SubRequired => Some(ProblemCode::SubRequired),
         LeftOutReason::Unfinishable => Some(ProblemCode::Unfinishable),
         LeftOutReason::EventTriggered => Some(ProblemCode::EventTriggered),
@@ -240,6 +254,7 @@ fn left_out_problem(reason: LeftOutReason) -> Option<ProblemCode> {
         | LeftOutReason::Filtered
         | LeftOutReason::Waiting
         | LeftOutReason::NotPinned
+        | LeftOutReason::NotLinked
         | LeftOutReason::RowOff
         | LeftOutReason::MasterOff => None,
     }

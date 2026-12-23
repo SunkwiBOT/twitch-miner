@@ -23,13 +23,24 @@ Each account's channel list, its watch order and goals, followed channels, Chann
 - **Import channels.** Paste a list (up to 500 names), or reuse another account's list or
   the channels the account follows. The list is checked so that only channels that exist
   are added.
-  Live updates cover 46 channels per account: the next ones in the list get no raids,
-  moments or predictions.
+  Live updates tell when a channel goes live and, while it is live, its raids, moments and
+  predictions. Twitch limits them per account: about 150 channels with 20 of them live. The
+  channels being watched come first, then the live ones, then the others, in your list's
+  order. A channel without them is seen going live up to 2 minutes later and can miss its
+  raids, moments and predictions.
 
   <img src="../media/en/streamers-import.avif" alt="Importing channels: a pasted list, another account, followed channels">
 
+- **Add the channels I follow.** Off until you turn it on. The channels the account follows on
+  Twitch then join the end of the list by themselves, checked every 30 minutes, hour, 6 hours or
+  24 hours, or with “Refresh now”. One you stop following leaves with its settings, only if it
+  had been added this way; one you remove by hand never comes back. One set of options covers
+  them all, and what you change on one of them stays. What spends channel points is off until
+  you turn it on.
+
 - **Watch order.** Beside the channel list, the **Watch order** decides which live channels
-  come first: a watch streak at risk or its bonus, subscribed channels, then your list's order.
+  come first: a watch streak at risk or its bonus, a goal under way (a community goal the account
+  gives to, or your own channel points goal), subscribed channels, then your list's order.
   Drag a rule, or switch it off; the change saves at once.
 
 - **Goals.** Give a channel a channel points goal or a watch streak length, and choose what
@@ -86,7 +97,7 @@ campaign, one of the two serves it, unless “1 campaign + 2 channels for channe
 the Drop a third stream of its own, and “A single channel” watches one channel at a time; with “Farm channel points” off, no channel is watched
 for its channel points; a paused account
 watches nothing. The slots follow the **Watch order**, shown as a badge on each watched
-channel: a watch streak at risk or its bonus, “Subscribed”, “List order”, a channel whose
+channel: a watch streak at risk or its bonus, “Goal under way”, “Subscribed”, “List order”, a channel whose
 goal is reached when its goal says so, “Followed channel” when that option is on, then
 the “Support” badge of DropsAlerts. Move the channel up the list, or drag or switch off a rule of the
 watch order.

@@ -24,3 +24,5 @@ What signing in to ttv-alerts.com brings, and what Twitch Miner sends there.
   **App settings › Twitch Alerts › Name shown on Twitch Alerts** names this installation in
   “My miners” and in its notifications; the installation type by default, never the computer's
   name. No Twitch token, cookie, proxy or host name is ever sent.
+
+  <img src="../media/en/site-stats.avif" alt="The ttv-alerts.com account in the app settings, then an account's “Sync with Twitch Alerts”">

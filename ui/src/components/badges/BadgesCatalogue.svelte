@@ -43,8 +43,6 @@
   import PageHeader from "../ui/PageHeader.svelte";
   import RefreshButton from "../ui/RefreshButton.svelte";
   import LiveText from "../ui/LiveText.svelte";
-  import Part from "../ui/Part.svelte";
-  import Parts from "../ui/Parts.svelte";
   import SearchField from "../ui/SearchField.svelte";
   import Filter from "../ui/Filter.svelte";
   import Segmented from "../ui/Segmented.svelte";
@@ -121,24 +119,23 @@
 <PageHeader intro={t.badges_intro({ site: SITE.product })}>
   {#snippet meta()}
     {#if list.updated_at}
-      <Parts>
-        <Part>
+      <span class="flex flex-wrap gap-x-4">
+        <LiveText
+          live={liveAgo(list.updated_at, ticker.now, (updatedTime) =>
+            t.catalogue_last_update({ updatedTime }),
+          )}
+        />
+        {#if list.fetched_at}
           <LiveText
-            live={liveAgo(list.updated_at, ticker.now, (updatedTime) =>
-              t.catalogue_last_update({ updatedTime }),
+            live={liveAgo(list.fetched_at, ticker.now, (fetchedTime) =>
+              t.catalogue_fetched({
+                fetchedTime,
+                minutes: strong(Math.round(list.interval_seconds / 60)),
+              }),
             )}
           />
-        </Part>{#if list.fetched_at}<Part>
-            <LiveText
-              live={liveAgo(list.fetched_at, ticker.now, (fetchedTime) =>
-                t.catalogue_fetched({
-                  fetchedTime,
-                  minutes: strong(Math.round(list.interval_seconds / 60)),
-                }),
-              )}
-            />
-          </Part>{/if}
-      </Parts>
+        {/if}
+      </span>
     {/if}
   {/snippet}
   {#snippet actions()}<RefreshButton

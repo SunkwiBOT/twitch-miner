@@ -106,6 +106,7 @@ impl Manager {
                     let mut account = handle.snapshot.borrow().clone();
 
                     account.settings = record.settings.clone();
+                    account.nickname = record.nickname.clone();
                     account.source = record.source;
                     account.status = shown.task_status(account.status, &account.settings);
                     account.state = account.status.state(account.problem);
@@ -119,6 +120,7 @@ impl Manager {
                         id: record.id.clone(),
                         login: record.login.clone(),
                         display_name: record.display_name.clone(),
+                        nickname: record.nickname.clone(),
                         source: record.source,
                         avatar_url: record.avatar_url.clone(),
                         settings: record.settings.clone(),
@@ -128,6 +130,8 @@ impl Manager {
                         slots: vec![],
                         capacity: record.settings.slots() as u32,
                         live_update_channels: 0,
+                        live_updated_channels: 0,
+                        live_updates_state: LiveUpdatesState::Off,
                         queue: vec![],
                         left_out: vec![],
                         streamers: vec![],
@@ -150,6 +154,9 @@ impl Manager {
                         beside_fallback: None,
                         // ! Set right below, for every account alike.
                         duplicate_elsewhere: false,
+                        farm_rows_set_aside: Vec::new(),
+                        pinned_rules: None,
+                        follow_sync: Default::default(),
                     }
                 }
             })
@@ -161,11 +168,19 @@ impl Manager {
         let mut accounts = accounts;
         let elsewhere = self.site_account.elsewhere();
 
+        let pinned_rules = self.pinned_rules();
+        let mut set_aside = self.rows_set_aside();
+
         for account in &mut accounts {
             let rows = spam_rows.remove(&account.id).unwrap_or_default();
 
             account.spam_channels = spam_channels(account, &rows);
             account.duplicate_elsewhere = is_duplicate_elsewhere(&account.id, &elsewhere);
+            account.farm_rows_set_aside = set_aside.remove(&account.id).unwrap_or_default();
+            account.pinned_rules = pinned_rules
+                .get(&account.id)
+                .and_then(|before| before.told_to(account));
+            account.follow_sync = self.follow_syncs.view(&account.id);
         }
 
         let catalog = self.catalog.state.read().await;
@@ -258,6 +273,7 @@ impl Manager {
             Command::SetGlobalSettings { settings } => self.set_global_settings(settings).await?,
             Command::RefreshAccount { account_id } => self.refresh_account(&account_id).await?,
             Command::RefreshInventory { account_id } => self.refresh_inventory(&account_id).await?,
+            Command::SyncFollows { account_id } => self.sync_follows(&account_id).await?,
             Command::ClaimDrop {
                 account_id,
                 drop_instance_id,
@@ -286,6 +302,10 @@ impl Manager {
             Command::DismissNotice { account_id, notice } => {
                 self.dismiss_notice(&account_id, notice).await?
             }
+            Command::SetAccountNickname {
+                account_id,
+                nickname,
+            } => self.set_account_nickname(&account_id, nickname.as_deref())?,
             Command::CancelAccountSignIn {} => self.site_account.cancel_sign_in(),
             Command::SignOutAccount {} => self
                 .site_account

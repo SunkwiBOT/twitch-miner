@@ -1,3 +1,4 @@
+import { DEMO_FOLLOWED_CHANNELS } from "./demo-follow-sync";
 import type { ChannelType } from "../bindings/ChannelType";
 import { DEMO_REAL_CHANNELS, realChannelType } from "./demo-fixtures";
 import { demo } from "./demo-state";
@@ -10,6 +11,10 @@ export const channelBook = (): Map<string, ChannelType> => {
     for (const channel of campaign.live_channels) {
       book.set(channel.login, channel);
     }
+  }
+
+  for (const channel of DEMO_FOLLOWED_CHANNELS) {
+    book.set(channel.login, { ...channel, drops_enabled: false });
   }
 
   for (const real of DEMO_REAL_CHANNELS) {

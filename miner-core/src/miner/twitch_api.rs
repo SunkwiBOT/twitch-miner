@@ -10,7 +10,7 @@ use crate::domain::{BadgeRef, Category, Channel, TrackLane, WatchStreak};
 use crate::error::Result;
 use crate::spam::SpamReward;
 use crate::twitch::auth::{self, TokenSet, Validation};
-use crate::twitch::channels::{BatchRead, Profile};
+use crate::twitch::channels::{BatchRead, FollowsRead, Profile};
 use crate::twitch::chat::Chat;
 use crate::twitch::drops::{ClaimOutcome, DropSession, Inventory};
 use crate::twitch::playback::Playback;
@@ -50,7 +50,7 @@ pub(crate) trait TwitchApi {
 
     async fn channels(&self, logins: &[String]) -> Result<BatchRead>;
 
-    async fn follows(&self, max: usize) -> Result<Vec<Channel>>;
+    async fn follows(&self, max: usize) -> Result<FollowsRead>;
 
     async fn available_drops(&self, channel_ids: &[String])
         -> Result<HashMap<String, Vec<String>>>;
@@ -162,7 +162,7 @@ impl TwitchApi for TwitchClient {
         TwitchClient::channels(self, logins).await
     }
 
-    async fn follows(&self, max: usize) -> Result<Vec<Channel>> {
+    async fn follows(&self, max: usize) -> Result<FollowsRead> {
         TwitchClient::follows(self, max).await
     }
 

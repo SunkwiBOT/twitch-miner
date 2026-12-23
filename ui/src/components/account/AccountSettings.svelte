@@ -22,7 +22,7 @@
   import { AccountSettingRow, AccountSettingsSection } from "../../lib/state/routes.constants";
   import { run } from "../../lib/state/session";
   import { AccountField, Page } from "../../lib/state/state.constants";
-  import { EXTENSION_MARK, strong } from "../../lib/text.utils";
+  import { accountPerson, EXTENSION_MARK, strong } from "../../lib/text.utils";
   import AccountHeading from "../ui/AccountHeading.svelte";
   import ConfirmDialog from "../ui/ConfirmDialog.svelte";
   import CopyButton from "../ui/CopyButton.svelte";
@@ -38,6 +38,7 @@
   import { MenuAlign } from "../ui/menu.constants";
   import { CopyLayout, MetaLayout } from "../ui/ui.constants";
   import { PROXY_EXAMPLE } from "./account.constants";
+  import NicknameButton from "../ui/NicknameButton.svelte";
   import ExclusionModules from "./exclusions/ExclusionModules.svelte";
   import AccountSlotsSection from "./settings/AccountSlotsSection.svelte";
   import AccountProxySection from "./settings/AccountProxySection.svelte";
@@ -204,6 +205,14 @@
     <dl
       class="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-x-6 gap-y-3 border-t pt-4"
     >
+      <Meta
+        label={t.nickname()}
+        value={account.nickname ?? ""}
+        layout={MetaLayout.STACKED}
+        mono={false}
+      >
+        {#snippet after()}<NicknameButton {account} />{/snippet}
+      </Meta>
       <Meta
         label={t.account_twitch_name()}
         value={account.display_name}
@@ -398,7 +407,7 @@
   open={confirming}
   title={t.accounts_remove_title()}
   text={accountRemoval.text([account])}
-  people={[{ name: account.display_name, avatar: account.avatar_url, channel: null }]}
+  people={[accountPerson(account)]}
   confirmLabel={t.common_remove()}
   busyLabel={t.common_removing()}
   confirmIcon={IconName.TRASH}

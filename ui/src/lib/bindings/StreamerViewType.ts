@@ -13,6 +13,7 @@ export type StreamerViewType = {
   streak_at_risk: boolean;
   paused?: PointsPause;
   paused_by?: ExcludedByType;
+  goal_pending: boolean;
   milestones_reached: Array<ReachedMilestoneType>;
   live_updates: boolean;
 };

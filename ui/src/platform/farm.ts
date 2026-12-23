@@ -3,6 +3,7 @@ import type {
   FarmRowViewType,
   PinnedChoiceType,
 } from "../lib/accounts/farm.utils";
+import { pinnedOnlyHint, withOtherRowsOn } from "../lib/accounts/farm.utils";
 import type { QueueBlockViewType, SharedQueueBlockType } from "../lib/accounts/accounts.utils";
 import type { AccountSnapshotType } from "../lib/bindings/AccountSnapshotType";
 import { QueueBlock } from "../lib/bindings/QueueBlock";
@@ -34,10 +35,15 @@ const PINNED_CAMPAIGNS: PinnedChoiceType = {
   onlyHint: () => t.farm_pinned_only_campaigns_hint(),
 };
 
+const PINNED_LINKED: PinnedChoiceType = {
+  ...PINNED_CAMPAIGNS,
+  onlyHint: (farm) => pinnedOnlyHint(farm, PLATFORM_FARM_ROWS),
+};
+
 const PINNED_BADGES: PinnedChoiceType = {
   all: () => t.farm_pinned_all_badges(),
   only: () => t.farm_pinned_only_badges(),
-  onlyHint: () => t.farm_pinned_only_badges_hint(),
+  onlyHint: (farm) => withOtherRowsOn(t.farm_pinned_only_badges_hint(), farm, PLATFORM_FARM_ROWS),
 };
 
 // ! « Copy settings from another account », Drops & badges side: what it farms, its
@@ -79,6 +85,7 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
       }),
     beta: false,
     pinned: null,
+    setAsideByPins: true,
     // ! Any campaign of a listed category, drops-only, badges-only or both: stopped only once
     // both masters are off.
     master: ["drops", "badges"],
@@ -101,6 +108,7 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
     hint: () => t.farm_row_steam_games_hint(),
     beta: false,
     pinned: null,
+    setAsideByPins: true,
     // ! An owned game's category, drops-only, badges-only or both: stopped only once both masters
     // are off.
     master: ["drops", "badges"],
@@ -116,6 +124,7 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
     hint: () => t.farm_row_subscriber_only_hint(),
     beta: false,
     pinned: null,
+    setAsideByPins: true,
     master: "drops",
   },
   [FarmRowKind.BADGES]: {
@@ -124,6 +133,7 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
     hint: () => t.farm_row_badges_hint(),
     beta: true,
     pinned: PINNED_BADGES,
+    setAsideByPins: false,
     master: "badges",
   },
   [FarmRowKind.IN_GAME_ITEMS]: {
@@ -132,6 +142,7 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
     hint: () => t.farm_row_in_game_items_hint(),
     beta: false,
     pinned: null,
+    setAsideByPins: false,
     master: "drops",
   },
   [FarmRowKind.EMOTES]: {
@@ -140,6 +151,7 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
     hint: () => t.farm_row_emotes_hint(),
     beta: false,
     pinned: null,
+    setAsideByPins: false,
     master: "drops",
   },
   [FarmRowKind.LINKED]: {
@@ -147,7 +159,8 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
     label: () => t.farm_row_linked(),
     hint: () => t.farm_row_linked_hint(),
     beta: false,
-    pinned: PINNED_CAMPAIGNS,
+    pinned: PINNED_LINKED,
+    setAsideByPins: false,
     master: "drops",
   },
   [FarmRowKind.UNLINKED]: {
@@ -156,6 +169,7 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
     hint: () => t.farm_row_unlinked_hint(),
     beta: false,
     pinned: PINNED_CAMPAIGNS,
+    setAsideByPins: false,
     master: "drops",
   },
 };

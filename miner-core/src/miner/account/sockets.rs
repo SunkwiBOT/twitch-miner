@@ -7,12 +7,16 @@ impl<T: TwitchApi> AccountMiner<T> {
             PubSubEvent::Reconnected => self.pubsub_reconnected(),
             PubSubEvent::FellBackToPubSub { reason } => self.pubsub_fell_back(&reason),
             PubSubEvent::BackOnHermes => self.pubsub_back_on_hermes(),
+            PubSubEvent::TopicRefused { update, code } => self.live_update_refused(update, code),
+            PubSubEvent::ConnectionFailed { reason } => self.live_connection_refused(&reason),
             PubSubEvent::StreamUp { channel_id } => self.stream_changed(&channel_id, true),
             PubSubEvent::StreamDown { channel_id } => self.stream_changed(&channel_id, false),
             PubSubEvent::ViewCount {
                 channel_id,
                 viewers,
             } => {
+                self.viewers_counted(&channel_id, viewers);
+
                 for channel in self
                     .streamer_channels
                     .values_mut()
@@ -140,6 +144,52 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
+    // ! Told once per kind: a refused topic is asked again and again, and its channels are read.
+    fn live_update_refused(&mut self, update: LiveUpdate, code: String) {
+        if !self.updates_refused.insert(update) {
+            return;
+        }
+
+        let event = self
+            .emit(
+                EventKind::Info,
+                format!("Twitch refuses some live updates ({update:?}: {code})"),
+            )
+            .context(EventContext {
+                notice: Some(Notice::LiveUpdatesRefused),
+                live_update: Some(update),
+                refusals: Some(vec![code]),
+                ..EventContext::default()
+            });
+
+        self.publish(event);
+    }
+
+    // ! With every socket down, the network is; with one that holds, Twitch refuses the others.
+    fn live_connection_refused(&mut self, reason: &str) {
+        let refused = self
+            .pubsub
+            .as_ref()
+            .is_some_and(|sockets| sockets.any_connected());
+
+        if !refused || std::mem::replace(&mut self.connection_refused, true) {
+            return;
+        }
+
+        let event = self
+            .emit(
+                EventKind::Info,
+                format!("Twitch refuses one of this account's live connections ({reason})"),
+            )
+            .context(EventContext {
+                notice: Some(Notice::LiveConnectionRefused),
+                ..EventContext::default()
+            })
+            .detail(reason);
+
+        self.publish(event);
+    }
+
     // ! A bonus chest, a raid or a stream start may have gone by while a socket was down; the 4 sockets come back together, so the first one asks for all.
     pub(super) fn pubsub_reconnected(&mut self) {
         let now = tokio::time::Instant::now();
@@ -152,11 +202,45 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.resynced_at = Some(now);
         self.points_at.clear();
-        self.channels_at = None;
+        self.listed.read_all();
+        self.look_up_again();
+    }
+
+    // ! Twitch counts the viewers of a live channel every 30 s: a count for one known offline says
+    // that its start was lost. A count of 0 proves less: it is checked by a read, no more often
+    // than a live channel's.
+    fn viewers_counted(&mut self, channel_id: &str, viewers: u64) {
+        let Some(login) = self.streamer_login(channel_id) else {
+            return;
+        };
+        let offline = self
+            .streamer_channels
+            .get(&login)
+            .is_some_and(|channel| !channel.live);
+
+        if !offline || self.listed.awaits_proof(&login) {
+            return;
+        }
+
+        if viewers > 0 {
+            self.listed.told(&login, true);
+        } else if self.listed.read_before(&login, CHANNELS_INTERVAL) {
+            self.listed.read_again(&login, Duration::ZERO);
+        }
     }
 
     // ! PubSub's stream-up comes before Twitch's pages show the broadcast: only a read of the channel counts.
     pub(super) fn stream_changed(&mut self, channel_id: &str, live: bool) {
+        let listed = self.streamer_login(channel_id);
+
+        if let Some(login) = &listed {
+            self.listed.told(login, live);
+        }
+
+        if live && listed.is_some() {
+            return;
+        }
+
         if live {
             let now = tokio::time::Instant::now();
             let due = now.checked_sub(CHANNELS_INTERVAL.saturating_sub(STREAM_UP_READ));
@@ -168,9 +252,10 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         if let Some(slot) = self.slots.iter_mut().find(|s| s.channel.id == channel_id) {
             slot.channel.live = false;
+            self.look_up_again();
+        } else if listed.is_none() {
+            self.look_up_again();
         }
-
-        self.channels_at = None;
     }
 
     pub(super) fn points_earned(
@@ -536,20 +621,64 @@ impl<T: TwitchApi> AccountMiner<T> {
         chat.set_channels(wanted);
     }
 
-    // ! The channels asking for live updates, in the order they get them: the ones watched, then
-    // the list's channels turned on. Only the first `pubsub::MAX_CHANNELS` get any.
-    pub(super) fn live_update_channels(&self) -> Vec<String> {
-        let mut channels: Vec<String> = self.slots.iter().map(|s| s.channel.id.clone()).collect();
+    // ! What the account wants told of each channel, in the order they get it: the ones watched,
+    // then the list's channels turned on.
+    pub(super) fn channel_needs(&self) -> Vec<ChannelNeeds> {
+        let history = self.settings.channel_points.prediction_history;
+        let mut needs: Vec<ChannelNeeds> = Vec::new();
 
-        for streamer in &self.settings.channel_points.streamers {
-            if let Some(channel) = self.streamer_channels.get(&streamer.login) {
-                if streamer.enabled && !channels.contains(&channel.id) {
-                    channels.push(channel.id.clone());
-                }
+        for slot in &self.slots {
+            let id = &slot.channel.id;
+
+            if needs.iter().any(|need| &need.channel_id == id) {
+                continue;
             }
+
+            let watch = self.watch_settings(id);
+            let listed = self.streamer_login(id).is_some();
+
+            needs.push(ChannelNeeds {
+                channel_id: id.clone(),
+                watched: true,
+                live: true,
+                raids: watch.as_ref().is_some_and(|watch| watch.follow_raids),
+                moments: watch.as_ref().is_some_and(|watch| watch.claim_moments),
+                predictions: listed
+                    && watch.is_some_and(|watch| {
+                        watch.enabled && (watch.predictions.enabled || history)
+                    }),
+            });
         }
 
-        channels
+        let watched = needs.len();
+
+        for streamer in &self.settings.channel_points.streamers {
+            let Some(channel) = self
+                .streamer_channels
+                .get(&streamer.login)
+                .filter(|_| streamer.enabled)
+            else {
+                continue;
+            };
+
+            if needs[..watched]
+                .iter()
+                .any(|need| need.channel_id == channel.id)
+            {
+                continue;
+            }
+
+            needs.push(ChannelNeeds {
+                channel_id: channel.id.clone(),
+                watched: false,
+                live: channel.live || self.listed.starting(&streamer.login),
+                raids: streamer.follow_raids,
+                moments: streamer.claim_moments,
+                predictions: streamer.predictions.enabled || history,
+            });
+        }
+
+        needs
     }
 
     pub(super) fn sync_pubsub(&mut self) {
@@ -560,34 +689,24 @@ impl<T: TwitchApi> AccountMiner<T> {
             );
         }
 
-        let channels = self.live_update_channels();
-        let left_out = channels.len().saturating_sub(pubsub::MAX_CHANNELS);
-        if left_out != self.pubsub_left_out {
-            self.pubsub_left_out = left_out;
-            if left_out > 0 {
-                tracing::warn!(
-                    account = %self.login,
-                    left_out,
-                    followed = pubsub::MAX_CHANNELS,
-                    "too many channels for live updates: the last ones of the list get no raids, moments, predictions or stream starts"
-                );
-            }
+        let needs = self.channel_needs();
+        let topics = pubsub::topics_for(&self.id, &needs);
+        let kept: HashSet<&String> = topics.iter().collect();
+        let left_out = needs.len() - pubsub::served(&needs, |topic| kept.contains(topic)).len();
+
+        if left_out > 0 && self.pubsub_left_out == 0 {
+            tracing::warn!(
+                account = %self.login,
+                left_out,
+                channels = needs.len(),
+                "too many channels for live updates: the last ones of the list are seen going live later, and live ones past the limit get no raids, moments or predictions"
+            );
         }
 
-        let predictions: Vec<String> = self
-            .settings
-            .channel_points
-            .streamers
-            .iter()
-            .filter(|s| {
-                s.enabled
-                    && (s.predictions.enabled || self.settings.channel_points.prediction_history)
-            })
-            .filter_map(|s| self.streamer_channels.get(&s.login).map(|c| c.id.clone()))
-            .collect();
+        self.pubsub_left_out = left_out;
 
         if let Some(pubsub) = &mut self.pubsub {
-            pubsub.set_topics(pubsub::topics_for(&self.id, &channels, &predictions));
+            pubsub.set_topics(topics);
         }
     }
 }

@@ -27,8 +27,9 @@ use miner_core::api::{
     ProxyTestResponse, ProxyTestTarget, RedeemRequest, RedeemResponse, RefreshResponse,
     RegenerateWebhookSecretResponse, RemoteAccessMethod, RemoteAccessStatus, RequestsQuery,
     RequestsResponse, SearchResponse, SnapshotResponse, SpamBalanceResponse, SpamChannelResponse,
-    StartupProblem, StartupProblemResponse, UpdateWebhookRequest, WebhookDeliveriesResponse,
-    WebhookDelivery, WebhooksResponse,
+    StartupProblem, StartupProblemResponse, SupportRedeemRequest, SupportRedeemResponse,
+    SupportRewardResponse, UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookDelivery,
+    WebhooksResponse,
 };
 use miner_core::config::{AccountSettingsPatch, CloseAction, LocalApiSettings};
 use miner_core::error::{ApiError, ErrorCode};
@@ -62,6 +63,8 @@ pub struct DataFolder {
 }
 
 pub struct WindowShown(pub tokio::sync::watch::Sender<bool>);
+
+pub struct SnapshotAsked(pub tokio::sync::Notify);
 
 pub fn show_main_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
@@ -172,6 +175,8 @@ fn main() {
             spam_channel,
             spam_balance,
             redeem,
+            support_reward,
+            redeem_support,
             test_notification,
             preview_notifications,
             test_proxy,
@@ -188,6 +193,7 @@ fn main() {
             requests,
             close_window,
             set_window_shown,
+            resend_snapshot,
             app_info,
             startup_problem,
             quit,
@@ -233,6 +239,10 @@ fn main() {
                 path: dir.clone(),
                 problem: opened.as_ref().err().cloned(),
             });
+
+            if let Some(window) = app.get_webview_window("main") {
+                miner_kit::desktop::window_place::restore_and_keep(&window, &dir);
+            }
 
             // ! An error out of `setup` would end the app before any window
             // opens (nothing at all on Windows): the window says why instead.
@@ -286,6 +296,7 @@ fn main() {
             // ! `Manager::open` just built its HTTP clients the same way: this one cannot fail where those did not.
             app.manage(miner_core::updates::release_notes(miner_kit::desktop::updates::install_kind())?);
             app.manage(WindowShown(tokio::sync::watch::channel(false).0));
+            app.manage(SnapshotAsked(tokio::sync::Notify::new()));
 
             // ! The window is created hidden (tauri.conf.json) so it never flashes on screen
             // first. A locked app password still shows it: nothing mines before the

@@ -72,21 +72,21 @@
 |---|---|
 | **앱 하나에 여러 계정**<br>계정마다 스위치로 켜 둔 것만 파밍해요: 드롭스, 배지, 채널 포인트. 계정의 개요에서 지금 시청 중인 것, 다음에 볼 것, 그 이유를 보여 줘요. 홈에서 각 계정이 파밍 중인 캠페인과 그 기간, 진행 막대를 보여줘요. | <img src="../media/en/accounts-mining.avif" width="320" alt="홈 페이지에서 계정 세 개가 동시에 파밍하는 모습"> |
 | **파밍할 대상과 순서**<br>계정마다 파밍 목록이 있어요: 우선 카테고리, 보유한 Steam 게임, 구독 필요, 배지와 퀘스트, 게임 내 아이템, 이모티콘, 연동된 카테고리와 연동 안 된 카테고리. 행을 끌어다 놓거나, 하나를 끄거나, 고정한 캠페인만 남길 수 있어요. 캠페인 막대는 보상마다 구간이 나뉘어 있어요. 구간을 가리키면 분과 상태가 보여요. | <img src="../media/en/drops-order.avif" width="320" alt="파밍 순서: 캠페인을 옮기고, 카테고리를 추가한 뒤, 한 캠페인을 먼저 파밍하는 모습"> |
-| **내 Steam 게임 우선**<br>ttv-alerts.com에서 Steam 계정을 연결하거나 내 Steam Web API 키를 입력하세요. 보유한 게임의 캠페인이 파밍 목록에 전용 행으로 들어가고, 그중 하나를 제때 끝낼 수 없게 되면 알려 줘요. 연결된 Steam 계정이 하나뿐이면 자동으로 선택돼요. |  |
+| **내 Steam 게임 우선**<br>ttv-alerts.com에서 Steam 계정을 연결하거나 내 Steam Web API 키를 입력하세요. 보유한 게임의 캠페인이 파밍 목록에 전용 행으로 들어가고, 그중 하나를 제때 끝낼 수 없게 되면 알려 줘요. 연결된 Steam 계정이 하나뿐이면 자동으로 선택돼요. | <img src="../media/en/steam-games.avif" width="320" alt="Steam 계정과 보유한 게임, 그다음 ‘보유한 Steam 게임’ 행"> |
 | **모든 캠페인과 배지**<br>진행 중인 모든 드롭스 캠페인과 모든 글로벌 채팅 배지를 달력이나 카드로 보여 주고, 검색, 필터, 캠페인마다 상세 정보가 있어요. 모든 캠페인에 시작일과 종료일, 남은 시간이 표시되고, 보상에는 필요한 구독 수가 표시돼요. | <img src="../media/en/drops-catalogue.avif" width="320" alt="달력 형태의 드롭스와 배지 페이지, 카드, 그다음 캠페인 상세 정보"> |
 | **배지와 퀘스트(베타)**<br>배지 드롭스, Twitch 퀘스트, 진화, Recap 배지를 내가 정한 순서로 파밍해요. 계정마다 배지 컬렉션이 있어요. | <img src="../media/en/badges.avif" width="320" alt="모든 배지, 한 계정의 배지 컬렉션, 그다음 그 계정의 파밍 목록"> |
 | **인벤토리와 받기**<br>받을 수 있는 보상, 퍼블리셔 계정 연동 대기 중인 보상, 받은 보상: ‘모두 받기’ 또는 자동으로 받기. | <img src="../media/en/drops-inventory.avif" width="320" alt="Twitch 인벤토리와 ‘모두 받기’"> |
-| **항목별로 나눠 정하는 제외**<br>캠페인, 드롭스, 배지를 무시하거나 카테고리나 단어를 제외해요. 드롭스, 배지, 채널 포인트별로 따로 정하고, 빠진 캠페인은 그 이유를 알려 줘요. |  |
+| **항목별로 나눠 정하는 제외**<br>캠페인, 드롭스, 배지를 무시하거나 카테고리나 단어를 제외해요. 드롭스, 배지, 채널 포인트별로 따로 정하고, 빠진 캠페인은 그 이유를 알려 줘요. | <img src="../media/en/exclusions.avif" width="320" alt="카테고리와 단어를 제외하고, 그다음 한쪽을 끄는 모습"> |
 | **내 채널**<br>Twitch 검색으로 추가하고, 여러 개를 한 번에 편집하고, 목록, 다른 계정의 목록, 팔로우한 채널을 가져와요. 시청 순서와 채널별 목표도 있어요. | <img src="../media/en/streamer-add.avif" width="320" alt="Twitch 검색으로 채널을 추가하는 모습"> |
 | **채널 포인트**<br>보너스 상자, 레이드, 추억의 순간, 연속 시청, 예측, 채팅 접속. 드롭스를 파밍하는 동안 방송 3개를 동시에 시청해요. | <img src="../media/en/drops-streamers-first.avif" width="320" alt="목록의 채널을 드롭스와 그 채널의 채널 포인트를 위해 시청하는 모습"> |
 | **채널 포인트 스팸**<br>채널의 사용자 지정 보상을 최대 25번 연속으로 교환하고, 연속 교환마다 일지에 남아요. | <img src="../media/en/spam-points.avif" width="320" alt="보상을 10번 교환하자 채널의 채팅에 올라오는 모습"> |
 | **다른 계정에 적용**<br>한 계정에서 바꾼 내용을 체크한 계정에 그대로 다시 적용하고, 다른 것은 건드리지 않아요. | <img src="../media/en/apply-to-accounts.avif" width="320" alt="설정을 바꾼 뒤 다른 두 계정에 적용하는 모습"> |
 | **일지**<br>모든 이벤트와 모든 요청을 계정, 레벨, 유형별로 필터링하고, CSV나 JSON으로 내보내요. | <img src="../media/en/journal-requests.avif" width="320" alt="일지의 기술 로그를 필터링한 뒤 복사하는 모습"> |
 | **통계**<br>7일, 30일, 90일 동안의 채널 포인트, 드롭스, 시청 시간, 예측과 채널마다 포인트 곡선. | <img src="../media/en/stats.avif" width="320" alt="30일 동안의 통계, 그다음 채널의 포인트 곡선"> |
-| **ttv-alerts.com에서 보는 내 통계**<br>선택 사항: 시청 시간, 획득한 포인트, 받은 드롭스를 시간별로 원격으로 볼 수 있고, 휴대폰, PC, 확장 프로그램에서 Twitch Miner의 실시간 상태를 볼 수 있어요. Twitch Miner는 각 계정이 하는 일(상태, 시청 중인 채널, 캠페인 진행 상황, 문제)을 15분마다, 계정이 일시정지되거나 문제가 생기면 더 일찍 보내요. 그곳에서는 ‘Twitch Alerts에 표시되는 이름’에서 정한 이름으로 표시되며, 컴퓨터 이름은 절대 쓰지 않아요. |  |
-| **알림**<br>Discord, Telegram, 웹훅: 전체, 간단 또는 직접 작성한 메시지를 실시간 미리보기와 함께, 계정별로, 알림만의 언어로 보내요. |  |
+| **ttv-alerts.com에서 보는 내 통계**<br>선택 사항: 시청 시간, 획득한 포인트, 받은 드롭스를 시간별로 원격으로 볼 수 있고, 휴대폰, PC, 확장 프로그램에서 Twitch Miner의 실시간 상태를 볼 수 있어요. Twitch Miner는 각 계정이 하는 일(상태, 시청 중인 채널, 캠페인 진행 상황, 문제)을 15분마다, 계정이 일시정지되거나 문제가 생기면 더 일찍 보내요. 그곳에서는 ‘Twitch Alerts에 표시되는 이름’에서 정한 이름으로 표시되며, 컴퓨터 이름은 절대 쓰지 않아요. | <img src="../media/en/site-stats.avif" width="320" alt="앱 설정의 ttv-alerts.com 계정, 그다음 계정의 ‘Twitch Alerts와 동기화’"> |
+| **알림**<br>Discord, Telegram, 웹훅: 전체, 간단 또는 직접 작성한 메시지를 실시간 미리보기와 함께, 계정별로, 알림만의 언어로 보내요. | <img src="../media/en/notifications.avif" width="320" alt="메시지 형식: 일반, 간결 또는 사용자 지정"> |
 | **Home Assistant**<br>Home Assistant 사이드바에 대시보드를 담은 앱, 그리고 계정마다 센서, 이벤트, 동작을 제공하는 통합 구성요소. 통합을 설정하면 사이드바에 Twitch Miner 고유 아이콘이 표시돼요. | <img src="../media/en/home-assistant.avif" width="320" alt="Home Assistant 사이드바의 Twitch Miner"> |
-| **로컬 API와 원격 접속**<br>자체 권한을 가진 토큰, 서명된 웹훅, 실시간 이벤트 스트림. Cloudflare Quick Tunnel 또는 Tailscale을 통해 휴대폰으로 대시보드를 열어요. |  |
+| **로컬 API와 원격 접속**<br>자체 권한을 가진 토큰, 서명된 웹훅, 실시간 이벤트 스트림. Cloudflare Quick Tunnel 또는 Tailscale을 통해 휴대폰으로 대시보드를 열어요. | <img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel로 연 원격 접속과 그 주소, QR 코드"> |
 | **데스크톱이든 서버든**<br>Linux, Windows, macOS, 또는 Docker, NAS, Raspberry Pi, systemd: 같은 대시보드에 계정당 메모리 약 3 MB. | <img src="../media/en/updates.avif" width="320" alt="업데이트를 알려 주는 데스크톱 앱과 Docker 대시보드"> |
 | **기본부터 안전하게**<br>Twitch 비밀번호 불필요, 디스크에 암호화된 세션, 선택형 앱 비밀번호, 내가 원할 때 설치하는 서명된 업데이트. | <img src="../media/en/security-lock.avif" width="320" alt="앱 비밀번호를 설정하고 앱을 잠근 뒤 잠금 해제하는 모습"> |
 | **29개 언어**<br>라이트·다크 테마, 트레이 아이콘, 데스크톱 알림. 모든 페이지가 내가 두고 간 상태를 기억해요. 데스크톱 앱에서 인터페이스 크기를 80~150 %로 바꿀 수 있어요. | <img src="../media/en/basics.avif" width="320" alt="언어, 라이트·다크 테마, 데스크톱 알림, 시스템 시작 시 실행"> |

@@ -8,6 +8,9 @@ import type { RedeemResponseType } from "../lib/bindings/RedeemResponseType";
 import type { RefreshResponseType } from "../lib/bindings/RefreshResponseType";
 import type { SpamBalanceResponseType } from "../lib/bindings/SpamBalanceResponseType";
 import type { SpamChannelResponseType } from "../lib/bindings/SpamChannelResponseType";
+import type { SupportRedeemRequestType } from "../lib/bindings/SupportRedeemRequestType";
+import type { SupportRedeemResponseType } from "../lib/bindings/SupportRedeemResponseType";
+import type { SupportRewardResponseType } from "../lib/bindings/SupportRewardResponseType";
 import type { SteamLibraryResponseType } from "../lib/bindings/SteamLibraryResponseType";
 
 export const PLATFORM_TAURI_COMMANDS = {
@@ -17,6 +20,8 @@ export const PLATFORM_TAURI_COMMANDS = {
   SPAM_CHANNEL: "spam_channel",
   SPAM_BALANCE: "spam_balance",
   REDEEM: "redeem",
+  SUPPORT_REWARD: "support_reward",
+  REDEEM_SUPPORT: "redeem_support",
   BADGES: "badges",
   STEAM_LIBRARY: "steam_library",
   OPEN_BADGE_LINK: "open_badge_link",
@@ -41,6 +46,14 @@ export type PlatformTauriCommandsType = {
   [PLATFORM_TAURI_COMMANDS.REDEEM]: {
     args: { request: RedeemRequestType };
     result: RedeemResponseType;
+  };
+  [PLATFORM_TAURI_COMMANDS.SUPPORT_REWARD]: {
+    args: { accountId: string };
+    result: SupportRewardResponseType;
+  };
+  [PLATFORM_TAURI_COMMANDS.REDEEM_SUPPORT]: {
+    args: { request: SupportRedeemRequestType };
+    result: SupportRedeemResponseType;
   };
   [PLATFORM_TAURI_COMMANDS.BADGES]: { args: undefined; result: BadgesResponseType };
   [PLATFORM_TAURI_COMMANDS.STEAM_LIBRARY]: { args: undefined; result: SteamLibraryResponseType };

@@ -28,6 +28,52 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
+    // ! A goal under way on the channel: a community goal this account gives to and still can, as
+    // last read while the channel is live, or a channel points milestone of the user's not reached
+    // yet. A watch streak milestone never counts: watching longer does not bring it closer.
+    pub(super) fn goal_pending(&self, streamer: &StreamerSettings) -> bool {
+        let community = streamer.community_goals
+            && self
+                .goals_left
+                .get(&streamer.login)
+                .is_some_and(|left| *left > 0)
+            && self
+                .streamer_channels
+                .get(&streamer.login)
+                .is_some_and(|channel| channel.live);
+
+        community
+            || (self.may_earn_points(&streamer.login)
+                && streamer.milestones.iter().any(|milestone| {
+                    milestone.kind == MilestoneKind::Points
+                        && self.reached(&streamer.login, milestone).is_none()
+                }))
+    }
+
+    // ! A channel read without channel points never brings a goal of the user's closer.
+    fn may_earn_points(&self, login: &str) -> bool {
+        !self.points_at.contains_key(login)
+            || self
+                .streamer_points
+                .get(login)
+                .is_some_and(|points| points.enabled)
+    }
+
+    // ! DropsAlerts last of the list comes after everything, but while a goal is under way there:
+    // it then ranks as any other channel of the list.
+    pub(super) fn points_tier(&self, streamer: &StreamerSettings) -> WatchTier {
+        let points = &self.settings.channel_points;
+        let fallback = streamer.login == SUPPORT_LOGIN
+            && points.support_last()
+            && !(points.goal_priority && self.goal_pending(streamer));
+
+        if fallback {
+            WatchTier::Support
+        } else {
+            self.watch_tier(streamer)
+        }
+    }
+
     // ! A channel points milestone whose balance dropped under it again (a
     // reward redeemed, a bet) starts over, and its channel is farmed again.
     // Only told for a live channel: its balance is then fresh, and an offline

@@ -20,6 +20,10 @@ pub enum EventKind {
     DropProgress,
     DropClaimed,
     CampaignFinished,
+    // ! Drops an account with auto-claim off leaves to its user, or their reminder (`reminder`).
+    DropReady,
+    // ! The same, told only once nothing is left to watch in the campaign.
+    CampaignReady,
     CampaignSetAside,
     CampaignRetried,
     PointsEarned,
@@ -62,7 +66,7 @@ pub enum EventKind {
 }
 
 impl EventKind {
-    pub const ALL: [EventKind; 38] = [
+    pub const ALL: [EventKind; 40] = [
         Self::Info,
         Self::Error,
         Self::WatchStarted,
@@ -70,6 +74,8 @@ impl EventKind {
         Self::DropProgress,
         Self::DropClaimed,
         Self::CampaignFinished,
+        Self::DropReady,
+        Self::CampaignReady,
         Self::CampaignSetAside,
         Self::CampaignRetried,
         Self::PointsEarned,
@@ -108,6 +114,8 @@ impl EventKind {
             Self::DropProgress
             | Self::DropClaimed
             | Self::CampaignFinished
+            | Self::DropReady
+            | Self::CampaignReady
             | Self::CampaignSetAside
             | Self::CampaignRetried
             | Self::OwnedCampaignUnfinishable
@@ -187,6 +195,8 @@ impl EventKind {
             Self::DropProgress => "DROP_PROGRESS",
             Self::DropClaimed => "DROP_CLAIMED",
             Self::CampaignFinished => "CAMPAIGN_FINISHED",
+            Self::DropReady => "DROP_READY",
+            Self::CampaignReady => "CAMPAIGN_READY",
             Self::CampaignSetAside => "CAMPAIGN_SET_ASIDE",
             Self::CampaignRetried => "CAMPAIGN_RETRIED",
             Self::PointsEarned => "POINTS_EARNED",
@@ -275,6 +285,20 @@ pub enum PauseReason {
     UnreadableProxy,
 }
 
+// ! What a live update topic of Twitch tells.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum LiveUpdate {
+    Starts,
+    Raids,
+    Moments,
+    Predictions,
+    Points,
+    Drops,
+    Streaks,
+}
+
 // ! A generic Info or Error line the reader's language can tell.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -285,6 +309,9 @@ pub enum Notice {
     // ! `required`: the minutes before Hermes is tried again.
     LiveUpdatesFallback,
     LiveUpdatesBack,
+    // ! `live_update`: what Twitch refused, `refusals`: its code.
+    LiveUpdatesRefused,
+    LiveConnectionRefused,
     ChannelBanned,
     // ! `required`: the minutes the timeout still lasts.
     ChannelTimedOut,
@@ -307,8 +334,11 @@ pub enum Notice {
 #[serde(default)]
 #[ts(rename = "EventContextType", optional_fields)]
 pub struct EventContext {
+    // ! The platform's own name for the account; `account_nickname`, the user's for it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub account_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub account_nickname: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub miner: Option<MinerKind>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -338,6 +368,11 @@ pub struct EventContext {
     pub drop_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub set_aside_until: Option<Timestamp>,
+    // ! When the campaign of Drops ready to claim ends, the first one of several.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ends_at: Option<Timestamp>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reminder: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub watch_reason: Option<PointsReason>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -433,6 +468,8 @@ pub struct EventContext {
     pub steam_account: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notice: Option<Notice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub live_update: Option<LiveUpdate>,
 }
 
 impl EventContext {
@@ -541,11 +578,23 @@ impl MinerEvent {
         self
     }
 
+    // ! The account as the app and its notifications name it; empty for an event about none.
+    pub fn account_label(&self) -> &str {
+        let context = &self.context;
+
+        [&context.account_nickname, &context.account_name]
+            .into_iter()
+            .flatten()
+            .find(|name| !name.is_empty())
+            .map_or(self.account_login.as_str(), String::as_str)
+    }
+
     pub fn stored(&self) -> MinerEvent {
         let mut event = self.clone();
         let context = &mut event.context;
 
         context.account_name = None;
+        context.account_nickname = None;
         context.account_avatar = None;
         context.channel_name = None;
         context.avatar = None;

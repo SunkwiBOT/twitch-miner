@@ -25,6 +25,8 @@ TO_REDACT = {
     "avatar_url",
     "account_login",
     "account_name",
+    "nickname",
+    "account_nickname",
     "account_avatar",
     "proxy",
     "default_proxy",

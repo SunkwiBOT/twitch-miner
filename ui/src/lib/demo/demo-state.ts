@@ -1,3 +1,4 @@
+import type { FarmRowKind } from "../bindings/FarmRowKind";
 import type { GlobalSettingsType } from "../bindings/GlobalSettingsType";
 import type { AccountSettingsType } from "../bindings/AccountSettingsType";
 import type { AccountSource } from "../bindings/AccountSource";
@@ -66,6 +67,8 @@ export type DemoAccountType = {
   id: string;
   login: string;
   display_name: string;
+  nickname?: string;
+  rowsSetAside?: FarmRowKind[];
   avatar_url?: string;
   source: AccountSource;
   settings: AccountSettingsType;
@@ -76,6 +79,8 @@ export type DemoAccountType = {
   owned_badges: AccountSnapshotType["owned_badges"];
   daily_watches: AccountSnapshotType["daily_watches"];
   drops_held?: number;
+  // ! Channel points redeemed on DropsAlerts since the demo opened.
+  supportSpent?: number;
   duplicate_elsewhere?: boolean;
   mining: boolean;
   progress: Map<string, DropProgressState>;
@@ -109,6 +114,7 @@ export const minesDrop = (account: DemoAccountType): boolean =>
   account.mining && farmsCampaigns(account.settings) && streakBonusMinutes(account) === undefined;
 
 export const CORE_LIMITS: CoreLimitsType = {
+  nickname_max_length: 30,
   token_import_max: 25,
   token_line_max_chars: 4_000,
   channels_lookup_max: 25,
@@ -120,7 +126,6 @@ export const CORE_LIMITS: CoreLimitsType = {
   spam_redeem_text_max_chars: 280,
   requests_bucket_minutes: 5,
   max_watched_channels: 2,
-  live_update_channels_max: 46,
   report_lines_max: 4000,
   bet_percentage_min: 1,
   bet_percentage_max: 100,
@@ -149,6 +154,7 @@ export const CORE_LIMITS: CoreLimitsType = {
   interface_scale_default: 100,
   notify_template_max_chars: 300,
   drop_milestones_max: 20,
+  drop_ready_reminder_hours: 24,
   notify_preview_samples_max: 8,
   snapshot_push_ms: 700,
 };

@@ -62,8 +62,8 @@ export const PLATFORM_FINISHED_LINK: FinishedCampaignLinkType = {
   icon: IconName.AWARD,
 };
 
-// ! The middle column of the farm order tab: the badges watched each day, only while the account
-// has some (its unlock notices come from those same goals).
+// ! Beside the queue, or above it on a narrow page: the badges watched each day, only while the
+// account has some (its unlock notices come from those same goals).
 export const PLATFORM_ORDER_COLUMN: OrderColumnType | null = {
   component: AccountDailyBadges,
   shown: (account) => account.daily_watches.length > 0,

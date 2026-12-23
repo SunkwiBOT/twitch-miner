@@ -60,7 +60,7 @@ export const REAL_BALANCE: Record<string, number> = {
   counfouzz: 3_120,
   redkhey: 2_250,
   stableronaldo: 21_004,
-  [DEMO_SUPPORT_CHANNEL]: 12_345,
+  [DEMO_SUPPORT_CHANNEL]: 34_210,
   olga: 0,
 };
 

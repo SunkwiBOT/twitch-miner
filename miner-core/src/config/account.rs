@@ -3,7 +3,8 @@ use super::*;
 use std::collections::BTreeSet;
 
 use jiff::Timestamp;
-use serde::{Deserialize, Serialize};
+use miner_kit::follow_sync::{FollowSyncInterval, Listed};
+use serde::{Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
 use crate::error::{Error, Result};
@@ -205,6 +206,93 @@ impl StreamerSettings {
     }
 }
 
+// ! What every channel added by « Add the channels I follow » is watched with, but what was
+// changed by hand on one of them: a listed channel's options, apart from its switch and its goals.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(default)]
+#[ts(rename = "FollowSyncOptionsType")]
+pub struct FollowSyncOptions {
+    pub claim_bonus: bool,
+    pub follow_raids: bool,
+    pub claim_moments: bool,
+    pub watch_streak: bool,
+    pub community_goals: bool,
+    pub chat: ChatPresence,
+    pub predictions: PredictionSettings,
+}
+
+impl Default for FollowSyncOptions {
+    fn default() -> Self {
+        StreamerSettings::default().options()
+    }
+}
+
+impl Listed for StreamerSettings {
+    type Options = FollowSyncOptions;
+
+    fn added(login: &str, options: &FollowSyncOptions) -> Self {
+        let mut streamer = Self::new(login);
+
+        streamer.set_options(options.clone());
+
+        streamer
+    }
+
+    fn login(&self) -> &str {
+        &self.login
+    }
+
+    fn set_login(&mut self, login: String) {
+        self.login = login;
+    }
+
+    fn options(&self) -> FollowSyncOptions {
+        FollowSyncOptions {
+            claim_bonus: self.claim_bonus,
+            follow_raids: self.follow_raids,
+            claim_moments: self.claim_moments,
+            watch_streak: self.watch_streak,
+            community_goals: self.community_goals,
+            chat: self.chat,
+            predictions: self.predictions.clone(),
+        }
+    }
+
+    fn set_options(&mut self, options: FollowSyncOptions) {
+        let FollowSyncOptions {
+            claim_bonus,
+            follow_raids,
+            claim_moments,
+            watch_streak,
+            community_goals,
+            chat,
+            predictions,
+        } = options;
+
+        self.claim_bonus = claim_bonus;
+        self.follow_raids = follow_raids;
+        self.claim_moments = claim_moments;
+        self.watch_streak = watch_streak;
+        self.community_goals = community_goals;
+        self.chat = chat;
+        self.predictions = predictions;
+    }
+}
+
+// ! « Add the channels I follow »: the followed channels enter the list by themselves, and leave
+// it once unfollowed. What it did is kept apart (`miner_kit::follow_sync`).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, TS)]
+#[serde(default)]
+#[ts(rename = "FollowSyncSettingsType")]
+pub struct FollowSyncSettings {
+    pub enabled: bool,
+    pub interval: FollowSyncInterval,
+    pub options: FollowSyncOptions,
+    // ! The core's own count of the changes it made to the list, sent back as read: a page whose
+    // copy is older never undoes them. 0 for a list copied from another account or a file.
+    pub revision: u32,
+}
+
 // ! The channel « Support DropsAlerts » watches: the free bots' own 24/7 Drops news.
 pub const SUPPORT_LOGIN: &str = "dropsalerts";
 // ! Its Twitch user id: its own account is told apart by it, whatever its login reads.
@@ -264,14 +352,17 @@ impl FollowsSettings {
 
 // ! A rule of the viewing order: the live channels of the list compare rule by
 // rule from the top, a rule deciding only between the channels the rules above
-// it tie. `Streak` and `Subscribed` decide nothing while `streak_priority` or
-// `subscriber_priority` is off; `ListOrder` decides between all the others.
+// it tie. `Streak`, `Goal` and `Subscribed` decide nothing while `streak_priority`,
+// `goal_priority` or `subscriber_priority` is off; `ListOrder` decides between all the others.
 // Followed channels and DropsAlerts come after them all.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[ts(repr(enum = name))]
 pub enum PointsRule {
     Streak,
+    // ! A channel with a goal under way: a community goal this account gives to, or the user's
+    // own for its channel points.
+    Goal,
     Subscribed,
     ListOrder,
     MilestoneReached,
@@ -279,12 +370,30 @@ pub enum PointsRule {
 
 impl PointsRule {
     // ! A new account's order, and the one a 1.x account gets.
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::Streak,
+        Self::Goal,
         Self::Subscribed,
         Self::ListOrder,
         Self::MilestoneReached,
     ];
+
+    // ! An order from before `Goal` takes it right after `Streak`, wherever the user put that one.
+    pub(super) fn complete(mut order: Vec<Self>) -> Vec<Self> {
+        if !order.contains(&Self::Goal) {
+            if let Some(streak) = order.iter().position(|rule| *rule == Self::Streak) {
+                order.insert(streak + 1, Self::Goal);
+            }
+        }
+
+        order
+    }
+}
+
+pub(super) fn complete_rules<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<Vec<PointsRule>, D::Error> {
+    Vec::deserialize(deserializer).map(PointsRule::complete)
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -296,13 +405,16 @@ pub struct ChannelPointsSettings {
     pub enabled: bool,
     pub streamers: Vec<StreamerSettings>,
     // ! « Watch order »: each rule exactly once, in the user's order.
+    #[serde(deserialize_with = "complete_rules")]
     pub rule_order: Vec<PointsRule>,
     pub streak_priority: bool,
+    pub goal_priority: bool,
     pub subscriber_priority: bool,
     // ! Every prediction this account sees, bet on or not, kept for its export
     // as long as `history_retention` keeps the journal.
     pub prediction_history: bool,
     pub follows: FollowsSettings,
+    pub follow_sync: FollowSyncSettings,
     // ! Redeem DropsAlerts' premium reward by itself as soon as the balance there covers it.
     pub support_redeem: bool,
 }
@@ -323,13 +435,21 @@ pub enum SlotsMode {
 impl ChannelPointsSettings {
     // ! Whether these settings let the account spend points by itself where
     // `stored` did not: a bet or a community goal turned on for a watched
-    // streamer (new or turned back on), a bet's own settings changed while it
-    // is on, or DropsAlerts' premium reward redeemed by itself.
+    // streamer (new or turned back on) or for the followed channels to come, a
+    // bet's own settings changed while it is on, or DropsAlerts' premium reward
+    // redeemed by itself.
     pub fn widens_spending(&self, stored: &Self) -> bool {
         let bets = |s: &StreamerSettings| s.enabled && s.predictions.enabled;
         let goals = |s: &StreamerSettings| s.enabled && s.community_goals;
+        let to_come = |points: &Self| StreamerSettings {
+            enabled: points.follow_sync.enabled,
+            ..StreamerSettings::added("", &points.follow_sync.options)
+        };
+        let (next, before) = (to_come(self), to_come(stored));
 
         (self.support_redeem && !stored.support_redeem)
+            || (bets(&next) && (!bets(&before) || before.predictions != next.predictions))
+            || (goals(&next) && !goals(&before))
             || self.streamers.iter().any(|next| {
                 let before = stored.streamers.iter().find(|s| s.login == next.login);
 
@@ -418,9 +538,11 @@ impl Default for ChannelPointsSettings {
             streamers: Vec::new(),
             rule_order: PointsRule::ALL.to_vec(),
             streak_priority: true,
+            goal_priority: true,
             subscriber_priority: true,
             prediction_history: false,
             follows: FollowsSettings::default(),
+            follow_sync: FollowSyncSettings::default(),
             support_redeem: false,
         }
     }
@@ -439,6 +561,8 @@ pub enum NoticeKey {
     SpamSuggestion,
     // ! A campaign's link problem, told in its own sheet.
     CampaignLink,
+    // ! What a pin and « Only my pinned campaigns » farm changed with an update.
+    PinnedRules,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -573,6 +697,16 @@ impl AccountSettings {
             return Err(Error::InvalidRequest(
                 "single_priority must hold each kind once".into(),
             ));
+        }
+
+        if let Some(field) = self
+            .channel_points
+            .follow_sync
+            .options
+            .predictions
+            .invalid_field()
+        {
+            return invalid(field);
         }
 
         self.channel_points

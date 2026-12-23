@@ -9,11 +9,13 @@ use zeroize::Zeroizing;
 
 use miner_kit::settings_key::OpenedFields;
 
+use super::follow_sync::write_follow_sync;
 use super::{foreign_data, json_error, Store};
 use crate::config::AccountSettings;
 use crate::error::{Error, Result};
 use crate::twitch::auth::TokenSet;
 use crate::twitch::identity::AccountIdentity;
+use miner_kit::follow_sync::FollowSyncState;
 use miner_kit::vault::{Row, Sealed, Vault};
 
 const MASKED: &str = "[redacted]";
@@ -50,6 +52,10 @@ pub struct AccountRecord {
     pub display_name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub avatar_url: Option<String>,
+    // ! The user's own name for the account, shown for the platform's inside the app and its
+    // notifications: written by `save_account_nickname` alone, never by a sign-in or a profile read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nickname: Option<String>,
     pub settings: AccountSettings,
     pub position: i64,
     pub created_at: Timestamp,
@@ -90,6 +96,7 @@ struct AccountRow {
     settings: String,
     position: i64,
     created_at: i64,
+    nickname: Option<String>,
 }
 
 impl AccountRow {
@@ -102,6 +109,7 @@ impl AccountRow {
             settings: row.get(4)?,
             position: row.get(5)?,
             created_at: row.get(6)?,
+            nickname: row.get(7)?,
         })
     }
 
@@ -124,6 +132,7 @@ impl AccountRow {
             login: self.login,
             display_name: self.display_name,
             avatar_url: self.avatar_url,
+            nickname: self.nickname,
             settings,
             position: self.position,
             created_at,
@@ -182,7 +191,7 @@ impl Store {
         let connection = self.lock();
         let mut statement = connection
             .prepare(
-                "SELECT id, login, display_name, avatar_url, settings, position, created_at FROM account ORDER BY position, created_at",
+                "SELECT id, login, display_name, avatar_url, settings, position, created_at, nickname FROM account ORDER BY position, created_at",
             )
             .map_err(|error| foreign_data("the account table", error))?;
         let rows = statement
@@ -241,7 +250,7 @@ impl Store {
         let row = self
             .lock()
             .query_row(
-                "SELECT id, login, display_name, avatar_url, settings, position, created_at FROM account WHERE id = ?1",
+                "SELECT id, login, display_name, avatar_url, settings, position, created_at, nickname FROM account WHERE id = ?1",
                 [id],
                 AccountRow::read,
             )
@@ -280,6 +289,29 @@ impl Store {
         let settings = self.sealed_account_settings(&record.id, &record.settings)?;
 
         write_account(&self.lock(), record, &settings)
+    }
+
+    pub fn save_account_nickname(&self, id: &str, nickname: Option<&str>) -> Result<()> {
+        let changed = self.lock().execute(
+            "UPDATE account SET nickname = ?2 WHERE id = ?1",
+            params![id, nickname],
+        )?;
+
+        if changed == 0 {
+            return Err(Error::UnknownAccount(id.to_owned()));
+        }
+
+        Ok(())
+    }
+
+    pub fn account_nickname(&self, id: &str) -> Result<Option<String>> {
+        Ok(self
+            .lock()
+            .query_row("SELECT nickname FROM account WHERE id = ?1", [id], |row| {
+                row.get::<_, Option<String>>(0)
+            })
+            .optional()?
+            .flatten())
     }
 
     // ! The account's own names and picture as Twitch shows them now: the settings stay as saved.
@@ -324,6 +356,17 @@ impl Store {
     }
 
     pub fn save_account_settings(&self, id: &str, settings: &AccountSettings) -> Result<()> {
+        self.save_settings_and_follows(id, settings, None)
+    }
+
+    // ! With what the follow sync knows of the list these settings hold: one never goes without
+    // the other.
+    pub fn save_settings_and_follows(
+        &self,
+        id: &str,
+        settings: &AccountSettings,
+        follows: Option<&FollowSyncState>,
+    ) -> Result<()> {
         let sealed = self.sealed_account_settings(id, settings)?;
         let mut connection = self.lock();
         let transaction = connection.transaction()?;
@@ -356,6 +399,10 @@ impl Store {
                     params![id, login],
                 )?;
             }
+        }
+
+        if let Some(follows) = follows {
+            write_follow_sync(&transaction, id, follows)?;
         }
 
         transaction.commit()?;
@@ -391,6 +438,7 @@ impl Store {
             &id,
         )?;
         self.delete_setting(&crate::daily_watch::store_key(id))?;
+        self.delete_setting(&crate::miner::account::ready_drops_key(id))?;
         // ! `account_source` and `credential` are declared `ON DELETE
         // CASCADE` on `account.id`, so this delete removes them too.
         Ok(())

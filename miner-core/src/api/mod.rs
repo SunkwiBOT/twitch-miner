@@ -30,6 +30,7 @@ pub use queries::{
     DashboardLoginRequest, FollowsQuery, HistoryCurveQuery, HistoryExportQuery, HistoryQuery,
     HistoryStatsQuery, ImportTokensRequest, LogFileQuery, LogsQuery, PredictionExportQuery,
     ProxyTestRequest, ProxyTestTarget, RedeemRequest, RequestsQuery, SearchQuery, SpamChannelQuery,
+    SupportRedeemRequest, SupportRewardQuery,
 };
 pub use responses::{
     AccountSignInResponse, AppInfo, AppInfoResponse, AuthResponse, AuthStatus, AutostartResponse,
@@ -41,15 +42,16 @@ pub use responses::{
     ProxyTestResponse, RedeemResponse, RefreshCount, RefreshResponse, RequestsResponse,
     SearchResponse, SnapshotResponse, SpamBalanceResponse, SpamChannelResponse, StartupProblem,
     StartupProblemResponse, SteamLibraryResponse, SteamLinkGames, StreamerMinutes, StreamerPoints,
-    StreamerPredictions, UpdateCheck, UpdateCheckResponse,
+    StreamerPredictions, SupportRedeemOutcome, SupportRedeemResponse, SupportRewardResponse,
+    SupportRewardView, UpdateCheck, UpdateCheckResponse,
 };
 pub use views::{
     AccountConnection, AccountProfile, AccountSignIn, AccountSignInStatus, AccountSnapshot,
     AccountStats, AccountStatus, AccountView, BadgeCatalogView, BesideFallbackView, BinaryAsset,
     CampaignProgress, CatalogView, CoreLimits, DropProgressView, DropState, ImportTokenOutcome,
     ImportTokenOutcomeKind, ImportTokensFlowStatus, ImportTokensFlowView, LiveTransport,
-    LoginFlowStatus, LoginFlowView, ReachedMilestone, SlotView, Snapshot, SteamLinkView, SteamView,
-    StreamerView, SupportReward, TokenCheck,
+    LiveUpdatesState, LoginFlowStatus, LoginFlowView, PinnedRulesView, ReachedMilestone, SlotView,
+    Snapshot, SteamLinkView, SteamView, StreamerView, SupportReward, TokenCheck,
 };
 
 use serde::{Deserialize, Serialize};
@@ -225,6 +227,8 @@ api_routes! {
     SpamChannel => "/api/spam/channel" [Get],
     SpamBalance => "/api/spam/balance" [Get],
     SpamRedeem => "/api/spam/redeem" [Post],
+    SupportReward => "/api/support/reward" [Get],
+    SupportRedeem => "/api/support/redeem" [Post],
     LocalApiSwitch => "/api/local-api/switch" [Post],
     LocalApiTokens => "/api/local-api/tokens" [Get Post],
     LocalApiTokenRevoke => "/api/local-api/tokens/revoke" [Post],

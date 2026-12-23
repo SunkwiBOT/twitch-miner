@@ -1,3 +1,7 @@
+import { followPinnedOnly } from "../accounts/farm.utils";
+import { PLATFORM_FARM_ROWS } from "../../platform/farm";
+import { readDemoFollows, savedDemoFollows } from "./demo-follow-sync";
+import { DEMO_SUPPORT_CHANNEL } from "./demo-fixtures";
 import { AccountStatus } from "../bindings/AccountStatus";
 import type { CommandType } from "../bindings/CommandType";
 import { LoginFlowStatus } from "../bindings/LoginFlowStatus";
@@ -57,12 +61,21 @@ export const handleCommand = (command: CommandType): void => {
       const account = demo.accounts.find((a) => a.id === command.account_id);
 
       if (account) {
+        const before = account.settings;
+
         // ! As the core does: a save keeps what only its own commands change.
         account.settings = {
           ...command.settings,
           paused_until: account.settings.paused_until,
           dismissed_notices: account.settings.dismissed_notices,
         };
+        account.rowsSetAside = followPinnedOnly(
+          before.farm,
+          account.settings.farm,
+          account.rowsSetAside ?? [],
+          PLATFORM_FARM_ROWS,
+        );
+        savedDemoFollows(account, before, DEMO_SUPPORT_CHANNEL, push);
         account.mining =
           account.settings.enabled && account.status !== AccountStatus.LOGIN_REQUIRED;
       }
@@ -118,6 +131,16 @@ export const handleCommand = (command: CommandType): void => {
           steam_links: account.settings.steam_links.filter((id) => id !== command.steam_id),
         },
       }));
+      break;
+    }
+
+    case "SYNC_FOLLOWS": {
+      const account = demo.accounts.find((a) => a.id === command.account_id);
+
+      if (account) {
+        readDemoFollows(account, DEMO_SUPPORT_CHANNEL, push);
+      }
+
       break;
     }
 
@@ -210,6 +233,16 @@ export const handleCommand = (command: CommandType): void => {
           ...account.settings,
           dismissed_notices: [...(account.settings.dismissed_notices ?? []), command.notice],
         };
+      }
+
+      break;
+    }
+
+    case "SET_ACCOUNT_NICKNAME": {
+      const account = demo.accounts.find((a) => a.id === command.account_id);
+
+      if (account) {
+        account.nickname = command.nickname?.trim() || undefined;
       }
 
       break;

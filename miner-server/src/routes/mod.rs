@@ -30,7 +30,8 @@ use miner_core::api::{
     ProxyTestResponse, RedeemRequest, RedeemResponse, RefreshResponse,
     RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse, SearchQuery, SearchResponse,
     ServerMessage, SettingsCaller, SnapshotResponse, SpamBalanceResponse, SpamChannelQuery,
-    SpamChannelResponse, SteamLibraryResponse, UpdateCheck, UpdateCheckResponse,
+    SpamChannelResponse, SteamLibraryResponse, SupportRedeemRequest, SupportRedeemResponse,
+    SupportRewardQuery, SupportRewardResponse, UpdateCheck, UpdateCheckResponse,
     UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookDelivery, WebhookIdRequest,
     WebhooksResponse,
 };
@@ -211,6 +212,8 @@ pub fn router(state: Shared) -> Router {
         .route(ApiRoute::SpamChannel.path(), get(spam_channel))
         .route(ApiRoute::SpamBalance.path(), get(spam_balance))
         .route(ApiRoute::SpamRedeem.path(), post(redeem))
+        .route(ApiRoute::SupportReward.path(), get(support_reward))
+        .route(ApiRoute::SupportRedeem.path(), post(redeem_support))
         .route(ApiRoute::LocalApiSwitch.path(), post(switch_local_api))
         .route(
             ApiRoute::LocalApiTokens.path(),
@@ -521,6 +524,23 @@ async fn redeem(
             burst_id: state.manager.redeem(request).await?,
         }),
     ))
+}
+
+async fn support_reward(
+    State(state): State<Shared>,
+    Params(query): Params<SupportRewardQuery>,
+) -> Result<Json<SupportRewardResponse>, Failure> {
+    Ok(Json(SupportRewardResponse {
+        reward: state.manager.support_reward(&query.account_id).await?,
+    }))
+}
+
+// ! Answered once Twitch did: one mutation, sent once.
+async fn redeem_support(
+    State(state): State<Shared>,
+    Body(request): Body<SupportRedeemRequest>,
+) -> Result<Json<SupportRedeemResponse>, Failure> {
+    Ok(Json(state.manager.redeem_support(request).await?))
 }
 
 async fn test_notification(

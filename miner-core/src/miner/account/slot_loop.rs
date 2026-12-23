@@ -201,7 +201,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                 let slot = self.slots.remove(index);
                 removed = true;
 
-                self.channels_at = None;
+                self.look_up_again();
+                self.listed.read_again(&slot.channel.login, Duration::ZERO);
                 // ! Compared against a list's own server-stamped read time:
                 // measured on the servers' clock too.
                 self.seen_offline_or_refused

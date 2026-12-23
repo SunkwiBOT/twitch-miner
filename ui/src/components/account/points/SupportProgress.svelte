@@ -12,6 +12,7 @@
   import { strong } from "../../../lib/text.utils";
   import ProgressLine from "../../ui/ProgressLine.svelte";
   import RichText from "../../ui/RichText.svelte";
+  import SupportRedeem from "./SupportRedeem.svelte";
   import { ProgressFill, ProgressLayout, ProgressLook } from "../../ui/ui.constants";
 
   let { account, login, view }: StreamerBadgePropsType = $props();
@@ -20,6 +21,9 @@
   // ! Known the moment the row exists, before any telemetry does: a freshly turned on DropsAlerts
   // still gets its own bar, empty, rather than none at all.
   const balance = $derived(view?.points.balance ?? 0);
+
+  const full = $derived(!!reward && balance >= reward.cost);
+  const automatic = $derived(account.settings.channel_points.support_redeem);
 
   // ! The only place the automatic redeem is turned on or off, saved at once like the row's own
   // switch.
@@ -54,18 +58,19 @@
       fill={ProgressFill.PREMIUM}
       look={view?.watching ? ProgressLook.MINED : ProgressLook.PLAIN}
     />
+    <SupportRedeem {account} days={reward.days} offered={full && !automatic} />
     <label
       class="flex w-fit cursor-pointer items-center gap-2 text-xs"
       data-support-redeem
       data-setting-title
     >
-      <Checkbox
-        checked={account.settings.channel_points.support_redeem}
-        onCheckedChange={(checked) => setRedeem(checked === true)}
-      />
+      <Checkbox checked={automatic} onCheckedChange={(checked) => setRedeem(checked === true)} />
       <!-- ! A setting's title: DropsAlerts stays its brand's link, as in a switch's (`Setting`);
            a click on the link follows it, never the box. -->
       <span><RichText text={t.support_redeem()} /></span>
     </label>
+    {#if full && automatic}
+      <p class="text-xs text-muted-foreground" data-support-soon>{t.support_redeem_soon()}</p>
+    {/if}
   </div>
 {/if}

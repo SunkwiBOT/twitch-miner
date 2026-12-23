@@ -2,12 +2,24 @@ use super::*;
 use miner_kit::feed::refresh_interval;
 
 impl<T: TwitchApi> AccountMiner<T> {
-    pub(super) async fn refresh_channels(&mut self) -> Result<()> {
+    // ! The listed channels due, then the campaigns' channels when theirs is due or a listed one
+    // changed what they offer: `true` when they were read.
+    pub(super) async fn refresh_channels(&mut self) -> Result<bool> {
+        let due = self.drops_channels_due(tokio::time::Instant::now());
+
+        if self.channels_at.is_none() {
+            self.listed.read_all_unless_asked();
+        }
+
         // ! The listed streamers first: the Drops lookups then see their broadcasts
         // as they are now.
         let streamers = self.refresh_streamers().await;
 
         if matches!(streamers, Err(Error::Unauthorized)) {
+            return streamers;
+        }
+
+        if !due && !matches!(streamers, Ok(true)) {
             return streamers;
         }
 
@@ -18,46 +30,27 @@ impl<T: TwitchApi> AccountMiner<T> {
             self.refresh_drops_channels().await?;
         }
 
-        streamers
+        streamers.map(|_| true)
     }
 
-    pub(super) async fn refresh_streamers(&mut self) -> Result<()> {
-        let logins: Vec<String> = self
-            .settings
-            .channel_points
-            .streamers
-            .iter()
-            .filter(|s| s.enabled)
-            .map(|s| s.login.clone())
-            .collect();
+    // ! `true` when a channel read may change where a Drop is farmed.
+    pub(super) async fn refresh_streamers(&mut self) -> Result<bool> {
+        let logins = self.listed_logins();
+        let mut moves_a_drop = false;
 
         if !logins.is_empty() {
-            let mut read = self.client.channels(&logins).await?;
-            self.context.box_arts.fill(&mut read.channels);
-            // ! A login answered with no channel and no error is gone (banned, renamed): it is offline.
-            let gone: Vec<Channel> = logins
-                .iter()
-                .filter(|login| {
-                    !read.unchecked.contains(*login)
-                        && !read.channels.iter().any(|c| &c.login == *login)
-                })
-                .filter_map(|login| self.streamer_channels.get(login))
-                .filter(|channel| channel.live)
-                .map(|channel| Channel {
-                    live: false,
-                    broadcast_id: None,
-                    viewers: None,
-                    ..channel.clone()
-                })
-                .collect();
+            let read = self.read_listed(&logins).await?;
             let mut seen: HashSet<String> = HashSet::new();
             let mut went_live: HashSet<String> = HashSet::new();
 
-            for channel in read.channels.into_iter().chain(gone) {
+            for channel in read {
                 seen.insert(channel.login.clone());
 
                 let previous = self.streamer_channels.get(&channel.login);
                 let was_live = previous.is_some_and(|c| c.live);
+
+                moves_a_drop |= self.moves_a_drop(previous, &channel);
+
                 let previous_broadcast = previous.and_then(|c| c.broadcast_id.clone());
 
                 if channel.live && !was_live {
@@ -185,7 +178,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.streak_bonuses
             .retain(|login, _| logins.contains(login));
 
-        Ok(())
+        Ok(moves_a_drop)
     }
 
     pub(super) async fn refresh_drops_channels(&mut self) -> Result<()> {

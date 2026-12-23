@@ -18,6 +18,7 @@ from .const import ACCOUNT_MODEL, DOMAIN, EVENT_TYPE
 
 TRIGGER_TYPES = (
     "drop_claimed",
+    "drop_ready",
     "badge_earned",
     "bonus_claimed",
     "raid_joined",

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { accountEarning } from "../../../lib/accounts/account-state.utils";
   import type { AccountSnapshotType } from "../../../lib/bindings/AccountSnapshotType";
   import type { DailyWatchGoalType } from "../../../lib/bindings/DailyWatchGoalType";
   import { EVOLUTION_OFF_VIEW } from "../../../lib/badge-views.constants";
@@ -24,7 +25,7 @@
   import ListRow from "../../ui/ListRow.svelte";
   import Panel from "../../ui/Panel.svelte";
   import ProgressLine from "../../ui/ProgressLine.svelte";
-  import { ProgressFill, ProgressLayout, ProgressLook } from "../../ui/ui.constants";
+  import { dropLook, ProgressFill, ProgressLayout } from "../../ui/ui.constants";
   import Thumb from "../../ui/Thumb.svelte";
   import { PictureKind, ThumbSize } from "../../ui/picture.constants";
 
@@ -33,6 +34,9 @@
   let { account }: DailyWatchPanelPropsType = $props();
 
   const evolutions = $derived(account.settings.badges.evolutions);
+
+  // ! Any stream watched counts towards the day.
+  const watching = $derived(accountEarning(account, ticker.now) && account.slots.length > 0);
 
   // ! The badge's sheet, when the catalogue knows the badge; otherwise its name is no link.
   const sheet = (goal: DailyWatchGoalType): (() => void) | undefined => {
@@ -113,7 +117,7 @@
                     current={goal.current_minutes}
                     required={goal.required_minutes}
                     layout={ProgressLayout.BESIDE}
-                    look={ProgressLook.PLAIN}
+                    look={dropLook(watching)}
                     fill={ProgressFill.BADGES}
                   />
                 </span>

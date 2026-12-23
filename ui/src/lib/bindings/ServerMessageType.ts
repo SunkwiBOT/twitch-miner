@@ -5,7 +5,8 @@ import type { MinerEventType } from "./MinerEventType";
 import type { SnapshotType } from "./SnapshotType";
 
 export type ServerMessageType =
-  | { type: "SNAPSHOT"; snapshot: SnapshotType }
+  | { type: "SNAPSHOT"; number?: number; snapshot: SnapshotType }
+  | { type: "SNAPSHOT_PATCH"; from: number; number: number; patch: unknown }
   | { type: "EVENT"; event: MinerEventType }
   | { type: "NOTICE"; notice: BrowserNoticeType }
   | { type: "BURST"; progress: BurstProgressType };

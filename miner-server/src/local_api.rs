@@ -108,6 +108,8 @@ pub fn route_callers(route: ApiRoute) -> Callers {
         | ApiRoute::SpamChannel
         | ApiRoute::SpamBalance => Callers::Holding(Permission::PointsRead),
         ApiRoute::SpamRedeem => Callers::Holding(Permission::PointsWrite),
+        ApiRoute::SupportReward => Callers::Holding(Permission::PointsRead),
+        ApiRoute::SupportRedeem => Callers::Holding(Permission::PointsRedeem),
     }
 }
 
@@ -120,12 +122,14 @@ pub fn command_permission(command: &Command) -> Permission {
         | Command::ReorderAccounts { .. }
         | Command::RefreshAccount { .. }
         | Command::RefreshInventory { .. }
+        | Command::SyncFollows { .. }
         | Command::DismissStarPrompt {}
         | Command::DismissWhatsNew {}
         | Command::PauseAccount { .. }
         | Command::PauseAllAccounts { .. }
         | Command::SetAccountMiningEnabled { .. }
-        | Command::DismissNotice { .. } => Permission::AccountsWrite,
+        | Command::DismissNotice { .. }
+        | Command::SetAccountNickname { .. } => Permission::AccountsWrite,
         Command::RemoveAccount { .. } => Permission::AccountsDelete,
         Command::ClaimDrop { .. } => Permission::DropsWrite,
         Command::AddSpamChannel { .. }

@@ -23,6 +23,8 @@ export const dropNeedsSub = (drop: TimedDropType): boolean =>
 // ! The subscriptions, bought or gifted, a drop asks for in all.
 export const dropSubsRequired = (drop: TimedDropType): number => drop.required_subs;
 
+export const dropSubsCounted = (drop: TimedDropType): number => drop.current_subs;
+
 // ! Twitch's `EVENT_TRIGGERED` drop: earned when something happens in a stream, never by watching.
 export const dropEvent = (drop: TimedDropType): boolean => drop.event_triggered;
 
