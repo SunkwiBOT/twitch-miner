@@ -1,3 +1,4 @@
+import { demoBettingView } from "./demo-betting";
 import { MilestoneKind } from "../bindings/MilestoneKind";
 import { DEMO_FOLLOWED_CHANNELS, demoFollowSync } from "./demo-follow-sync";
 import { PointsReason } from "../bindings/PointsReason";
@@ -25,6 +26,7 @@ import type { SnapshotType } from "../bindings/SnapshotType";
 import type { StreamerViewType } from "../bindings/StreamerViewType";
 import { VaultMode } from "../bindings/VaultMode";
 import {
+  DEMO_POINTS_LOOKS,
   DEMO_SUPPORT_CHANNEL,
   DEMO_SUPPORT_COST,
   DEMO_SUPPORT_CHANNEL_ID,
@@ -32,11 +34,16 @@ import {
   demoNewStreamer,
   emptyAccountExtras,
 } from "./demo-fixtures";
+import { ExclusionList } from "../bindings/ExclusionList";
+import { ExclusionSide } from "../bindings/ExclusionSide";
+import type { LeftOutCampaignType } from "../bindings/LeftOutCampaignType";
+import { LeftOutReason } from "../bindings/LeftOutReason";
 import { gameExcludedIn } from "../accounts/game-exclusion.utils";
 import { campaignIgnored, excludedWords } from "../accounts/exclusions.utils";
 import { CAMPAIGN_PAGE_SIDES } from "../../platform/exclusions";
 import { REAL_BALANCE } from "./demo-accounts";
 import { demoSteamView } from "./demo-steam";
+import { demoCreatorCampaigns, demoCreatorQueue, demoCreatorReads } from "./demo-creators";
 import { addJournalEvent } from "./demo-journal";
 import {
   CORE_LIMITS,
@@ -123,22 +130,65 @@ const buildAccountProgress = (account: DemoAccountType): CampaignProgressType[] 
     };
   });
 
-// ! Skips a drop Twitch already granted (`instanceId` set): it stops progressing and waits to be
-// claimed, exactly like a real account with auto-claim off.
-// ! What the account's exclusions leave of the catalogue: like the core, an ignored campaign, an
-// excluded game or a campaign named with an excluded word is never queued nor mined.
-const minedCampaigns = (account: DemoAccountType): CampaignType[] => {
+// ! The exclusion of the account's that leaves a campaign of the catalogue out, looked for in the
+// core's order: the campaign ignored, its game, a word of its names.
+const exclusionsOf = (
+  account: DemoAccountType,
+): ((campaign: CampaignType) => ExclusionList | null) => {
   const { exclusions } = account.settings;
   const words = excludedWords(exclusions, CAMPAIGN_PAGE_SIDES).map((word) => word.toLowerCase());
 
-  return demo.catalogCampaigns.filter(
-    (campaign) =>
-      !campaignIgnored(exclusions, campaign.id) &&
-      !campaign.categories.some((category) => gameExcludedIn(account.settings, category)) &&
-      !words.some((word) => campaign.name.toLowerCase().includes(word)),
-  );
+  return (campaign) => {
+    if (campaignIgnored(exclusions, campaign.id)) {
+      return ExclusionList.IGNORED;
+    }
+
+    if (campaign.categories.some((category) => gameExcludedIn(account.settings, category))) {
+      return ExclusionList.CATEGORY;
+    }
+
+    const names = [campaign.name, ...campaign.drops.map((drop) => drop.name)].map((name) =>
+      name.toLowerCase(),
+    );
+
+    return words.some((word) => names.some((name) => name.includes(word)))
+      ? ExclusionList.WORD
+      : null;
+  };
 };
 
+const minedCampaigns = (account: DemoAccountType): CampaignType[] => {
+  const exclusionOf = exclusionsOf(account);
+
+  return demo.catalogCampaigns.filter((campaign) => exclusionOf(campaign) === null);
+};
+
+// ! Each one after every queued campaign the catalogue lists before it, as the core places them.
+const leftOutFor = (account: DemoAccountType, queue: QueueItemType[]): LeftOutCampaignType[] => {
+  const exclusionOf = exclusionsOf(account);
+  const places = new Map(queue.map((item, index) => [item.campaign_id, index + 1]));
+  let position = 0;
+
+  return demo.catalogCampaigns.flatMap((campaign) => {
+    const list = exclusionOf(campaign);
+
+    position = Math.max(position, places.get(campaign.id) ?? 0);
+
+    return list === null
+      ? []
+      : [
+          {
+            campaign_id: campaign.id,
+            reason: list === ExclusionList.IGNORED ? LeftOutReason.IGNORED : LeftOutReason.FILTERED,
+            excluded_by: { list, side: ExclusionSide.DROPS },
+            position,
+          },
+        ];
+  });
+};
+
+// ! Skips a drop Twitch already granted (`instanceId` set): it stops progressing and waits to be
+// claimed, exactly like a real account with auto-claim off.
 export const firstUnclaimedDrop = (
   account: DemoAccountType,
 ): { campaign: CampaignType; dropId: string } | null => {
@@ -185,7 +235,7 @@ const queueFor = (account: DemoAccountType): QueueItemType[] => {
     : campaigns;
   const streakBonus = streakBonusMinutes(account);
 
-  return ordered.map((campaign): QueueItemType => {
+  const items = ordered.map((campaign): QueueItemType => {
     const noLiveChannel = campaign.sitewide && campaign.live_channels.length === 0;
     const first = campaign.id === mining?.id;
 
@@ -210,6 +260,11 @@ const queueFor = (account: DemoAccountType): QueueItemType[] => {
       streak_bonus_finish_in: first ? streakBonus : undefined,
     };
   });
+  const prioritized = items.findLastIndex(
+    ({ reason }) => reason === QueueReason.PRIORITY_CATEGORIES,
+  );
+
+  return items.toSpliced(Math.max(prioritized + 1, 1), 0, ...demoCreatorQueue(account));
 };
 
 // ! The channel the demo watches a campaign on: its Drops slot shows it, and every event told
@@ -310,6 +365,7 @@ const pointsSlotView = (account: DemoAccountType, slot: PointsSlotType): SlotVie
     enabled: true,
     earned_session: account.stats.points_earned,
     subscribed: slot.channel.login === "kaicenat",
+    look: DEMO_POINTS_LOOKS[slot.channel.login],
   },
 });
 
@@ -358,11 +414,13 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
       enabled: true,
       earned_session: account.stats.points_earned,
       subscribed: slot.channel.login === "kaicenat",
+      look: DEMO_POINTS_LOOKS[slot.channel.login],
     },
     watching: true,
     streak_at_risk: false,
     goal_pending: false,
     milestones_reached: [],
+    virtual_results: [],
     live_updates: true,
   }));
 
@@ -384,12 +442,14 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
         earned_session: 0,
         streak: entry.streak,
         subscribed: entry.subscribed ?? false,
+        look: DEMO_POINTS_LOOKS[entry.channel.login],
       },
       watching: false,
       streak_at_risk: entry.streakAtRisk ?? false,
       paused: entry.paused,
       goal_pending: false,
       milestones_reached: [],
+      virtual_results: [],
       live_updates: true,
     }));
 
@@ -409,6 +469,7 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     streak_at_risk: false,
     goal_pending: false,
     milestones_reached: [],
+    virtual_results: [],
     live_updates: false,
   };
 
@@ -425,12 +486,17 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     streak_at_risk: false,
     goal_pending: false,
     milestones_reached: [],
+    virtual_results: [],
     live_updates: true,
   }));
 
   return [...watching, ...last, ...synced, support].map((view) => ({
     ...view,
     goal_pending: goalPending(account, view.login, view.points.balance),
+    ...demoBettingView(
+      account.id,
+      account.settings.channel_points.streamers.find((streamer) => streamer.login === view.login),
+    ),
   }));
 };
 
@@ -462,40 +528,48 @@ const slotsAndCapacity = (
   };
 };
 
-const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => ({
-  id: account.id,
-  login: account.login,
-  display_name: account.display_name,
-  nickname: account.nickname,
-  source: account.source,
-  avatar_url: account.avatar_url,
-  settings: account.settings,
-  status: account.status,
-  problem: account.problem,
-  state: demoAccountState(account),
-  ...slotsAndCapacity(account),
-  queue: queueFor(account),
-  streamers: streamersFor(account),
-  progress: buildAccountProgress(account),
-  stats: account.stats,
-  updated_at: iso(now()),
-  badges_read_at: iso(account.inventoryReadAt),
-  inventory_read_at: iso(account.inventoryReadAt),
-  drops_held: account.drops_held,
-  ...emptyAccountExtras,
-  farm_rows_set_aside: account.rowsSetAside ?? [],
-  follow_sync: demoFollowSync(account.id),
-  duplicate_elsewhere: account.duplicate_elsewhere ?? false,
-  drop_dates: Object.fromEntries(
-    [...account.progress].flatMap(([dropId, state]) =>
-      state.claimed && state.claimedAt !== undefined ? [[dropId, iso(state.claimedAt)]] : [],
+const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => {
+  const queue = queueFor(account);
+
+  return {
+    id: account.id,
+    login: account.login,
+    display_name: account.display_name,
+    nickname: account.nickname,
+    source: account.source,
+    avatar_url: account.avatar_url,
+    settings: account.settings,
+    status: account.status,
+    problem: account.problem,
+    failing_read: account.failing_read,
+    state: demoAccountState(account),
+    ...slotsAndCapacity(account),
+    queue,
+    streamers: streamersFor(account),
+    progress: buildAccountProgress(account),
+    stats: account.stats,
+    updated_at: iso(now()),
+    badges_read_at: iso(account.inventoryReadAt),
+    ...demoCreatorReads(account),
+    inventory_read_at: iso(account.inventoryReadAt),
+    drops_held: account.drops_held,
+    ...emptyAccountExtras,
+    left_out: leftOutFor(account, queue),
+    other_campaigns: demoCreatorCampaigns(account),
+    farm_rows_set_aside: account.rowsSetAside ?? [],
+    follow_sync: demoFollowSync(account.id),
+    duplicate_elsewhere: account.duplicate_elsewhere ?? false,
+    drop_dates: Object.fromEntries(
+      [...account.progress].flatMap(([dropId, state]) =>
+        state.claimed && state.claimedAt !== undefined ? [[dropId, iso(state.claimedAt)]] : [],
+      ),
     ),
-  ),
-  quests: demo.questsList,
-  spam_channels: account.spam_channels,
-  owned_badges: account.owned_badges,
-  daily_watches: account.daily_watches,
-});
+    quests: demo.questsList,
+    spam_channels: account.spam_channels,
+    owned_badges: account.owned_badges,
+    daily_watches: account.daily_watches,
+  };
+};
 
 // ! A copy, as a server's own snapshots are: the demo goes on changing its objects in place, and
 // the dashboard compares each snapshot with the one before (`snapshot-share.ts`).

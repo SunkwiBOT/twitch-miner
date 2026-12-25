@@ -92,6 +92,17 @@ pub(super) async fn lookup_channel(
 }
 
 #[tauri::command]
+pub(super) async fn channel_badges(
+    state: tauri::State<'_, AppState>,
+    account_id: String,
+    login: String,
+) -> Answer<ChannelBadgesResponse> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.channel_badges(&account_id, &login).await?)
+}
+
+#[tauri::command]
 pub(super) async fn channel_banners(
     state: tauri::State<'_, AppState>,
     logins: Vec<String>,
@@ -244,6 +255,16 @@ pub(super) async fn history(
     unlocked(&state).await?;
 
     Ok(state.manager.history_page(&query).await?)
+}
+
+#[tauri::command]
+pub(super) async fn history_predictions(
+    state: tauri::State<'_, AppState>,
+    query: HistoryPredictionsQuery,
+) -> Answer<JournalPredictionsPage> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.history_predictions(&query).await?)
 }
 
 #[tauri::command]

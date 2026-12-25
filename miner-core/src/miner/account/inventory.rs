@@ -12,6 +12,10 @@ pub(super) struct Held<'a> {
     pub claims: &'a ClaimRegistry,
 }
 
+// ! Longest a pass waits for the creator badges alone, the inventory failing: the watched streams
+// owe Twitch a minute every minute.
+const CREATORS_ALONE_MAX: Duration = Duration::from_secs(5);
+
 pub(super) struct Merged {
     pub campaigns: HashMap<String, Campaign>,
     pub claimed_periods: HashMap<String, Award>,
@@ -32,7 +36,15 @@ impl<T: TwitchApi> AccountMiner<T> {
         &mut self,
         quests_asked: bool,
     ) -> Result<Option<Error>> {
-        let mut inventory = self.client.inventory().await?;
+        let mut inventory = match self.client.inventory().await {
+            Ok(inventory) => inventory,
+            Err(Error::Unauthorized) => return Err(Error::Unauthorized),
+            Err(error) => {
+                self.read_creators_alone(&error).await?;
+
+                return Err(error);
+            }
+        };
         let names = std::mem::take(&mut inventory.names);
         let mut quests_failed = None;
         let quests = if quests_asked {
@@ -50,6 +62,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                     for quest in &mut read.quests {
                         quest.attach_badges(&badges.badges, &owned);
+                        quest.keep_chests_held(&self.quests);
                     }
                 }
 
@@ -106,6 +119,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
         }
 
+        let creators_asked_at = tokio::time::Instant::now();
+
+        self.follow_creator_progress().await?;
+
         let checked = self.checked_claims(&inventory);
         let catalog = self.context.catalog.read().await.campaigns.clone();
         let badges = self.context.badges.read().await;
@@ -140,6 +157,11 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.drop_dates = merged.drop_dates;
         self.claims
             .settle_quest_windows(&self.quests, &mut campaigns);
+        campaigns.extend(
+            self.creator_campaigns()
+                .into_iter()
+                .map(|campaign| (campaign.id.clone(), campaign)),
+        );
 
         let now = Timestamp::now();
         let excluded = &self.settings.ignored_drop_ids();
@@ -180,11 +202,13 @@ impl<T: TwitchApi> AccountMiner<T> {
             self.drop_credit_at = Timestamp::now();
         }
 
-        let stale_quests: HashSet<String> = if quests_asked && quests_failed.is_none() {
+        let mut unread: HashSet<String> = if quests_asked && quests_failed.is_none() {
             HashSet::new()
         } else {
             self.quests.iter().map(|quest| quest.id.clone()).collect()
         };
+
+        unread.extend(self.creators.untold_since(creators_asked_at));
 
         let mut newly_set_aside_classic: Vec<(String, String)> = Vec::new();
 
@@ -193,7 +217,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             &self.campaigns,
             excluded,
             &self.settings.farm.reward_priority(),
-            &stale_quests,
+            &unread,
             &lifted_categories,
             now,
         ) {
@@ -226,6 +250,69 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.settle_checked_claims(checked);
 
         Ok(quests_failed)
+    }
+
+    // ! Creator badges tell their progress on their own: an inventory Twitch fails to give, for hours
+    // at times, neither hides that one is obtained nor lets one to claim run out, and one Twitch never
+    // credits gives its place up as ever. Bounded, for the pass to go on in time for the next minute;
+    // not asked at all while Twitch is out of reach. Dropping the read halfway changes nothing: it
+    // is applied whole once answered.
+    async fn read_creators_alone(&mut self, inventory: &Error) -> Result<()> {
+        if matches!(inventory, Error::Transport(_)) {
+            return Ok(());
+        }
+
+        let asked_at = tokio::time::Instant::now();
+
+        match tokio::time::timeout(CREATORS_ALONE_MAX, self.follow_creator_progress()).await {
+            Ok(read) => read?,
+            Err(_) => {
+                tracing::debug!(account = %self.login, "the progress of the creator badges took too long");
+            }
+        }
+
+        self.join_creators();
+
+        let mut unread: HashSet<String> = self
+            .campaigns
+            .values()
+            .filter(|campaign| !campaign.of_creator())
+            .map(|campaign| campaign.id.clone())
+            .collect();
+
+        unread.extend(self.creators.untold_since(asked_at));
+
+        for (campaign_id, drop_id, retry_at, notify) in setaside::observe_all(
+            &mut self.set_aside,
+            &self.campaigns,
+            &self.settings.ignored_drop_ids(),
+            &self.settings.farm.reward_priority(),
+            &unread,
+            &HashSet::new(),
+            Timestamp::now(),
+        ) {
+            self.set_aside_campaign(&campaign_id, &drop_id, retry_at, notify);
+        }
+
+        Ok(())
+    }
+
+    async fn follow_creator_progress(&mut self) -> Result<()> {
+        let asked_at = tokio::time::Instant::now();
+
+        match self.read_creator_progress().await {
+            Err(Error::Unauthorized) => Err(Error::Unauthorized),
+            Err(error) => {
+                tracing::debug!(account = %self.login, %error, "the progress of the creator badges was not read");
+
+                Ok(())
+            }
+            Ok(()) => {
+                self.settle_creator_claims(asked_at);
+
+                Ok(())
+            }
+        }
     }
 
     // ! An account farming neither side reads no inventory, yet knows its campaigns from the
@@ -426,13 +513,13 @@ fn unheld_chest_text(quest: &Quest, group: &QuestGroup) -> String {
     )
 }
 
-// ! Whether any classic (non-Quest) Drops campaign's current minutes moved
+// ! Whether any classic Drops campaign's current minutes moved
 // forward since the previous inventory read: the only thing that clears
-// `DropsHold` once it was raised. A Quest campaign never counts, even one
+// `DropsHold` once it was raised. A Quest or a channel's own event never counts, even one
 // progressing normally: its minutes are tracked and credited differently.
 fn classic_progress(old: &HashMap<String, Campaign>, new: &HashMap<String, Campaign>) -> bool {
     new.values().any(|next| {
-        next.kind != CampaignKind::Quest
+        next.kind == CampaignKind::Drops
             && old
                 .get(&next.id)
                 .is_some_and(|previous| credited(previous, next))
@@ -459,7 +546,7 @@ fn classic_only(
 ) -> Option<(String, String)> {
     campaigns
         .get(campaign_id)
-        .filter(|c| c.kind != CampaignKind::Quest)
+        .filter(|c| c.kind == CampaignKind::Drops)
         .map(|c| (campaign_id.to_owned(), c.name.clone()))
 }
 

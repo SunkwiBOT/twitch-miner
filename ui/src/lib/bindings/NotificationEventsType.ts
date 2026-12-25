@@ -11,11 +11,14 @@ export type NotificationEventsType = {
   bonus_claimed: boolean;
   prediction_placed: boolean;
   prediction_result: boolean;
+  betting_stopped: boolean;
   stream_online: boolean;
   stream_offline: boolean;
   raid: boolean;
   moment: boolean;
   chat_mention: boolean;
+  creator_badge_obtained: boolean;
+  creator_badge_lost: boolean;
   session_expired: boolean;
   errors: boolean;
   update_available: boolean;

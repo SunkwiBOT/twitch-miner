@@ -350,6 +350,7 @@ pub fn parse_campaign(record: &Value) -> Option<Campaign> {
         drops,
         needs_link,
         in_inventory: true,
+        creator: None,
     };
 
     if !needs_link {

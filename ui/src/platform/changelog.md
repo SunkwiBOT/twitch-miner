@@ -2,6 +2,58 @@
 
 Every release of Twitch Miner, newest first, with the same notes as its GitHub release. After an update, the dashboard's “What's new” window lists the releases after the version the user had before.
 
+## v2.2.0
+
+### Features
+- “Farm creator badges”, off by default, gets the badges channels give for watching them during an event, on the channels turned on in your list and on every channel you follow. A channel turned off in your list gives none, even followed. Each badge can be seen and used only on its creator's channel, not on all of Twitch. Once on, they are farmed by default after in-game items, emotes and linked categories; to change that, move the rows “My channel list” and “Channels I follow” in “What to farm, in order” (#18).
+- The “Creator badges” tab of the Drops & badges page lists each badge with its channel, its minutes, its dates and why it cannot be farmed. The ones for subscribers and first gifters are only shown (#18).
+- “Other badges of a channel”, on the same tab, shows the subscriber and Bits badges of the channel you choose, its rankings, which ones the account has, and how far it is toward the others. They are never farmed (#18).
+- “Keep minimum odds after my bet” cuts the stake so that your own bet does not bring the odds under your minimum (#27).
+- “Loss limit on this channel” is the most your bets can lose there. Each stake is cut to what is left, and betting stops once nothing is. Wins bring the count down, and only you turn betting back on (#27).
+- “My betting table” gives a stake to each share of the channel points a side can hold, with its own maximum and an optional chance. You can copy it as text, or paste someone else's (#27).
+- “As soon as the conditions are met” bets once every condition is met, not at a fixed time. By default it waits one minute after voting opens: a shorter prediction gets no bet unless you lower “Not before (seconds after voting opens)”. If the conditions are never met, the Journal says why (#22).
+- You can bet on “The outcome with the chosen title”, and only on the predictions whose title contains your words (#22).
+- “Virtual strategies” try other settings on real predictions with virtual points only, up to 5 per channel. You see their balance, net profit, ROI, win rate and maximum drawdown (#22).
+- “Detailed prediction history”, off by default, keeps the numbers over time, the balances, the settings and the checks of each prediction. Predictions can also be kept longer than the Journal (#22).
+- “Every prediction” in the Journal, off by default, shows each prediction that ended with its sides, its winner, and why no bet was placed.
+- “Unlinked categories” can take “Only my priority categories”. Their campaigns are farmed even without a linked account, and those of every other category are not. It is the default for a new account; the accounts you already have keep their choice.
+- The mentions you write in your Discord messages now notify a role, a member, @everyone or @here, even in the messages you already have. A mention inside a channel name, a title or a chat message never does.
+
+### Changes
+- The Home Assistant integration has its own repository, and asks for an update only when it changes. If you already use it, [change its repository once](https://github.com/SunkwiBOT/home-assistant-twitch-miner#change-from-twitch-miners-repository) (thanks to Encore28, #29, #30).
+- No bet is placed when nobody has bet on another side, as it could win nothing. “As soon as voting opens” still bets first, unless you use a betting table.
+- “Farm channel points”, once off, also stops the account's bets, which used to go on with real channel points. Its virtual strategies stop too.
+- “Try on DropsAlerts”, in Channel points spam, also opens the channel on Twitch. Follow it to get the channel points to try with.
+- Every amount of channel points is in bold with the channel points icon beside it. A channel with its own points shows its own icon.
+- “Export the settings…”, on the Home page, asks which accounts and which settings go into the file. An import says what the file holds and changes nothing else. The files you already have still work.
+- “Copy from another account”, in an account's settings, is now the one place to copy its Drops settings, its channel points settings or both. It says what it replaces before it does.
+- The banner that says you are not signed in has a “More info” button, which tells what signing in is for.
+- A message that says something is off, paused or signed out has the button that puts it right, or a link to its setting. The name of a page, a list or a setting in a sentence is a link to it.
+- A switch you turn off keeps what is set under it, shown dimmed. A minimum, a condition or a choice comes back as it was.
+- In the Journal, the icon on the left of a line tells the kind of event. The picture of a campaign, a Drop or a reward stands beside its name, everywhere the app names one in a sentence.
+- The queue, on its page and on the account's Overview, also shows the campaigns that are skipped, at the place they would have. Each group stays closed until you open it, with the same rows as the others, dimmed. “Why?” on each one says what keeps it out, and takes you to the setting that decides. A button hides or shows them all.
+- The “Followed” badge of a channel has a heart instead of arrows.
+- The steps of adding an account offer every switch of its “Drops & badges” settings, not only the automatic claim.
+- On a phone, a row you can move shows its icon above its arrows, which leaves more room for its text.
+- On the Home page, a channel watched for its points has a picture as large as a channel watched for a Drop.
+- The icons are sharp at every size and fill their space, and a Discord message shows the whole logo.
+
+### Fixes
+- A Poké Ball that needs a subscription says “Subscription required”, and stays set aside even when Twitch does not answer. It starts by itself once your account has the ball.
+- A Poké Ball already opened today waits for the next day, whichever of its three rewards counted.
+- When Twitch has a problem on its side, the account says what does not work, what goes on meanwhile, since when, and when the next try comes. Before, it only said that Twitch refused the request. A failure that passes within a few minutes no longer shows. When Twitch stops counting the minutes watched, the account says so until one counts again. Most error messages have a link to their details in the technical logs.
+- When `gql.twitch.tv` alone does not answer, the account says so, with the two possible causes: a problem on Twitch's side, or a network that blocks it, which a VPN or a proxy solves. A button takes you to the proxy setting. It used to say that Twitch could not be reached.
+- While nothing can be read from Twitch, the overview says so. It no longer claims that there is nothing to watch or that no channel is live.
+- The “In-game items” and “Emotes” rows take every campaign where one is still to earn. A campaign with an emote after its items was left out while “In-game items” was off.
+- A damaged settings file is refused with a message. Importing one used to show nothing.
+- The betting strategies “Always outcome 1” to “Always outcome 4” show their number without asterisks around it.
+- The dot of a progress bar stands exactly on the end of its filled part.
+- A window with a long content always opens at its top, and each step of adding an account starts at its top.
+
+Creator badges and the new betting options are off by default.
+
+If you wrote your own script for the local API, `SET_ACCOUNT_SETTINGS` and `SET_GLOBAL_SETTINGS` have new required fields (`creator_badges`, `creator_badge_obtained`, `creator_badge_lost`, `prediction_details`, `virtual_strategies`, `betting_stopped` and the new fields of `predictions`). Docker, the apps and the Home Assistant integration need nothing.
+
 ## v2.1.0
 
 ### Features

@@ -18,6 +18,7 @@
   import ExternalButton from "../../ui/ExternalButton.svelte";
   import List from "../../ui/List.svelte";
   import ListRow from "../../ui/ListRow.svelte";
+  import ErrorLogsLink from "../../ui/ErrorLogsLink.svelte";
   import Notice from "../../ui/Notice.svelte";
   import RichText from "../../ui/RichText.svelte";
   import Thumb from "../../ui/Thumb.svelte";
@@ -84,8 +85,10 @@
   };
 </script>
 
+{#snippet logs()}<ErrorLogsLink accountId={null} />{/snippet}
+
 {#if steam}
-  <div class="flex flex-col gap-3 border-t pt-3" data-setting-row="steam_links">
+  <div class="flex flex-col gap-3 border-t pt-3" data-setting-row="steam_links" data-spotlight-item>
     <div class="flex flex-col gap-1">
       <span class="text-sm font-semibold">{t.steam_links_title()}</span>
       <span class="text-hint text-muted-foreground">
@@ -120,7 +123,12 @@
             {#snippet below()}
               {#if link.problem}
                 {@const problem = steamProblemText(link.problem, link.source, keyTab)}
-                <Notice tone={NoticeTone.WARNING} text={problem.text} links={problem.links} />
+                <Notice
+                  tone={NoticeTone.WARNING}
+                  text={problem.text}
+                  links={problem.links}
+                  after={problem.logged ? logs : undefined}
+                />
               {/if}
             {/snippet}
             {#snippet trailing()}

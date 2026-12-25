@@ -207,6 +207,12 @@ async fn open(
             .send(),
     )
     .await;
+
+    client
+        .http
+        .reach
+        .elsewhere(place.address, matches!(sent, Ok(Ok(_))));
+
     let response = match sent {
         Ok(Ok(response)) => response,
         Ok(Err(error)) => {

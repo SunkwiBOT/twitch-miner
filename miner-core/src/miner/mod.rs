@@ -1,6 +1,7 @@
 pub mod account;
 mod banners;
 pub(crate) mod channel_reads;
+pub(crate) mod creator_events;
 pub mod manager;
 mod spam_points;
 mod twitch_api;

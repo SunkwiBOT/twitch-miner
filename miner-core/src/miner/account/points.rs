@@ -152,7 +152,10 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.drop_channel(channel_id)
             .filter(|channel| match chests {
                 BonusChests::Always => true,
-                BonusChests::Followed => self.followed.contains(&channel.login),
+                BonusChests::Followed => self
+                    .followed
+                    .iter()
+                    .any(|followed| followed.login == channel.login),
                 BonusChests::Never => false,
             })
     }
@@ -233,22 +236,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             return;
         }
 
-        if self
-            .followed_at
-            .is_none_or(|at| now.duration_since(at) >= FOLLOWS_INTERVAL)
-        {
-            match self.client.follows(FOLLOWS_MAX).await {
-                Ok(read) => {
-                    self.followed = read.channels.into_iter().map(|c| c.login).collect();
-                    self.followed_at = Some(now);
-                    self.followed_live_at = None;
-                }
-                Err(error) => {
-                    self.handle_error(error).await;
+        if let Err(error) = self.read_follows(now).await {
+            self.handle_error(error).await;
 
-                    return;
-                }
-            }
+            return;
         }
 
         if fallback
@@ -258,6 +249,31 @@ impl<T: TwitchApi> AccountMiner<T> {
         {
             self.refresh_followed_live(now).await;
         }
+    }
+
+    pub(super) async fn read_follows(&mut self, now: tokio::time::Instant) -> Result<()> {
+        if self
+            .followed_at
+            .is_some_and(|at| now.duration_since(at) < FOLLOWS_INTERVAL)
+        {
+            return Ok(());
+        }
+
+        let read = self.client.follows(FOLLOWS_MAX).await?;
+
+        self.followed = read
+            .channels
+            .into_iter()
+            .map(|channel| ChannelRef {
+                id: channel.id,
+                login: channel.login,
+                display_name: channel.display_name,
+            })
+            .collect();
+        self.followed_at = Some(now);
+        self.followed_live_at = None;
+
+        Ok(())
     }
 
     pub(super) fn follows_fallback(&self) -> bool {
@@ -277,6 +293,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         let candidates: Vec<String> = self
             .followed
             .iter()
+            .map(|channel| &channel.login)
             .filter(|login| !listed.contains(login.as_str()))
             .take(FOLLOWED_LIVE_MAX)
             .cloned()

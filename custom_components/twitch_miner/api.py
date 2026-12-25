@@ -16,14 +16,18 @@ from .const import STREAM_READ_TIMEOUT
 _LOGGER = logging.getLogger(__name__)
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=30)
 STREAM_TIMEOUT = aiohttp.ClientTimeout(total=None, sock_connect=30, sock_read=STREAM_READ_TIMEOUT)
+STREAM_LINE_MAX_BYTES = 16 * 1024 * 1024
 
 
 # ! The permissions that let a token send commands (`/api/command`).
 WRITE_PERMISSIONS = frozenset({"ACCOUNTS_WRITE", "ADMIN"})
 
+# ! The code of a command refused while the app password locks the miner.
+VAULT_LOCKED = "VAULT_LOCKED"
+
 
 class _ChunkedBody(Protocol):
-    """What the stream parser reads from: `StreamReader` in production, a test double in tests."""
+    """What the stream parser reads from: the part of `StreamReader` it uses."""
 
     def iter_any(self) -> AsyncIterator[bytes]: ...
 
@@ -177,6 +181,7 @@ async def _raise_for_status(response: aiohttp.ClientResponse) -> None:
 # ! A snapshot is one `data:` line, often past aiohttp's line limit: lines are split here.
 async def _lines(content: _ChunkedBody) -> AsyncIterator[str]:
     partial: list[bytes] = []
+    size = 0
 
     async for chunk in content.iter_any():
         *complete, rest = chunk.split(b"\n")
@@ -184,12 +189,17 @@ async def _lines(content: _ChunkedBody) -> AsyncIterator[str]:
         if complete:
             complete[0] = b"".join([*partial, complete[0]])
             partial = []
+            size = 0
 
             for line in complete:
                 yield line.decode("utf-8").removesuffix("\r")
 
         if rest:
             partial.append(rest)
+            size += len(rest)
+
+            if size > STREAM_LINE_MAX_BYTES:
+                raise TwitchMinerConnectionError("stream line too long")
 
 
 async def _parse_stream(content: _ChunkedBody) -> AsyncIterator[StreamMessage]:

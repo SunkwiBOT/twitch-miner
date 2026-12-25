@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 use jiff::Timestamp;
 use miner_kit::follow_sync::{FollowSyncInterval, Listed};
+use miner_kit::predictions::virtual_bets::{invalid_strategies, repeated_strategy};
 use serde::{Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
@@ -178,6 +179,8 @@ pub struct StreamerSettings {
     pub chat: ChatPresence,
     pub predictions: PredictionSettings,
     pub milestones: Vec<Milestone>,
+    // ! Tried on the channel's predictions with points that do not exist (`miner_kit::predictions`).
+    pub virtual_strategies: Vec<VirtualStrategy>,
 }
 
 impl Default for StreamerSettings {
@@ -193,6 +196,7 @@ impl Default for StreamerSettings {
             chat: ChatPresence::default(),
             predictions: PredictionSettings::default(),
             milestones: Vec::new(),
+            virtual_strategies: Vec::new(),
         }
     }
 }
@@ -203,6 +207,17 @@ impl StreamerSettings {
             login: login.into(),
             ..Self::default()
         }
+    }
+
+    // ! Its predictions matter to it: real bets on, or a virtual strategy at work.
+    pub fn follows_predictions(&self) -> bool {
+        self.predictions.enabled || self.tries_virtual()
+    }
+
+    pub fn tries_virtual(&self) -> bool {
+        self.virtual_strategies
+            .iter()
+            .any(|strategy| strategy.predictions.enabled)
     }
 }
 
@@ -293,11 +308,11 @@ pub struct FollowSyncSettings {
     pub revision: u32,
 }
 
-// ! The channel « Support DropsAlerts » watches: the free bots' own 24/7 Drops news.
+// ! The channel « Support DropsAlerts » watches: the bots' own 24/7 Drops news.
 pub const SUPPORT_LOGIN: &str = "dropsalerts";
 // ! Its Twitch user id: its own account is told apart by it, whatever its login reads.
 pub const SUPPORT_CHANNEL_ID: &str = "1613659323";
-// ! Its channel-points reward that gives the bots' premium pass, found by this title in the
+// ! Its channel-points reward that gives Premium on the bots, found by this title in the
 // channel's own reward list (its id and live cost are read there); the cost and days the bots
 // set for it, shown on the dashboard.
 pub const SUPPORT_REWARD_TITLE: &str = "7 days of Premium";
@@ -346,6 +361,7 @@ impl FollowsSettings {
                 ..PredictionSettings::default()
             },
             milestones: Vec::new(),
+            virtual_strategies: Vec::new(),
         }
     }
 }
@@ -400,8 +416,8 @@ pub(super) fn complete_rules<'de, D: Deserializer<'de>>(
 #[serde(default)]
 #[ts(rename = "ChannelPointsSettingsType")]
 pub struct ChannelPointsSettings {
-    // ! « Farm channel points »: off, no channel is watched for its points, whatever the
-    // list holds; the list and its options stay for when it comes back on.
+    // ! « Farm channel points »: off, no channel is watched for its points and no bet goes,
+    // whatever the list holds; the list and its options stay for when it comes back on.
     pub enabled: bool,
     pub streamers: Vec<StreamerSettings>,
     // ! « Watch order »: each rule exactly once, in the user's order.
@@ -410,9 +426,16 @@ pub struct ChannelPointsSettings {
     pub streak_priority: bool,
     pub goal_priority: bool,
     pub subscriber_priority: bool,
-    // ! Every prediction this account sees, bet on or not, kept for its export
-    // as long as `history_retention` keeps the journal.
+    // ! Every prediction this account sees, bet on or not, kept for its export.
     pub prediction_history: bool,
+    // ! With each prediction kept: its numbers over time, what the bet was decided on and the
+    // balances around it.
+    pub prediction_details: bool,
+    // ! How long the predictions are kept, details or not: `history_retention`, the Journal's own
+    // time, until another is chosen.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional = nullable)]
+    pub prediction_retention: Option<HistoryRetention>,
     pub follows: FollowsSettings,
     pub follow_sync: FollowSyncSettings,
     // ! Redeem DropsAlerts' premium reward by itself as soon as the balance there covers it.
@@ -436,11 +459,12 @@ impl ChannelPointsSettings {
     // ! Whether these settings let the account spend points by itself where
     // `stored` did not: a bet or a community goal turned on for a watched
     // streamer (new or turned back on) or for the followed channels to come, a
-    // bet's own settings changed while it is on, or DropsAlerts' premium reward
-    // redeemed by itself.
+    // bet's own settings changed while it is on, « Farm channel points » turned
+    // back on over any of them, or DropsAlerts' premium reward redeemed by itself.
     pub fn widens_spending(&self, stored: &Self) -> bool {
         let bets = |s: &StreamerSettings| s.enabled && s.predictions.enabled;
         let goals = |s: &StreamerSettings| s.enabled && s.community_goals;
+        let spends = |s: &StreamerSettings| bets(s) || goals(s);
         let to_come = |points: &Self| StreamerSettings {
             enabled: points.follow_sync.enabled,
             ..StreamerSettings::added("", &points.follow_sync.options)
@@ -448,6 +472,9 @@ impl ChannelPointsSettings {
         let (next, before) = (to_come(self), to_come(stored));
 
         (self.support_redeem && !stored.support_redeem)
+            || (self.enabled
+                && !stored.enabled
+                && (spends(&next) || self.streamers.iter().any(spends)))
             || (bets(&next) && (!bets(&before) || before.predictions != next.predictions))
             || (goals(&next) && !goals(&before))
             || self.streamers.iter().any(|next| {
@@ -531,6 +558,30 @@ impl ChannelPointsSettings {
     }
 }
 
+impl ChannelPointsSettings {
+    pub fn keep_unsaid_limits(&mut self, stored: &Self) {
+        for streamer in &mut self.streamers {
+            let before = stored
+                .streamers
+                .iter()
+                .find(|one| one.login == streamer.login);
+
+            streamer
+                .predictions
+                .keep_unsaid_limit(before.map(|before| &before.predictions));
+
+            for strategy in &mut streamer.virtual_strategies {
+                strategy.predictions.keep_unsaid_limit(None);
+            }
+        }
+
+        self.follow_sync
+            .options
+            .predictions
+            .keep_unsaid_limit(Some(&stored.follow_sync.options.predictions));
+    }
+}
+
 impl Default for ChannelPointsSettings {
     fn default() -> Self {
         Self {
@@ -541,6 +592,8 @@ impl Default for ChannelPointsSettings {
             goal_priority: true,
             subscriber_priority: true,
             prediction_history: false,
+            prediction_details: false,
+            prediction_retention: None,
             follows: FollowsSettings::default(),
             follow_sync: FollowSyncSettings::default(),
             support_redeem: false,
@@ -626,13 +679,17 @@ impl Default for AccountSettings {
 }
 
 impl AccountSettings {
-    // ! « Farm Drops » or « Farm badges » on: some campaign may be farmed.
+    // ! « Farm Drops », « Farm badges » or « Farm creator badges » on: some campaign may be farmed.
     pub fn farms_campaigns(&self) -> bool {
-        self.farm.masters.drops || self.farm.masters.badges
+        self.farm.masters.drops || self.farm.masters.badges || self.farm.masters.creator_badges
     }
 
     pub fn farms_points(&self) -> bool {
         self.channel_points.enabled
+    }
+
+    pub fn bets_on(&self, streamer: &StreamerSettings) -> bool {
+        self.farms_points() && streamer.predictions.enabled
     }
 
     pub fn slots(&self) -> usize {
@@ -709,13 +766,26 @@ impl AccountSettings {
             return invalid(field);
         }
 
+        if let Some(field) = repeated_strategy(
+            self.channel_points
+                .streamers
+                .iter()
+                .map(|streamer| streamer.virtual_strategies.as_slice()),
+        ) {
+            return invalid(field);
+        }
+
         self.channel_points
             .streamers
             .iter()
             .try_for_each(|streamer| {
                 short("login", &streamer.login)?;
                 validate_milestones(&streamer.milestones)?;
-                streamer.predictions.invalid_field().map_or(Ok(()), invalid)
+                streamer
+                    .predictions
+                    .invalid_field()
+                    .or_else(|| invalid_strategies(&streamer.virtual_strategies))
+                    .map_or(Ok(()), invalid)
             })
     }
 }

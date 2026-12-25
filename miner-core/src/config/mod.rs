@@ -38,8 +38,9 @@ use crate::error::{Error, Result};
 pub use miner_kit::account::site_events::SiteNotificationSettings;
 pub use miner_kit::notifications::{DiscordSettings, TelegramSettings, WebhookSettings};
 pub use miner_kit::predictions::{
-    BetFilter, BetTiming, FilterBy, FilterOp, PredictionSettings, Strategy, BET_DELAY_SECONDS,
-    BET_GAP_PERCENT, BET_MIN_BETTORS, BET_PERCENTAGE, BET_POINTS_MIN, BET_TIMING_PERCENT,
+    BetFilter, BetRule, BetTiming, FilterBy, FilterOp, PredictionSettings, RuleShare, Strategy,
+    VirtualStrategy, BET_DELAY_SECONDS, BET_GAP_PERCENT, BET_MIN_BETTORS, BET_PERCENTAGE,
+    BET_POINTS_MIN, BET_TIMING_PERCENT,
 };
 
 // ! Twitch credits at most two channels per account at a time.

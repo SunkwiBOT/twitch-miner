@@ -1,5 +1,4 @@
 import { accountName } from "../accounts/account-name";
-import { type RedeemedRewardType, eventRewardPicture, redeemedReward } from "../../platform/events";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import { EventKind } from "../bindings/EventKind";
 import type { MinerKind } from "../bindings/MinerKind";
@@ -7,14 +6,15 @@ import type { MinerEventType } from "../bindings/MinerEventType";
 import { number } from "../format.utils";
 import { t } from "../i18n/i18n.svelte";
 import { reasonsLabel } from "../spam/spam.utils";
+import { eventGame } from "../catalogue/campaign-picture.utils";
 import {
-  type EventPictureType,
-  eventCampaignArt,
-  eventGame,
-} from "../catalogue/campaign-picture.utils";
-import { PictureKind } from "../../components/ui/picture.constants";
-import { escapeEmphasis, strong, type TextCategoryType } from "../text.utils";
-import { type EventTextType, eventText } from "./event-text.utils";
+  escapeEmphasis,
+  plainSentence,
+  strong,
+  type SentenceType,
+  type TextCategoryType,
+} from "../text.utils";
+import { eventText } from "./event-text.utils";
 
 const burstDetail = (event: MinerEventType): string[] => {
   const { count = 0, sent = 0, cancelled = 0, refusals = [], failures = [] } = event.context;
@@ -35,22 +35,21 @@ const burstDetail = (event: MinerEventType): string[] => {
 };
 
 // ! The parts of an event's detail line, split by « · » where shown (`Parts`).
-export const eventDetail = (event: MinerEventType): string[] =>
-  event.kind === EventKind.REWARD_REDEEMED
+export const eventDetail = (event: MinerEventType): SentenceType[] =>
+  (event.kind === EventKind.REWARD_REDEEMED
     ? burstDetail(event)
     : event.detail
       ? [escapeEmphasis(event.detail)]
-      : [];
+      : []
+  ).map(plainSentence);
 
 export type HistoryViewType = {
   owner: AccountSnapshotType | undefined;
   accountName: string;
   login: string | undefined;
   miner: MinerKind | undefined;
-  sentence: EventTextType;
-  reward: RedeemedRewardType | null;
-  detail: string[];
-  picture: EventPictureType | null;
+  sentence: SentenceType;
+  detail: SentenceType[];
   game: TextCategoryType | null;
 };
 
@@ -59,7 +58,6 @@ export const historyView = (
   accounts: AccountSnapshotType[],
 ): HistoryViewType => {
   const owner = accounts.find((a) => a.id === event.account_id);
-  const rewardImage = eventRewardPicture(event);
 
   return {
     owner,
@@ -67,9 +65,7 @@ export const historyView = (
     login: event.context.channel,
     miner: event.context.miner,
     sentence: eventText(event, { channelShown: true, linked: true, gameShown: true }),
-    reward: redeemedReward(event),
     detail: eventDetail(event),
-    picture: rewardImage ? { src: rewardImage, kind: PictureKind.TILE } : eventCampaignArt(event),
     game: eventGame(event),
   };
 };

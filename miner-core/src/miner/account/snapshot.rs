@@ -1,6 +1,44 @@
 use super::*;
 
 impl<T: TwitchApi> AccountMiner<T> {
+    // ! What the account shows: a problem that stops it or that it tells by itself once it is sure,
+    // else a read that keeps failing. A failure the next pass clears is for the logs alone.
+    fn shown_problem(&self) -> (Option<ErrorCode>, Option<FailingRead>) {
+        if !self.effectively_mining() || self.problem.is_some_and(ErrorCode::stops_account) {
+            return (self.problem, None);
+        }
+
+        if !self.slots.is_empty() {
+            let told = self
+                .beacon_problem
+                .or(self.video_told.then_some(ErrorCode::VideoUnavailable))
+                .or(self
+                    .beacon_silent
+                    .filter(|_| self.slots.iter().any(|slot| slot.signals.beacon()))
+                    .map(|code| self.named(code)));
+
+            if told.is_some() {
+                return (told, None);
+            }
+        }
+
+        let now = tokio::time::Instant::now();
+
+        [
+            (AccountRead::Session, &self.session_retry),
+            (AccountRead::Inventory, &self.inventory_retry),
+            (AccountRead::Channels, &self.channels_retry),
+        ]
+        .into_iter()
+        .find_map(|(read, retry)| retry.lasting(read, now))
+        .map_or((None, None), |(code, failing)| {
+            // ! Refused as an ended session would be, the sign-in being checked and good.
+            let code = code.unwrap_or(ErrorCode::TwitchRejected);
+
+            (Some(self.named(code)), Some(failing))
+        })
+    }
+
     pub(super) fn push_snapshot(&mut self) {
         let now = Timestamp::now();
         let slots = self
@@ -18,7 +56,11 @@ impl<T: TwitchApi> AccountMiner<T> {
                             .map(|d| DropProgressView {
                                 campaign_id: c.id.clone(),
                                 campaign_name: c.name.clone(),
-                                category: c.category.name.clone(),
+                                category: c
+                                    .own_category()
+                                    .or(slot.channel.category.as_ref())
+                                    .map(|category| category.name.clone())
+                                    .unwrap_or_default(),
                                 drop_id: d.id.clone(),
                                 drop_name: d.name.clone(),
                                 current_minutes: d.current_minutes,
@@ -105,6 +147,12 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .filter_map(|milestone| self.reached(&s.login, milestone).copied())
                         .collect(),
                     goal_pending: self.goal_pending(s),
+                    bet_loss: self.bet_loss(s),
+                    virtual_results: self
+                        .virtual_results
+                        .get(&s.login)
+                        .cloned()
+                        .unwrap_or_default(),
                     live_updates: self
                         .streamer_channels
                         .get(&s.login)
@@ -129,6 +177,12 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         drop(catalog);
 
+        let mut refused_claims = self.claims.refused_drops();
+
+        refused_claims.extend(self.creators.refused_drops().cloned());
+        refused_claims.sort_unstable();
+
+        let (problem, failing_read) = self.shown_problem();
         let snapshot = AccountSnapshot {
             id: self.id.clone(),
             login: self.login.clone(),
@@ -138,8 +192,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             avatar_url: self.avatar_url.clone(),
             settings: self.settings.clone(),
             status: self.status,
-            problem: self.problem,
-            state: self.status.state(self.problem),
+            problem,
+            failing_read,
+            state: self.status.state(problem),
             slots,
             capacity: self.last_capacity,
             live_update_channels: needs.len() as u32,
@@ -154,8 +209,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             owned_badges: self.owned_badges.clone(),
             owned_badge_dates: self.badge_dates.clone(),
             drop_dates: self.drop_dates.clone(),
-            refused_claims: self.claims.refused_drops(),
+            refused_claims,
             badges_read_at: self.badges_read_at,
+            creator_events: self.creators.state,
+            creator_events_read_at: self.creators.state_at,
             inventory_read_at: self.inventory_read_at,
             next_inventory_refresh_at: self.next_inventory_refresh_at(),
             stats: self.stats.clone(),
@@ -229,6 +286,7 @@ pub(super) fn progress_over(catalog: &Campaign, account: &Campaign) -> Option<Ca
         drops,
         needs_link,
         in_inventory,
+        creator,
     } = account;
 
     let same = *id == catalog.id
@@ -243,6 +301,7 @@ pub(super) fn progress_over(catalog: &Campaign, account: &Campaign) -> Option<Ca
         && *ends_at == catalog.ends_at
         && *allowed_channels == catalog.allowed_channels
         && *needs_link == catalog.needs_link
+        && *creator == catalog.creator
         && drops.len() == catalog.drops.len();
 
     if !same {

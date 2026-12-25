@@ -2,14 +2,16 @@
   import { onDestroy, onMount } from "svelte";
 
   import { Card } from "$lib/components/ui/card";
+  import { tilePicture } from "../../../lib/catalogue/campaign-picture.utils";
   import { fetchSpamBalance, fetchSpamChannel } from "../../../platform/client";
+  import { rememberPointsLook } from "../../../platform/points-look.svelte";
   import type { AccountSnapshotType } from "../../../lib/bindings/AccountSnapshotType";
   import type { SpamPointsSettingsType } from "../../../lib/bindings/SpamPointsSettingsType";
   import type { SpamRewardType } from "../../../lib/bindings/SpamRewardType";
   import { ensureBanners, knownBanners } from "../../../platform/banners.svelte";
   import { categoryArt, categoryPageUrl } from "../../../lib/catalogue/categories.utils";
   import { ErrorApiMessage } from "../../../lib/bindings/ErrorApiMessage";
-  import { describeError, toApiError } from "../../../lib/errors/errors.utils";
+  import { describeCode, toApiError } from "../../../lib/errors/errors.utils";
   import { channelUrl } from "../../../platform/links";
   import { number } from "../../../lib/format.utils";
   import { t } from "../../../lib/i18n/i18n.svelte";
@@ -21,14 +23,21 @@
   import { ToastKind } from "../../../lib/state/state.constants";
   import { saveSpamSettings } from "../../../lib/state/preferences.svelte";
   import { isLocked, reportFailure, sessionEndedBy } from "../../../lib/state/session";
-  import { toast } from "../../../lib/state/toasts";
-  import { accountPerson, personMarker, strong } from "../../../lib/text.utils";
+  import { logsAction, toast } from "../../../lib/state/toasts";
+  import {
+    accountPerson,
+    personMarker,
+    picturedName,
+    strong,
+    type TextCategoryType,
+  } from "../../../lib/text.utils";
   import { secondClock } from "../../../lib/time/clock.svelte";
   import { SECOND_MS } from "../../../lib/time/time.constants";
   import Badge from "../../ui/Badge.svelte";
   import CategoryName from "../../ui/CategoryName.svelte";
   import ChannelAvatar from "../../ui/ChannelAvatar.svelte";
   import EmptyState from "../../ui/EmptyState.svelte";
+  import FailedState from "../../ui/FailedState.svelte";
   import LinkPair from "../../ui/LinkPair.svelte";
   import LinkTwin from "../../ui/LinkTwin.svelte";
   import TextLink from "../../ui/TextLink.svelte";
@@ -53,7 +62,7 @@
   let { account, channel, settings }: SpamChannelPanelPropsType = $props();
 
   let rewards = $state<SpamRewardType[] | null>(null);
-  let problem = $state<string | null>(null);
+  let problem = $state<ErrorApiMessage | null>(null);
   let loading = $state(false);
   let gone = false;
   const clock = secondClock();
@@ -71,6 +80,7 @@
 
       if (!gone) {
         rewards = read.rewards;
+        rememberPointsLook(channel.login, read.look);
         balance.loaded(read.balance);
         problem = null;
       }
@@ -80,7 +90,7 @@
       } else if (rewards) {
         reportFailure(e);
       } else if (!sessionEndedBy(e)) {
-        problem = describeError(e);
+        problem = toApiError(e).code;
       }
     } finally {
       loading = false;
@@ -111,10 +121,18 @@
   );
 
   // ! The toast follows the user anywhere but over a lock screen: it names the account.
-  const report = (kind: ToastKind, title: string, text: string): void => {
+  const report = (
+    kind: ToastKind,
+    title: string,
+    text: string,
+    categories: TextCategoryType[],
+    failure?: ErrorApiMessage,
+  ): void => {
     if (!isLocked()) {
       toast(kind, title, {
         description: text,
+        action: failure && logsAction(failure),
+        categories,
         people: [
           accountPerson(account),
           { name: channel.name, avatar: channel.avatar, channel: channel.login },
@@ -126,6 +144,12 @@
   const redeem = async (reward: SpamRewardType, count: number, text: string): Promise<number> => {
     let sent = 0;
     let repriced = false;
+    const named: TextCategoryType[] = [];
+    const rewardName = picturedName(
+      reward.title,
+      tilePicture(reward.image_url, reward.background_color),
+      named,
+    );
 
     try {
       const burst = await redeemBurst(
@@ -145,21 +169,25 @@
         report(
           burst.sent === count ? ToastKind.SUCCESS : ToastKind.ERROR,
           burst.sent === count ? t.spam_sent_title() : t.spam_send_failed_title(),
-          burstSentence(count, burst, reward.title),
+          burstSentence(count, burst, rewardName),
+          named,
         );
       } else {
         report(
           ToastKind.INFO,
           t.spam_result_unknown_title(),
-          t.spam_result_lost({ reward: strong(reward.title), account: personMarker(0) }),
+          t.spam_result_lost({ reward: rewardName, account: personMarker(0) }),
+          named,
         );
       }
     } catch (e: unknown) {
+      const { code } = toApiError(e);
+
       if (!sessionEndedBy(e)) {
-        report(ToastKind.ERROR, t.spam_send_failed_title(), describeError(e));
+        report(ToastKind.ERROR, t.spam_send_failed_title(), describeCode(code), [], code);
       }
 
-      repriced = toApiError(e).code === ErrorApiMessage.REWARD_PRICE_RAISED;
+      repriced = code === ErrorApiMessage.REWARD_PRICE_RAISED;
     }
 
     if (gone) {
@@ -262,6 +290,7 @@
     <div class="flex shrink-0 items-center gap-4">
       {#if balance.current}
         <SpamBalance
+          login={channel.login}
           balance={balance.current.balance}
           changedAt={balance.current.changed_at}
           tracking={balance.tracking}
@@ -286,7 +315,7 @@
 
   <div class="flex flex-col gap-5 p-5">
     {#if problem && !rewards}
-      <EmptyState title={t.spam_load_failed()} text={problem} icon={IconName.ALERT} />
+      <FailedState title={t.spam_load_failed()} code={problem} onretry={load} />
     {:else if !rewards}
       <SpamRewardSkeleton />
     {:else}

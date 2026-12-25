@@ -1,8 +1,10 @@
+use std::borrow::Cow;
+
 use crate::api::{BeaconHost, ForwardedHeader};
 use crate::config::FarmRowKind;
 use crate::error::ErrorCode;
 use crate::events::{EventContext, EventKind, LiveUpdate, MinerEvent, Notice, PauseReason};
-use crate::scheduler::PointsReason;
+use crate::scheduler::{PointsPause, PointsReason, QueueBlock};
 use jiff::Timestamp;
 use miner_kit::predictions::{BetResult, Skip};
 
@@ -305,6 +307,7 @@ pub fn kind_label(language: &str, kind: EventKind) -> String {
         EventKind::PredictionPlaced => "event_kind_prediction_placed",
         EventKind::PredictionSkipped => "event_kind_prediction_skipped",
         EventKind::PredictionResult => "event_kind_prediction_result",
+        EventKind::BettingStopped => "event_kind_betting_stopped",
         EventKind::StreamOnline => "event_kind_stream_online",
         EventKind::StreamOffline => "event_kind_stream_offline",
         EventKind::RaidJoined => "event_kind_raid_joined",
@@ -328,6 +331,9 @@ pub fn kind_label(language: &str, kind: EventKind) -> String {
         EventKind::SupportRedeemRefused => "event_kind_support_redeem_refused",
         EventKind::SteamLinkGone => "event_kind_steam_link_gone",
         EventKind::SteamLinkTaken => "event_kind_steam_link_taken",
+        EventKind::CreatorBadgeObtained => "event_kind_creator_badge_obtained",
+        EventKind::CreatorBadgeReady => "event_kind_creator_badge_ready",
+        EventKind::CreatorBadgeLost => "event_kind_creator_badge_lost",
     };
 
     text(language, key, &[])
@@ -391,6 +397,14 @@ fn no_bet_reason(language: &str, skip: Skip, context: &EventContext) -> Option<S
         Skip::BetRefused => say("ev_no_bet_bet_refused", &[]),
         Skip::BetFailed => None,
         Skip::Excluded => say("ev_no_bet_excluded", &[]),
+        Skip::TitleFiltered => say("ev_no_bet_title_filtered", &[]),
+        Skip::OutcomeNotFound => say("ev_no_bet_outcome_not_found", &[]),
+        Skip::NoRule => say("ev_no_bet_no_rule", &[]),
+        Skip::RuleNotDrawn => say("ev_no_bet_rule_not_drawn", &[]),
+        Skip::OddsTooLow => say("ev_no_bet_odds_too_low", &[]),
+        Skip::LossLimit => say("ev_no_bet_loss_limit", &[]),
+        Skip::LossCountUnread => say("ev_no_bet_loss_count_unread", &[]),
+        Skip::NothingToWin => say("ev_no_bet_nothing_to_win", &[]),
     }
 }
 
@@ -488,15 +502,39 @@ fn ready_notice(language: &str, event: &MinerEvent, account: &str) -> Option<Str
     }
 }
 
-pub fn event_text(language: &str, event: &MinerEvent) -> String {
+// ! A channel's own badge shows in no other chat: its name, or its event's, never stands without
+// that in a sentence, but in the one of a badge obtained, which says it itself.
+fn named<'a>(language: &str, event: &MinerEvent, name: Option<&'a str>) -> Option<Cow<'a, str>> {
     let context = &event.context;
     let channel = context
         .channel_name
         .as_deref()
         .or(context.channel.as_deref())
+        .filter(|_| {
+            context.creator_badge == Some(true) && event.kind != EventKind::CreatorBadgeObtained
+        });
+
+    match (name, channel) {
+        (Some(name), Some(channel)) => Some(Cow::Owned(text(
+            language,
+            "ev_creator_badge_named",
+            &[("name", name), ("channel", channel)],
+        ))),
+        (name, _) => name.map(Cow::Borrowed),
+    }
+}
+
+pub fn event_text(language: &str, event: &MinerEvent) -> String {
+    let context = &event.context;
+    let drop = named(language, event, context.drop_name.as_deref());
+    let campaign = named(language, event, context.campaign_name.as_deref());
+    let badge = named(language, event, context.badge.as_deref());
+    let (drop, campaign, badge) = (drop.as_deref(), campaign.as_deref(), badge.as_deref());
+    let channel = context
+        .channel_name
+        .as_deref()
+        .or(context.channel.as_deref())
         .filter(|name| !name.is_empty());
-    let drop = context.drop_name.as_deref();
-    let campaign = context.campaign_name.as_deref();
     let count = |value: i64| number(language, value);
     let say = |key: &str, args: &[(&str, &str)]| Some(text(language, key, args));
 
@@ -595,6 +633,17 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             ),
             _ => None,
         },
+        EventKind::BettingStopped => match (channel, context.points) {
+            (Some(channel), Some(lost)) => say(
+                "ev_betting_stopped",
+                &[
+                    ("channel", channel),
+                    ("points", &count(lost)),
+                    ("count", &lost.to_string()),
+                ],
+            ),
+            _ => None,
+        },
         EventKind::PredictionSkipped => match (channel, context.skip) {
             (Some(channel), Some(skip)) => no_bet_reason(language, skip, context)
                 .and_then(|reason| say("ev_no_bet", &[("channel", channel), ("reason", &reason)])),
@@ -618,7 +667,9 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
                 )
             }
             Some(BetResult::Refund) => say("ev_bet_refund", &[]),
-            None => None,
+            None => context
+                .staked
+                .and_then(|staked| say("ev_bet_unanswered_short", &[("points", &count(staked))])),
         },
         EventKind::LoginCompleted | EventKind::LoginRefreshed => {
             let key = if event.kind == EventKind::LoginRefreshed {
@@ -740,6 +791,45 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             ),
             _ => None,
         },
+        EventKind::CreatorBadgeObtained => match (channel, badge) {
+            (Some(channel), Some(badge)) => say(
+                "ev_creator_badge_obtained",
+                &[("channel", channel), ("badge", badge)],
+            ),
+            _ => None,
+        },
+        EventKind::CreatorBadgeReady => match (badge, context.reminder) {
+            (Some(badge), Some(true)) => context.ends_at.and_then(|end| {
+                let time = relative_in(language, end, event.at);
+
+                say(
+                    "ev_drop_ready_reminder",
+                    &[("drop", badge), ("time", &time)],
+                )
+            }),
+            (Some(badge), _) => say("ev_creator_badge_ready", &[("badge", badge)]),
+            _ => None,
+        },
+        EventKind::CreatorBadgeLost => {
+            match (channel, badge, context.current.zip(context.required)) {
+                (Some(channel), Some(badge), Some((current, required))) if current < required => {
+                    say(
+                        "ev_creator_badge_lost",
+                        &[
+                            ("channel", channel),
+                            ("badge", badge),
+                            ("current", &count(i64::from(current))),
+                            ("required", &count(i64::from(required))),
+                        ],
+                    )
+                }
+                (Some(channel), Some(badge), _) => say(
+                    "ev_creator_badge_unclaimed",
+                    &[("channel", channel), ("badge", badge)],
+                ),
+                _ => None,
+            }
+        }
         EventKind::Error => match (context.notice, context.error_code) {
             (Some(notice), _) => notice_sentence(language, notice, event),
             (None, Some(ErrorCode::BeaconBlocked)) => say(
@@ -791,13 +881,52 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             _ => say("ev_paused", &[]),
         },
         EventKind::Resumed => say("ev_resumed", &[]),
-        EventKind::Info => context
-            .notice
-            .and_then(|notice| notice_sentence(language, notice, event)),
+        EventKind::Info => match (context.notice, campaign, context.queue_block) {
+            (Some(notice), _, _) => notice_sentence(language, notice, event),
+            (None, Some(campaign), Some(block)) => {
+                passed_over_line(language, block, campaign, channel, context)
+            }
+            (None, Some(campaign), None) if context.points_pause == Some(PointsPause::Excluded) => {
+                channel.and_then(|channel| {
+                    say(
+                        "ev_points_paused_excluded",
+                        &[("channel", channel), ("campaign", campaign)],
+                    )
+                })
+            }
+            _ => None,
+        },
         EventKind::RewardRedeemed => None,
     };
 
     sentence.unwrap_or_else(|| event.title.clone())
+}
+
+// ! A channel's own event has that channel alone, on any category: it only waits for its stream.
+fn passed_over_line(
+    language: &str,
+    block: QueueBlock,
+    campaign: &str,
+    channel: Option<&str>,
+    context: &EventContext,
+) -> Option<String> {
+    let own_channel = channel.filter(|_| context.creator_badge == Some(true));
+    let key = match (block, own_channel) {
+        (QueueBlock::NoLiveChannel, Some(_)) => "ev_creator_event_offline",
+        (QueueBlock::NoLiveChannel, None) => "ev_campaign_no_live_channel",
+        (QueueBlock::OneCampaignAtATime, _) => "ev_campaign_waiting",
+        (QueueBlock::DropsHeld, _) => "ev_campaign_drops_held",
+        (QueueBlock::SetAside | QueueBlock::SinglePointsPriority, _) => return None,
+    };
+
+    Some(text(
+        language,
+        key,
+        &[
+            ("campaign", campaign),
+            ("channel", own_channel.unwrap_or_default()),
+        ],
+    ))
 }
 
 // ! None when the event lacks what its sentence names: the event's own title is told instead.
@@ -808,7 +937,8 @@ fn notice_sentence(language: &str, notice: Notice, event: &MinerEvent) -> Option
         .as_deref()
         .or(context.channel.as_deref())
         .filter(|name| !name.is_empty());
-    let drop = context.drop_name.as_deref();
+    let drop = named(language, event, context.drop_name.as_deref());
+    let drop = drop.as_deref();
     let count = |value: i64| number(language, value);
     let say = |key: &str, args: &[(&str, &str)]| Some(text(language, key, args));
 
@@ -892,6 +1022,16 @@ fn notice_sentence(language: &str, notice: Notice, event: &MinerEvent) -> Option
         Notice::ClockSkew => context
             .required
             .and_then(|minutes| say("ev_clock_skew", &[("minutes", &count(i64::from(minutes)))])),
+        Notice::CreatorEventUnsettled => {
+            let badge = named(language, event, context.badge.as_deref());
+
+            channel.zip(badge.as_deref()).and_then(|(channel, badge)| {
+                say(
+                    "ev_creator_event_unsettled",
+                    &[("channel", channel), ("badge", badge)],
+                )
+            })
+        }
     }
 }
 
@@ -900,6 +1040,10 @@ fn notice_sentence(language: &str, notice: Notice, event: &MinerEvent) -> Option
 // line links it itself. None when the event lacks what its sentence names.
 pub fn notice_text(language: &str, event: &MinerEvent, channel: Option<&str>) -> Option<String> {
     let context = &event.context;
+    let drop = named(language, event, context.drop_name.as_deref());
+    let campaign = named(language, event, context.campaign_name.as_deref());
+    let badge = named(language, event, context.badge.as_deref());
+    let (drop, campaign, badge) = (drop.as_deref(), campaign.as_deref(), badge.as_deref());
     let account = event.account_label();
     let channel = channel.or_else(|| {
         context
@@ -908,8 +1052,6 @@ pub fn notice_text(language: &str, event: &MinerEvent, channel: Option<&str>) ->
             .or(context.channel.as_deref())
             .filter(|name| !name.is_empty())
     });
-    let drop = context.drop_name.as_deref();
-    let campaign = context.campaign_name.as_deref();
     let game = context.category.as_deref().filter(|game| !game.is_empty());
     let count = |value: i64| number(language, value);
     let points = |value: i64| {
@@ -1017,6 +1159,19 @@ pub fn notice_text(language: &str, event: &MinerEvent, channel: Option<&str>) ->
             (Some(channel), Some(BetResult::Refund)) => {
                 say("ev_notice_bet_refund", &[("channel", channel)])
             }
+            (Some(channel), None) => context.staked.and_then(|staked| {
+                say(
+                    "ev_notice_bet_unanswered",
+                    &[("channel", channel), ("points", &points(staked))],
+                )
+            }),
+            _ => None,
+        },
+        EventKind::BettingStopped => match (channel, context.points) {
+            (Some(channel), Some(lost)) => say(
+                "ev_notice_betting_stopped",
+                &[("channel", channel), ("points", &points(lost))],
+            ),
             _ => None,
         },
         EventKind::StreamOnline => {
@@ -1038,6 +1193,45 @@ pub fn notice_text(language: &str, event: &MinerEvent, channel: Option<&str>) ->
             ),
             _ => None,
         },
+        EventKind::CreatorBadgeObtained => match (channel, badge) {
+            (Some(channel), Some(badge)) => say(
+                "ev_notice_creator_badge_obtained",
+                &[("channel", channel), ("badge", badge)],
+            ),
+            _ => None,
+        },
+        EventKind::CreatorBadgeReady => match (badge, context.reminder) {
+            (Some(badge), Some(true)) => context.ends_at.and_then(|end| {
+                let time = relative_in(language, end, event.at);
+
+                say(
+                    "ev_notice_creator_badge_ready_reminder",
+                    &[("badge", badge), ("time", &time)],
+                )
+            }),
+            (Some(badge), _) => say("ev_notice_creator_badge_ready", &[("badge", badge)]),
+            _ => None,
+        },
+        EventKind::CreatorBadgeLost => {
+            match (channel, badge, context.current.zip(context.required)) {
+                (Some(channel), Some(badge), Some((current, required))) if current < required => {
+                    say(
+                        "ev_notice_creator_badge_lost",
+                        &[
+                            ("channel", channel),
+                            ("badge", badge),
+                            ("current", &count(i64::from(current))),
+                            ("required", &count(i64::from(required))),
+                        ],
+                    )
+                }
+                (Some(channel), Some(badge), _) => say(
+                    "ev_notice_creator_badge_unclaimed",
+                    &[("channel", channel), ("badge", badge)],
+                ),
+                _ => None,
+            }
+        }
         EventKind::SessionExpired => say("ev_notice_session_expired", &[]),
         EventKind::LoginCompleted => say("ev_notice_login", &[]),
         EventKind::LoginRefreshed => say("ev_notice_login_refreshed", &[]),

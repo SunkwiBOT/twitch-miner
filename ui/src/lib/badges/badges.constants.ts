@@ -35,7 +35,7 @@ export const NEW_BADGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 // ! A watch that opens a chest Twitch gives elsewhere: badge mining waits for this account to hold it.
 export const CHEST_NOT_HELD_VIEW = {
-  text: () => t.campaign_state_chest_not_held(),
+  text: () => t.campaign_progress_sub_required(),
   meaning: BadgeMeaning.ATTENTION,
   icon: IconName.LOCK,
   hint: () => t.badge_hint_chest_not_held(),

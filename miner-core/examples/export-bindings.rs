@@ -2,16 +2,19 @@ use std::path::{Path, PathBuf};
 
 use miner_core::api::{
     AccountSignInResponse, ApiRoute, AppInfoResponse, AuthResponse, AutostartResponse,
-    BadgesResponse, BeaconHost, CatalogResponse, ChannelBannersRequest, ChannelBannersResponse,
-    ChannelQuery, ChannelResponse, ChannelsLookupRequest, ChannelsLookupResponse,
-    CheckPastedTokenRequest, CheckPastedTokenResponse, Command, CommandName,
-    CreateLocalApiTokenRequest, CreateLocalApiTokenResponse, CreateWebhookRequest,
-    CreateWebhookResponse, DashboardLoginRequest, DesktopEvent, FollowsQuery, FollowsResponse,
-    ForwardedHeader, HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery,
-    HistoryExportResponse, HistoryQuery, HistoryResponse, HistoryStatsQuery, HistoryStatsResponse,
-    ImportTokenOutcomeKind, ImportTokensRequest, ImportTokensResponse, LocalApiServerStatus,
-    LocalApiSwitchRequest, LocalApiTokenIdRequest, LocalApiTokensResponse, LogFileQuery,
-    LogFilesResponse, LoginFlowResponse, LogsQuery, LogsResponse, NotificationPreviewEntry,
+    BadgesResponse, BeaconHost, CatalogResponse, ChannelBadge, ChannelBadgeKind,
+    ChannelBadgeKindName, ChannelBadgesQuery, ChannelBadgesResponse, ChannelBannersRequest,
+    ChannelBannersResponse, ChannelGiven, ChannelLeaders, ChannelQuery, ChannelResponse,
+    ChannelsLookupRequest, ChannelsLookupResponse, CheckPastedTokenRequest,
+    CheckPastedTokenResponse, Command, CommandName, CreateLocalApiTokenRequest,
+    CreateLocalApiTokenResponse, CreateWebhookRequest, CreateWebhookResponse,
+    DashboardLoginRequest, DataHost, DesktopEvent, FollowsQuery, FollowsResponse, ForwardedHeader,
+    HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse,
+    HistoryPredictionsQuery, HistoryQuery, HistoryResponse, HistoryStatsQuery,
+    HistoryStatsResponse, ImportTokenOutcomeKind, ImportTokensRequest, ImportTokensResponse,
+    JournalPredictionsPage, LeadersPeriod, LocalApiServerStatus, LocalApiSwitchRequest,
+    LocalApiTokenIdRequest, LocalApiTokensResponse, LogFileQuery, LogFilesResponse,
+    LoginFlowResponse, LogsQuery, LogsResponse, NotificationPreviewEntry,
     NotificationPreviewRequest, NotificationPreviewResponse, NotificationTest,
     NotificationTestRequest, PredictionExportQuery, PredictionExportResponse, ProxyTestRequest,
     ProxyTestResponse, RedeemRequest, RedeemResponse, RefreshResponse,
@@ -92,6 +95,8 @@ fn main() {
     export::<UpdateCheckResponse>(&cfg);
     export::<Command>(&cfg);
     export::<HistoryResponse>(&cfg);
+    export::<HistoryPredictionsQuery>(&cfg);
+    export::<JournalPredictionsPage>(&cfg);
     export::<CheckPastedTokenRequest>(&cfg);
     export::<CheckPastedTokenResponse>(&cfg);
     export::<ImportTokensRequest>(&cfg);
@@ -135,6 +140,14 @@ fn main() {
     export::<RequestsResponse>(&cfg);
     export::<ChannelQuery>(&cfg);
     export::<SearchQuery>(&cfg);
+    export::<ChannelBadgesQuery>(&cfg);
+    export::<ChannelBadgeKind>(&cfg);
+    export::<ChannelBadgeKindName>(&cfg);
+    export::<LeadersPeriod>(&cfg);
+    export::<ChannelGiven>(&cfg);
+    export::<ChannelLeaders>(&cfg);
+    export::<ChannelBadge>(&cfg);
+    export::<ChannelBadgesResponse>(&cfg);
     export::<ChannelBannersRequest>(&cfg);
     export::<ChannelBannersResponse>(&cfg);
     export::<SearchResponse>(&cfg);
@@ -164,6 +177,7 @@ fn main() {
     export::<DesktopEvent>(&cfg);
     export::<ApiRoute>(&cfg);
     export::<BeaconHost>(&cfg);
+    export::<DataHost>(&cfg);
     export::<TwitchPage>(&cfg);
     export::<ForwardedHeader>(&cfg);
     export::<ApiError>(&cfg);

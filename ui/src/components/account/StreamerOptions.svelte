@@ -1,5 +1,6 @@
 <script lang="ts">
   import { StreamerOption } from "../../lib/accounts/accounts.constants";
+  import type { BettingStopType } from "../../lib/accounts/predictions.utils";
   import { ChatPresence } from "../../lib/bindings/ChatPresence";
   import type { StreamerSettingsType } from "../../lib/bindings/StreamerSettingsType";
   import { t } from "../../lib/i18n/i18n.svelte";
@@ -15,9 +16,17 @@
     options: StreamerSettingsType;
     mixed?: StreamerOption[];
     onchange?: (option: StreamerOption) => void;
+    lost?: number;
+    stopped?: BettingStopType;
   };
 
-  let { options = $bindable(), mixed = [], onchange }: StreamerOptionsPropsType = $props();
+  let {
+    options = $bindable(),
+    mixed = [],
+    onchange,
+    lost,
+    stopped,
+  }: StreamerOptionsPropsType = $props();
 
   const chatOptions = $derived([
     { value: ChatPresence.ONLINE, label: t.chat_online(), description: t.chat_online_hint() },
@@ -103,6 +112,13 @@
         </FormField>
       </div>
     </div>
-    <PredictionOptions bind:predictions={options.predictions} {mixed} {onchange} />
+    <PredictionOptions
+      bind:predictions={options.predictions}
+      login={options.login}
+      {mixed}
+      {onchange}
+      {lost}
+      {stopped}
+    />
   </div>
 </div>

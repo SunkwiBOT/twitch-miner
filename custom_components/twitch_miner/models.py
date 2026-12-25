@@ -25,11 +25,15 @@ LIVE_TRANSPORTS = {"HERMES": "hermes", "PUBSUB": "pubsub"}
 
 JOURNAL_EVENT_TYPES = {
     "DROP_CLAIMED": "drop_claimed",
+    "CREATOR_BADGE_OBTAINED": "creator_badge_obtained",
+    "CREATOR_BADGE_READY": "creator_badge_ready",
+    "CREATOR_BADGE_LOST": "creator_badge_lost",
     "CAMPAIGN_FINISHED": "campaign_finished",
     "DROP_READY": "drop_ready",
     "CAMPAIGN_READY": "campaign_ready",
     "BONUS_CLAIMED": "bonus_claimed",
     "PREDICTION_PLACED": "prediction_placed",
+    "BETTING_STOPPED": "betting_stopped",
     "RAID_JOINED": "raid_joined",
     "MOMENT_CLAIMED": "moment_claimed",
     "STREAK_RECOVERED": "streak_recovered",

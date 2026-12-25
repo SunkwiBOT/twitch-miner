@@ -20,6 +20,7 @@ import { EventKind } from "../bindings/EventKind";
 import type { HistoryQueryType } from "../bindings/HistoryQueryType";
 import type { HistoryResponseType } from "../bindings/HistoryResponseType";
 import type { HistoryCurveQueryType } from "../bindings/HistoryCurveQueryType";
+import type { HistoryPredictionsQueryType } from "../bindings/HistoryPredictionsQueryType";
 import type { HistoryStatsQueryType } from "../bindings/HistoryStatsQueryType";
 import type { HistoryStatsResponseType } from "../bindings/HistoryStatsResponseType";
 import type { HistoryCurveResponseType } from "../bindings/HistoryCurveResponseType";
@@ -65,6 +66,7 @@ import type { SupportRewardResponseType } from "../bindings/SupportRewardRespons
 import type { SupportRewardViewType } from "../bindings/SupportRewardViewType";
 import { TauriCommand } from "../api/api.constants";
 import { demoAppInfo } from "./demo-app-info";
+import { demoChannelBadges } from "./demo-creators";
 import { demoLogsPage, demoRequestsPage } from "./demo-technical";
 import type { ListenersType, RoutedCommandType } from "../api/client";
 import { DEMO_LIVE_REFRESH_MS, DEMO_TICK_MS } from "./demo.constants";
@@ -80,7 +82,7 @@ import { addMiningAccount, handleCommand, randomCode, settleLogin } from "./demo
 import { channelBook } from "./demo-history";
 import { inRange } from "./demo-time";
 import { seedJournal } from "./demo-journal";
-import { demoPredictions, demoPredictionsCsv } from "./demo-predictions";
+import { demoHistoryPredictions, demoPredictions, demoPredictionsCsv } from "./demo-predictions";
 import { demoPreviews } from "./demo-previews";
 import { buildSnapshot, emit, firstUnclaimedDrop, progressFor, push } from "./demo-snapshot";
 import { demo, iso, now } from "./demo-state";
@@ -318,6 +320,9 @@ export const demoTransport = async (
       };
     }
 
+    case TauriCommand.CHANNEL_BADGES:
+      return demoChannelBadges();
+
     case TauriCommand.CHANNEL_BANNERS:
       return { banners: {} };
 
@@ -441,6 +446,9 @@ export const demoTransport = async (
         truncated: false,
       } satisfies PredictionExportResponseType;
     }
+
+    case TauriCommand.HISTORY_PREDICTIONS:
+      return demoHistoryPredictions(request.params as HistoryPredictionsQueryType);
 
     case TauriCommand.HISTORY_STATS: {
       const query = request.params as HistoryStatsQueryType;

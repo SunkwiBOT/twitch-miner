@@ -8,6 +8,9 @@ import type { QueueBlockViewType, SharedQueueBlockType } from "../lib/accounts/a
 import type { AccountSnapshotType } from "../lib/bindings/AccountSnapshotType";
 import { QueueBlock } from "../lib/bindings/QueueBlock";
 import type { QueueItemType } from "../lib/bindings/QueueItemType";
+import { CampaignKind } from "../lib/bindings/CampaignKind";
+import type { CampaignType } from "../lib/bindings/CampaignType";
+import { campaignGivesBadge, dropGivesBadge } from "../lib/catalogue/campaign.utils";
 import type { CategoryEntryType } from "../lib/bindings/CategoryEntryType";
 import { SlotsMode } from "../lib/bindings/SlotsMode";
 import type { AccountSettingsType } from "../lib/bindings/AccountSettingsType";
@@ -20,9 +23,11 @@ import { app } from "../lib/state/app.svelte";
 import { navigateTab } from "../lib/state/router";
 import { AccountDropsTab, ACCOUNT_DROPS_TAB_PARAM } from "../lib/state/routes.constants";
 import { Page } from "../lib/state/state.constants";
+import { openChannelList } from "../lib/accounts/farm-switches";
 import { showSpotlight } from "../lib/spotlight.svelte";
 import { steamLinksOf, steamOwnedGames } from "../lib/steam.utils";
-import { strong } from "../lib/text.utils";
+import { linkMarker, strong, type TextLinkType } from "../lib/text.utils";
+import { FOLLOWED_CHANNELS_URL } from "./links";
 import { maxWatchedChannelsParams } from "../lib/accounts/slots.utils";
 
 // ! The games of the account's linked Steam accounts, a priority category among them marked owned.
@@ -46,7 +51,7 @@ const PINNED_BADGES: PinnedChoiceType = {
   onlyHint: (farm) => withOtherRowsOn(t.farm_pinned_only_badges_hint(), farm, PLATFORM_FARM_ROWS),
 };
 
-// ! « Copy settings from another account », Drops & badges side: what it farms, its
+// ! « Copy from another account », Drops & badges side: what it farms, its
 // exclusions and the Steam accounts it takes the games of.
 export const copyFarmSettings = (
   settings: AccountSettingsType,
@@ -59,18 +64,41 @@ export const copyFarmSettings = (
   settings.steam_links = [...copied.steam_links];
 };
 
+// ! The two lists of channels whose creator badges are farmed, by the names of their rows: the
+// account's own, and what it follows, which only Twitch lists.
+export const creatorListLinks = (accountId: string): TextLinkType[] => [
+  { label: t.farm_row_my_channels(), open: () => openChannelList(accountId) },
+  { label: t.farm_row_followed_channels(), url: FOLLOWED_CHANNELS_URL },
+];
+
+const ofGame = (campaign: CampaignType): boolean => campaign.creator === undefined;
+
+const givesItems = (campaign: CampaignType): boolean =>
+  campaign.kind === CampaignKind.DROPS && campaign.drops.some((drop) => !dropGivesBadge(drop));
+
 export const PLATFORM_FARM_MASTERS: readonly FarmMasterViewType[] = [
   {
     key: "drops",
     miner: MinerKind.DROPS,
     label: () => t.farm_master_drops(),
     hint: () => t.farm_master_drops_hint(),
+    takes: (campaign) => ofGame(campaign) && givesItems(campaign),
   },
   {
     key: "badges",
     miner: MinerKind.BADGES,
     label: () => t.farm_master_badges(),
     hint: () => t.farm_master_badges_hint(),
+    takes: (campaign) => ofGame(campaign) && campaignGivesBadge(campaign),
+  },
+  {
+    key: "creator_badges",
+    miner: MinerKind.BADGES,
+    label: () => t.farm_master_creator_badges(),
+    hint: () =>
+      `${t.farm_master_creator_badges_hint({ list: linkMarker(0), followed: linkMarker(1) })} ${t.creator_badges_only_in_chat()}`,
+    links: creatorListLinks,
+    takes: (campaign) => campaign.creator !== undefined,
   },
 ];
 
@@ -136,6 +164,26 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
     setAsideByPins: false,
     master: "badges",
   },
+  [FarmRowKind.MY_CHANNELS]: {
+    icon: IconName.LIST,
+    label: () => t.farm_row_my_channels(),
+    hint: () =>
+      `${t.farm_row_my_channels_hint({ list: linkMarker(0) })} ${t.creator_badges_only_in_chat()}`,
+    links: (accountId) => creatorListLinks(accountId).slice(0, 1),
+    beta: true,
+    pinned: null,
+    setAsideByPins: false,
+    master: "creator_badges",
+  },
+  [FarmRowKind.FOLLOWED_CHANNELS]: {
+    icon: IconName.USERS,
+    label: () => t.farm_row_followed_channels(),
+    hint: () => `${t.farm_row_followed_channels_hint()} ${t.creator_badges_only_in_chat()}`,
+    beta: true,
+    pinned: null,
+    setAsideByPins: false,
+    master: "creator_badges",
+  },
   [FarmRowKind.IN_GAME_ITEMS]: {
     icon: IconName.PACKAGE,
     label: () => t.farm_row_in_game_items(),
@@ -168,7 +216,14 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
     label: () => t.farm_row_unlinked(),
     hint: () => t.farm_row_unlinked_hint(),
     beta: false,
-    pinned: PINNED_CAMPAIGNS,
+    pinned: {
+      ...PINNED_CAMPAIGNS,
+      priority: {
+        label: () => t.farm_unlinked_priority_only(),
+        hint: () =>
+          t.farm_unlinked_priority_only_hint({ row: strong(t.farm_row_priority_categories()) }),
+      },
+    },
     setAsideByPins: false,
     master: "drops",
   },
@@ -204,12 +259,13 @@ export const PLATFORM_SLOTS_MODES = [
   },
 ];
 
-// ! Every master switch off: the hint names each one.
+// ! Every master switch off: the hint names each one, a link to it (`masterLinks`).
 export const farmNothingHint = (): string =>
   t.overview_farm_nothing({
-    drops: strong(t.farm_master_drops()),
-    badges: strong(t.farm_master_badges()),
-    points: strong(t.farm_master_points()),
+    drops: linkMarker(0),
+    badges: linkMarker(1),
+    creators: linkMarker(2),
+    points: linkMarker(3),
   });
 
 // ! What keeps a campaign waiting on Twitch alone, beside the shared reasons.

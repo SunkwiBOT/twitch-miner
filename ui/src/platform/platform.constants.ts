@@ -1,4 +1,5 @@
 import { name as packageName } from "../../../package.json";
+import { DataHost } from "../lib/bindings/DataHost";
 import { ProxyTestTarget } from "../lib/bindings/ProxyTestTarget";
 import { TwitchPage } from "../lib/bindings/TwitchPage";
 import { PartnerId } from "../lib/partner-ids.constants";
@@ -14,6 +15,8 @@ export const REPO_URL = "https://github.com/SunkwiBOT/twitch-miner";
 export const BRAND_TEXT_CLASS = "text-brand-twitch";
 // ! The proxy test's target for the platform itself, beside ttv-alerts.com.
 export const PROXY_TARGET = ProxyTestTarget.TWITCH;
+// ! The address every read of an account goes to, which some networks alone block.
+export const DATA_HOST = DataHost.GQL_TWITCH_TV;
 export const PARTNER_IDS: readonly PartnerId[] = [PartnerId.TWITCH_ALERTS, PartnerId.KICK_ALERTS];
 // ! Our own streaming channels a text may name, drawn as brands.
 export const OWN_CHANNELS: readonly OwnChannelType[] = [

@@ -5,6 +5,8 @@ import { ToastKind } from "../lib/state/state.constants";
 
 export const PLATFORM_EVENT_TOASTS = {
   [EventKind.CHAT_MENTION]: ToastKind.INFO,
+  [EventKind.CREATOR_BADGE_OBTAINED]: ToastKind.SUCCESS,
+  [EventKind.CREATOR_BADGE_READY]: ToastKind.INFO,
   [EventKind.SUPPORT_REDEEMED]: ToastKind.SUCCESS,
   [EventKind.SUPPORT_REDEEM_REFUSED]: ToastKind.ERROR,
 };

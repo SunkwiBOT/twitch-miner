@@ -162,9 +162,6 @@ pub struct LiveRead<'a> {
     pub quiet_until: Option<Timestamp>,
     pub now: Timestamp,
     pub slots: &'a [SlotView],
-    // ! A claim of this account Twitch refused (`TwitchRejected`) is a problem of its sheet, not
-    // Twitch out of reach.
-    pub claim_refused: bool,
     pub sheet: Option<AccountSheet>,
 }
 
@@ -181,7 +178,6 @@ pub fn live_account(read: LiveRead<'_>) -> LiveAccount {
         quiet_until,
         now,
         slots,
-        claim_refused,
         sheet,
     } = read;
     let sync = settings.sync_account;
@@ -220,7 +216,7 @@ pub fn live_account(read: LiveRead<'_>) -> LiveAccount {
         points,
         detail: sync
             .then(|| match (status, problem) {
-                (_, Some(code)) => Some(StateDetail::new(problem_state(code, claim_refused))),
+                (_, Some(code)) => Some(StateDetail::new(problem_state(code))),
                 (AccountStatus::LoginRequired, None) => {
                     Some(StateDetail::new(StateCode::SessionExpired))
                 }
@@ -237,15 +233,16 @@ pub fn live_account(read: LiveRead<'_>) -> LiveAccount {
 }
 
 // ! The problem that decides the state, as the site words it.
-fn problem_state(code: ErrorCode, claim_refused: bool) -> StateCode {
+fn problem_state(code: ErrorCode) -> StateCode {
     match code {
         ErrorCode::SessionExpired => StateCode::SessionExpired,
         ErrorCode::IntegrityCheckFailed => StateCode::IntegrityCheckFailed,
         ErrorCode::InvalidProxy | ErrorCode::ProxyUnreadable => StateCode::ProxyUnusable,
         ErrorCode::BeaconBlocked => StateCode::WatchBlocked,
-        ErrorCode::TwitchRejected if claim_refused => StateCode::Other,
         ErrorCode::TwitchUnavailable | ErrorCode::TwitchRejected => StateCode::PlatformUnavailable,
-        ErrorCode::NetworkError | ErrorCode::BeaconUnreachable => StateCode::NetworkError,
+        ErrorCode::NetworkError | ErrorCode::DataBlocked | ErrorCode::BeaconUnreachable => {
+            StateCode::NetworkError
+        }
         _ => StateCode::Other,
     }
 }

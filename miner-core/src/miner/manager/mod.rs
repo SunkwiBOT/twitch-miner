@@ -35,10 +35,11 @@ use crate::api::{
     ChannelsLookupResponse, Command, CoreLimits, CreateLocalApiTokenRequest,
     CreateLocalApiTokenResponse, CreateWebhookRequest, CreateWebhookResponse, DropsByCategory,
     HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse,
-    HistoryQuery, HistoryResponse, HistoryStatsQuery, HistoryStatsResponse, ImportTokenOutcome,
-    ImportTokensFlowStatus, ImportTokensFlowView, InstallKind, Installation, LiveUpdatesState,
-    LocalApiPermission, LocalApiPreset, LocalApiTokenExpiry, LocalApiTokenView, LoginFlowStatus,
-    LoginFlowView, LogsQuery, LogsResponse, NotificationPreviewEntry, NotificationPreviewRequest,
+    HistoryPredictionsQuery, HistoryQuery, HistoryResponse, HistoryStatsQuery,
+    HistoryStatsResponse, ImportTokenOutcome, ImportTokensFlowStatus, ImportTokensFlowView,
+    InstallKind, Installation, JournalPredictionsPage, LiveUpdatesState, LocalApiPermission,
+    LocalApiPreset, LocalApiTokenExpiry, LocalApiTokenView, LoginFlowStatus, LoginFlowView,
+    LogsQuery, LogsResponse, NotificationPreviewEntry, NotificationPreviewRequest,
     NotificationTarget, NotificationTest, NotificationTestRequest, PointsByDay,
     PredictionExportQuery, PredictionExportResponse, ProxyTestResponse, ProxyTestTarget,
     RedeemRequest, RefreshCount, RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse,
@@ -56,6 +57,7 @@ use crate::domain::{BoxArts, Campaign, Channel};
 use crate::error::{Error, ErrorCode, Result};
 use crate::events::{EventContext, EventKind, MinerEvent, MinerKind, Notice, PauseReason};
 use crate::miner::channel_reads::ChannelReads;
+use crate::miner::creator_events::CreatorEvents;
 use crate::notifications::Notifier;
 use crate::requests::{RequestCursor, RequestFilter, RequestLog};
 use crate::spam::{BurstProgress, SpamBalance, SpamChannelView};
@@ -74,6 +76,7 @@ use miner_kit::local_api::{
     Denied, IpAllowlist, LocalToken, NewToken, Permission, Permissions, Preset,
 };
 use miner_kit::logs::LogFilter;
+use miner_kit::predictions::journal::JournalPredictionCursor;
 use miner_kit::predictions::PredictionExportFilter;
 use miner_kit::server::supervisor::{DiscoveryTokens, MintedToken};
 use miner_kit::settings_key::SettingsKey;
@@ -351,6 +354,7 @@ pub struct Manager {
     catalog: Feed<Catalog, Store>,
     box_arts: BoxArts,
     channel_reads: ChannelReads,
+    creator_events: CreatorEvents,
     badges: Feed<BadgeCatalog, Store>,
     installation: Installation,
     settings: RwLock<GlobalSettings>,
@@ -507,6 +511,7 @@ impl Manager {
             catalog: Feed::new(catalog, catalog_client, feed_store.clone(), changed.clone()),
             box_arts,
             channel_reads: ChannelReads::default(),
+            creator_events: CreatorEvents::default(),
             badges: Feed::new(badges, badges_client, feed_store, changed.clone()),
             installation,
             drop_ready: watch::Sender::new(settings.notifications.drop_ready),
@@ -651,11 +656,6 @@ impl Manager {
                         (status, problem, &[][..])
                     }
                 };
-                let claim_refused = sheet.as_ref().is_some_and(|sheet| {
-                    sheet.problems.iter().any(|problem| {
-                        problem.code == miner_kit::account::sheet::ProblemCode::ClaimRefused
-                    })
-                });
                 let sheet = (detail == miner_kit::account::status::Detail::Sheets
                     && record.settings.sync_account)
                     .then(|| sheet.as_deref().cloned().unwrap_or_default());
@@ -669,7 +669,6 @@ impl Manager {
                     quiet_until,
                     now,
                     slots,
-                    claim_refused,
                     sheet,
                 })
             })
@@ -1061,6 +1060,30 @@ fn history_page_from(store: &Store, query: &HistoryQuery) -> Result<HistoryRespo
         events,
         next_before_id,
     })
+}
+
+fn history_predictions_from(
+    store: &Store,
+    query: &HistoryPredictionsQuery,
+) -> Result<JournalPredictionsPage> {
+    let limit = query
+        .limit
+        .unwrap_or(HISTORY_LIMIT_DEFAULT)
+        .clamp(1, HISTORY_LIMIT_MAX) as usize;
+    let before = match (query.before_at, query.before_row) {
+        (Some(before_at), Some(before_row)) => Some(JournalPredictionCursor {
+            before_at,
+            before_row,
+        }),
+        (None, None) => None,
+        _ => {
+            return Err(Error::InvalidRequest(
+                "before_at and before_row come together".to_owned(),
+            ))
+        }
+    };
+
+    store.journal_predictions(query.account_ids.as_deref(), before, limit)
 }
 
 fn history_export_from(store: &Store, query: &HistoryExportQuery) -> Result<HistoryExportResponse> {

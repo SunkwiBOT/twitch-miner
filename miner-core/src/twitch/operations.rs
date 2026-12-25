@@ -37,6 +37,11 @@ pub enum Operation {
     EarnedChests,
     ChannelBans,
     CurrentUser,
+    CreatorEvents,
+    CreatorEvent,
+    CreatorEventProgress,
+    ChannelBadges,
+    OneChannelBadges,
 }
 
 // ! Twitch has no persisted query of ours for these: the TV client may send
@@ -74,6 +79,31 @@ const CHANNEL_BANS_QUERY: &str = "query ChannelBans($ids: [ID!]) { users(ids: $i
 const CURRENT_USER_QUERY: &str =
     "query CurrentUser { currentUser { login displayName profileImageURL(width: 150) } }";
 
+// ! What a channel's badge event says, whether listed by its channel or read by its id.
+macro_rules! creator_event {
+    ($head:literal, $tail:literal) => {
+        concat!(
+            $head,
+            " { id name status startAt endAt imageURL rewardGroups { id leaderboardConfig { maxWinners reward { id name dropDetail { badge { setID version title imageURL(size: QUADRUPLE) } } } } progressCriteria { requirementType requirements { minutesWatched subs } channels { id login displayName profileImageURL(width: 150) stream { id } } } rewards { id name dropDetail { badge { setID version title imageURL(size: QUADRUPLE) } } } } } ",
+            $tail
+        )
+    };
+}
+
+const CREATOR_EVENTS_QUERY: &str = creator_event!(
+    "query CreatorEvents($channels: [ID!]!) { channelOwnedDropCampaigns(channelIDs: $channels) { campaigns",
+    "} }"
+);
+
+const CREATOR_EVENT_QUERY: &str =
+    creator_event!("query CreatorEvent($id: ID!) { dropsCampaign(id: $id)", "}");
+
+const CREATOR_EVENT_PROGRESS_QUERY: &str = "query CreatorEventProgress($id: ID!) { dropsCampaign(id: $id) { id rewardGroups { id self { status currentMinutesWatched currentSubs } } } }";
+
+const CHANNEL_BADGES_QUERY: &str = "query ChannelBadges($channels: [ID!]) { users(ids: $channels) { id broadcastBadges { setID } } }";
+
+const ONE_CHANNEL_BADGES_QUERY: &str = "query OneChannelBadges($login: String!, $viewer: String!) { user(login: $login) { id self { bitsBadge { totalBits } subscriptionTenure(tenureMethod: CUMULATIVE) { months } subscriptionGiftCount } broadcastBadges { setID version title imageURL(size: QUADRUPLE) } settings { leaderboard { isSubGiftEnabled isCheerEnabled timePeriod } } } channelViewer(userLogin: $viewer, channelLogin: $login) { earnedBadges { setID version } } }";
+
 impl Operation {
     pub fn name(self) -> &'static str {
         match self {
@@ -109,6 +139,11 @@ impl Operation {
             Self::EarnedChests => "EarnedChests",
             Self::ChannelBans => "ChannelBans",
             Self::CurrentUser => "CurrentUser",
+            Self::CreatorEvents => "CreatorEvents",
+            Self::CreatorEvent => "CreatorEvent",
+            Self::CreatorEventProgress => "CreatorEventProgress",
+            Self::ChannelBadges => "ChannelBadges",
+            Self::OneChannelBadges => "OneChannelBadges",
         }
     }
 
@@ -125,6 +160,11 @@ impl Operation {
             Self::EarnedChests => Some(EARNED_CHESTS_QUERY),
             Self::ChannelBans => Some(CHANNEL_BANS_QUERY),
             Self::CurrentUser => Some(CURRENT_USER_QUERY),
+            Self::CreatorEvents => Some(CREATOR_EVENTS_QUERY),
+            Self::CreatorEvent => Some(CREATOR_EVENT_QUERY),
+            Self::CreatorEventProgress => Some(CREATOR_EVENT_PROGRESS_QUERY),
+            Self::ChannelBadges => Some(CHANNEL_BADGES_QUERY),
+            Self::OneChannelBadges => Some(ONE_CHANNEL_BADGES_QUERY),
             _ => None,
         }
     }
@@ -186,7 +226,12 @@ impl Operation {
             | Self::SetTrackSelection
             | Self::EarnedChests
             | Self::ChannelBans
-            | Self::CurrentUser => "",
+            | Self::CurrentUser
+            | Self::CreatorEvents
+            | Self::CreatorEvent
+            | Self::CreatorEventProgress
+            | Self::ChannelBadges
+            | Self::OneChannelBadges => "",
         }
     }
 

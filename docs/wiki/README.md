@@ -8,7 +8,7 @@ detail, running it on a server, and the answers to common questions.
 - [Install](install.md): the desktop app on Windows, macOS and Linux, the server alone, and where
   the data lives.
 - [Add an account](add-an-account.md): signing in with a code, the setup of each new account,
-  importing a list of tokens and applying one change to other accounts.
+  importing a list of tokens, and applying, copying or exporting settings.
 - [Update](update.md): signed updates, updating Docker or the server, and going back to an older
   version.
 
@@ -17,9 +17,9 @@ detail, running it on a server, and the answers to common questions.
 - [Drops & badges](drops-and-badges.md): every campaign and badge, the farm list, exclusions, your
   Steam games, the inventory, and why a campaign is not farmed.
 - [Channel points](channel-points.md): the channel list, the watch order, goals, followed channels,
-  Channel points spam and bets.
-- [Journal & statistics](journal-and-statistics.md): every event and request, the Statistics page,
-  pauses, exports and the prediction history.
+  Channel points spam, bets on predictions and virtual strategies.
+- [Journal & statistics](journal-and-statistics.md): every event and request, every prediction, the
+  Statistics page, pauses, exports, and what an account's error messages mean.
 - [Notifications](notifications.md): Discord, Telegram, webhooks, desktop and browser notifications.
 - [Twitch Alerts account](twitch-alerts-account.md): what signing in to ttv-alerts.com brings.
 

@@ -36,6 +36,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) async fn require_login(&mut self) {
+        self.forget_failures();
         self.set_status(
             AccountStatus::LoginRequired,
             Some(ErrorCode::SessionExpired),
@@ -112,6 +113,14 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         self.validate_session().await
+    }
+
+    // ! Twitch's data address gave no answer: whether its sign-in gives one tells a blocked address
+    // from a connection that is down (`data_blocked`), and nothing else reads this one.
+    pub(super) async fn ask_sign_in_host(&self, error: &Error) {
+        if error.code() == ErrorCode::NetworkError {
+            let _ = self.client.validate().await;
+        }
     }
 
     pub(super) async fn validate_session(&mut self) -> Result<()> {

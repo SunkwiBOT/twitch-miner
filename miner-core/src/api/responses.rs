@@ -7,7 +7,7 @@ use super::{
     NotificationPreviewEntry, NotificationTarget, Snapshot, TokenCheck,
 };
 use crate::badges::GlobalBadge;
-use crate::domain::{Campaign, Channel};
+use crate::domain::{BadgeRef, Campaign, Channel};
 use crate::error::ErrorCode;
 use crate::events::MinerEvent;
 use crate::requests::RequestEntry;
@@ -379,6 +379,90 @@ pub struct StartupProblemResponse {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub problem: Option<StartupProblem>,
+}
+
+// ! In the order they are shown: the months of a tier, then the Bits, then what a channel added.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(rename = "ChannelBadgeKindType")]
+pub enum ChannelBadgeKind {
+    Subscriber { tier: u32, months: u32 },
+    Bits { bits: u32 },
+    Other,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum ChannelBadgeKindName {
+    Subscriber,
+    Bits,
+    Other,
+}
+
+impl ChannelBadgeKind {
+    pub fn name(&self) -> ChannelBadgeKindName {
+        match self {
+            Self::Subscriber { .. } => ChannelBadgeKindName::Subscriber,
+            Self::Bits { .. } => ChannelBadgeKindName::Bits,
+            Self::Other => ChannelBadgeKindName::Other,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "ChannelBadgeType")]
+pub struct ChannelBadge {
+    pub badge: BadgeRef,
+    #[serde(flatten)]
+    pub kind: ChannelBadgeKind,
+    pub held: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum LeadersPeriod {
+    Day,
+    Week,
+    Month,
+    AllTime,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "ChannelLeadersType")]
+pub struct ChannelLeaders {
+    pub period: LeadersPeriod,
+    pub held: bool,
+}
+
+// ! The badges of one channel outside its events; a ranking it does not run is absent.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "ChannelBadgesResponseType")]
+pub struct ChannelBadgesResponse {
+    pub badges: Vec<ChannelBadge>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub gift_leaders: Option<ChannelLeaders>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub bits_leaders: Option<ChannelLeaders>,
+    pub given: ChannelGiven,
+}
+
+// ! What the account gave this channel since the beginning, absent where Twitch does not say.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "ChannelGivenType")]
+pub struct ChannelGiven {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub bits: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub months: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub gifts: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

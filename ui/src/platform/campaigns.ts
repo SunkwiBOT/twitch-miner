@@ -4,7 +4,7 @@ import type { CampaignType } from "../lib/bindings/CampaignType";
 import type { CategoryEntryType } from "../lib/bindings/CategoryEntryType";
 import type { DropStateType } from "../lib/bindings/DropStateType";
 import type { TimedDropType } from "../lib/bindings/TimedDropType";
-import { sitewideQuest } from "../lib/catalogue/campaign.utils";
+import { outsideGames } from "../lib/catalogue/campaign.utils";
 import { t } from "../lib/i18n/i18n.svelte";
 
 const IMAGE_PLACEHOLDER = "/CAMPAIGN/default.png";
@@ -28,9 +28,10 @@ export const dropProgress = (state: DropStateType): Partial<TimedDropType> => ({
   next_period_at: state.next_period_at,
 });
 
-// ! A sitewide quest spans every category: no one game to exclude. A game without an id still matches by name.
+// ! A sitewide quest spans every category and a channel's event none: no one game to exclude. A game
+// without an id still matches by name.
 export const campaignGame = (campaign: CampaignType): CategoryEntryType | null =>
-  sitewideQuest(campaign)
+  outsideGames(campaign)
     ? null
     : {
         id: campaign.category.id || undefined,
@@ -40,9 +41,9 @@ export const campaignGame = (campaign: CampaignType): CategoryEntryType | null =
 
 export const campaignNeedsLink = (campaign: CampaignType): boolean => campaign.needs_link;
 
-// ! A quest has no link standing (`Campaign::link_standing`), whatever its drops ask.
+// ! Only a Drops campaign has a link standing (`Campaign::link_standing`), whatever a quest's drops ask.
 export const campaignLinkRanked = (campaign: CampaignType): boolean =>
-  campaign.kind !== CampaignKind.QUEST && campaign.needs_link;
+  campaign.kind === CampaignKind.DROPS && campaign.needs_link;
 
 // ! A pinned campaign is farmed whatever its row: what its missing link costs.
 export const pinnedUnlinkedText = (): string => t.pin_unlinked();

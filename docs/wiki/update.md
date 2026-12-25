@@ -10,7 +10,7 @@ How Twitch Miner tells you about a new version, how to install it, and how to go
   a version signed by the project is installed. The Docker dashboard and the systemd
   binary tell you too, with the commands to run.
 
-  <img src="../media/en/updates.avif" alt="The “Update” badge, the confirmation, then the install">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" alt="The “Update” badge, the confirmation, then the install"></a>
 
 ## How do I update?
 

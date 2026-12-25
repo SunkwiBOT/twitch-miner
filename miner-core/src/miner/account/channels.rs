@@ -158,6 +158,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
                 state.enabled = context.enabled;
                 state.subscribed = context.subscribed;
+                state.look = context.look;
 
                 match streak {
                     Some(Ok(streak)) => state.streak = streak,
@@ -185,7 +186,10 @@ impl<T: TwitchApi> AccountMiner<T> {
         let campaigns: Vec<Campaign> = self.campaigns.values().cloned().collect();
         let owned = self.owned_games();
         let input = scheduler::FarmInput::new(&self.settings, &owned, self.context.spread_rank);
-        let ranked = scheduler::rank_campaigns(&input, &campaigns, Timestamp::now());
+        let mut ranked = scheduler::rank_campaigns(&input, &campaigns, Timestamp::now());
+
+        ranked.retain(|(campaign, _)| !campaign.of_creator());
+
         let now = Timestamp::now();
         let max_age =
             drops_api::live_channels_max_age(refresh_interval(&*self.context.catalog.read().await));
@@ -1049,6 +1053,10 @@ pub(super) fn sitewide_event(campaign: &Campaign) -> bool {
 }
 
 pub(super) fn counts_for(channel: &Channel, campaign: &Campaign) -> bool {
+    if campaign.of_creator() {
+        return campaign.accepts_channel(&channel.id);
+    }
+
     channel
         .category
         .as_ref()

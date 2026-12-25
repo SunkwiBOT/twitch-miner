@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../ui/public/app-mark.svg" width="112" height="112" alt="Twitch Miner 标志">
+  <img src="../../ui/public/logo.svg" width="112" height="98" alt="Twitch Miner 标志">
 </p>
 
 <h1 align="center">Twitch Miner</h1>
@@ -14,19 +14,16 @@
   <a href="https://github.com/SunkwiBOT/twitch-miner/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fttv-alerts.com%2Fminer-downloads.json" alt="下载量"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="平台：Linux、Windows、macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="适用于 amd64 和 arm64 的 Docker 镜像"></a>
-  <a href="https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant 应用"></a>
+  <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant 应用"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="MIT 许可证"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="浏览量">
-</p>
-
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="将此仓库添加到你的 Home Assistant"></a>
 </p>
 
 <p align="center">
   <a href="#download"><strong>下载</strong></a> •
   <a href="https://ttv-alerts.com/twitch-miner/demo">试用演示</a> •
   <a href="../wiki/README.md">文档</a> •
+  <a href="#home-assistant">Home Assistant</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">报告错误</a>
 </p>
 
@@ -63,33 +60,113 @@
 </sub></p>
 
 <p align="center">
-  <img src="../media/en/presentation.avif" alt="Twitch Miner 视频介绍">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/presentation.avif"><img src="../media/en/presentation.avif" alt="Twitch Miner 视频介绍"></a>
 </p>
+
+## <a name="home-assistant"></a>Home Assistant
+
+**我需要哪一个？**
+
+| 应用 | 集成 |
+|---|---|
+| 在运行 Home Assistant 的设备上运行 Twitch Miner。需要 Home Assistant OS。 | 在 Home Assistant 中显示和控制 Twitch Miner，无论它在哪里运行：应用、Docker、NAS 或其他电脑。 |
+| [![应用 Twitch Miner](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps) | [![集成 Twitch Miner](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=SunkwiBOT&repository=home-assistant-twitch-miner&category=integration) |
+
+两者可以一起使用：应用负责运行 Twitch Miner，集成则把它的账号带到你的仪表盘和自动化中。
 
 ## 功能
 
-| 功能 | 实际效果 |
-|---|---|
-| **一个应用，多个账号**<br>每个账号只刷取开关保持开启的内容：掉宝、徽章、频道点数。它的概览会显示它现在在看什么、接下来看什么以及原因。首页显示每个账号正在挂机的活动、活动日期和进度条。 | <img src="../media/en/accounts-mining.avif" width="320" alt="首页上三个账号同时刷取"> |
-| **刷取内容及顺序**<br>每个账号一个刷取列表：优先类别、拥有的 Steam 游戏、需要订阅、徽章和任务、游戏内物品、表情、已关联和未关联的类别。拖动各行，关闭其中一行，或只保留你固定的活动。活动的进度条按奖励分段：指向某一段即可查看它的分钟数和状态。 | <img src="../media/en/drops-order.avif" width="320" alt="刷取顺序：移动一个活动，添加一个类别，然后某个活动被优先刷取"> |
-| **你的 Steam 游戏优先**<br>在 ttv-alerts.com 上关联你的 Steam 账号，或填写你自己的 Steam Web API 密钥：你拥有的游戏的活动会在刷取列表中拥有单独的一行，当某个活动已无法按时完成时，你会收到通知。只关联了一个 Steam 账号时，会自动选中它。 | <img src="../media/en/steam-games.avif" width="320" alt="一个 Steam 账号及其拥有的游戏，然后是“拥有的 Steam 游戏”行"> |
-| **所有活动和徽章**<br>所有进行中的掉宝活动和所有全局聊天徽章，以日历或卡片形式显示，支持搜索、筛选，并显示每个活动的详情。每个活动都会显示开始和结束日期以及剩余时间；奖励会显示需要几次订阅。 | <img src="../media/en/drops-catalogue.avif" width="320" alt="日历视图的掉宝和徽章页面、卡片，然后是某个活动的详情"> |
-| **徽章和任务（测试版）**<br>徽章掉宝、Twitch 任务、进化和年度回顾徽章，按你的顺序刷取；每个账号的徽章收藏。 | <img src="../media/en/badges.avif" width="320" alt="所有徽章、一个账号的徽章收藏，然后是它的刷取列表"> |
-| **库存与领取**<br>待领取、等待关联发行商账号和已领取的奖励：“全部领取”，或自动领取。 | <img src="../media/en/drops-inventory.avif" width="320" alt="Twitch 库存和“全部领取”"> |
-| **排除项，分方面设置**<br>忽略某个活动、某个掉宝或某个徽章，排除某个类别或关键词，可分别针对掉宝、徽章或频道点数；被排除的活动会说明原因。 | <img src="../media/en/exclusions.avif" width="320" alt="排除一个类别和一个关键词，然后关闭其中一方面"> |
-| **你的频道**<br>通过 Twitch 搜索添加，一次编辑多个，导入列表、另一个账号的列表或关注的频道；每个频道都有观看顺序和目标。 | <img src="../media/en/streamer-add.avif" width="320" alt="通过 Twitch 搜索添加的频道"> |
-| **频道点数**<br>奖励宝箱、出团、精彩时刻、连续观看纪录、预测、聊天室在线；刷取掉宝时同时观看 3 路直播。 | <img src="../media/en/drops-streamers-first.avif" width="320" alt="列表中的一个频道，同时为掉宝和它的频道点数而观看"> |
-| **频道点数刷屏**<br>将某个频道的自定义奖励连续兑换最多 25 次，每次连发都记录在“记录”中。 | <img src="../media/en/spam-points.avif" width="320" alt="一项奖励兑换 10 次，出现在频道的聊天中"> |
-| **应用到其他账号**<br>在一个账号上做的修改，会在你勾选的账号上再执行一次，其他设置保持不变。 | <img src="../media/en/apply-to-accounts.avif" width="320" alt="更改一项设置，然后应用到另外两个账号"> |
-| **记录**<br>每个事件和每个请求，可按账号、级别和类型筛选，并导出为 CSV 或 JSON。 | <img src="../media/en/journal-requests.avif" width="320" alt="记录的技术日志，已筛选，然后复制"> |
-| **统计**<br>7 天、30 天或 90 天内的频道点数、掉宝、观看时间和预测，以及每个频道的点数曲线。 | <img src="../media/en/stats.avif" width="320" alt="30 天的统计，然后是某个频道的点数曲线"> |
-| **你在 ttv-alerts.com 上的统计**<br>可选：按小时统计的观看分钟数、获得的点数和已领取的掉宝，可远程查看，以及在你的手机、电脑和扩展程序上显示的 Twitch Miner 实时状态。Twitch Miner 每 15 分钟发送每个账号正在做的事（状态、正在观看的内容、活动进度和问题），账号暂停或出现问题时会更早发送。在那里它以“在 Twitch Alerts 上显示的名称”中设置的名称显示，绝不使用电脑名称。 | <img src="../media/en/site-stats.avif" width="320" alt="应用设置中的 ttv-alerts.com 账号，然后是某个账号的“与 Twitch Alerts 同步”"> |
-| **通知**<br>Discord、Telegram 和 Webhook：完整、精简或自定义消息，带实时预览，可按账号设置并使用各自的语言。 | <img src="../media/en/notifications.avif" width="320" alt="消息格式：普通、紧凑或自定义"> |
-| **Home Assistant**<br>一个在 Home Assistant 侧边栏中显示控制面板的应用，以及一个提供每个账号传感器、事件和操作的集成。设置集成后，侧边栏会显示 Twitch Miner 自己的图标。 | <img src="../media/en/home-assistant.avif" width="320" alt="Home Assistant 侧边栏中的 Twitch Miner"> |
-| **本地 API 与远程访问**<br>拥有各自权限的令牌、签名 Webhook 和实时事件流；通过 Cloudflare Quick Tunnel 或 Tailscale 在手机上打开控制面板。 | <img src="../media/en/remote-access.avif" width="320" alt="通过 Cloudflare Quick Tunnel 开启的远程访问，附带地址和二维码"> |
-| **桌面或服务器**<br>Linux、Windows 和 macOS，或 Docker、NAS、Raspberry Pi、systemd：同一个控制面板，每个账号约占用 3 MB 内存。 | <img src="../media/en/updates.avif" width="320" alt="桌面应用和 Docker 控制面板，各自提示更新"> |
-| **默认安全**<br>不需要 Twitch 密码，会话在磁盘上加密，可选应用密码，签名更新只在你同意时安装。 | <img src="../media/en/security-lock.avif" width="320" alt="设置应用密码，应用被锁定，然后解锁"> |
-| **29 种语言**<br>浅色和深色主题、托盘图标、桌面通知；每个页面都会记住你离开时的状态。桌面应用的界面大小可在 80% 到 150% 之间调整。 | <img src="../media/en/basics.avif" width="320" alt="多种语言、浅色和深色主题、一条桌面通知以及随系统启动"> |
+<table>
+<tr><th>功能</th><th width="346">实际效果</th></tr>
+<tr>
+<td><strong>一个应用，多个账号</strong><br>每个账号只刷取开关保持开启的内容：掉宝、徽章、频道点数。它的概览会显示它现在在看什么、接下来看什么以及原因。首页显示每个账号正在挂机的活动、活动日期和进度条。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="../media/en/accounts-mining.avif" width="320" alt="首页上三个账号同时刷取"></a></td>
+</tr>
+<tr>
+<td><strong>刷取内容及顺序</strong><br>每个账号一个刷取列表：优先类别、拥有的 Steam 游戏、需要订阅、徽章和任务、游戏内物品、表情、已关联和未关联的类别。拖动各行，关闭其中一行，或只保留你固定的活动。未关联的类别可以只限你的优先类别。活动的进度条按奖励分段：指向某一段即可查看它的分钟数和状态。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="../media/en/drops-order.avif" width="320" alt="刷取顺序：移动一个活动，添加一个类别，然后某个活动被优先刷取"></a></td>
+</tr>
+<tr>
+<td><strong>你的 Steam 游戏优先</strong><br>在 ttv-alerts.com 上关联你的 Steam 账号，或填写你自己的 Steam Web API 密钥：你拥有的游戏的活动会在刷取列表中拥有单独的一行，当某个活动已无法按时完成时，你会收到通知。只关联了一个 Steam 账号时，会自动选中它。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="../media/en/steam-games.avif" width="320" alt="一个 Steam 账号及其拥有的游戏，然后是“拥有的 Steam 游戏”行"></a></td>
+</tr>
+<tr>
+<td><strong>所有活动和徽章</strong><br>所有进行中的掉宝活动和所有全局聊天徽章，以日历或卡片形式显示，支持搜索、筛选，并显示每个活动的详情。每个活动都会显示开始和结束日期以及剩余时间；奖励会显示需要几次订阅。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-catalogue.avif"><img src="../media/en/drops-catalogue.avif" width="320" alt="日历视图的掉宝和徽章页面、卡片，然后是某个活动的详情"></a></td>
+</tr>
+<tr>
+<td><strong>徽章和任务（测试版）</strong><br>徽章掉宝、Twitch 任务、进化和年度回顾徽章，按你的顺序刷取；每个账号的徽章收藏。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="../media/en/badges.avif" width="320" alt="所有徽章、一个账号的徽章收藏，然后是它的刷取列表"></a></td>
+</tr>
+<tr>
+<td><strong>创作者徽章（测试版）</strong><br>频道在活动期间赠给观众的徽章：开启后，会在你列表中的频道和你关注的频道上刷取。每枚徽章只能在其创作者的频道中显示和使用，不能在整个 Twitch 使用。频道的订阅者徽章和 Bits 徽章也会列出，并显示你的进度。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/creator-badges.avif"><img src="../media/en/creator-badges.avif" width="320" alt="某个账号各频道的创作者徽章，然后是某个频道的其他徽章"></a></td>
+</tr>
+<tr>
+<td><strong>库存与领取</strong><br>待领取、等待关联发行商账号和已领取的奖励：“全部领取”，或自动领取。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Twitch 库存和“全部领取”"></a></td>
+</tr>
+<tr>
+<td><strong>排除项，分方面设置</strong><br>忽略某个活动、某个掉宝或某个徽章，排除某个类别或关键词，可分别针对掉宝、徽章或频道点数；被排除的活动会说明原因。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="排除一个类别和一个关键词，然后关闭其中一方面"></a></td>
+</tr>
+<tr>
+<td><strong>你的频道</strong><br>通过 Twitch 搜索添加，一次编辑多个，导入列表、另一个账号的列表或关注的频道；每个频道都有观看顺序和目标。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="通过 Twitch 搜索添加的频道"></a></td>
+</tr>
+<tr>
+<td><strong>频道点数</strong><br>奖励宝箱、出团、精彩时刻、连续观看纪录、聊天室在线；刷取掉宝时同时观看 3 路直播。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="列表中的一个频道，同时为掉宝和它的频道点数而观看"></a></td>
+</tr>
+<tr>
+<td><strong>预测</strong><br>按策略或你自己的下注表下注，可在固定时间、条件一满足时下注，或押你指定标题的结果。会计入你自己的下注对赔率的影响，亏损上限会停止在该频道下注。虚拟策略可尝试其他设置而不花费你的频道点数，详细记录会保存每次预测。默认关闭。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="某个频道的下注选项、下注表，然后是虚拟策略"></a></td>
+</tr>
+<tr>
+<td><strong>频道点数刷屏</strong><br>将某个频道的自定义奖励连续兑换最多 25 次，每次连发都记录在“记录”中。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="../media/en/spam-points.avif" width="320" alt="一项奖励兑换 10 次，出现在频道的聊天中"></a></td>
+</tr>
+<tr>
+<td><strong>应用到其他账号</strong><br>在一个账号上做的修改，会在你勾选的账号上再执行一次，其他设置保持不变。可一次复制另一个账号的设置，或将你选择的账号和设置导出到文件。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/apply-to-accounts.avif"><img src="../media/en/apply-to-accounts.avif" width="320" alt="更改一项设置，然后应用到另外两个账号"></a></td>
+</tr>
+<tr>
+<td><strong>记录</strong><br>每个事件、每个请求，以及你需要时的每次预测，可按账号、级别和类型筛选，并导出为 CSV 或 JSON。错误消息会说明发生了什么，并带你查看详情。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="../media/en/journal-requests.avif" width="320" alt="记录的技术日志，已筛选，然后复制"></a></td>
+</tr>
+<tr>
+<td><strong>统计</strong><br>7 天、30 天或 90 天内的频道点数、掉宝、观看时间和预测，以及每个频道的点数曲线。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/stats.avif"><img src="../media/en/stats.avif" width="320" alt="30 天的统计，然后是某个频道的点数曲线"></a></td>
+</tr>
+<tr>
+<td><strong>你在 ttv-alerts.com 上的统计</strong><br>可选：按小时统计的观看分钟数、获得的点数和已领取的掉宝，可远程查看，以及在你的手机、电脑和扩展程序上显示的 Twitch Miner 实时状态。Twitch Miner 每 15 分钟发送每个账号正在做的事（状态、正在观看的内容、活动进度和问题），账号暂停或出现问题时会更早发送。在那里它以“在 Twitch Alerts 上显示的名称”中设置的名称显示，绝不使用电脑名称。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="应用设置中的 ttv-alerts.com 账号，然后是某个账号的“与 Twitch Alerts 同步”"></a></td>
+</tr>
+<tr>
+<td><strong>通知</strong><br>Discord、Telegram 和 Webhook：完整、精简或自定义消息，带实时预览，可提及 Discord 身份组或成员，可按账号设置并使用各自的语言。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="消息格式：普通、紧凑或自定义"></a></td>
+</tr>
+<tr>
+<td><strong>Home Assistant</strong><br>一个在 Home Assistant 侧边栏中显示控制面板的应用，以及一个提供每个账号传感器、事件和操作的集成。设置集成后，侧边栏会显示 Twitch Miner 自己的图标。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/home-assistant.avif"><img src="../media/en/home-assistant.avif" width="320" alt="Home Assistant 侧边栏中的 Twitch Miner"></a></td>
+</tr>
+<tr>
+<td><strong>本地 API 与远程访问</strong><br>拥有各自权限的令牌、签名 Webhook 和实时事件流；通过 Cloudflare Quick Tunnel 或 Tailscale 在手机上打开控制面板。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="通过 Cloudflare Quick Tunnel 开启的远程访问，附带地址和二维码"></a></td>
+</tr>
+<tr>
+<td><strong>桌面或服务器</strong><br>Linux、Windows 和 macOS，或 Docker、NAS、Raspberry Pi、systemd：同一个控制面板，每个账号约占用 3 MB 内存。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="桌面应用和 Docker 控制面板，各自提示更新"></a></td>
+</tr>
+<tr>
+<td><strong>默认安全</strong><br>不需要 Twitch 密码，会话在磁盘上加密，可选应用密码，签名更新只在你同意时安装。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="../media/en/security-lock.avif" width="320" alt="设置应用密码，应用被锁定，然后解锁"></a></td>
+</tr>
+<tr>
+<td><strong>29 种语言</strong><br>浅色和深色主题、托盘图标、桌面通知；每个页面都会记住你离开时的状态。桌面应用的界面大小可在 80% 到 150% 之间调整。</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/basics.avif"><img src="../media/en/basics.avif" width="320" alt="多种语言、浅色和深色主题、一条桌面通知以及随系统启动"></a></td>
+</tr>
+</table>
 
 > [!NOTE]
 > 在**应用设置 › Twitch Alerts › Twitch Alerts 账号**中登录 [ttv-alerts.com](https://ttv-alerts.com) 账号是可选的：

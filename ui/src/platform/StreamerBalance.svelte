@@ -28,6 +28,7 @@
     </span>{/if}{/snippet}
 
 <PointsBalance
+  login={view.login}
   balance={view.points.balance}
   earned={view.points.earned_session}
   extra={streak === undefined ? undefined : streakCount}

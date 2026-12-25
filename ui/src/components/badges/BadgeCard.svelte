@@ -12,15 +12,17 @@
   import type { GlobalBadgeType } from "../../lib/bindings/GlobalBadgeType";
   import { categoryUrl, watchText } from "../../lib/catalogue/campaign.utils";
   import { catalogueCampaign } from "../../lib/catalogue/catalogue.svelte";
+  import { tilePicture } from "../../lib/catalogue/campaign-picture.utils";
   import { categoryArt } from "../../lib/catalogue/categories.utils";
   import { ensureChannels, knownChannels } from "../../lib/channels/channels.svelte";
   import { minutes } from "../../lib/format.utils";
   import { shownName, t } from "../../lib/i18n/i18n.svelte";
-  import { nameText, strong } from "../../lib/text.utils";
+  import { nameText, picturedName, strong, type TextCategoryType } from "../../lib/text.utils";
   import { formatDate } from "../../lib/time/time.utils";
   import { campaignDates } from "../../lib/accounts/why.utils";
   import { openCampaignSheet } from "../../lib/state/sheets";
   import Badge from "../ui/Badge.svelte";
+  import LinkText from "../ui/LinkText.svelte";
   import RichText from "../ui/RichText.svelte";
   import Tip from "../ui/Tip.svelte";
   import SubRequiredBadge from "../catalogue/SubRequiredBadge.svelte";
@@ -37,13 +39,13 @@
   import { ButtonSize, ButtonType, ButtonVariant } from "../ui/button.constants";
   import { CARD_LIFT_CLASSES, RAISED_CLASSES, STRETCHED_BUTTON_CLASSES } from "../ui/ui.constants";
   import { IconName } from "../../lib/icons.constants";
-  import { LinkSize, LinkTone } from "../ui/link.constants";
+  import { LinkMark, LinkSize, LinkTone } from "../ui/link.constants";
   import { PictureKind, ThumbSize } from "../ui/picture.constants";
 
   type BadgeCardPropsType = {
     badge: GlobalBadgeType;
     now: number;
-    evolvesFrom: string | null;
+    evolvesFrom: GlobalBadgeType | undefined;
     onopen: () => void;
   };
 
@@ -76,11 +78,14 @@
           {#snippet children(props)}
             <button
               {...props}
-              class={[STRETCHED_BUTTON_CLASSES, "min-w-0 truncate after:rounded-lg"]}
+              class={[
+                STRETCHED_BUTTON_CLASSES,
+                "group/link block min-w-0 truncate after:rounded-lg",
+              ]}
               type="button"
               onclick={onopen}
             >
-              {shownName(badge.title)}
+              <LinkText text={badge.title} mark={LinkMark.NONE} size={LinkSize.MD} fit={true} />
             </button>
           {/snippet}
         </Tip>
@@ -109,10 +114,13 @@
           <SubRequiredBadge count={badgeSubs(badge)} />
         {/if}
         {#if evolvesFrom}
+          {@const named: TextCategoryType[] = []}
+          {@const from = picturedName(evolvesFrom.title, tilePicture(evolvesFrom.image_url), named)}
           <Badge
-            text={t.badge_evolution({ badge: strong(evolvesFrom) })}
+            text={t.badge_evolution({ badge: from })}
             meaning={BadgeMeaning.LABEL}
-            hint={t.badge_hint_evolution({ badge: strong(evolvesFrom) })}
+            hint={t.badge_hint_evolution({ badge: from })}
+            categories={named}
           />
         {/if}
         {#if requirement?.ends_at && ended}

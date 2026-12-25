@@ -14,6 +14,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.util import dt as dt_util
@@ -43,6 +44,8 @@ from .models import (
 )
 
 PARALLEL_UPDATES = 0
+
+CHANNEL_POINTS_KEY = "points_"
 
 POINTS = "points"
 
@@ -328,6 +331,7 @@ def _track_channel_points(
     """A sensor per channel among an account's richest, kept once added."""
     count = coordinator.config_entry.options.get(CONF_CHANNEL_POINTS, DEFAULT_CHANNEL_POINTS)
     known: set[tuple[str, str]] = set()
+    _remove_left_channels(coordinator, count)
 
     @callback
     def add_new() -> None:
@@ -349,6 +353,35 @@ def _track_channel_points(
 
     add_new()
     coordinator.config_entry.async_on_unload(coordinator.async_add_listener(add_new))
+
+
+@callback
+def _remove_left_channels(coordinator: TwitchMinerCoordinator, count: int) -> None:
+    """Drop the sensors of channels no longer listed, or no longer among the richest."""
+    entry_id = coordinator.config_entry.entry_id
+    registry = er.async_get(coordinator.hass)
+
+    for account_id, account in coordinator.data.accounts.items():
+        prefix = f"{entry_id}_{account_id}_{CHANNEL_POINTS_KEY}"
+        balances = {
+            channel["login"]: channel["points"]["balance"]
+            for channel in account.get("streamers", [])
+        }
+        top = top_channels(account, count)
+
+        # ! A miner that just started lists no channel yet, or lists one with 0 points until it
+        # has read them: neither tells that the channel left.
+        if not balances:
+            continue
+
+        for entity in er.async_entries_for_config_entry(registry, entry_id):
+            if not entity.unique_id.startswith(prefix):
+                continue
+
+            login = entity.unique_id.removeprefix(prefix)
+
+            if login not in top and balances.get(login) != 0:
+                registry.async_remove(entity.entity_id)
 
 
 class MinerSensor(TwitchMinerEntity, SensorEntity):
@@ -406,7 +439,7 @@ class ChannelPointsSensor(TwitchMinerAccountEntity, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, coordinator: TwitchMinerCoordinator, account_id: str, login: str) -> None:
-        super().__init__(coordinator, account_id, f"points_{login}")
+        super().__init__(coordinator, account_id, f"{CHANNEL_POINTS_KEY}{login}")
         self.login = login
         channel = (streamer(self.account, login) or {}).get("channel") or {}
         self._attr_translation_placeholders = {"channel": channel.get("display_name") or login}

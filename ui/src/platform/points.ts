@@ -22,7 +22,7 @@ import type {
 } from "../lib/points/viewing-order";
 import { TWITCH_BONUS_CHEST_MINUTES } from "../lib/points/points.constants";
 import { SUB_POINTS_MULTIPLIERS } from "./platform.constants";
-import { number } from "../lib/format.utils";
+import { number, points } from "../lib/format.utils";
 import { t } from "../lib/i18n/i18n.svelte";
 import { strong } from "../lib/text.utils";
 import { IconName } from "../lib/icons.constants";
@@ -55,13 +55,15 @@ export const PLATFORM_MILESTONE_KINDS: Record<MilestoneKind, MilestoneKindSpecTy
     icon: IconName.CHANNEL_POINTS,
     max: (limits) => limits.milestone_points_max,
     current: (view) => view.points.balance,
-    title: (points) => t.milestone_value_points({ points }),
+    written: points,
+    title: (value) => t.milestone_value_points({ points: value }),
   },
   [MilestoneKind.STREAK]: {
     label: () => t.milestone_kind_streak(),
     icon: IconName.WATCH_STREAK,
     max: (limits) => limits.milestone_streak_max,
     current: (view) => view.points.streak?.count ?? 0,
+    written: (value) => strong(number(value)),
     title: (streak) => t.milestone_value_streak({ streak }),
   },
 };

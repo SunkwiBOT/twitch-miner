@@ -3,19 +3,19 @@
     "step": {
       "user": {
         "title": "Ajouter un Twitch Miner",
-        "description": "Créez un jeton dans le tableau de bord du miner, sous **Paramètres de l’app › Sécurité & proxy › API locale**. Le préréglage **Lecture seule** suffit pour les capteurs et les événements ; choisissez **Contrôle** pour aussi mettre en pause, reprendre et actualiser les comptes et récupérer les Drops depuis Home Assistant.\n\nVous faites déjà tourner l’app Twitch Miner sur ce Home Assistant ? Elle se propose comme « Découverte » (**Paramètres › Appareils et services**) une fois démarrée, sans adresse ni jeton à saisir.",
+        "description": "Créez un jeton dans le tableau de bord de Twitch Miner, sous **Paramètres de l’app › Sécurité & proxy › API locale**. Le préréglage **Lecture seule** suffit pour les capteurs et les événements ; choisissez **Contrôle** pour aussi mettre en pause, reprendre et actualiser les comptes et récupérer les Drops depuis Home Assistant.\n\nVous faites déjà tourner l’app Twitch Miner sur ce Home Assistant ? Elle se propose comme « Découverte » (**Paramètres › Appareils et services**) une fois démarrée, sans adresse ni jeton à saisir.",
         "data": {
-          "url": "Adresse du miner",
+          "url": "Adresse de Twitch Miner",
           "api_token": "Jeton de l’API locale"
         },
         "data_description": {
-          "url": "L’adresse à laquelle répond le tableau de bord du miner, par exemple `http://192.168.1.20:8080`.",
+          "url": "L’adresse à laquelle répond le tableau de bord de Twitch Miner, par exemple `http://192.168.1.20:8080`.",
           "api_token": "Commence par `mkt_` ; il n’est affiché qu’une fois, à sa création."
         }
       },
       "reauth_confirm": {
-        "title": "Se reconnecter au miner",
-        "description": "Le miner à {url} a refusé le jeton : il a été révoqué, il a expiré ou il n’autorise pas l’adresse de ce Home Assistant. Créez-en un nouveau sous **Paramètres de l’app › Sécurité & proxy › API locale**.",
+        "title": "Se reconnecter à Twitch Miner",
+        "description": "Twitch Miner, à l’adresse {url}, a refusé le jeton : il a été révoqué, il a expiré ou il n’autorise pas l’adresse de ce Home Assistant. Créez-en un nouveau sous **Paramètres de l’app › Sécurité & proxy › API locale**.",
         "data": {
           "api_token": "Jeton de l’API locale"
         },
@@ -24,13 +24,13 @@
         }
       },
       "reconfigure": {
-        "title": "Changer l’adresse ou le jeton du miner",
+        "title": "Changer l’adresse ou le jeton de Twitch Miner",
         "data": {
-          "url": "Adresse du miner",
+          "url": "Adresse de Twitch Miner",
           "api_token": "Jeton de l’API locale"
         },
         "data_description": {
-          "url": "L’adresse à laquelle répond le tableau de bord du miner, par exemple `http://192.168.1.20:8080`.",
+          "url": "L’adresse à laquelle répond le tableau de bord de Twitch Miner, par exemple `http://192.168.1.20:8080`.",
           "api_token": "Commence par `mkt_` ; il n’est affiché qu’une fois, à sa création."
         }
       },
@@ -41,18 +41,16 @@
     },
     "error": {
       "invalid_url": "Saisissez une adresse commençant par http:// ou https://.",
-      "cannot_connect": "Le miner n’a pas répondu à cette adresse.",
-      "invalid_auth": "Le miner a refusé le jeton : inconnu, révoqué, expiré ou non autorisé depuis cette adresse.",
+      "cannot_connect": "Twitch Miner n’a pas répondu à cette adresse.",
+      "invalid_auth": "Twitch Miner a refusé le jeton : inconnu, révoqué, expiré ou non autorisé depuis cette adresse.",
       "missing_permission": "Le jeton n’a pas la permission accounts:read : créez-en un avec le préréglage Lecture seule ou Contrôle.",
-      "host_not_allowed": "Le miner a refusé l’adresse de Home Assistant : ajoutez-la à MINER_ALLOWED_HOSTS.",
+      "host_not_allowed": "Twitch Miner a refusé le nom d’hôte de son adresse. Utilisez son adresse IP, ou ajoutez ce nom à MINER_ALLOWED_HOSTS.",
       "not_twitch_miner": "Cette adresse ne répond pas comme un Twitch Miner.",
       "kick_miner": "C’est un Kick Miner : ajoutez-le avec l’intégration Kick Miner.",
-      "local_api_disabled": "L’API locale du miner est désactivée : activez-la dans Paramètres de l’app › Sécurité & proxy › API locale de Twitch Miner."
+      "local_api_disabled": "L’API locale de Twitch Miner est désactivée : activez-la dans Paramètres de l’app › Sécurité & proxy › API locale."
     },
     "abort": {
-      "already_configured": "Ce miner est déjà configuré.",
-      "reauth_successful": "Le nouveau jeton fonctionne.",
-      "reconfigure_successful": "L’adresse et le jeton du miner sont enregistrés."
+      "already_configured": "Ce Twitch Miner est déjà configuré."
     }
   },
   "options": {
@@ -64,19 +62,55 @@
           "channel_points": "Capteurs de points de chaîne par compte"
         },
         "data_description": {
-          "accounts": "Les comptes affichés dans Home Assistant. Les comptes ajoutés plus tard au miner sont affichés tant que vous ne les retirez pas ici.",
+          "accounts": "Les comptes affichés dans Home Assistant. Les comptes ajoutés plus tard à Twitch Miner sont affichés tant que vous ne les retirez pas ici.",
           "channel_points": "Un capteur pour chacune des chaînes où le compte a le plus de points (0 pour le total seul)."
         }
       }
     },
     "abort": {
-      "not_loaded": "Le miner doit être joignable pour changer ces options."
+      "not_loaded": "Twitch Miner doit être joignable pour changer ces options."
     }
   },
   "entity": {
     "binary_sensor": {
       "problem": {
-        "name": "Problème"
+        "name": "Problème",
+        "state_attributes": {
+          "code": {
+            "name": "Cause",
+            "state": {
+              "session_expired": "Déconnecté, à reconnecter",
+              "invalid_proxy": "Le proxy n’est pas valide",
+              "proxy_unreadable": "Le proxy ne peut pas être lu, saisissez-le à nouveau",
+              "network_error": "Twitch est injoignable, vérifiez la connexion ou le proxy",
+              "data_blocked": "Le réseau bloque l’adresse des données de Twitch, un VPN ou un proxy règle le problème",
+              "twitch_unavailable": "Twitch a un problème de son côté, vous n’avez rien à faire",
+              "twitch_rejected": "Twitch refuse de répondre",
+              "invalid_response": "Les réponses de Twitch sont incompréhensibles",
+              "integrity_check_failed": "Twitch bloque les récupérations de ce compte, reconnectez-le avec le code",
+              "beacon_blocked": "Le DNS ou un bloqueur de pubs empêche les points de chaîne",
+              "beacon_unreachable": "L’adresse qui compte les points de chaîne est injoignable",
+              "video_unavailable": "Twitch ne fournit pas la vidéo, les Drops attendent"
+            }
+          },
+          "reading": {
+            "name": "Ce qui ne répond pas",
+            "state": {
+              "session": "La vérification de la connexion",
+              "inventory": "L’inventaire des Drops",
+              "channels": "La liste des chaînes en direct"
+            }
+          },
+          "since": {
+            "name": "Depuis"
+          },
+          "last_try": {
+            "name": "Dernier essai"
+          },
+          "next_try": {
+            "name": "Prochain essai"
+          }
+        }
       }
     },
     "button": {
@@ -160,10 +194,12 @@
       "drop_claimed": "Un Drop a été récupéré",
       "drop_ready": "Un Drop est prêt à récupérer",
       "badge_earned": "Un badge a été obtenu",
+      "creator_badge_obtained": "Un badge de créateur a été obtenu",
       "bonus_claimed": "Un coffre bonus a été récupéré",
       "raid_joined": "Un raid a été rejoint",
       "prediction_won": "Une prédiction a été gagnée",
       "prediction_lost": "Une prédiction a été perdue",
+      "betting_stopped": "Les paris ont été arrêtés sur une chaîne",
       "signed_out": "Le compte a été déconnecté",
       "integrity_refused": "Twitch a refusé une récupération à cause de son contrôle d’intégrité"
     }
@@ -179,18 +215,21 @@
     },
     "local_api_disabled": {
       "title": "API locale désactivée dans Paramètres de l’app",
-      "description": "L’API locale de Twitch Miner est désactivée : elle refuse tout jeton, celui de Home Assistant compris. Dans Twitch Miner, activez Paramètres de l’app › Sécurité & proxy › API locale › API locale. Ce message disparaît dès que le miner répond à nouveau."
+      "description": "L’API locale de Twitch Miner est désactivée : elle refuse tout jeton, celui de Home Assistant compris. Dans Twitch Miner, activez Paramètres de l’app › Sécurité & proxy › API locale › API locale. Ce message disparaît dès que Twitch Miner répond à nouveau."
     }
   },
   "exceptions": {
     "missing_permission": {
-      "message": "Le jeton du miner n’a pas la permission {permission} : créez-en un avec le préréglage Contrôle."
+      "message": "Le jeton de Twitch Miner n’a pas la permission {permission} : créez-en un avec le préréglage Contrôle."
     },
     "invalid_auth": {
-      "message": "Le miner a refusé le jeton."
+      "message": "Twitch Miner a refusé le jeton."
+    },
+    "vault_locked": {
+      "message": "Twitch Miner est verrouillé par le mot de passe de l’app : déverrouillez-le d’abord."
     },
     "command_failed": {
-      "message": "Le miner n’a pas pu le faire : {error}."
+      "message": "Twitch Miner n’a pas pu le faire : {error}."
     },
     "not_an_account": {
       "message": "L’appareil {device_id} n’est pas un compte d’un Twitch Miner chargé."

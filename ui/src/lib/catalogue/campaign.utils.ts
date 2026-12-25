@@ -107,14 +107,24 @@ export const categoryUrl = (name: string, slug: string | undefined): string => {
 export const sitewideQuest = (campaign: CampaignType): boolean =>
   campaign.kind === CampaignKind.QUEST && campaign.sitewide;
 
+// ! No game stands for a sitewide quest, nor for a channel's own badge event.
+export const outsideGames = (campaign: CampaignType): boolean =>
+  sitewideQuest(campaign) || campaign.creator !== undefined;
+
 export const campaignHeading = (campaign: CampaignType): string =>
-  sitewideQuest(campaign) ? campaign.name : campaign.category.name;
+  outsideGames(campaign) ? campaign.name : campaign.category.name;
 
 export const campaignArtUrl = (campaign: CampaignType): string | undefined =>
-  sitewideQuest(campaign) ? campaign.image_url : campaign.category.box_art_url;
+  outsideGames(campaign) ? campaign.image_url : campaign.category.box_art_url;
 
-export const campaignSubtitle = (campaign: CampaignType): string =>
-  sitewideQuest(campaign) ? "" : campaign.name;
+// ! Under a channel's event, the one channel its badges work on.
+export const campaignSubtitle = (campaign: CampaignType): string => {
+  if (campaign.creator) {
+    return t.creator_badge_only_in({ channel: campaign.creator.display_name });
+  }
+
+  return sitewideQuest(campaign) ? "" : campaign.name;
+};
 
 // ! The campaign's own picture, falling back to its game's: for the one place the campaign
 // itself, not its game, is the heading (the account's currently-farmed card).
@@ -123,7 +133,7 @@ export const campaignOwnArt = (campaign: CampaignType): string | undefined =>
 
 // ! Twitch's Drops page lists no badge-only campaign and no quest: a link to it would land on nothing.
 export const onDropsPage = (campaign: CampaignType): boolean =>
-  campaign.kind !== CampaignKind.QUEST &&
+  campaign.kind === CampaignKind.DROPS &&
   campaign.drops.some((drop) =>
     drop.benefits.some((benefit) => benefit.kind !== BenefitKind.BADGE),
   );
@@ -135,7 +145,10 @@ export const campaignGivesBadge = (campaign: CampaignType): boolean =>
   campaign.kind === CampaignKind.QUEST || campaign.drops.some(dropGivesBadge);
 
 export const campaignMatches = (campaign: CampaignType, needle: string): boolean =>
-  !needle || matchesSearch(campaign.category.name, needle) || matchesSearch(campaign.name, needle);
+  !needle ||
+  [campaign.category.name, campaign.name, campaign.creator?.display_name ?? ""].some((name) =>
+    matchesSearch(name, needle),
+  );
 
 // ! An inventory item matches by its own reward's name too, not only its campaign's.
 export const rewardMatches = (item: RewardType, needle: string): boolean =>

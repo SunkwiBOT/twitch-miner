@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { number } from "../../lib/format.utils";
+  import { number, points } from "../../lib/format.utils";
   import { t } from "../../lib/i18n/i18n.svelte";
   import { IconName } from "../../lib/icons.constants";
   import { SUPPORT_BOTS } from "../../lib/points/support.constants";
@@ -46,7 +46,7 @@
       <p class="m-0">
         <RichText
           text={t.support_banner_rewards({
-            cost: strong(number(reward.cost)),
+            cost: points(reward.cost, login ?? undefined),
             days: strong(reward.days),
             bots: strong(SUPPORT_BOTS),
             servers: strong(reward.servers),
@@ -56,7 +56,7 @@
       <p class="m-0">
         <RichText
           text={t.support_banner_time({
-            cost: strong(number(reward.cost)),
+            cost: points(reward.cost, login ?? undefined),
             fast: strong(number(hours.fast)),
             slow: strong(number(hours.slow)),
             fastDays: strong(number(days.fast)),

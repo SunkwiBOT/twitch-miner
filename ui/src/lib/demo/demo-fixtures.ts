@@ -1,5 +1,6 @@
 // ! Sample data for the public demo (`npm run build:demo`): invented accounts, public channels, no
 // token. Shapes follow the generated bindings; `demo-backend.ts` ticks the numbers at runtime.
+import { DEMO_BET_OPTIONS } from "./demo-betting";
 import { DropReadyNotice } from "../bindings/DropReadyNotice";
 import { FollowSyncInterval } from "../bindings/FollowSyncInterval";
 import type { FollowSyncOptionsType } from "../bindings/FollowSyncOptionsType";
@@ -30,6 +31,7 @@ import type { MinerEventType } from "../bindings/MinerEventType";
 import type { EventCategory } from "../bindings/EventCategory";
 import type { EventKind } from "../bindings/EventKind";
 import { LocalApiReach } from "../bindings/LocalApiReach";
+import type { PointsLookType } from "../bindings/PointsLookType";
 import { Strategy } from "../bindings/Strategy";
 import { Theme } from "../bindings/Theme";
 import { UpdateInterval } from "../bindings/UpdateInterval";
@@ -116,6 +118,16 @@ export const DEMO_REAL_CHANNELS: readonly RealChannelType[] = [
   },
 ] as const;
 
+// ! A channel that named its points and drew their icon: fake, as every number beside the channels.
+export const DEMO_POINTS_LOOKS: Partial<Record<string, PointsLookType>> = {
+  olga: {
+    name: "Stars",
+    icon_url: `data:image/svg+xml,${encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1.6l3.2 6.9 7.5.9-5.5 5.2 1.4 7.4L12 18.3 5.4 22l1.4-7.4L1.3 9.4l7.5-.9z" fill="#f5b301"/></svg>',
+    )}`,
+  },
+};
+
 // ! A real channel (`DEMO_REAL_CHANNELS`) as the slots and streamer list draw it.
 export const realChannelType = (
   real: RealChannelType,
@@ -152,8 +164,10 @@ export const demoNewStreamer: StreamerSettingsType = {
     stealth: false,
     percentage_gap: 5,
     min_bettors: 20,
+    ...DEMO_BET_OPTIONS,
   },
   milestones: [],
+  virtual_strategies: [],
 };
 
 // ! As the core's: what spends channel points is off until it is turned on.
@@ -165,14 +179,16 @@ const defaultFollowOptions = (): FollowSyncOptionsType => ({
 export const defaultAccountSettings = ({
   proxy = "",
   campaigns = true,
+  creatorBadges = false,
   points = true,
   autoClaim = true,
   priorityCategories = [],
   streamers = [],
 }: {
   proxy?: string;
-  // ! The master switches: both campaign sides, and channel points.
+  // ! The master switches: both campaign sides, the creators' badges, and channel points.
   campaigns?: boolean;
+  creatorBadges?: boolean;
   points?: boolean;
   autoClaim?: boolean;
   priorityCategories?: CategoryEntryType[];
@@ -183,11 +199,12 @@ export const defaultAccountSettings = ({
   single_priority: [SlotPurposeKind.DROP, SlotPurposeKind.POINTS],
   proxy,
   farm: {
-    masters: { drops: campaigns, badges: campaigns },
+    masters: { drops: campaigns, badges: campaigns, creator_badges: creatorBadges },
     rows: Object.values(FarmRowKind).map((kind) => ({
       kind,
-      enabled: kind !== FarmRowKind.UNLINKED,
+      enabled: true,
       pinned_only: false,
+      ...(kind === FarmRowKind.UNLINKED && { priority_only: true }),
     })),
     sort: FarmSort.ENDING_SOONEST,
     campaign_order: [],
@@ -215,6 +232,7 @@ export const defaultAccountSettings = ({
     goal_priority: true,
     subscriber_priority: true,
     prediction_history: false,
+    prediction_details: false,
     follow_sync: {
       enabled: false,
       interval: FollowSyncInterval.HOURS6,
@@ -263,12 +281,15 @@ export const defaultGlobalSettings = (now = Date.now()): GlobalSettingsType => (
       drop_ready: true,
       drop_progress: false,
       campaign_set_aside: true,
+      creator_badge_obtained: true,
+      creator_badge_lost: false,
       drop_unlinked: true,
       campaign_unlinked: true,
       owned_unfinishable: true,
       bonus_claimed: false,
       prediction_placed: false,
       prediction_result: false,
+      betting_stopped: true,
       stream_online: false,
       stream_offline: false,
       raid: false,

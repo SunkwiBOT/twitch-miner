@@ -23,7 +23,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             SlotPurpose::Drop { campaign_id, .. } => self
                 .campaigns
                 .get(campaign_id)
-                .map(|campaign| &campaign.category),
+                .and_then(Campaign::own_category),
             SlotPurpose::Points { .. } => None,
         }
         .or(slot.channel.category.as_ref());

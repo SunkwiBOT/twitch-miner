@@ -1,3 +1,5 @@
+import { PictureKind } from "../components/ui/picture.constants";
+import type { BadgeRefType } from "../lib/bindings/BadgeRefType";
 import { BenefitKind } from "../lib/bindings/BenefitKind";
 import type { CampaignType } from "../lib/bindings/CampaignType";
 import type { TimedDropType } from "../lib/bindings/TimedDropType";
@@ -8,6 +10,7 @@ import {
 } from "../lib/accounts/campaign-groups.constants";
 import type { AccountCampaignType } from "../lib/accounts/campaign-groups.utils";
 import type { CampaignStateViewType, StateViewType } from "../lib/accounts/campaign-states.utils";
+import type { OpenStateSettingType } from "../lib/accounts/left-out.utils";
 import { FarmedFor } from "../lib/bindings/FarmedFor";
 import type { QueueItemType } from "../lib/bindings/QueueItemType";
 import { subsRequiredOf } from "../lib/accounts/drops.utils";
@@ -21,27 +24,39 @@ import { number } from "../lib/format.utils";
 import { CHEST_NOT_HELD_VIEW } from "../lib/badges/badges.constants";
 import { t } from "../lib/i18n/i18n.svelte";
 import { IconName } from "../lib/icons.constants";
-import { strong } from "../lib/text.utils";
+import { categoryMarker, strong } from "../lib/text.utils";
 import { BadgeMeaning } from "../lib/badge-meanings.constants";
-import { PLATFORM_CAMPAIGN_FACETS, RequirementFacet } from "./campaign-states";
+import { AccountSettingsSection } from "../lib/state/routes.constants";
+import { openSetting } from "../lib/state/section-spy.svelte";
+import { Page } from "../lib/state/state.constants";
+import {
+  EVOLUTIONS_SETTING_ROW,
+  PLATFORM_CAMPAIGN_FACETS,
+  RequirementFacet,
+} from "./campaign-states";
 import { dropDone, dropEvent, dropNeedsSub } from "./drops";
 
 export type PlatformFacetValueType =
   | { facet: typeof PLATFORM_CAMPAIGN_FACETS.REQUIREMENT; value: RequirementFacet }
   | { facet: typeof PLATFORM_CAMPAIGN_FACETS.REWARD; value: BenefitKind };
 
-const evolutionHint = (campaign: CampaignType): string => {
-  const from = campaign.drops.find((drop) => drop.evolution && !drop.evolution.owned)?.evolution
-    ?.from?.title;
-
-  return from
-    ? t.badge_hint_evolution_locked({ badge: strong(from) })
-    : t.badge_hint_evolution_unknown();
-};
+const evolvesFrom = (campaign: CampaignType): BadgeRefType | undefined =>
+  campaign.drops.find((drop) => drop.evolution && !drop.evolution.owned)?.evolution?.from;
 
 // ! What the campaign's first reward left to a subscription asks for, among those the account farms.
 const campaignSubs = (entry: AccountCampaignType | undefined): number =>
   entry ? subsRequiredOf(entry.campaign.drops.filter((drop) => !entry.excluded.has(drop.id))) : 1;
+
+// ! The states a setting Twitch Miner alone has decides, and the way to it.
+export const PLATFORM_STATE_SETTINGS: Partial<Record<CampaignState, OpenStateSettingType>> = {
+  [CampaignState.EVOLUTIONS_OFF]: (accountId) =>
+    openSetting(
+      Page.ACCOUNT_SETTINGS,
+      AccountSettingsSection.DROPS,
+      EVOLUTIONS_SETTING_ROW,
+      accountId,
+    ),
+};
 
 export const PLATFORM_STATE_VIEWS: Record<PlatformCampaignState, StateViewType> = {
   [CampaignState.DROPS_HELD]: {
@@ -74,7 +89,17 @@ export const PLATFORM_STATE_VIEWS: Record<PlatformCampaignState, StateViewType> 
     text: () => t.campaign_state_evolution_locked(),
     meaning: BadgeMeaning.ATTENTION,
     icon: IconName.LOCK,
-    hint: (entry) => evolutionHint(entry.campaign),
+    hint: (entry) =>
+      evolvesFrom(entry.campaign)
+        ? t.badge_hint_evolution_locked({ badge: categoryMarker(0) })
+        : t.badge_hint_evolution_unknown(),
+    categories: (entry) => {
+      const from = evolvesFrom(entry.campaign);
+
+      return from
+        ? [{ name: from.title, art: from.image_url, url: null, kind: PictureKind.TILE }]
+        : [];
+    },
   },
   [CampaignState.CHEST_NOT_HELD]: CHEST_NOT_HELD_VIEW,
   [CampaignState.EQUIP_REFUSED]: EQUIP_REFUSED_VIEW,
@@ -83,6 +108,12 @@ export const PLATFORM_STATE_VIEWS: Record<PlatformCampaignState, StateViewType> 
     meaning: BadgeMeaning.LABEL,
     icon: IconName.CALENDAR,
     hint: () => t.campaign_hint_event_triggered(),
+  },
+  [CampaignState.PROGRESS_UNREAD]: {
+    text: () => t.campaign_state_progress_unread(),
+    meaning: BadgeMeaning.ATTENTION,
+    icon: IconName.HELP,
+    hint: () => t.campaign_hint_progress_unread(),
   },
 };
 

@@ -10,6 +10,7 @@ use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 use ts_rs::TS;
 
+use crate::domain::PointsLook;
 use crate::error::{Error, ErrorCode, Result};
 use crate::twitch::POINTS_READS_AT_ONCE;
 
@@ -58,6 +59,9 @@ pub struct SpamChannelView {
     pub login: String,
     pub balance: SpamBalance,
     pub rewards: Vec<SpamReward>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub look: Option<PointsLook>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

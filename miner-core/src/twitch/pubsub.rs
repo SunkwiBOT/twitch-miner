@@ -53,6 +53,8 @@ pub const HERMES_RETRY: Duration = Duration::from_secs(30 * 60);
 const PREDICTION_WINDOW_MAX_SECONDS: i64 = 3600;
 
 pub const WATCH_STREAK_REASON: &str = "WATCH_STREAK";
+// ! A bet won, and one given back.
+pub const PREDICTION_REASONS: [&str; 2] = ["PREDICTION", "REFUND"];
 
 pub(super) const PLACE: SocketPlace = SocketPlace {
     kind: RequestKind::Pubsub,

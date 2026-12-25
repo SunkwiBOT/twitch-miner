@@ -31,7 +31,7 @@ pub static BRAND: Brand = Brand {
     logo: include_bytes!("../assets/notify-test/logo.png"),
     logo_url: concat!(
         env!("CARGO_PKG_REPOSITORY"),
-        "/raw/HEAD/src-tauri/icons/128x128.png"
+        "/raw/HEAD/ui/public/avatar.png"
     ),
     site_url: crate::account::SITE_URL,
     normalize_login: crate::logins::normalize_login,
@@ -70,7 +70,7 @@ pub async fn open_desktop(
 
 // ! Every event the user can switch on, by its settings key, and what its
 // line may name.
-pub const EVENTS: [(&str, Topic); 18] = [
+pub const EVENTS: [(&str, Topic); 21] = [
     ("drop_claimed", Topic::Drops),
     ("drop_ready", Topic::Drops),
     ("drop_progress", Topic::Drops),
@@ -78,9 +78,12 @@ pub const EVENTS: [(&str, Topic); 18] = [
     ("drop_unlinked", Topic::Drops),
     ("campaign_unlinked", Topic::Drops),
     ("owned_unfinishable", Topic::Drops),
+    ("creator_badge_obtained", Topic::Drops),
+    ("creator_badge_lost", Topic::Drops),
     ("bonus_claimed", Topic::Points),
     ("prediction_placed", Topic::Points),
     ("prediction_result", Topic::Points),
+    ("betting_stopped", Topic::Points),
     ("stream_online", Topic::Other),
     ("stream_offline", Topic::Other),
     ("raid", Topic::Other),
@@ -102,15 +105,20 @@ pub fn variables(key: &str) -> Option<&'static [&'static str]> {
 pub fn event_key(kind: EventKind) -> Option<&'static str> {
     match kind {
         EventKind::DropClaimed | EventKind::CampaignFinished => Some("drop_claimed"),
-        EventKind::DropReady | EventKind::CampaignReady => Some("drop_ready"),
+        EventKind::DropReady | EventKind::CampaignReady | EventKind::CreatorBadgeReady => {
+            Some("drop_ready")
+        }
         EventKind::DropProgress => Some("drop_progress"),
         EventKind::CampaignSetAside | EventKind::CampaignRetried => Some("campaign_set_aside"),
         EventKind::DropUnlinked => Some("drop_unlinked"),
         EventKind::CampaignUnlinked => Some("campaign_unlinked"),
         EventKind::OwnedCampaignUnfinishable => Some("owned_unfinishable"),
+        EventKind::CreatorBadgeObtained => Some("creator_badge_obtained"),
+        EventKind::CreatorBadgeLost => Some("creator_badge_lost"),
         EventKind::BonusClaimed => Some("bonus_claimed"),
         EventKind::PredictionPlaced => Some("prediction_placed"),
         EventKind::PredictionResult => Some("prediction_result"),
+        EventKind::BettingStopped => Some("betting_stopped"),
         EventKind::StreamOnline => Some("stream_online"),
         EventKind::StreamOffline => Some("stream_offline"),
         EventKind::RaidJoined => Some("raid"),
@@ -142,9 +150,12 @@ pub fn event_key(kind: EventKind) -> Option<&'static str> {
 
 // ! A kind under another's switch: that line, default or edited, speaks of the other kind
 // (« got », « set aside », « Update available »), so this one always reads as the compact line.
-// So do several Drops ready at once: the line names one.
+// So do several Drops ready at once: the line names one, and a channel's own badge under a Drop's
+// line, which says nothing of the only chat that shows it.
 fn shares_line(event: &MinerEvent) -> bool {
     match event.kind {
+        EventKind::CreatorBadgeObtained | EventKind::CreatorBadgeLost => false,
+        _ if event.context.creator_badge == Some(true) => true,
         EventKind::CampaignFinished | EventKind::CampaignRetried | EventKind::VersionUpdated => {
             true
         }
@@ -459,9 +470,12 @@ pub fn default_template(language: &str, key: &str) -> Option<String> {
         "drop_unlinked" => "notify_default_drop_unlinked",
         "campaign_unlinked" => "notify_default_campaign_unlinked",
         "owned_unfinishable" => "notify_default_owned_unfinishable",
+        "creator_badge_obtained" => "notify_default_creator_badge_obtained",
+        "creator_badge_lost" => "notify_default_creator_badge_lost",
         "bonus_claimed" => "notify_default_bonus_claimed",
         "prediction_placed" => "notify_default_prediction_placed",
         "prediction_result" => "notify_default_prediction_result",
+        "betting_stopped" => "notify_default_betting_stopped",
         "stream_online" => "notify_default_stream_online",
         "stream_offline" => "notify_default_stream_offline",
         "raid" => "notify_default_raid",
@@ -482,10 +496,11 @@ fn points_of(event: &MinerEvent) -> Option<i64> {
 
     match event.kind {
         EventKind::BonusClaimed => context.chest_points,
-        EventKind::PredictionPlaced => context.points,
-        EventKind::PredictionResult => match context.bet_result? {
-            BetResult::Win => context.points_won,
-            BetResult::Lose | BetResult::Refund => context.staked,
+        EventKind::PredictionPlaced | EventKind::BettingStopped => context.points,
+        EventKind::PredictionResult => match context.bet_result {
+            Some(BetResult::Win) => context.points_won,
+            // ! None: lost for want of a result.
+            Some(BetResult::Lose | BetResult::Refund) | None => context.staked,
         },
         _ => None,
     }
@@ -552,6 +567,8 @@ fn link(event: &MinerEvent, language: &str) -> Option<String> {
 pub(crate) fn icon_for(kind: EventKind) -> &'static str {
     match kind {
         EventKind::DropClaimed => "🏆",
+        EventKind::CreatorBadgeObtained | EventKind::CreatorBadgeReady => "🎖️",
+        EventKind::CreatorBadgeLost => "💔",
         EventKind::CampaignFinished => "🏁",
         EventKind::DropReady | EventKind::CampaignReady => "🎁",
         EventKind::DropProgress => "⏳",
@@ -559,6 +576,7 @@ pub(crate) fn icon_for(kind: EventKind) -> &'static str {
         EventKind::BonusClaimed => "🎁",
         EventKind::PredictionPlaced => "🎲",
         EventKind::PredictionResult => "🎯",
+        EventKind::BettingStopped => "🛑",
         EventKind::StreamOnline => "🟢",
         EventKind::StreamOffline => "⚫",
         EventKind::RaidJoined => "🚀",
@@ -688,6 +706,7 @@ fn notice_of(event: MinerEvent, voice: &Voice, lead: Option<String>, layout: Lay
         layout,
         group_key,
         merged: Vec::new(),
+        mentions: Vec::new(),
     }
 }
 
@@ -835,6 +854,17 @@ fn sample_for(key: &str, language: &'static str, sample: &NotificationSample) ->
     let required = sample.required.unwrap_or(SAMPLE_REQUIRED).max(minutes);
     let points = sample.points.map_or(SAMPLE_BONUS, i64::from);
     let balance = sample.balance.map_or(SAMPLE_BALANCE, i64::from);
+    let creator = |drops: EventContext| EventContext {
+        badge: drops.drop_name.clone(),
+        creator_badge: Some(true),
+        current: Some(minutes),
+        required: Some(required),
+        page: None,
+        category: None,
+        category_slug: None,
+        art: None,
+        ..drops
+    };
     let (kind, context) = match key {
         "drop_claimed" => (EventKind::DropClaimed, drops),
         "drop_ready" => (
@@ -878,6 +908,8 @@ fn sample_for(key: &str, language: &'static str, sample: &NotificationSample) ->
             },
         ),
         "owned_unfinishable" => (EventKind::OwnedCampaignUnfinishable, drops),
+        "creator_badge_obtained" => (EventKind::CreatorBadgeObtained, creator(drops)),
+        "creator_badge_lost" => (EventKind::CreatorBadgeLost, creator(drops)),
         "bonus_claimed" => (
             EventKind::BonusClaimed,
             EventContext {
@@ -904,6 +936,13 @@ fn sample_for(key: &str, language: &'static str, sample: &NotificationSample) ->
                 points_won: Some(points * SAMPLE_STAKE_FACTOR * 2),
                 staked: Some(points * SAMPLE_STAKE_FACTOR),
                 balance: Some(balance),
+                ..channel
+            },
+        ),
+        "betting_stopped" => (
+            EventKind::BettingStopped,
+            EventContext {
+                points: Some(points * SAMPLE_STAKE_FACTOR * 10),
                 ..channel
             },
         ),
@@ -987,15 +1026,20 @@ pub(crate) fn color_for(kind: EventKind) -> u32 {
     match kind {
         EventKind::DropClaimed
         | EventKind::CampaignFinished
+        | EventKind::CreatorBadgeObtained
+        | EventKind::CreatorBadgeReady
         | EventKind::DropReady
         | EventKind::CampaignReady => 0x9146ff,
         EventKind::BonusClaimed | EventKind::PointsEarned => 0x00f593,
         EventKind::PredictionPlaced | EventKind::ChatMention => 0x2b9bff,
-        EventKind::PredictionResult | EventKind::MilestoneReached => 0xffb31a,
+        EventKind::PredictionResult | EventKind::BettingStopped | EventKind::MilestoneReached => {
+            0xffb31a
+        }
         EventKind::Error | EventKind::SessionExpired => 0xeb0400,
         EventKind::OwnedCampaignUnfinishable
         | EventKind::DropUnlinked
-        | EventKind::CampaignUnlinked => 0xffb31a,
+        | EventKind::CampaignUnlinked
+        | EventKind::CreatorBadgeLost => 0xffb31a,
         EventKind::StreamOnline => 0x00f593,
         EventKind::StreamOffline => 0x53535f,
         _ => 0xadadb8,

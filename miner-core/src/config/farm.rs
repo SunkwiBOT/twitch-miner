@@ -1,6 +1,6 @@
 use super::*;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 
 use crate::domain::BenefitKind;
@@ -19,12 +19,16 @@ pub enum FarmRowKind {
     InGameItems,
     Emotes,
     Linked,
+    // ! Creator badges of the channel list's channels, in its order, and of the channels the account
+    // follows: the only rows that take them, and nothing else (`FarmMasters::creator_badges`).
+    MyChannels,
+    FollowedChannels,
     Unlinked,
 }
 
 impl FarmRowKind {
     // ! A new account's rows, in their order (`FarmSettings::default`).
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 10] = [
         Self::PriorityCategories,
         Self::SteamGames,
         Self::SubscriberOnly,
@@ -32,8 +36,14 @@ impl FarmRowKind {
         Self::InGameItems,
         Self::Emotes,
         Self::Linked,
+        Self::MyChannels,
+        Self::FollowedChannels,
         Self::Unlinked,
     ];
+
+    pub const fn of_creators(self) -> bool {
+        matches!(self, Self::MyChannels | Self::FollowedChannels)
+    }
 
     // ! The rows whose « Only my pinned campaigns » option exists.
     pub const fn pinnable(self) -> bool {
@@ -47,13 +57,6 @@ impl FarmRowKind {
             self,
             Self::PriorityCategories | Self::SteamGames | Self::SubscriberOnly
         )
-    }
-
-    pub(crate) const fn enabled_by_default(self) -> bool {
-        // ! A campaign waiting for the game account to be linked is not farmed
-        // until the user links it (the « Drop waiting for account linking »
-        // alert still fires so they know to).
-        !matches!(self, Self::Unlinked)
     }
 
     // ! The reward kind a row stands for, when it stands for one: their order
@@ -78,6 +81,12 @@ pub struct FarmRow {
     // épinglés »: the row takes only the pinned campaigns. Always off on a row
     // that is not `pinnable`.
     pub pinned_only: bool,
+    // ! « Only my priority categories », on the unlinked row alone: the campaigns of the priority
+    // categories pass, taken by that row at its place, and this one takes none of its own.
+    // `pinned_only` goes first where both are sent.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub priority_only: bool,
 }
 
 impl FarmRow {
@@ -86,7 +95,26 @@ impl FarmRow {
             kind,
             enabled,
             pinned_only: false,
+            priority_only: false,
         }
+    }
+
+    // ! A new account's row, on; the campaigns waiting for their publisher account to be linked are
+    // farmed for its priority categories alone.
+    pub const fn fresh(kind: FarmRowKind) -> Self {
+        Self {
+            priority_only: matches!(kind, FarmRowKind::Unlinked),
+            ..Self::new(kind, true)
+        }
+    }
+
+    pub const fn lets_priority_pass(&self) -> bool {
+        self.enabled && self.priority_only && !self.pinned_only
+    }
+
+    // ! Its switch on, and campaigns of its own.
+    pub const fn takes(&self) -> bool {
+        self.enabled && !self.lets_priority_pass()
     }
 }
 
@@ -109,6 +137,8 @@ pub enum FarmSort {
 pub struct FarmMasters {
     pub drops: bool,
     pub badges: bool,
+    // ! « Farm creator badges »: off, no channel's event is read nor farmed.
+    pub creator_badges: bool,
 }
 
 impl Default for FarmMasters {
@@ -116,6 +146,7 @@ impl Default for FarmMasters {
         Self {
             drops: true,
             badges: true,
+            creator_badges: false,
         }
     }
 }
@@ -125,6 +156,7 @@ impl Default for FarmMasters {
 #[ts(rename = "FarmSettingsType")]
 pub struct FarmSettings {
     pub masters: FarmMasters,
+    #[serde(deserialize_with = "complete_rows")]
     pub rows: Vec<FarmRow>,
     pub sort: FarmSort,
     // ! « Placed by hand »: campaign ids in the order the user dragged
@@ -137,11 +169,39 @@ pub struct FarmSettings {
     pub skip_unfinishable: bool,
 }
 
-pub fn default_farm_rows() -> Vec<FarmRow> {
-    FarmRowKind::ALL
+// ! Rows from before the creators' ones existed take them under every other one, « Unlinked
+// categories » staying the last where it was: a channel's badge never goes before what the user
+// ranked.
+pub fn with_creator_rows(mut rows: Vec<FarmRow>) -> Vec<FarmRow> {
+    let mut place = rows.len()
+        - usize::from(
+            rows.last()
+                .is_some_and(|row| row.kind == FarmRowKind::Unlinked),
+        );
+
+    for kind in FarmRowKind::ALL
         .into_iter()
-        .map(|kind| FarmRow::new(kind, kind.enabled_by_default()))
-        .collect()
+        .filter(|kind| kind.of_creators())
+    {
+        if let Some(at) = rows.iter().position(|row| row.kind == kind) {
+            place = at + 1;
+        } else {
+            rows.insert(place, FarmRow::new(kind, true));
+            place += 1;
+        }
+    }
+
+    rows
+}
+
+pub(super) fn complete_rows<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<Vec<FarmRow>, D::Error> {
+    Vec::deserialize(deserializer).map(with_creator_rows)
+}
+
+pub fn default_farm_rows() -> Vec<FarmRow> {
+    FarmRowKind::ALL.into_iter().map(FarmRow::fresh).collect()
 }
 
 impl Default for FarmSettings {
@@ -254,6 +314,14 @@ impl FarmSettings {
             .any(|row| row.pinned_only && !row.kind.pinnable())
         {
             return invalid("farm.rows.pinned_only");
+        }
+
+        if self
+            .rows
+            .iter()
+            .any(|row| row.priority_only && row.kind != FarmRowKind::Unlinked)
+        {
+            return invalid("farm.rows.priority_only");
         }
 
         for (name, list) in [

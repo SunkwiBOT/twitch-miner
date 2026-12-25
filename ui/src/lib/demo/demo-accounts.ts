@@ -1,13 +1,12 @@
+import { demoBetting } from "./demo-betting";
 import { AccountSource } from "../bindings/AccountSource";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import { AccountStatus } from "../bindings/AccountStatus";
 import { ErrorApiMessage } from "../bindings/ErrorApiMessage";
 import type { CampaignType } from "../bindings/CampaignType";
 import { ChatPresence } from "../bindings/ChatPresence";
-import { BetTiming } from "../bindings/BetTiming";
 import { PointsReason } from "../bindings/PointsReason";
 import { SlotsMode } from "../bindings/SlotsMode";
-import { Strategy } from "../bindings/Strategy";
 import type { StreamerSettingsType } from "../bindings/StreamerSettingsType";
 import {
   DEMO_ACCOUNT_CHANNELS,
@@ -17,6 +16,7 @@ import {
   demoSpamReward,
   realChannelType,
   type RealChannelType,
+  demoNewStreamer,
 } from "./demo-fixtures";
 import { demoAvatar } from "./demo-avatar";
 import { DEMO_STEAM_CHOSEN } from "./demo-steam";
@@ -106,19 +106,9 @@ const configuredStreamers = (
     watch_streak: true,
     community_goals: true,
     chat: ChatPresence.NEVER,
-    predictions: {
-      enabled: betsOn.includes(login_),
-      strategy: Strategy.SMART,
-      percentage: 10,
-      max_points: 10_000,
-      min_points: 10,
-      timing: BetTiming.BEFORE_CLOSE,
-      delay_seconds: 30,
-      timing_percent: 80,
-      stealth: false,
-      percentage_gap: 5,
-      min_bettors: 20,
-    },
+    ...(betsOn.includes(login_)
+      ? demoBetting(demoNewStreamer.predictions)
+      : { predictions: demoNewStreamer.predictions, virtual_strategies: [] }),
     milestones: [],
   }));
 
@@ -129,6 +119,8 @@ type DemoAccountOptionsType = {
   pausedUntil?: string;
   // ! Off: « Farm Drops » and « Farmer les badges » both off.
   campaigns?: boolean;
+  // ! On: « Farm creator badges », off by default, as the core has it.
+  creatorBadges?: boolean;
   // ! Off: « Farm channel points ».
   points?: boolean;
   autoClaim?: boolean;
@@ -236,6 +228,7 @@ export const newAccount = (
   const priorityCategories = topPriorityCategories(demo.catalogCampaigns);
   const defaults = defaultAccountSettings({
     campaigns: options.campaigns ?? true,
+    creatorBadges: options.creatorBadges ?? false,
     points: options.points ?? true,
     autoClaim: options.autoClaim ?? true,
     priorityCategories,
@@ -333,9 +326,11 @@ const quietWindowEndsAt = (): string => {
 };
 
 demo.accounts = [
-  // ! Mining Drops and points: her own drop, and `olga` watched for points alongside it.
+  // ! Mining Drops and points: her own drop, and `olga` watched for points alongside it. The one
+  // account that farms its channels' own badges.
   newAccount(AccountStatus.MINING, {
     autoClaim: false,
+    creatorBadges: true,
     pointsLogins: ["olga"],
     staticStreamers: [
       staticStreamer("kaicenat", { subscribed: true, streak: { count: 14, missed_streams: 0 } }),

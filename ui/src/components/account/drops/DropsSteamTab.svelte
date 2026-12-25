@@ -7,11 +7,13 @@
   import type { AccountSnapshotType } from "../../../lib/bindings/AccountSnapshotType";
   import type { CategoryEntryType } from "../../../lib/bindings/CategoryEntryType";
   import { CommandName } from "../../../lib/bindings/CommandName";
+  import { FarmRowKind } from "../../../lib/bindings/FarmRowKind";
   import type { SteamLinkViewType } from "../../../lib/bindings/SteamLinkViewType";
   import type { SteamOwnedGameType } from "../../../lib/bindings/SteamOwnedGameType";
   import { SteamSource } from "../../../lib/bindings/SteamSource";
   import { sameCategory, textCategory } from "../../../lib/catalogue/categories.utils";
-  import { describeError } from "../../../lib/errors/errors.utils";
+  import type { ErrorApiMessage } from "../../../lib/bindings/ErrorApiMessage";
+  import { describeCode, isLogged, toApiError } from "../../../lib/errors/errors.utils";
   import { number } from "../../../lib/format.utils";
   import { t } from "../../../lib/i18n/i18n.svelte";
   import { IconName } from "../../../lib/icons.constants";
@@ -35,14 +37,16 @@
   } from "../../../lib/steam.constants";
   import { readSteamLinks, refreshSteamLink, unlinkSteamLink } from "../../../lib/steam-actions";
   import { steamKeyLink, steamLinkName, steamLinksOf } from "../../../lib/steam.utils";
+  import { openFarmRow } from "../../../lib/accounts/farm-switches";
   import { excludedCategories } from "../../../lib/accounts/exclusions.utils";
   import { CAMPAIGN_PAGE_SIDES } from "../../../platform/exclusions";
-  import { categoryMarker, strong } from "../../../lib/text.utils";
+  import { categoryMarker, linkMarker, strong } from "../../../lib/text.utils";
   import { formatDate } from "../../../lib/time/time.utils";
   import { BadgeMeaning } from "../../../lib/badge-meanings.constants";
   import ActionButton from "../../ui/ActionButton.svelte";
   import Badge from "../../ui/Badge.svelte";
   import ConfirmDialog from "../../ui/ConfirmDialog.svelte";
+  import ErrorLogsLink from "../../ui/ErrorLogsLink.svelte";
   import EmptyState from "../../ui/EmptyState.svelte";
   import ExternalButton from "../../ui/ExternalButton.svelte";
   import FormField from "../../ui/FormField.svelte";
@@ -125,7 +129,7 @@
   // read: the snapshot only holds the Twitch ones. Read as text, so a snapshot pushed with the
   // same reads asks nothing.
   let games = $state<SteamOwnedGameType[]>([]);
-  let gamesError = $state<string | null>(null);
+  let gamesError = $state<ErrorApiMessage | null>(null);
   const reads = $derived(chosen.map((link) => `${link.steam_id}@${link.read_at ?? ""}`).join(","));
 
   $effect(() => {
@@ -155,7 +159,7 @@
           gamesError = null;
         })
         .catch((e: unknown) => {
-          gamesError = describeError(e);
+          gamesError = toApiError(e).code;
         });
     });
   });
@@ -258,6 +262,8 @@
   };
 </script>
 
+{#snippet logs()}<ErrorLogsLink accountId={null} />{/snippet}
+
 {#if snapshot && steam && settings}
   <PanelColumns width={PanelWidth.LG}>
     <Panel
@@ -271,7 +277,12 @@
       <div class="flex flex-col gap-3" data-steam>
         {#if steam.problem}
           {@const problem = steamProblemText(steam.problem, undefined, keyBelow)}
-          <Notice tone={NoticeTone.WARNING} text={problem.text} links={problem.links} />
+          <Notice
+            tone={NoticeTone.WARNING}
+            text={problem.text}
+            links={problem.links}
+            after={problem.logged ? logs : undefined}
+          />
         {/if}
         {#if steam.links.length > 0}
           <List>
@@ -301,7 +312,12 @@
                 {#snippet below()}
                   {#if link.problem}
                     {@const problem = steamProblemText(link.problem, link.source, keyBelow)}
-                    <Notice tone={NoticeTone.WARNING} text={problem.text} links={problem.links} />
+                    <Notice
+                      tone={NoticeTone.WARNING}
+                      text={problem.text}
+                      links={problem.links}
+                      after={problem.logged ? logs : undefined}
+                    />
                   {/if}
                 {/snippet}
                 {#snippet trailing()}
@@ -382,11 +398,22 @@
     </Panel>
     <Panel title={t.steam_games_title()} count={games.length || undefined}>
       {#if gamesError}
-        <Notice tone={NoticeTone.WARNING} text={gamesError} />
+        <Notice
+          tone={NoticeTone.WARNING}
+          text={describeCode(gamesError)}
+          after={isLogged(gamesError) ? logs : undefined}
+        />
       {/if}
       {#if chosen.length === 0}
         <EmptyState
-          text={t.steam_games_tab_empty({ row: strong(t.farm_row_steam_games()) })}
+          text={t.steam_games_tab_empty({ row: linkMarker(0) })}
+          links={[
+            {
+              label: t.farm_row_steam_games(),
+              open: () => openFarmRow(account.id, FarmRowKind.STEAM_GAMES),
+              control: true,
+            },
+          ]}
           icon={IconName.STEAM}
         />
       {:else if games.length === 0}

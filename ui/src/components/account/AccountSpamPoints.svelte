@@ -17,7 +17,7 @@
   import type { SpamChannelType, SpamHistoryRowType } from "../../lib/spam/spam.types";
   import { ToastKind } from "../../lib/state/state.constants";
   import { run } from "../../lib/state/session";
-  import { toast } from "../../lib/state/toasts";
+  import { openLink, toast } from "../../lib/state/toasts";
   import { personMarker } from "../../lib/text.utils";
   import EmptyState from "../ui/EmptyState.svelte";
   import PageBody from "../ui/PageBody.svelte";
@@ -31,6 +31,7 @@
   import { NoticeKey } from "../../lib/bindings/NoticeKey";
   import { dismissNotice, noticeDismissed } from "../../lib/notices/notices.svelte";
   import { supportOn } from "../../lib/points/support.svelte";
+  import { channelUrl } from "../../platform/links";
 
   type AccountSpamPointsPropsType = { account: AccountSnapshotType; snapshot: SnapshotType };
 
@@ -130,6 +131,10 @@
   // ! The guide's DropsAlerts opens its rewards and keeps it in « Channels » like a search, one
   // click away the next time.
   const tryOn = async (login: string): Promise<void> => {
+    // ! Following it gives the points to try with. Before any `await`: a browser opens a tab from
+    // the click itself only.
+    void openLink(channelUrl(login));
+
     show(login);
 
     if (!entries.some((entry) => entry.login === login)) {

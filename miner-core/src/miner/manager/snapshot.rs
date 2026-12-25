@@ -126,6 +126,7 @@ impl Manager {
                         settings: record.settings.clone(),
                         status,
                         problem,
+                        failing_read: None,
                         state: status.state(problem),
                         slots: vec![],
                         capacity: record.settings.slots() as u32,
@@ -143,6 +144,8 @@ impl Manager {
                         drop_dates: HashMap::new(),
                         refused_claims: vec![],
                         badges_read_at: None,
+                        creator_events: Default::default(),
+                        creator_events_read_at: None,
                         inventory_read_at: None,
                         next_inventory_refresh_at: None,
                         stats: Default::default(),
@@ -299,6 +302,17 @@ impl Manager {
                 account_id,
                 enabled,
             } => self.set_account_enabled(&account_id, enabled).await?,
+            Command::ResumeBetting { account_id, login } => {
+                self.resume_betting(&account_id, &login).await?
+            }
+            Command::RestartVirtualStrategy {
+                account_id,
+                login,
+                strategy_id,
+            } => {
+                self.restart_virtual_strategy(&account_id, &login, &strategy_id)
+                    .await?
+            }
             Command::DismissNotice { account_id, notice } => {
                 self.dismiss_notice(&account_id, notice).await?
             }

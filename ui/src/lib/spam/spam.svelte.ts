@@ -1,3 +1,4 @@
+import { randomId } from "../ids.utils";
 import { sendCommand } from "../api/client";
 import { redeemRewards } from "../../platform/client";
 import type { BurstProgressType } from "../bindings/BurstProgressType";
@@ -5,7 +6,6 @@ import type { BurstResultType } from "../bindings/BurstResultType";
 import { CommandName } from "../bindings/CommandName";
 import type { RedeemRequestType } from "../bindings/RedeemRequestType";
 import { SPAM_RESULT_WAIT_MS } from "./spam.constants";
-import { newBurstId } from "./spam.utils";
 
 type RunningBurstType = { id: string; accountId: string; total: number };
 
@@ -49,7 +49,7 @@ export const redeemBurst = async (
   delayMs: number,
 ): Promise<BurstResultType | null> => {
   const key = burstKey(order.account_id, order.login, order.reward_id);
-  const id = newBurstId();
+  const id = randomId();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const ended = new Promise<BurstResultType | null>((resolve) => {
     const restart = (): void => {

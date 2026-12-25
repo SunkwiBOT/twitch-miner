@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../ui/public/app-mark.svg" width="112" height="112" alt="Logotyp för Twitch Miner">
+  <img src="../../ui/public/logo.svg" width="112" height="98" alt="Logotyp för Twitch Miner">
 </p>
 
 <h1 align="center">Twitch Miner</h1>
@@ -14,19 +14,16 @@
   <a href="https://github.com/SunkwiBOT/twitch-miner/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fttv-alerts.com%2Fminer-downloads.json" alt="Nedladdningar"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Plattformar: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="Docker-avbild för amd64 och arm64"></a>
-  <a href="https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant-app"></a>
+  <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant-app"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="MIT-licens"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Visningar">
-</p>
-
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Lägg till repot i din Home Assistant-instans"></a>
 </p>
 
 <p align="center">
   <a href="#download"><strong>Ladda ner</strong></a> •
   <a href="https://ttv-alerts.com/twitch-miner/demo">Prova demot</a> •
   <a href="../wiki/README.md">Dokumentation</a> •
+  <a href="#home-assistant">Home Assistant</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Rapportera en bugg</a>
 </p>
 
@@ -63,33 +60,113 @@
 </sub></p>
 
 <p align="center">
-  <img src="../media/en/presentation.avif" alt="Videopresentation av Twitch Miner">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/presentation.avif"><img src="../media/en/presentation.avif" alt="Videopresentation av Twitch Miner"></a>
 </p>
+
+## <a name="home-assistant"></a>Home Assistant
+
+**Vilken behöver jag?**
+
+| App | Integration |
+|---|---|
+| Kör Twitch Miner på maskinen med Home Assistant. Kräver Home Assistant OS. | Visar och styr Twitch Miner i Home Assistant, var det än körs: i appen, i Docker, på en NAS eller på en annan dator. |
+| [![App Twitch Miner](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps) | [![Integration Twitch Miner](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=SunkwiBOT&repository=home-assistant-twitch-miner&category=integration) |
+
+De fungerar tillsammans: appen kör Twitch Miner och integrationen för in dess konton i dina instrumentpaneler och automatiseringar.
 
 ## Funktioner
 
-| Funktion | I praktiken |
-|---|---|
-| **Många konton, en app**<br>Varje konto farmar det som dess reglage lämnar påslaget: Drops, emblem, kanalpoäng. Dess Översikt visar vad det tittar på nu, vad som kommer härnäst och varför. Sidan Hem visar kampanjen som varje konto farmar, dess datum och dess förloppsindikator. | <img src="../media/en/accounts-mining.avif" width="320" alt="Tre konton som farmar samtidigt, på sidan Hem"> |
-| **Vad som ska farmas, i ordning**<br>En farmlista per konto: prioriterade kategorier, ägda Steam-spel, prenumeration krävs, emblem och quests, föremål i spelet, emotes, länkade och olänkade kategorier. Dra raderna, stäng av en, behåll bara dina fästa kampanjer. En kampanjs stapel har en del per belöning: peka på en för att se dess minuter och läge. | <img src="../media/en/drops-order.avif" width="320" alt="Farmordningen: en kampanj flyttad, en kategori tillagd, sedan en kampanj som farmas först"> |
-| **Dina Steam-spel först**<br>Länka dina Steam-konton på ttv-alerts.com, eller ange din egen Steam Web API-nyckel: kampanjerna för spelen du äger får en egen rad i farmlistan, och du får veta när en inte längre hinner bli klar i tid. Det enda länkade Steam-kontot väljs av sig självt. | <img src="../media/en/steam-games.avif" width="320" alt="Ett Steam-konto och dess ägda spel, sedan raden ”Ägda Steam-spel”"> |
-| **Varje kampanj och emblem**<br>Varje pågående Drops-kampanj och varje globalt chattemblem, som kalender eller som kort, med sökning, filter och varje kampanjs detaljer. Varje kampanj visar start- och slutdatum och återstående tid; en belöning, hur många prenumerationer den kräver. | <img src="../media/en/drops-catalogue.avif" width="320" alt="Sidan Drops och emblem som kalender, korten och sedan en kampanjs detaljer"> |
-| **Emblem och quests (beta)**<br>Emblem-Drops, Twitch-quests, utvecklingar och Recap-emblem, farmade i din ordning; varje kontos emblemsamling. | <img src="../media/en/badges.avif" width="320" alt="Alla emblem, ett kontos emblemsamling och sedan dess farmlista"> |
-| **Inventarie och hämtningar**<br>Belöningar att hämta, som väntar på att utgivarkontot länkas, och hämtade: ”Hämta alla”, eller hämtade automatiskt. | <img src="../media/en/drops-inventory.avif" width="320" alt="Twitch-inventariet och ”Hämta alla”"> |
-| **Uteslutningar, sida för sida**<br>Ignorera en kampanj, en Drop eller ett emblem, uteslut en kategori eller ett ord, för Drops, emblem eller kanalpoäng var för sig; en kampanj som lämnas utanför anger varför. | <img src="../media/en/exclusions.avif" width="320" alt="En kategori och ett ord uteslutna, sedan en sida avstängd"> |
-| **Dina kanaler**<br>Lägg till dem via Twitch-sökningen, redigera flera samtidigt, importera en lista, ett annat kontos eller de följda kanalerna; en tittarordning och ett mål per kanal. | <img src="../media/en/streamer-add.avif" width="320" alt="En kanal som läggs till via Twitch-sökningen"> |
-| **Kanalpoäng**<br>Bonuskistor, raids, moments, tittarsviter, förutsägelser, närvaro i chatten; 3 sändningar samtidigt medan en Drop farmas. | <img src="../media/en/drops-streamers-first.avif" width="320" alt="En kanal från listan som tittas på för en Drop och för sina kanalpoäng"> |
-| **Kanalpoängspam**<br>Lös in en kanals anpassade belöning upp till 25 gånger i rad, varje serie i Journalen. | <img src="../media/en/spam-points.avif" width="320" alt="En belöning inlöst 10 gånger, som dyker upp i kanalens chatt"> |
-| **Tillämpa på andra konton**<br>En ändring som görs på ett konto görs om på de konton du kryssar i, och inget annat rörs. | <img src="../media/en/apply-to-accounts.avif" width="320" alt="En inställning som ändras och sedan tillämpas på två andra konton"> |
-| **Journal**<br>Varje händelse och varje förfrågan, filtrerade på konto, nivå och typ, exporterade som CSV eller JSON. | <img src="../media/en/journal-requests.avif" width="320" alt="Journalens tekniska loggar, filtrerade och sedan kopierade"> |
-| **Statistik**<br>Kanalpoäng, Drops, tittartid och förutsägelser över 7, 30 eller 90 dagar, och varje kanals poängkurva. | <img src="../media/en/stats.avif" width="320" alt="Statistiken över 30 dagar, sedan en kanals poängkurva"> |
-| **Din statistik på ttv-alerts.com**<br>Valfritt: tittade minuter, intjänade poäng och hämtade Drops timme för timme, som kan visas på distans, och Twitch Miners livestatus på din telefon, dator och tillägg. Twitch Miner skickar vad varje konto gör (dess tillstånd, vad det tittar på, kampanjernas framsteg och dess problem) var 15:e minut, och tidigare när ett konto pausas eller har ett problem. Där visas den med namnet från ”Namn som visas på Twitch Alerts”, aldrig datorns namn. | <img src="../media/en/site-stats.avif" width="320" alt="ttv-alerts.com-kontot i appinställningarna, sedan ett kontos ”Synka med Twitch Alerts”"> |
-| **Aviseringar**<br>Discord, Telegram och webhooks: normala, kompakta eller dina egna meddelanden med liveförhandsvisning, per konto och på ett eget språk. | <img src="../media/en/notifications.avif" width="320" alt="Meddelandeformaten: normal, kompakt eller anpassad"> |
-| **Home Assistant**<br>En app med instrumentpanelen i Home Assistants sidofält, och en integration med varje kontos sensorer, händelser och åtgärder. Med integrationen visar sidofältet Twitch Miners egen ikon. | <img src="../media/en/home-assistant.avif" width="320" alt="Twitch Miner i Home Assistants sidofält"> |
-| **Lokalt API och fjärråtkomst**<br>Tokens med egna behörigheter, signerade webhooks och en liveström av händelser; instrumentpanelen på din telefon via Cloudflare Quick Tunnel eller Tailscale. | <img src="../media/en/remote-access.avif" width="320" alt="Fjärråtkomst öppnad via en Cloudflare Quick Tunnel, med dess adress och QR-kod"> |
-| **Skrivbord eller server**<br>Linux, Windows och macOS, eller Docker, en NAS, en Raspberry Pi eller systemd: samma instrumentpanel, cirka 3 MB minne per konto. | <img src="../media/en/updates.avif" width="320" alt="Skrivbordsappen och Docker-instrumentpanelen, som var och en erbjuder sin uppdatering"> |
-| **Säkert som standard**<br>Inget Twitch-lösenord, sessioner krypterade på disken, ett valfritt applösenord, signerade uppdateringar som installeras när du säger till. | <img src="../media/en/security-lock.avif" width="320" alt="Ett applösenord som ställs in, appen låst och sedan upplåst"> |
-| **29 språk**<br>Ljust och mörkt tema, en ikon i systemfältet, skrivbordsaviseringar; varje sida minns hur du lämnade den. En gränssnittsstorlek från 80 till 150 % i skrivbordsappen. | <img src="../media/en/basics.avif" width="320" alt="Språk, ljust och mörkt tema, en skrivbordsavisering och start med systemet"> |
+<table>
+<tr><th>Funktion</th><th width="346">I praktiken</th></tr>
+<tr>
+<td><strong>Många konton, en app</strong><br>Varje konto farmar det som dess reglage lämnar påslaget: Drops, emblem, kanalpoäng. Dess Översikt visar vad det tittar på nu, vad som kommer härnäst och varför. Sidan Hem visar kampanjen som varje konto farmar, dess datum och dess förloppsindikator.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="../media/en/accounts-mining.avif" width="320" alt="Tre konton som farmar samtidigt, på sidan Hem"></a></td>
+</tr>
+<tr>
+<td><strong>Vad som ska farmas, i ordning</strong><br>En farmlista per konto: prioriterade kategorier, ägda Steam-spel, prenumeration krävs, emblem och quests, föremål i spelet, emotes, länkade och olänkade kategorier. Dra raderna, stäng av en, behåll bara dina fästa kampanjer. Olänkade kategorier kan begränsas till dina prioriterade. En kampanjs stapel har en del per belöning: peka på en för att se dess minuter och läge.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="../media/en/drops-order.avif" width="320" alt="Farmordningen: en kampanj flyttad, en kategori tillagd, sedan en kampanj som farmas först"></a></td>
+</tr>
+<tr>
+<td><strong>Dina Steam-spel först</strong><br>Länka dina Steam-konton på ttv-alerts.com, eller ange din egen Steam Web API-nyckel: kampanjerna för spelen du äger får en egen rad i farmlistan, och du får veta när en inte längre hinner bli klar i tid. Det enda länkade Steam-kontot väljs av sig självt.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="../media/en/steam-games.avif" width="320" alt="Ett Steam-konto och dess ägda spel, sedan raden ”Ägda Steam-spel”"></a></td>
+</tr>
+<tr>
+<td><strong>Varje kampanj och emblem</strong><br>Varje pågående Drops-kampanj och varje globalt chattemblem, som kalender eller som kort, med sökning, filter och varje kampanjs detaljer. Varje kampanj visar start- och slutdatum och återstående tid; en belöning, hur många prenumerationer den kräver.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-catalogue.avif"><img src="../media/en/drops-catalogue.avif" width="320" alt="Sidan Drops och emblem som kalender, korten och sedan en kampanjs detaljer"></a></td>
+</tr>
+<tr>
+<td><strong>Emblem och quests (beta)</strong><br>Emblem-Drops, Twitch-quests, utvecklingar och Recap-emblem, farmade i din ordning; varje kontos emblemsamling.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="../media/en/badges.avif" width="320" alt="Alla emblem, ett kontos emblemsamling och sedan dess farmlista"></a></td>
+</tr>
+<tr>
+<td><strong>Kreatörsemblem (beta)</strong><br>Emblemen som kanaler ger för att bli sedda under ett event, farmade på kanalerna i din lista och dem du följer så snart du slår på det. Varje emblem syns och kan användas bara på sin kreatörs kanal, inte på hela Twitch. En kanals prenumerant- och Bits-emblem visas också, med dina framsteg.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/creator-badges.avif"><img src="../media/en/creator-badges.avif" width="320" alt="Kreatörsemblemen från ett kontos kanaler, sedan en kanals andra emblem"></a></td>
+</tr>
+<tr>
+<td><strong>Inventarie och hämtningar</strong><br>Belöningar att hämta, som väntar på att utgivarkontot länkas, och hämtade: ”Hämta alla”, eller hämtade automatiskt.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Twitch-inventariet och ”Hämta alla”"></a></td>
+</tr>
+<tr>
+<td><strong>Uteslutningar, sida för sida</strong><br>Ignorera en kampanj, en Drop eller ett emblem, uteslut en kategori eller ett ord, för Drops, emblem eller kanalpoäng var för sig; en kampanj som lämnas utanför anger varför.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="En kategori och ett ord uteslutna, sedan en sida avstängd"></a></td>
+</tr>
+<tr>
+<td><strong>Dina kanaler</strong><br>Lägg till dem via Twitch-sökningen, redigera flera samtidigt, importera en lista, ett annat kontos eller de följda kanalerna; en tittarordning och ett mål per kanal.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="En kanal som läggs till via Twitch-sökningen"></a></td>
+</tr>
+<tr>
+<td><strong>Kanalpoäng</strong><br>Bonuskistor, raids, moments, tittarsviter, närvaro i chatten; 3 sändningar samtidigt medan en Drop farmas.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="En kanal från listan som tittas på för en Drop och för sina kanalpoäng"></a></td>
+</tr>
+<tr>
+<td><strong>Förutsägelser</strong><br>Satsa med en strategi eller din egen insatstabell, vid en fast tidpunkt eller så snart dina villkor är uppfyllda, eller på utfallet med den titel du väljer. Effekten av din egen insats på oddsen räknas in, och en förlustgräns stoppar satsningarna på en kanal. Virtuella strategier provar andra inställningar utan att använda dina kanalpoäng, och en detaljerad historik sparar varje förutsägelse. Av som standard.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="En kanals satsningsalternativ, dess insatstabell och sedan dess virtuella strategier"></a></td>
+</tr>
+<tr>
+<td><strong>Kanalpoängspam</strong><br>Lös in en kanals anpassade belöning upp till 25 gånger i rad, varje serie i Journalen.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="../media/en/spam-points.avif" width="320" alt="En belöning inlöst 10 gånger, som dyker upp i kanalens chatt"></a></td>
+</tr>
+<tr>
+<td><strong>Tillämpa på andra konton</strong><br>En ändring som görs på ett konto görs om på de konton du kryssar i, och inget annat rörs. Kopiera ett annat kontos inställningar på en gång, eller exportera kontona och inställningarna du väljer till en fil.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/apply-to-accounts.avif"><img src="../media/en/apply-to-accounts.avif" width="320" alt="En inställning som ändras och sedan tillämpas på två andra konton"></a></td>
+</tr>
+<tr>
+<td><strong>Journal</strong><br>Varje händelse, varje förfrågan och, om du vill, varje förutsägelse, filtrerade på konto, nivå och typ, exporterade som CSV eller JSON. Ett felmeddelande säger vad som händer och leder till sina detaljer.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="../media/en/journal-requests.avif" width="320" alt="Journalens tekniska loggar, filtrerade och sedan kopierade"></a></td>
+</tr>
+<tr>
+<td><strong>Statistik</strong><br>Kanalpoäng, Drops, tittartid och förutsägelser över 7, 30 eller 90 dagar, och varje kanals poängkurva.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/stats.avif"><img src="../media/en/stats.avif" width="320" alt="Statistiken över 30 dagar, sedan en kanals poängkurva"></a></td>
+</tr>
+<tr>
+<td><strong>Din statistik på ttv-alerts.com</strong><br>Valfritt: tittade minuter, intjänade poäng och hämtade Drops timme för timme, som kan visas på distans, och Twitch Miners livestatus på din telefon, dator och tillägg. Twitch Miner skickar vad varje konto gör (dess tillstånd, vad det tittar på, kampanjernas framsteg och dess problem) var 15:e minut, och tidigare när ett konto pausas eller har ett problem. Där visas den med namnet från ”Namn som visas på Twitch Alerts”, aldrig datorns namn.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="ttv-alerts.com-kontot i appinställningarna, sedan ett kontos ”Synka med Twitch Alerts”"></a></td>
+</tr>
+<tr>
+<td><strong>Aviseringar</strong><br>Discord, Telegram och webhooks: normala, kompakta eller dina egna meddelanden med liveförhandsvisning och omnämnande av en Discord-roll eller -medlem, per konto och på ett eget språk.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Meddelandeformaten: normal, kompakt eller anpassad"></a></td>
+</tr>
+<tr>
+<td><strong>Home Assistant</strong><br>En app med instrumentpanelen i Home Assistants sidofält, och en integration med varje kontos sensorer, händelser och åtgärder. Med integrationen visar sidofältet Twitch Miners egen ikon.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/home-assistant.avif"><img src="../media/en/home-assistant.avif" width="320" alt="Twitch Miner i Home Assistants sidofält"></a></td>
+</tr>
+<tr>
+<td><strong>Lokalt API och fjärråtkomst</strong><br>Tokens med egna behörigheter, signerade webhooks och en liveström av händelser; instrumentpanelen på din telefon via Cloudflare Quick Tunnel eller Tailscale.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Fjärråtkomst öppnad via en Cloudflare Quick Tunnel, med dess adress och QR-kod"></a></td>
+</tr>
+<tr>
+<td><strong>Skrivbord eller server</strong><br>Linux, Windows och macOS, eller Docker, en NAS, en Raspberry Pi eller systemd: samma instrumentpanel, cirka 3 MB minne per konto.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Skrivbordsappen och Docker-instrumentpanelen, som var och en erbjuder sin uppdatering"></a></td>
+</tr>
+<tr>
+<td><strong>Säkert som standard</strong><br>Inget Twitch-lösenord, sessioner krypterade på disken, ett valfritt applösenord, signerade uppdateringar som installeras när du säger till.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="../media/en/security-lock.avif" width="320" alt="Ett applösenord som ställs in, appen låst och sedan upplåst"></a></td>
+</tr>
+<tr>
+<td><strong>29 språk</strong><br>Ljust och mörkt tema, en ikon i systemfältet, skrivbordsaviseringar; varje sida minns hur du lämnade den. En gränssnittsstorlek från 80 till 150 % i skrivbordsappen.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/basics.avif"><img src="../media/en/basics.avif" width="320" alt="Språk, ljust och mörkt tema, en skrivbordsavisering och start med systemet"></a></td>
+</tr>
+</table>
 
 > [!NOTE]
 > Att logga in på ett [ttv-alerts.com](https://ttv-alerts.com)-konto, under

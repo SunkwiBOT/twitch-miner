@@ -164,10 +164,11 @@ pub fn credits_drops(channel: &Channel, campaign: &Campaign) -> bool {
 
 // ! Twitch credits drop minutes on a stream of the campaign's categories, or
 // on a channel of its allow list whose own offer lists the campaign (marked
-// drops-enabled by the account).
+// drops-enabled by the account), and a channel's own event whatever it streams.
 pub(super) fn streams_for(campaign: &Campaign, channel: &Channel) -> bool {
     campaign.accepts_channel(&channel.id)
-        && (channel.category.as_ref().is_some_and(|g| campaign.plays(g))
+        && (campaign.of_creator()
+            || channel.category.as_ref().is_some_and(|g| campaign.plays(g))
             || (!campaign.allowed_channels.is_empty() && channel.drops_enabled))
 }
 

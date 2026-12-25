@@ -411,7 +411,7 @@ export const accountBadges = (account: AccountSnapshotType, now: number): Accoun
   const evolutions = account.settings.badges.evolutions;
 
   for (const campaign of campaignsOf(account)) {
-    if (campaign.kind === CampaignKind.QUEST || time(campaign.ends_at) <= now) {
+    if (campaign.kind !== CampaignKind.DROPS || time(campaign.ends_at) <= now) {
       continue;
     }
 

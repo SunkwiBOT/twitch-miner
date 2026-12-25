@@ -46,7 +46,7 @@ pub(super) struct ClaimRegistry {
     refused_windows: HashMap<String, u32>,
     // ! By drop: the campaign's link state when refused, and how.
     refused: HashMap<String, (Option<bool>, Refusal)>,
-    // ! Drops whose last claim Twitch answered with a refusal (`TwitchRejected`), until one goes
+    // ! Drops whose last claim Twitch answered with a refusal (`Error::refused_by_twitch`), until one goes
     // through.
     rejected: HashSet<String>,
     pub finished: HashSet<String>,

@@ -274,6 +274,7 @@ fn parse_catalogue_campaign(record: &Value) -> Option<Campaign> {
         drops,
         needs_link,
         in_inventory: false,
+        creator: None,
     })
 }
 

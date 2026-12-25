@@ -299,10 +299,13 @@ class TwitchMinerOptionsFlow(OptionsFlowWithReload):
 
         if user_input is not None:
             shown = set(user_input[CONF_ACCOUNTS])
+            hidden = set(entry.options.get(CONF_HIDDEN_ACCOUNTS, []))
 
+            # ! An account the miner does not show right now, locked by its password for example,
+            # keeps its choice.
             return self.async_create_entry(
                 data={
-                    CONF_HIDDEN_ACCOUNTS: sorted(set(accounts) - shown),
+                    CONF_HIDDEN_ACCOUNTS: sorted((hidden | accounts.keys()) - shown),
                     CONF_CHANNEL_POINTS: int(user_input[CONF_CHANNEL_POINTS]),
                 }
             )

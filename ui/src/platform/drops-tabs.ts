@@ -1,16 +1,19 @@
 import AccountBadges from "../components/account/AccountBadges.svelte";
 import AccountDailyBadges from "../components/account/AccountDailyBadges.svelte";
 import DropsSteamTab from "../components/account/drops/DropsSteamTab.svelte";
+import CreatorBadges from "../components/badges/CreatorBadges.svelte";
 import { PlatformDropsTab } from "../lib/steam.constants";
 import type { DropsPlatformTabType, OrderColumnType } from "../lib/accounts/drops-platform.types";
 import { badgeList } from "../lib/badges/badges.svelte";
 import { ownedBadges } from "../lib/badges/badges.utils";
+import { creatorBadgeCount } from "../lib/badges/creator-badges.utils";
 import { campaignGivesBadge } from "../lib/catalogue/campaign.utils";
 import { t } from "../lib/i18n/i18n.svelte";
 import { IconName } from "../lib/icons.constants";
 import { app } from "../lib/state/app.svelte";
 import type { CampaignKindType, FinishedCampaignLinkType } from "../lib/state/page-views";
 import { AccountDropsTab } from "../lib/state/routes.constants";
+import { ticker } from "../lib/state/ticker.svelte";
 import { steamOwnedGames } from "../lib/steam.utils";
 
 // ! The badges the account owns, and the Steam accounts whose games join the « Owned Steam
@@ -43,19 +46,29 @@ export const PLATFORM_ACCOUNT_DROPS_TABS: DropsPlatformTabType[] = [
 export const PLATFORM_INVENTORY_ICON = IconName.TWITCH;
 
 // ! Each campaign is a Drops one or a badges one: one giving a badge, a quest or a campaign with
-// both is a badges one.
+// both is a badges one. A channel's own badge event is neither: its badge shows in its chat only.
 export const PLATFORM_CAMPAIGN_KINDS: CampaignKindType[] = [
   {
     value: "badges",
     label: () => t.nav_kind_badges(),
     icon: IconName.AWARD,
-    matches: campaignGivesBadge,
+    matches: (campaign) => campaign.creator === undefined && campaignGivesBadge(campaign),
+  },
+  {
+    value: "creator-badges",
+    label: () => t.nav_kind_creator_badges(),
+    icon: IconName.AWARD,
+    matches: (campaign) => campaign.creator !== undefined,
+    own: {
+      component: CreatorBadges,
+      count: (account) => creatorBadgeCount([account], ticker.now),
+    },
   },
 ];
 
 // ! A finished campaign's line offers the Collection too: Twitch credits some badges without
-// going through a campaign this app catalogues at all (a sub, bits or Creator Badge Drops
-// event), so the Inventory alone never tells the account's whole badge collection.
+// going through a campaign this app catalogues at all (a sub or bits), so the Inventory alone
+// never tells the account's whole badge collection.
 export const PLATFORM_FINISHED_LINK: FinishedCampaignLinkType = {
   value: PlatformDropsTab.COLLECTION,
   label: () => t.nav_tab_collection(),

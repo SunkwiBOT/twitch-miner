@@ -16,6 +16,7 @@ export const PLATFORM_ROUTES = {
   [TauriCommand.REFRESH_BADGES]: { route: RoutesApi.BADGES_REFRESH, method: HttpMethod.POST },
   [TauriCommand.START_LOGIN]: { route: RoutesApi.LOGIN_FLOW, method: HttpMethod.POST },
   [TauriCommand.CHANNEL_BANNERS]: { route: RoutesApi.CHANNELS_BANNERS, method: HttpMethod.POST },
+  [TauriCommand.CHANNEL_BADGES]: { route: RoutesApi.CHANNELS_BADGES, method: HttpMethod.GET },
   [TauriCommand.SPAM_CHANNEL]: { route: RoutesApi.SPAM_CHANNEL, method: HttpMethod.GET },
   [TauriCommand.SUPPORT_REWARD]: { route: RoutesApi.SUPPORT_REWARD, method: HttpMethod.GET },
   [TauriCommand.REDEEM_SUPPORT]: { route: RoutesApi.SUPPORT_REDEEM, method: HttpMethod.POST },

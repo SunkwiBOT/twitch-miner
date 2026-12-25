@@ -8,7 +8,7 @@ use crate::config::{
     AccountSettings, CategoryEntry, ExclusionList, ExclusionSide, FarmRow, FarmRowKind, IgnoredKind,
 };
 use crate::domain::{
-    BenefitKind, Campaign, CampaignKind, Category, Channel, LinkStanding, TimedDrop,
+    BenefitKind, Campaign, CampaignKind, Category, Channel, Creator, LinkStanding, TimedDrop,
 };
 
 pub(super) fn contains_ci(haystack: &str, needle: &str) -> bool {
@@ -159,12 +159,11 @@ pub(super) fn exclusion(
         return Some(LeftOutReason::EvolutionsOff.into());
     }
 
-    let masters = settings.farm.masters;
     let mut first: Option<Refusal> = None;
 
-    for (side, has, master) in [
-        (ExclusionSide::Drops, sides.drops, masters.drops),
-        (ExclusionSide::Badges, sides.badges, masters.badges),
+    for (side, has) in [
+        (ExclusionSide::Drops, sides.drops),
+        (ExclusionSide::Badges, sides.badges),
     ] {
         if !has {
             continue;
@@ -172,14 +171,14 @@ pub(super) fn exclusion(
 
         let refusal = match excluded_by(settings, campaign, side) {
             Some(by) if by.list == ExclusionList::Ignored => Refusal {
-                reason: LeftOutReason::Ignored,
                 excluded_by: Some(by),
+                ..LeftOutReason::Ignored.into()
             },
             Some(by) => Refusal {
-                reason: LeftOutReason::Filtered,
                 excluded_by: Some(by),
+                ..LeftOutReason::Filtered.into()
             },
-            None if !master => LeftOutReason::MasterOff.into(),
+            None if !master_on(settings, campaign, side) => LeftOutReason::MasterOff.into(),
             None => return None,
         };
 
@@ -189,16 +188,23 @@ pub(super) fn exclusion(
     first
 }
 
+// ! A channel's own badge has its own switch, « Farm creator badges »: « Farm badges » is for
+// Twitch's global ones.
+fn master_on(settings: &AccountSettings, campaign: &Campaign, side: ExclusionSide) -> bool {
+    let masters = settings.farm.masters;
+
+    match side {
+        ExclusionSide::Drops => masters.drops,
+        ExclusionSide::Badges if campaign.of_creator() => masters.creator_badges,
+        ExclusionSide::Badges => masters.badges,
+        ExclusionSide::ChannelPoints => true,
+    }
+}
+
 // ! Whether the campaign is farmed for `side`: its master on and no
 // exclusion covering it there.
 pub fn side_open(settings: &AccountSettings, campaign: &Campaign, side: ExclusionSide) -> bool {
-    let master = match side {
-        ExclusionSide::Drops => settings.farm.masters.drops,
-        ExclusionSide::Badges => settings.farm.masters.badges,
-        ExclusionSide::ChannelPoints => true,
-    };
-
-    master && excluded_by(settings, campaign, side).is_none()
+    master_on(settings, campaign, side) && excluded_by(settings, campaign, side).is_none()
 }
 
 fn refuses_unpinned(settings: &AccountSettings, campaign: &Campaign, row: &FarmRow) -> bool {
@@ -217,12 +223,21 @@ fn link_row<'a>(settings: &'a AccountSettings, campaign: &Campaign) -> Option<&'
         FarmRowKind::Linked
     };
 
-    settings.farm.row(kind).filter(|row| row.enabled)
+    settings.farm.row(kind).filter(|row| row.takes())
 }
 
-// ! « Unlinked categories » is a filter, not only a row: off, for a Drops campaign neither pinned nor placed by hand, or on with « Only my pinned campaigns » for one not pinned, a campaign whose publisher
-// account is not linked is not farmed for its Drops side, whatever other row would take it. Its
-// badge, which Twitch hands out itself, still is.
+fn in_priority_row(settings: &AccountSettings, campaign: &Campaign) -> bool {
+    settings
+        .farm
+        .row(FarmRowKind::PriorityCategories)
+        .is_some_and(|row| row.enabled)
+        && priority_index(settings, campaign).is_some()
+}
+
+// ! « Unlinked categories » is a filter, not only a row. What it refuses is not farmed for its Drops
+// side, whatever other row would take it: a Drops campaign whose publisher account is not linked and
+// which is not pinned, nor placed by hand, nor of a priority category it lets pass while it is off.
+// Its badge, which Twitch hands out itself, still is.
 fn unlinked_refusal(settings: &AccountSettings, campaign: &Campaign) -> Option<LeftOutReason> {
     if campaign.kind != CampaignKind::Drops
         || campaign.link_standing() != LinkStanding::NotLinked
@@ -233,10 +248,13 @@ fn unlinked_refusal(settings: &AccountSettings, campaign: &Campaign) -> Option<L
 
     let row = settings.farm.row(FarmRowKind::Unlinked)?;
 
-    if row.enabled {
+    if row.takes() {
         row.pinned_only.then_some(LeftOutReason::NotPinned)
     } else {
-        (!settings.farm.campaign_order.contains(&campaign.id)).then_some(LeftOutReason::NotLinked)
+        let passes = settings.farm.campaign_order.contains(&campaign.id)
+            || (row.lets_priority_pass() && in_priority_row(settings, campaign));
+
+        (!passes).then_some(LeftOutReason::NotLinked)
     }
 }
 
@@ -432,6 +450,25 @@ pub(super) fn idle_reason(
     }
 }
 
+// ! A channel's event belongs to the creators' rows alone, first by the channel's place in the list
+// for a listed one. A channel turned off in the list is of neither, though followed.
+fn creator_fit(settings: &AccountSettings, creator: &Creator, row: FarmRowKind) -> Option<i64> {
+    let streamers = &settings.channel_points.streamers;
+    let listed = streamers
+        .iter()
+        .position(|streamer| streamer.login == creator.login);
+
+    if listed.is_some_and(|index| !streamers[index].enabled) {
+        return None;
+    }
+
+    match row {
+        FarmRowKind::MyChannels => listed.map(|index| index as i64),
+        FarmRowKind::FollowedChannels => creator.followed.then_some(0),
+        _ => None,
+    }
+}
+
 pub(super) fn priority_index(settings: &AccountSettings, campaign: &Campaign) -> Option<usize> {
     settings
         .farm
@@ -442,15 +479,21 @@ pub(super) fn priority_index(settings: &AccountSettings, campaign: &Campaign) ->
 
 // ! What one row says of a campaign: `None` when the row is not meant for
 // it, its place within the row when it takes it, the reason when it is meant
-// for it but refuses it.
+// for it but refuses it. `ignored` is the campaign's own (`campaign_ignored`): a
+// reward of a side it is not farmed for makes no row take it.
 pub(super) fn row_fit(
     input: &FarmInput<'_>,
     campaign: &Campaign,
+    ignored: &[String],
     now: Timestamp,
     row: &FarmRow,
 ) -> Option<Result<i64, LeftOutReason>> {
     let settings = input.settings;
-    let ignored = &input.ignored;
+
+    if let Some(creator) = &campaign.creator {
+        return creator_fit(settings, creator, row.kind).map(Ok);
+    }
+
     let pinned_by = |row: &FarmRow| {
         if refuses_unpinned(settings, campaign, row) {
             Err(LeftOutReason::NotPinned)
@@ -461,11 +504,6 @@ pub(super) fn row_fit(
     // ! A reward's row follows « Only my pinned campaigns » of the row the campaign's link puts it
     // in; the categories, games and subscriptions the user chose take theirs, pinned or not.
     let reward = || link_row(settings, campaign).map_or(Ok(0), pinned_by);
-    let next_gives = |kind: BenefitKind| {
-        campaign
-            .next_drop(now, ignored, &input.priority)
-            .is_some_and(|drop| drop.benefits.iter().any(|b| b.kind == kind))
-    };
     let drops_campaign = campaign.kind == CampaignKind::Drops;
 
     match row.kind {
@@ -483,8 +521,13 @@ pub(super) fn row_fit(
             .any(|d| d.required_subs > 0 && d.subs_counted() && !d.complete())
             .then_some(Ok(0)),
         FarmRowKind::Badges => campaign.gives_badge(now, ignored).then(|| pinned_by(row)),
-        FarmRowKind::InGameItems => next_gives(BenefitKind::InGameItem).then(reward),
-        FarmRowKind::Emotes => next_gives(BenefitKind::Emote).then(reward),
+        FarmRowKind::MyChannels | FarmRowKind::FollowedChannels => None,
+        FarmRowKind::InGameItems => campaign
+            .leads_to(BenefitKind::InGameItem, now, ignored)
+            .then(reward),
+        FarmRowKind::Emotes => campaign
+            .leads_to(BenefitKind::Emote, now, ignored)
+            .then(reward),
         FarmRowKind::Linked => (drops_campaign
             && campaign.link_standing() != LinkStanding::NotLinked)
             .then(|| pinned_by(row)),
@@ -497,34 +540,46 @@ pub(super) fn row_fit(
 // ! The refusal of `unlinked_refusal` for a campaign it leaves without a badge to farm; else the first
 // enabled row taking the campaign, with its position and the campaign's place within it; else the
 // refusal of the first enabled row meant for it, `NotLinked` when only the unlinked row would take
-// it, or `RowOff`. A pinned campaign no enabled row takes is farmed in the place of its own row, though
-// off. The Steam row takes nothing while the account has no Steam account.
+// it, or `RowOff`. A refusal names its row, if one is meant for the campaign: the one turned off, or
+// the one taking only the pinned campaigns. A pinned campaign no enabled row takes is farmed in the
+// place of its own row, though off. The Steam row takes nothing while the account has no Steam
+// account.
 pub fn row_of(
     input: &FarmInput<'_>,
     campaign: &Campaign,
     now: Timestamp,
-) -> Result<(QueueReason, usize, i64), LeftOutReason> {
+) -> Result<(QueueReason, usize, i64), Refusal> {
     let settings = input.settings;
+    let refused_by = |row: Option<FarmRowKind>, reason: LeftOutReason| Refusal {
+        row,
+        ..reason.into()
+    };
 
-    if let Some(refusal) = unlinked_refusal(settings, campaign) {
+    if let Some(reason) = unlinked_refusal(settings, campaign) {
         if !(CampaignSides::of(campaign, now, &input.ignored).badges
             && side_open(settings, campaign, ExclusionSide::Badges))
         {
-            return Err(refusal);
+            return Err(refused_by(Some(FarmRowKind::Unlinked), reason));
         }
     }
 
+    let ignored = &campaign_ignored(input, campaign, now);
     let pinned = settings.farm.pinned(&campaign.id);
     let mut by_pin = None;
     let mut refusal = None;
     let mut unlinked_off = false;
+    let mut row_off = None;
 
     for (position, row) in settings.farm.rows.iter().enumerate() {
-        if !row.enabled || (row.kind == FarmRowKind::SteamGames && settings.steam_links.is_empty())
+        if !row.takes() || (row.kind == FarmRowKind::SteamGames && settings.steam_links.is_empty())
         {
-            let fit = row_fit(input, campaign, now, row);
+            let fit = row_fit(input, campaign, ignored, now, row);
 
             unlinked_off |= row.kind == FarmRowKind::Unlinked && fit.is_some();
+
+            if !row.takes() && fit.is_some() {
+                row_off.get_or_insert(row.kind);
+            }
 
             if let (true, None, Some(Ok(place))) = (pinned, by_pin, fit) {
                 by_pin = Some((QueueReason::Pinned, position, place));
@@ -533,18 +588,28 @@ pub fn row_of(
             continue;
         }
 
-        match row_fit(input, campaign, now, row) {
+        match row_fit(input, campaign, ignored, now, row) {
             Some(Ok(place)) => return Ok((row.kind.into(), position, place)),
+            // ! A reward's row reads « Only my pinned campaigns » from the row the campaign's link
+            // puts it in.
             Some(Err(reason)) => {
-                refusal.get_or_insert(reason);
+                refusal.get_or_insert_with(|| {
+                    let asks = if row.pinned_only {
+                        Some(row)
+                    } else {
+                        link_row(settings, campaign)
+                    };
+
+                    refused_by(asks.map(|row| row.kind), reason)
+                });
             }
             None => {}
         }
     }
 
     by_pin.ok_or(refusal.unwrap_or(if unlinked_off {
-        LeftOutReason::NotLinked
+        refused_by(Some(FarmRowKind::Unlinked), LeftOutReason::NotLinked)
     } else {
-        LeftOutReason::RowOff
+        refused_by(row_off, LeftOutReason::RowOff)
     }))
 }

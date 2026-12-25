@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../ui/public/app-mark.svg" width="112" height="112" alt="Twitch Miner logosu">
+  <img src="../../ui/public/logo.svg" width="112" height="98" alt="Twitch Miner logosu">
 </p>
 
 <h1 align="center">Twitch Miner</h1>
@@ -14,19 +14,16 @@
   <a href="https://github.com/SunkwiBOT/twitch-miner/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fttv-alerts.com%2Fminer-downloads.json" alt="İndirmeler"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Platformlar: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="amd64 ve arm64 için Docker imajı"></a>
-  <a href="https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant uygulaması"></a>
+  <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant uygulaması"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="MIT lisansı"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Görüntülenme">
-</p>
-
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Depoyu Home Assistant örneğinize ekleyin"></a>
 </p>
 
 <p align="center">
   <a href="#download"><strong>İndir</strong></a> •
   <a href="https://ttv-alerts.com/twitch-miner/demo">Demoyu dene</a> •
   <a href="../wiki/README.md">Belgeler</a> •
+  <a href="#home-assistant">Home Assistant</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Hata bildir</a>
 </p>
 
@@ -63,33 +60,113 @@
 </sub></p>
 
 <p align="center">
-  <img src="../media/en/presentation.avif" alt="Twitch Miner'ın video tanıtımı">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/presentation.avif"><img src="../media/en/presentation.avif" alt="Twitch Miner'ın video tanıtımı"></a>
 </p>
+
+## <a name="home-assistant"></a>Home Assistant
+
+**Hangisine ihtiyacım var?**
+
+| Uygulama | Entegrasyon |
+|---|---|
+| Twitch Miner programını Home Assistant'ın çalıştığı makinede çalıştırır. Home Assistant OS gerektirir. | Twitch Miner programını, nerede çalışırsa çalışsın (uygulama, Docker, NAS veya başka bir bilgisayar), Home Assistant'ta gösterir ve denetler. |
+| [![Uygulama Twitch Miner](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps) | [![Entegrasyon Twitch Miner](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=SunkwiBOT&repository=home-assistant-twitch-miner&category=integration) |
+
+Birlikte çalışırlar: uygulama Twitch Miner programını çalıştırır, entegrasyon da hesaplarını panellerinize ve otomasyonlarınıza getirir.
 
 ## Özellikler
 
-| Özellik | İş başında |
-|---|---|
-| **Tek uygulamada birçok hesap**<br>Her hesap, anahtarlarının açık bıraktığını toplar: Drops, rozetler, Kanal Puanları. Genel bakış sayfası şu anda neyi izlediğini, sırada ne olduğunu ve nedenini gösterir. Ana sayfa, her hesabın farmladığı kampanyayı, tarihlerini ve ilerleme çubuğunu gösterir. | <img src="../media/en/accounts-mining.avif" width="320" alt="Ana sayfada aynı anda toplama yapan üç hesap"> |
-| **Ne toplanacak, sırayla**<br>Hesap başına bir toplama listesi: öncelikli kategoriler, sahip olunan Steam oyunları, abonelik gerekli, rozetler ve görevler, oyundaki eşyalar, ifadeler, bağlı ve bağlı olmayan kategoriler. Satırları sürükleyin, birini kapatın, yalnızca sabitlediğiniz kampanyaları tutun. Bir kampanyanın çubuğunda her ödül için bir bölüm vardır: dakikalarını ve durumunu görmek için üzerine gelin. | <img src="../media/en/drops-order.avif" width="320" alt="Toplama sırası: taşınan bir kampanya, eklenen bir kategori, ardından önce toplanan bir kampanya"> |
-| **Önce Steam oyunlarınız**<br>Steam hesaplarınızı ttv-alerts.com'da bağlayın ya da kendi Steam Web API anahtarınızı girin: sahip olduğunuz oyunların kampanyaları toplama listesinde kendi satırını alır ve biri artık zamanında tamamlanamayacaksa haberiniz olur. Bağlı tek Steam hesabı kendiliğinden seçilir. | <img src="../media/en/steam-games.avif" width="320" alt="Bir Steam hesabı ve sahip olunan oyunları, ardından “Sahip olunan Steam oyunları” satırı"> |
-| **Her kampanya ve rozet**<br>Süren her Drops kampanyası ve her genel sohbet rozeti, takvim ya da kart olarak, arama, filtreler ve her kampanyanın ayrıntılarıyla. Her kampanya başlangıç ve bitiş tarihlerini ve kalan süresini gösterir; bir ödül, kaç abonelik istediğini. | <img src="../media/en/drops-catalogue.avif" width="320" alt="Takvim olarak Drops & rozetler sayfası, kartlar, ardından bir kampanyanın ayrıntıları"> |
-| **Rozetler ve görevler (beta)**<br>Rozet drop'ları, Twitch görevleri, evrimler ve Recap rozetleri, sizin sıranızla toplanır; her hesabın rozet koleksiyonu. | <img src="../media/en/badges.avif" width="320" alt="Tüm rozetler, bir hesabın rozet koleksiyonu, ardından toplama listesi"> |
-| **Envanter ve alma**<br>Alınacak ödüller, yayımcı hesabının bağlanmasını bekleyenler ve alınanlar: “Tümünü al” ya da otomatik alma. | <img src="../media/en/drops-inventory.avif" width="320" alt="Twitch Envanteri ve “Tümünü al”"> |
-| **Hariç tutmalar, yan yana**<br>Bir kampanyayı, bir Drop'u ya da bir rozeti yok sayın, bir kategoriyi veya bir kelimeyi Drops, rozetler ya da Kanal Puanları için ayrı ayrı hariç tutun; dışarıda bırakılan bir kampanya nedenini söyler. | <img src="../media/en/exclusions.avif" width="320" alt="Hariç tutulan bir kategori ve bir kelime, ardından kapatılan bir taraf"> |
-| **Kanallarınız**<br>Onları Twitch aramasıyla ekleyin, birkaçını aynı anda düzenleyin, bir liste, başka bir hesabın listesini ya da takip edilen kanalları içe aktarın; kanal başına bir izleme sırası ve bir hedef. | <img src="../media/en/streamer-add.avif" width="320" alt="Twitch aramasıyla eklenen bir kanal"> |
-| **Kanal Puanları**<br>Bonus sandıkları, baskınlar, anlar, izleme serileri, tahminler, sohbette bulunma; bir Drop toplanırken aynı anda 3 yayın. | <img src="../media/en/drops-streamers-first.avif" width="320" alt="Listeden bir kanal, hem bir Drop hem de Kanal Puanları için izleniyor"> |
-| **Kanal Puanı spam'i**<br>Bir kanalın özel ödülünü art arda en fazla 25 kez kullanın, her seri Günlük'te. | <img src="../media/en/spam-points.avif" width="320" alt="10 kez kullanılan bir ödül, kanalın sohbetine düşüyor"> |
-| **Diğer hesaplara uygula**<br>Bir hesapta yapılan bir değişiklik, işaretlediğiniz hesaplarda da yapılır, başka hiçbir şeye dokunulmaz. | <img src="../media/en/apply-to-accounts.avif" width="320" alt="Değiştirilen bir ayar, ardından iki başka hesaba uygulanıyor"> |
-| **Günlük**<br>Her olay ve her istek, hesaba, seviyeye ve türe göre filtrelenir, CSV veya JSON olarak dışa aktarılır. | <img src="../media/en/journal-requests.avif" width="320" alt="Günlük'ün teknik kayıtları, filtrelenmiş, ardından kopyalanmış"> |
-| **İstatistikler**<br>7, 30 veya 90 gün boyunca Kanal Puanları, Drops, izleme süresi ve tahminler, ayrıca her kanalın puan eğrisi. | <img src="../media/en/stats.avif" width="320" alt="30 günlük İstatistikler, ardından bir kanalın puan eğrisi"> |
-| **ttv-alerts.com'daki istatistikleriniz**<br>İsteğe bağlı: izlenen dakika, kazanılan puan ve alınan Drops saat saat, uzaktan görüntülenebilir, ayrıca telefonunuzda, bilgisayarınızda ve eklentide Twitch Miner'ın canlı durumu. Twitch Miner her hesabın ne yaptığını (durumu, ne izlediği, kampanyalarının ilerlemesi ve sorunları) 15 dakikada bir, bir hesap duraklatıldığında veya sorun yaşadığında da daha erken gönderir. Orada “Twitch Alerts üzerinde görünen ad” ayarındaki adla görünür, asla bilgisayarın adıyla değil. | <img src="../media/en/site-stats.avif" width="320" alt="Uygulama ayarlarındaki ttv-alerts.com hesabı, ardından bir hesabın “Twitch Alerts ile eşitle” seçeneği"> |
-| **Bildirimler**<br>Discord, Telegram ve webhook'lar: tam, kısa ya da kendi mesajlarınız, canlı önizlemeyle, hesap başına ve kendi dillerinde. | <img src="../media/en/notifications.avif" width="320" alt="Mesaj biçimleri: normal, kompakt veya özel"> |
-| **Home Assistant**<br>Paneli Home Assistant'ın kenar çubuğuna getiren bir uygulama ve her hesabın sensörlerini, olaylarını ve eylemlerini sunan bir entegrasyon. Entegrasyonla birlikte kenar çubuğu Twitch Miner'ın kendi simgesini gösterir. | <img src="../media/en/home-assistant.avif" width="320" alt="Home Assistant'ın kenar çubuğunda Twitch Miner"> |
-| **Yerel API ve uzaktan erişim**<br>Kendi izinlerine sahip token'lar, imzalı webhook'lar ve canlı bir olay akışı; Cloudflare Quick Tunnel veya Tailscale üzerinden telefonunuzda panel. | <img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel üzerinden açılan uzaktan erişim, adresi ve QR koduyla"> |
-| **Masaüstü veya sunucu**<br>Linux, Windows ve macOS ya da Docker, NAS, Raspberry Pi veya systemd: aynı panel, hesap başına yaklaşık 3 MB bellek. | <img src="../media/en/updates.avif" width="320" alt="Masaüstü uygulaması ve Docker paneli, her biri güncellemesini sunuyor"> |
-| **Varsayılan olarak güvenli**<br>Twitch şifresi yok, diskte şifrelenmiş oturumlar, isteğe bağlı bir uygulama şifresi, siz söylediğinizde yüklenen imzalı güncellemeler. | <img src="../media/en/security-lock.avif" width="320" alt="Ayarlanan bir uygulama şifresi, kilitlenen uygulama, ardından kilidinin açılması"> |
-| **29 dil**<br>Açık ve koyu tema, sistem tepsisi simgesi, masaüstü bildirimleri; her sayfa onu nasıl bıraktığınızı hatırlar. Masaüstü uygulamasında %80 ile %150 arasında arayüz boyutu. | <img src="../media/en/basics.avif" width="320" alt="Diller, açık ve koyu tema, bir masaüstü bildirimi ve sistemle birlikte başlatma"> |
+<table>
+<tr><th>Özellik</th><th width="346">İş başında</th></tr>
+<tr>
+<td><strong>Tek uygulamada birçok hesap</strong><br>Her hesap, anahtarlarının açık bıraktığını toplar: Drops, rozetler, Kanal Puanları. Genel bakış sayfası şu anda neyi izlediğini, sırada ne olduğunu ve nedenini gösterir. Ana sayfa, her hesabın farmladığı kampanyayı, tarihlerini ve ilerleme çubuğunu gösterir.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="../media/en/accounts-mining.avif" width="320" alt="Ana sayfada aynı anda toplama yapan üç hesap"></a></td>
+</tr>
+<tr>
+<td><strong>Ne toplanacak, sırayla</strong><br>Hesap başına bir toplama listesi: öncelikli kategoriler, sahip olunan Steam oyunları, abonelik gerekli, rozetler ve görevler, oyundaki eşyalar, ifadeler, bağlı ve bağlı olmayan kategoriler. Satırları sürükleyin, birini kapatın, yalnızca sabitlediğiniz kampanyaları tutun. Bağlı olmayan kategoriler, öncelikli kategorilerinizle sınırlanabilir. Bir kampanyanın çubuğunda her ödül için bir bölüm vardır: dakikalarını ve durumunu görmek için üzerine gelin.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="../media/en/drops-order.avif" width="320" alt="Toplama sırası: taşınan bir kampanya, eklenen bir kategori, ardından önce toplanan bir kampanya"></a></td>
+</tr>
+<tr>
+<td><strong>Önce Steam oyunlarınız</strong><br>Steam hesaplarınızı ttv-alerts.com'da bağlayın ya da kendi Steam Web API anahtarınızı girin: sahip olduğunuz oyunların kampanyaları toplama listesinde kendi satırını alır ve biri artık zamanında tamamlanamayacaksa haberiniz olur. Bağlı tek Steam hesabı kendiliğinden seçilir.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="../media/en/steam-games.avif" width="320" alt="Bir Steam hesabı ve sahip olunan oyunları, ardından “Sahip olunan Steam oyunları” satırı"></a></td>
+</tr>
+<tr>
+<td><strong>Her kampanya ve rozet</strong><br>Süren her Drops kampanyası ve her genel sohbet rozeti, takvim ya da kart olarak, arama, filtreler ve her kampanyanın ayrıntılarıyla. Her kampanya başlangıç ve bitiş tarihlerini ve kalan süresini gösterir; bir ödül, kaç abonelik istediğini.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-catalogue.avif"><img src="../media/en/drops-catalogue.avif" width="320" alt="Takvim olarak Drops & rozetler sayfası, kartlar, ardından bir kampanyanın ayrıntıları"></a></td>
+</tr>
+<tr>
+<td><strong>Rozetler ve görevler (beta)</strong><br>Rozet drop'ları, Twitch görevleri, evrimler ve Recap rozetleri, sizin sıranızla toplanır; her hesabın rozet koleksiyonu.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="../media/en/badges.avif" width="320" alt="Tüm rozetler, bir hesabın rozet koleksiyonu, ardından toplama listesi"></a></td>
+</tr>
+<tr>
+<td><strong>İçerik üreticisi rozetleri (beta)</strong><br>Kanalların bir etkinlik sırasında izlendikçe verdiği rozetler; açtığınızda listenizdeki ve takip ettiğiniz kanallarda toplanır. Her rozet yalnızca üreticisinin kanalında görünür ve kullanılabilir, tüm Twitch'te değil. Bir kanalın abone ve Bits rozetleri de ilerlemenizle birlikte listelenir.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/creator-badges.avif"><img src="../media/en/creator-badges.avif" width="320" alt="Bir hesabın kanallarının içerik üreticisi rozetleri, ardından bir kanalın diğer rozetleri"></a></td>
+</tr>
+<tr>
+<td><strong>Envanter ve alma</strong><br>Alınacak ödüller, yayımcı hesabının bağlanmasını bekleyenler ve alınanlar: “Tümünü al” ya da otomatik alma.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Twitch Envanteri ve “Tümünü al”"></a></td>
+</tr>
+<tr>
+<td><strong>Hariç tutmalar, yan yana</strong><br>Bir kampanyayı, bir Drop'u ya da bir rozeti yok sayın, bir kategoriyi veya bir kelimeyi Drops, rozetler ya da Kanal Puanları için ayrı ayrı hariç tutun; dışarıda bırakılan bir kampanya nedenini söyler.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Hariç tutulan bir kategori ve bir kelime, ardından kapatılan bir taraf"></a></td>
+</tr>
+<tr>
+<td><strong>Kanallarınız</strong><br>Onları Twitch aramasıyla ekleyin, birkaçını aynı anda düzenleyin, bir liste, başka bir hesabın listesini ya da takip edilen kanalları içe aktarın; kanal başına bir izleme sırası ve bir hedef.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Twitch aramasıyla eklenen bir kanal"></a></td>
+</tr>
+<tr>
+<td><strong>Kanal Puanları</strong><br>Bonus sandıkları, baskınlar, anlar, izleme serileri, sohbette bulunma; bir Drop toplanırken aynı anda 3 yayın.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Listeden bir kanal, hem bir Drop hem de Kanal Puanları için izleniyor"></a></td>
+</tr>
+<tr>
+<td><strong>Tahminler</strong><br>Bir stratejiyle ya da kendi bahis tablonuzla, belirli bir anda ya da koşullarınız sağlanır sağlanmaz veya seçtiğiniz başlığa sahip sonuca bahis yapın. Kendi bahsinizin orana etkisi hesaba katılır, bir kayıp sınırı da kanaldaki bahisleri durdurur. Sanal stratejiler Kanal Puanlarınızı harcamadan başka ayarları dener, ayrıntılı bir geçmiş her tahmini saklar. Varsayılan olarak kapalıdır.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Bir kanalın bahis seçenekleri, bahis tablosu, ardından sanal stratejileri"></a></td>
+</tr>
+<tr>
+<td><strong>Kanal Puanı spam'i</strong><br>Bir kanalın özel ödülünü art arda en fazla 25 kez kullanın, her seri Günlük'te.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="../media/en/spam-points.avif" width="320" alt="10 kez kullanılan bir ödül, kanalın sohbetine düşüyor"></a></td>
+</tr>
+<tr>
+<td><strong>Diğer hesaplara uygula</strong><br>Bir hesapta yapılan bir değişiklik, işaretlediğiniz hesaplarda da yapılır, başka hiçbir şeye dokunulmaz. Başka bir hesabın ayarlarını tek seferde kopyalayın ya da seçtiğiniz hesapları ve ayarları bir dosyaya aktarın.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/apply-to-accounts.avif"><img src="../media/en/apply-to-accounts.avif" width="320" alt="Değiştirilen bir ayar, ardından iki başka hesaba uygulanıyor"></a></td>
+</tr>
+<tr>
+<td><strong>Günlük</strong><br>Her olay, her istek ve isterseniz her tahmin, hesaba, seviyeye ve türe göre filtrelenir, CSV veya JSON olarak dışa aktarılır. Hata mesajı ne olduğunu söyler ve ayrıntılarına götürür.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="../media/en/journal-requests.avif" width="320" alt="Günlük'ün teknik kayıtları, filtrelenmiş, ardından kopyalanmış"></a></td>
+</tr>
+<tr>
+<td><strong>İstatistikler</strong><br>7, 30 veya 90 gün boyunca Kanal Puanları, Drops, izleme süresi ve tahminler, ayrıca her kanalın puan eğrisi.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/stats.avif"><img src="../media/en/stats.avif" width="320" alt="30 günlük İstatistikler, ardından bir kanalın puan eğrisi"></a></td>
+</tr>
+<tr>
+<td><strong>ttv-alerts.com'daki istatistikleriniz</strong><br>İsteğe bağlı: izlenen dakika, kazanılan puan ve alınan Drops saat saat, uzaktan görüntülenebilir, ayrıca telefonunuzda, bilgisayarınızda ve eklentide Twitch Miner'ın canlı durumu. Twitch Miner her hesabın ne yaptığını (durumu, ne izlediği, kampanyalarının ilerlemesi ve sorunları) 15 dakikada bir, bir hesap duraklatıldığında veya sorun yaşadığında da daha erken gönderir. Orada “Twitch Alerts üzerinde görünen ad” ayarındaki adla görünür, asla bilgisayarın adıyla değil.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Uygulama ayarlarındaki ttv-alerts.com hesabı, ardından bir hesabın “Twitch Alerts ile eşitle” seçeneği"></a></td>
+</tr>
+<tr>
+<td><strong>Bildirimler</strong><br>Discord, Telegram ve webhook'lar: tam, kısa ya da kendi mesajlarınız, canlı önizleme ve bir Discord rolünden ya da üyesinden bahsetme seçeneğiyle, hesap başına ve kendi dillerinde.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Mesaj biçimleri: normal, kompakt veya özel"></a></td>
+</tr>
+<tr>
+<td><strong>Home Assistant</strong><br>Paneli Home Assistant'ın kenar çubuğuna getiren bir uygulama ve her hesabın sensörlerini, olaylarını ve eylemlerini sunan bir entegrasyon. Entegrasyonla birlikte kenar çubuğu Twitch Miner'ın kendi simgesini gösterir.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/home-assistant.avif"><img src="../media/en/home-assistant.avif" width="320" alt="Home Assistant'ın kenar çubuğunda Twitch Miner"></a></td>
+</tr>
+<tr>
+<td><strong>Yerel API ve uzaktan erişim</strong><br>Kendi izinlerine sahip token'lar, imzalı webhook'lar ve canlı bir olay akışı; Cloudflare Quick Tunnel veya Tailscale üzerinden telefonunuzda panel.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel üzerinden açılan uzaktan erişim, adresi ve QR koduyla"></a></td>
+</tr>
+<tr>
+<td><strong>Masaüstü veya sunucu</strong><br>Linux, Windows ve macOS ya da Docker, NAS, Raspberry Pi veya systemd: aynı panel, hesap başına yaklaşık 3 MB bellek.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Masaüstü uygulaması ve Docker paneli, her biri güncellemesini sunuyor"></a></td>
+</tr>
+<tr>
+<td><strong>Varsayılan olarak güvenli</strong><br>Twitch şifresi yok, diskte şifrelenmiş oturumlar, isteğe bağlı bir uygulama şifresi, siz söylediğinizde yüklenen imzalı güncellemeler.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="../media/en/security-lock.avif" width="320" alt="Ayarlanan bir uygulama şifresi, kilitlenen uygulama, ardından kilidinin açılması"></a></td>
+</tr>
+<tr>
+<td><strong>29 dil</strong><br>Açık ve koyu tema, sistem tepsisi simgesi, masaüstü bildirimleri; her sayfa onu nasıl bıraktığınızı hatırlar. Masaüstü uygulamasında %80 ile %150 arasında arayüz boyutu.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/basics.avif"><img src="../media/en/basics.avif" width="320" alt="Diller, açık ve koyu tema, bir masaüstü bildirimi ve sistemle birlikte başlatma"></a></td>
+</tr>
+</table>
 
 > [!NOTE]
 > **Uygulama ayarları › Twitch Alerts › Twitch Alerts hesabı** bölümünden bir

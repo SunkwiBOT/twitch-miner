@@ -4,10 +4,12 @@
   import {
     campaignArtUrl,
     campaignEnd,
+    campaignHeading,
     categoryUrl,
     onDropsPage,
-    sitewideQuest,
+    outsideGames,
   } from "../../lib/catalogue/campaign.utils";
+  import { campaignArtShape } from "../../lib/catalogue/campaign-picture.utils";
   import { campaignChannelsText } from "../../lib/catalogue/campaign-text.utils";
   import type { CampaignType } from "../../lib/bindings/CampaignType";
   import type { ChannelRefType } from "../../lib/bindings/ChannelRefType";
@@ -48,7 +50,7 @@
   import Parts from "../ui/Parts.svelte";
   import { NAMES_SHOWN } from "../ui/name-list.constants";
   import Thumb from "../ui/Thumb.svelte";
-  import { AvatarSize, PictureKind, ThumbSize } from "../ui/picture.constants";
+  import { AvatarSize, ThumbSize } from "../ui/picture.constants";
   import { categoryArt } from "../../lib/catalogue/categories.utils";
   import { liveFirst } from "../../lib/channels/channel-list.utils";
   import { ensureChannels, knownChannels } from "../../lib/channels/channels.svelte";
@@ -63,7 +65,9 @@
   import LinkNotice from "./LinkNotice.svelte";
   import { LinkFacet } from "../../lib/accounts/campaign-groups.constants";
   import { linkFacet } from "../../lib/accounts/campaign-groups.utils";
+  import CreatorChat from "../badges/CreatorChat.svelte";
   import RewardTiles from "./RewardTiles.svelte";
+  import TopSupporters from "../badges/TopSupporters.svelte";
 
   type CampaignDialogPropsType = {
     campaign: CampaignType | null;
@@ -173,9 +177,8 @@
         <span class="block w-24 shrink-0">
           <Thumb
             src={art}
-            kind={PictureKind.BOX_ART}
-            size={ThumbSize.COVER}
-            fallback={{ name: view.category.name }}
+            {...campaignArtShape(view, ThumbSize.COVER)}
+            fallback={{ name: campaignHeading(view) }}
           />
         </span>
         <div class="flex min-w-0 flex-1 flex-col gap-2.5">
@@ -218,7 +221,9 @@
                 hint={t.badge_hint_in_progress()}
               />{/if}
           </div>
-          {#if !sitewideQuest(view)}
+          {#if view.creator}
+            <CreatorChat creator={view.creator} />
+          {:else if !outsideGames(view)}
             <CategoryName
               name={view.category.name}
               url={categoryUrl(view.category.name, view.category.slug)}
@@ -227,11 +232,17 @@
             />
           {/if}
           <Parts class="text-hint text-muted-foreground">
-            <Part><RichText text={campaignChannelsText(view)} /></Part><Part>
+            {#if !view.creator}<Part>
+                <RichText text={campaignChannelsText(view)} />
+              </Part>{/if}<Part>
               <RichText text={campaignDates(view.starts_at, view.ends_at)} />
             </Part><Part><RichText text={campaignEnd(view.ends_at, ticker.now)} /></Part>
           </Parts>
-          {#if view.allowed_channels.length}
+          {#if view.creator}
+            {#if view.creator.top_supporters}
+              <TopSupporters supporters={view.creator.top_supporters} />
+            {/if}
+          {:else if view.allowed_channels.length}
             {@const liveByLogin = new Map(
               view.live_channels.map((channel) => [channel.login, channel]),
             )}
@@ -372,7 +383,7 @@
                 icon={IconName.GLOBE}
               />
             {/if}
-            {#if view.category.slug && !sitewideQuest(view)}
+            {#if view.category.slug && !outsideGames(view)}
               {@const slug = view.category.slug}
               <ExternalButton
                 url={`${TWITCH_CATEGORY_URL}/${slug}`}

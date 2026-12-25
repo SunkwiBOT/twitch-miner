@@ -26,6 +26,8 @@ export type CommandType =
   | { command: "PAUSE_ACCOUNT"; account_id: string; until?: string }
   | { command: "PAUSE_ALL_ACCOUNTS"; until?: string }
   | { command: "SET_ACCOUNT_MINING_ENABLED"; account_id: string; enabled: boolean }
+  | { command: "RESUME_BETTING"; account_id: string; login: string }
+  | { command: "RESTART_VIRTUAL_STRATEGY"; account_id: string; login: string; strategy_id: string }
   | { command: "DISMISS_NOTICE"; account_id: string; notice: NoticeKey }
   | { command: "SET_ACCOUNT_NICKNAME"; account_id: string; nickname: string | null }
   | { command: "CANCEL_ACCOUNT_SIGN_IN" }

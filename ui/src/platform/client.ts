@@ -1,4 +1,6 @@
 import type { BadgesResponseType } from "../lib/bindings/BadgesResponseType";
+import type { ChannelBadgesQueryType } from "../lib/bindings/ChannelBadgesQueryType";
+import type { ChannelBadgesResponseType } from "../lib/bindings/ChannelBadgesResponseType";
 import type { ChannelBannersRequestType } from "../lib/bindings/ChannelBannersRequestType";
 import type { LoginFlowViewType } from "../lib/bindings/LoginFlowViewType";
 import type { RedeemRequestType } from "../lib/bindings/RedeemRequestType";
@@ -30,6 +32,16 @@ export const fetchBanners = async (logins: string[]): Promise<Record<string, str
       { logins },
     )
   ).banners;
+
+export const fetchChannelBadges = (
+  accountId: string,
+  login: string,
+): Promise<ChannelBadgesResponseType> =>
+  transport(
+    TauriCommand.CHANNEL_BADGES,
+    { params: { account_id: accountId, login } satisfies ChannelBadgesQueryType },
+    { accountId, login },
+  );
 
 export const fetchSpamChannel = async (
   accountId: string,

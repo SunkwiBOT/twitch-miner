@@ -1,11 +1,10 @@
 <script lang="ts">
   import { openBadgeLink } from "../../platform/client";
-  import { unlockNotices } from "../../lib/badges/daily-watch.utils";
+  import { unlockNotices, unlockSentence } from "../../lib/badges/daily-watch.utils";
   import type { AccountSnapshotType } from "../../lib/bindings/AccountSnapshotType";
   import { t } from "../../lib/i18n/i18n.svelte";
   import { IconName } from "../../lib/icons.constants";
   import { openAndNotify } from "../../lib/state/toasts";
-  import { strong } from "../../lib/text.utils";
   import ExternalButton from "../ui/ExternalButton.svelte";
   import Notice from "../ui/Notice.svelte";
   import { ButtonSize, ButtonVariant } from "../ui/button.constants";
@@ -20,10 +19,7 @@
 
 <div class="flex min-w-0 flex-col gap-5" data-daily-column>
   {#each unlockNotices(account) as notice (notice.key)}
-    <Notice
-      tone={NoticeTone.INFO}
-      text={t.daily_watch_unlock({ badge: strong(notice.badge), next: strong(notice.next) })}
-    >
+    <Notice tone={NoticeTone.INFO} {...unlockSentence(notice)}>
       {#snippet actions()}
         <ExternalButton
           url={notice.url}

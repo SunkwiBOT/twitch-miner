@@ -118,6 +118,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                             // ! Without its beacon a slot earns no points: a page Twitch changed must show, not be read again every minute.
                             if self.slots[index].beacon_failures >= BEACON_UNREACHABLE_AFTER {
+                                self.beacon_silent = Some(beacon_silence(&error));
                                 errors.push(error);
                             } else {
                                 tracing::debug!(account = %self.login, %error, "beacon lookup failed");
@@ -138,14 +139,16 @@ impl<T: TwitchApi> AccountMiner<T> {
                             self.slots[index].beacon_failures = 0;
                             self.beacon_connect_failures = 0;
                             self.beacon_problem = None;
+                            self.beacon_silent = None;
                             minutes += 1;
                             self.share_minute(index);
                         }
                         Ok(false) => {
                             self.slots[index].beacon_failures += 1;
 
-                            if self.slots[index].beacon_failures >= 3 {
+                            if self.slots[index].beacon_failures >= BEACON_UNREACHABLE_AFTER {
                                 self.slots[index].beacon = None;
+                                self.beacon_silent = Some(ErrorCode::BeaconUnreachable);
                             }
                         }
                         Err(Error::Transport(NetworkErrorKind::Connect)) => {
@@ -159,16 +162,28 @@ impl<T: TwitchApi> AccountMiner<T> {
                             self.slots[index].beacon_failures += 1;
 
                             if self.slots[index].beacon_failures >= BEACON_UNREACHABLE_AFTER {
+                                self.beacon_silent = Some(beacon_silence(&error));
                                 timeouts.push(error);
                             } else {
                                 tracing::debug!(account = %self.login, %error, "beacon timed out, retried next minute");
                             }
                         }
-                        Err(error) => errors.push(error),
+                        Err(error) => {
+                            self.slots[index].beacon_failures += 1;
+                            retry_soon = true;
+
+                            if self.slots[index].beacon_failures >= BEACON_UNREACHABLE_AFTER {
+                                self.beacon_silent = Some(beacon_silence(&error));
+                            }
+
+                            errors.push(error);
+                        }
                     }
                 }
 
-                let backoff = if self.slots[index].beacon_failures >= 3 && !retry_soon {
+                let backoff = if self.slots[index].beacon_failures >= BEACON_UNREACHABLE_AFTER
+                    && !retry_soon
+                {
                     BEACON_INTERVAL * 10
                 } else {
                     BEACON_INTERVAL
@@ -217,6 +232,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
 
                 self.followed_live.retain(|c| c.id != slot.channel.id);
+                self.creators.went_offline(&slot.channel.id);
 
                 let event = self
                     .emit(
@@ -773,4 +789,11 @@ fn playback_wait(failures: u32) -> Duration {
     playback::POLL_INTERVAL
         .saturating_mul(1 << doublings.min(8))
         .min(PLAYBACK_BACKOFF_MAX)
+}
+
+fn beacon_silence(error: &Error) -> ErrorCode {
+    match error {
+        Error::Transport(_) => ErrorCode::NetworkError,
+        _ => ErrorCode::BeaconUnreachable,
+    }
 }

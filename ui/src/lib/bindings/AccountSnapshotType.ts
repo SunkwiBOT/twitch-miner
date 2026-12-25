@@ -8,8 +8,10 @@ import type { BadgeRefType } from "./BadgeRefType";
 import type { BesideFallbackType } from "./BesideFallbackType";
 import type { CampaignProgressType } from "./CampaignProgressType";
 import type { CampaignType } from "./CampaignType";
+import type { CreatorEventsRead } from "./CreatorEventsRead";
 import type { DailyWatchGoalType } from "./DailyWatchGoalType";
 import type { ErrorApiMessage } from "./ErrorApiMessage";
+import type { FailingReadType } from "./FailingReadType";
 import type { FarmRowKind } from "./FarmRowKind";
 import type { FollowSyncViewType } from "./FollowSyncViewType";
 import type { LeftOutCampaignType } from "./LeftOutCampaignType";
@@ -32,6 +34,7 @@ export type AccountSnapshotType = {
   settings: AccountSettingsType;
   status: AccountStatus;
   problem?: ErrorApiMessage;
+  failing_read?: FailingReadType;
   state: AccountState;
   slots: Array<SlotViewType>;
   capacity: number;
@@ -49,6 +52,8 @@ export type AccountSnapshotType = {
   drop_dates: { [key in string]: string };
   refused_claims: Array<string>;
   badges_read_at?: string;
+  creator_events: CreatorEventsRead;
+  creator_events_read_at?: string;
   inventory_read_at?: string;
   next_inventory_refresh_at?: string;
   stats: AccountStatsType;

@@ -2,11 +2,13 @@
 // demo's state, and the screen that shows it. `?scenario=<name>` picks one at load; the list goes
 // to `window.__DEMO_SCENARIOS__` for a capture tool.
 import { AccountConnectionKind } from "../bindings/AccountConnectionKind";
+import { AccountRead } from "../bindings/AccountRead";
 import { AccountStatus } from "../bindings/AccountStatus";
 import type { CatalogViewType } from "../bindings/CatalogViewType";
 import { ErrorApiMessage } from "../bindings/ErrorApiMessage";
 import type { StartupProblemType } from "../bindings/StartupProblemType";
 import { Page } from "../state/state.constants";
+import { MINUTE_MS } from "../time/time.constants";
 import {
   DEMO_SCENARIO_PAGES,
   DemoScenario,
@@ -68,7 +70,15 @@ const SCENARIOS: Record<DemoScenario | TwitchScenario, ScenarioType> = {
     page: DEMO_SCENARIO_PAGES[DemoScenario.ACCOUNT_LINK],
   },
   [DemoScenario.ACCOUNT_ERROR]: shown(DemoScenario.ACCOUNT_ERROR, () => {
-    firstAccount().problem = ErrorApiMessage.NETWORK_ERROR;
+    const account = firstAccount();
+
+    account.problem = ErrorApiMessage.TWITCH_UNAVAILABLE;
+    account.failing_read = {
+      read: AccountRead.INVENTORY,
+      since: iso(now() - 26 * MINUTE_MS),
+      tried_at: iso(now() - 2 * MINUTE_MS),
+      next_try_at: iso(now() + 3 * MINUTE_MS),
+    };
   }),
   [DemoScenario.ACCOUNT_ELSEWHERE]: shown(DemoScenario.ACCOUNT_ELSEWHERE, () => {
     firstAccount().duplicate_elsewhere = true;

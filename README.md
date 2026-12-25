@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="ui/public/app-mark.svg" width="112" height="112" alt="Twitch Miner logo">
+  <img src="ui/public/logo.svg" width="112" height="98" alt="Twitch Miner logo">
 </p>
 
 <h1 align="center">Twitch Miner</h1>
@@ -14,19 +14,16 @@
   <a href="https://github.com/SunkwiBOT/twitch-miner/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fttv-alerts.com%2Fminer-downloads.json" alt="Downloads"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Platforms: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="Docker image for amd64 and arm64"></a>
-  <a href="https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant app"></a>
+  <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant app"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="MIT license"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Views">
-</p>
-
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Add the repository to your Home Assistant instance"></a>
 </p>
 
 <p align="center">
   <a href="#download"><strong>Download</strong></a> •
   <a href="https://ttv-alerts.com/twitch-miner/demo">Try the demo</a> •
   <a href="docs/wiki/README.md">Documentation</a> •
+  <a href="#home-assistant">Home Assistant</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Report a bug</a>
 </p>
 
@@ -66,30 +63,110 @@
   <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/presentation.avif"><img src="docs/media/en/presentation.avif" alt="Video overview of Twitch Miner"></a>
 </p>
 
+## <a name="home-assistant"></a>Home Assistant
+
+**Which one do I need?**
+
+| App | Integration |
+|---|---|
+| Runs Twitch Miner on your Home Assistant machine. Needs Home Assistant OS. | Shows and controls Twitch Miner in Home Assistant, wherever it runs: the app, Docker, a NAS or another computer. |
+| [![App Twitch Miner](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps) | [![Integration Twitch Miner](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=SunkwiBOT&repository=home-assistant-twitch-miner&category=integration) |
+
+They work together: the app runs Twitch Miner, and the integration brings its accounts to your dashboards and automations.
+
 ## Features
 
-| Feature | In action |
-|---|---|
-| **Many accounts, one app**<br>Each account farms what its switches leave on: Drops, badges, channel points. Its Overview shows what it watches now, what comes next and why. The Home page shows the campaign each account farms, its dates and its progress bar. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="docs/media/en/accounts-mining.avif" width="320" alt="Three accounts farming at the same time, on the Home page"></a> |
-| **What to farm, in order**<br>A farm list per account: priority categories, owned Steam games, subscription required, badges and quests, in-game items, emotes, linked and unlinked categories. Drag the rows, switch one off, keep only your pinned campaigns. A campaign's bar has a stretch per reward: point at one for its minutes and state. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="docs/media/en/drops-order.avif" width="320" alt="The farming order: a campaign moved, a category added, then a campaign farmed first"></a> |
-| **Your Steam games first**<br>Link your Steam accounts on ttv-alerts.com, or enter your own Steam Web API key: the campaigns of the games you own get their own row in the farm list, and you hear when one can no longer finish in time. The only Steam account linked is chosen by itself. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="docs/media/en/steam-games.avif" width="320" alt="A Steam account and its owned games, then the “Owned Steam games” row"></a> |
-| **Every campaign and badge**<br>Every running Drops campaign and every global chat badge, as a calendar or as cards, with search, filters and each campaign's details. Every campaign shows its start and end dates and its time left; a reward, how many subscriptions it takes. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-catalogue.avif"><img src="docs/media/en/drops-catalogue.avif" width="320" alt="The Drops & badges page as a calendar, the cards, then a campaign's details"></a> |
-| **Badges and quests (beta)**<br>Badge Drops, Twitch quests, evolutions and Recap badges, farmed in your order; each account's badge collection. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="docs/media/en/badges.avif" width="320" alt="Every badge, an account's badge collection, then its farm list"></a> |
-| **Inventory and claims**<br>Rewards to claim, waiting for the publisher account link, and claimed: “Claim all”, or claimed automatically. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="docs/media/en/drops-inventory.avif" width="320" alt="The Twitch inventory and “Claim all”"></a> |
-| **Exclusions, side by side**<br>Ignore a campaign, a Drop or a badge, exclude a category or a word, for Drops, badges or channel points apart; a campaign left out says why. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="docs/media/en/exclusions.avif" width="320" alt="A category and a word excluded, then a side switched off"></a> |
-| **Your channels**<br>Add them through the Twitch search, edit several at once, import a list, another account's or the followed channels; a watch order and a goal per channel. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="docs/media/en/streamer-add.avif" width="320" alt="A channel added through the Twitch search"></a> |
-| **Channel points**<br>Bonus chests, raids, moments, watch streaks, predictions, chat presence; 3 streams at once while a Drop is farmed. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="docs/media/en/drops-streamers-first.avif" width="320" alt="A channel of the list watched for a Drop and for its channel points"></a> |
-| **Channel points spam**<br>Redeem a channel's custom reward up to 25 times in a row, each burst in the Journal. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="docs/media/en/spam-points.avif" width="320" alt="A reward redeemed 10 times, landing in the channel's chat"></a> |
-| **Apply to other accounts**<br>A change made on one account, made again on the accounts you tick, nothing else touched. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/apply-to-accounts.avif"><img src="docs/media/en/apply-to-accounts.avif" width="320" alt="A setting changed, then applied to two other accounts"></a> |
-| **Journal**<br>Every event and every request, filtered by account, level and type, exported as CSV or JSON. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="docs/media/en/journal-requests.avif" width="320" alt="The Journal's technical logs, filtered, then copied"></a> |
-| **Statistics**<br>Channel points, Drops, watch time and predictions over 7, 30 or 90 days, and each channel's points curve. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/stats.avif"><img src="docs/media/en/stats.avif" width="320" alt="The Statistics over 30 days, then a channel's points curve"></a> |
-| **Your stats on ttv-alerts.com**<br>Optional: minutes watched, points earned and Drops claimed hour by hour, viewable remotely, and Twitch Miner's live status on your phone, PC and extension. Twitch Miner sends what each account is doing (its state, what it watches, its campaigns' progress and its problems) every 15 minutes, and sooner when an account pauses or has a problem. It shows there under the name set in “Name shown on Twitch Alerts”, never the computer's name. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="docs/media/en/site-stats.avif" width="320" alt="The ttv-alerts.com account in the app settings, then an account's “Sync with Twitch Alerts”"></a> |
-| **Notifications**<br>Discord, Telegram and webhooks: normal, compact or your own messages with a live preview, per account and in their own language. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="docs/media/en/notifications.avif" width="320" alt="The message formats: normal, compact or custom"></a> |
-| **Home Assistant**<br>An app with the dashboard in Home Assistant's sidebar, and an integration with each account's sensors, events and actions. With the integration, the sidebar shows Twitch Miner's own icon. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/home-assistant.avif"><img src="docs/media/en/home-assistant.avif" width="320" alt="Twitch Miner in Home Assistant's sidebar"></a> |
-| **Local API and remote access**<br>Tokens with their own permissions, signed webhooks and a live event stream; the dashboard on your phone through Cloudflare Quick Tunnel or Tailscale. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="docs/media/en/remote-access.avif" width="320" alt="Remote access opened through a Cloudflare Quick Tunnel, with its address and QR code"></a> |
-| **Desktop or server**<br>Linux, Windows and macOS, or Docker, a NAS, a Raspberry Pi or systemd: the same dashboard, about 3 MB of memory per account. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="docs/media/en/updates.avif" width="320" alt="The desktop app and the Docker dashboard, each offering its update"></a> |
-| **Safe by default**<br>No Twitch password, sessions encrypted on disk, an optional app password, signed updates installed when you say so. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="docs/media/en/security-lock.avif" width="320" alt="An app password set, the app locked, then unlocked"></a> |
-| **29 languages**<br>Light and dark themes, a tray icon, desktop notifications; every page remembers how you left it. An interface size from 80 to 150 % in the desktop app. | <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/basics.avif"><img src="docs/media/en/basics.avif" width="320" alt="Languages, light and dark themes, a desktop notification and start with the system"></a> |
+<table>
+<tr><th>Feature</th><th width="346">In action</th></tr>
+<tr>
+<td><strong>Many accounts, one app</strong><br>Each account farms what its switches leave on: Drops, badges, channel points. Its Overview shows what it watches now, what comes next and why. The Home page shows the campaign each account farms, its dates and its progress bar.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="docs/media/en/accounts-mining.avif" width="320" alt="Three accounts farming at the same time, on the Home page"></a></td>
+</tr>
+<tr>
+<td><strong>What to farm, in order</strong><br>A farm list per account: priority categories, owned Steam games, subscription required, badges and quests, in-game items, emotes, linked and unlinked categories. Drag the rows, switch one off, keep only your pinned campaigns. “Unlinked categories” can take only your priority ones. A campaign's bar has a stretch per reward: point at one for its minutes and state.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="docs/media/en/drops-order.avif" width="320" alt="The farming order: a campaign moved, a category added, then a campaign farmed first"></a></td>
+</tr>
+<tr>
+<td><strong>Your Steam games first</strong><br>Link your Steam accounts on ttv-alerts.com, or enter your own Steam Web API key: the campaigns of the games you own get their own row in the farm list, and you hear when one can no longer finish in time. The only Steam account linked is chosen by itself.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="docs/media/en/steam-games.avif" width="320" alt="A Steam account and its owned games, then the “Owned Steam games” row"></a></td>
+</tr>
+<tr>
+<td><strong>Every campaign and badge</strong><br>Every running Drops campaign and every global chat badge, as a calendar or as cards, with search, filters and each campaign's details. Every campaign shows its start and end dates and its time left; a reward, how many subscriptions it takes.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-catalogue.avif"><img src="docs/media/en/drops-catalogue.avif" width="320" alt="The Drops & badges page as a calendar, the cards, then a campaign's details"></a></td>
+</tr>
+<tr>
+<td><strong>Badges and quests (beta)</strong><br>Badge Drops, Twitch quests, evolutions and Recap badges, farmed in your order; each account's badge collection.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="docs/media/en/badges.avif" width="320" alt="Every badge, an account's badge collection, then its farm list"></a></td>
+</tr>
+<tr>
+<td><strong>Creator badges (beta)</strong><br>The badges channels give for watching them during an event, farmed on the channels of your list and the ones you follow as soon as you turn it on. Each badge can be seen and used only on its creator's channel, not on all of Twitch. A channel's subscriber and Bits badges are listed too, with your progress.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/creator-badges.avif"><img src="docs/media/en/creator-badges.avif" width="320" alt="The creator badges of an account's channels, then the other badges of a channel"></a></td>
+</tr>
+<tr>
+<td><strong>Inventory and claims</strong><br>Rewards to claim, waiting for the publisher account link, and claimed: “Claim all”, or claimed automatically.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="docs/media/en/drops-inventory.avif" width="320" alt="The Twitch inventory and “Claim all”"></a></td>
+</tr>
+<tr>
+<td><strong>Exclusions, side by side</strong><br>Ignore a campaign, a Drop or a badge, exclude a category or a word, for Drops, badges or channel points apart; a campaign left out says why.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="docs/media/en/exclusions.avif" width="320" alt="A category and a word excluded, then a side switched off"></a></td>
+</tr>
+<tr>
+<td><strong>Your channels</strong><br>Add them through the Twitch search, edit several at once, import a list, another account's or the followed channels; a watch order and a goal per channel.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="docs/media/en/streamer-add.avif" width="320" alt="A channel added through the Twitch search"></a></td>
+</tr>
+<tr>
+<td><strong>Channel points</strong><br>Bonus chests, raids, moments, watch streaks, chat presence; 3 streams at once while a Drop is farmed.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="docs/media/en/drops-streamers-first.avif" width="320" alt="A channel of the list watched for a Drop and for its channel points"></a></td>
+</tr>
+<tr>
+<td><strong>Predictions</strong><br>Bet with a strategy or your own betting table, at a set time or as soon as your conditions are met, or on the outcome with the title you choose. The effect of your own bet on the odds is counted, and a loss limit stops the bets on a channel. Virtual strategies try other settings without spending your channel points, and a detailed history keeps every prediction. Off by default.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="docs/media/en/predictions.avif" width="320" alt="A channel's betting options, its betting table, then its virtual strategies"></a></td>
+</tr>
+<tr>
+<td><strong>Channel points spam</strong><br>Redeem a channel's custom reward up to 25 times in a row, each burst in the Journal.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="docs/media/en/spam-points.avif" width="320" alt="A reward redeemed 10 times, landing in the channel's chat"></a></td>
+</tr>
+<tr>
+<td><strong>Apply to other accounts</strong><br>A change made on one account, made again on the accounts you tick, nothing else touched. Copy another account's settings in one go, or export the accounts and the settings you choose to a file.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/apply-to-accounts.avif"><img src="docs/media/en/apply-to-accounts.avif" width="320" alt="A setting changed, then applied to two other accounts"></a></td>
+</tr>
+<tr>
+<td><strong>Journal</strong><br>Every event, every request and, if you want, every prediction, filtered by account, level and type, exported as CSV or JSON. An error message says what is going on and leads to its details.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="docs/media/en/journal-requests.avif" width="320" alt="The Journal's technical logs, filtered, then copied"></a></td>
+</tr>
+<tr>
+<td><strong>Statistics</strong><br>Channel points, Drops, watch time and predictions over 7, 30 or 90 days, and each channel's points curve.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/stats.avif"><img src="docs/media/en/stats.avif" width="320" alt="The Statistics over 30 days, then a channel's points curve"></a></td>
+</tr>
+<tr>
+<td><strong>Your stats on ttv-alerts.com</strong><br>Optional: minutes watched, points earned and Drops claimed hour by hour, viewable remotely, and Twitch Miner's live status on your phone, PC and extension. Twitch Miner sends what each account is doing (its state, what it watches, its campaigns' progress and its problems) every 15 minutes, and sooner when an account pauses or has a problem. It shows there under the name set in “Name shown on Twitch Alerts”, never the computer's name.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="docs/media/en/site-stats.avif" width="320" alt="The ttv-alerts.com account in the app settings, then an account's “Sync with Twitch Alerts”"></a></td>
+</tr>
+<tr>
+<td><strong>Notifications</strong><br>Discord, Telegram and webhooks: normal, compact or your own messages with a live preview and mentions of a Discord role or member, per account and in their own language.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="docs/media/en/notifications.avif" width="320" alt="The message formats: normal, compact or custom"></a></td>
+</tr>
+<tr>
+<td><strong>Home Assistant</strong><br>An app with the dashboard in Home Assistant's sidebar, and an integration with each account's sensors, events and actions. With the integration, the sidebar shows Twitch Miner's own icon.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/home-assistant.avif"><img src="docs/media/en/home-assistant.avif" width="320" alt="Twitch Miner in Home Assistant's sidebar"></a></td>
+</tr>
+<tr>
+<td><strong>Local API and remote access</strong><br>Tokens with their own permissions, signed webhooks and a live event stream; the dashboard on your phone through Cloudflare Quick Tunnel or Tailscale.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="docs/media/en/remote-access.avif" width="320" alt="Remote access opened through a Cloudflare Quick Tunnel, with its address and QR code"></a></td>
+</tr>
+<tr>
+<td><strong>Desktop or server</strong><br>Linux, Windows and macOS, or Docker, a NAS, a Raspberry Pi or systemd: the same dashboard, about 3 MB of memory per account.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="docs/media/en/updates.avif" width="320" alt="The desktop app and the Docker dashboard, each offering its update"></a></td>
+</tr>
+<tr>
+<td><strong>Safe by default</strong><br>No Twitch password, sessions encrypted on disk, an optional app password, signed updates installed when you say so.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="docs/media/en/security-lock.avif" width="320" alt="An app password set, the app locked, then unlocked"></a></td>
+</tr>
+<tr>
+<td><strong>29 languages</strong><br>Light and dark themes, a tray icon, desktop notifications; every page remembers how you left it. An interface size from 80 to 150 % in the desktop app.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/basics.avif"><img src="docs/media/en/basics.avif" width="320" alt="Languages, light and dark themes, a desktop notification and start with the system"></a></td>
+</tr>
+</table>
 
 > [!NOTE]
 > Signing in to a [ttv-alerts.com](https://ttv-alerts.com) account, in **App settings › Twitch Alerts › Twitch Alerts account**, is optional: it

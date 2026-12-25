@@ -31,11 +31,23 @@ macro_rules! strict_input {
 strict_input!(FarmMastersInput => FarmMasters {
     drops: bool,
     badges: bool,
+    creator_badges: bool,
 });
+
+// ! As stored rows: those from before the creators' ones (a settings file exported then) take them.
+#[derive(Deserialize)]
+#[serde(transparent)]
+struct FarmRowsInput(#[serde(deserialize_with = "super::farm::complete_rows")] Vec<FarmRow>);
+
+impl From<FarmRowsInput> for Vec<FarmRow> {
+    fn from(input: FarmRowsInput) -> Self {
+        input.0
+    }
+}
 
 strict_input!(FarmSettingsInput => FarmSettings {
     masters: FarmMastersInput,
-    rows: Vec<FarmRow>,
+    rows: FarmRowsInput,
     sort: FarmSort,
     campaign_order: Vec<String>,
     pinned_campaign_ids: Vec<String>,
@@ -107,7 +119,15 @@ strict_input!(ExclusionsInput => Exclusions {
     words: ListInput<ExcludedWordInput>,
 });
 
-strict_input!(PredictionSettingsInput => PredictionSettings {
+fn spoken<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<Option<Option<u32>>, D::Error> {
+    Option::deserialize(deserializer).map(Some)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PredictionSettingsInput {
     enabled: bool,
     strategy: Strategy,
     percentage: u8,
@@ -120,6 +140,54 @@ strict_input!(PredictionSettingsInput => PredictionSettings {
     percentage_gap: u8,
     min_bettors: u32,
     filter: Option<BetFilter>,
+    filter_enabled: Option<bool>,
+    min_odds: Option<f64>,
+    min_odds_enabled: Option<bool>,
+    // ! Absent: the write does not speak of it. `null`: removed.
+    #[serde(default, deserialize_with = "spoken")]
+    loss_limit: Option<Option<u32>>,
+    loss_limit_enabled: Option<bool>,
+    min_elapsed_seconds: u32,
+    outcome_title: String,
+    title_filter: String,
+    rules: Vec<BetRule>,
+}
+
+impl From<PredictionSettingsInput> for PredictionSettings {
+    fn from(input: PredictionSettingsInput) -> Self {
+        Self {
+            enabled: input.enabled,
+            strategy: input.strategy,
+            percentage: input.percentage,
+            max_points: input.max_points,
+            min_points: input.min_points,
+            timing: input.timing,
+            delay_seconds: input.delay_seconds,
+            timing_percent: input.timing_percent,
+            stealth: input.stealth,
+            percentage_gap: input.percentage_gap,
+            min_bettors: input.min_bettors,
+            filter: input.filter,
+            filter_enabled: input.filter_enabled.unwrap_or(true),
+            min_odds: input.min_odds,
+            min_odds_enabled: input.min_odds_enabled.unwrap_or(true),
+            loss_limit: input.loss_limit.flatten(),
+            loss_limit_enabled: input.loss_limit_enabled.unwrap_or(true),
+            loss_limit_unsaid: input.loss_limit.is_none(),
+            loss_limit_switch_unsaid: input.loss_limit_enabled.is_none(),
+            min_elapsed_seconds: input.min_elapsed_seconds,
+            outcome_title: input.outcome_title,
+            title_filter: input.title_filter,
+            rules: input.rules,
+        }
+    }
+}
+
+strict_input!(VirtualStrategyInput => VirtualStrategy {
+    id: String,
+    name: String,
+    balance: u32,
+    predictions: PredictionSettingsInput,
 });
 
 strict_input!(StreamerSettingsInput => StreamerSettings {
@@ -133,6 +201,7 @@ strict_input!(StreamerSettingsInput => StreamerSettings {
     chat: ChatPresence,
     predictions: PredictionSettingsInput,
     milestones: Vec<Milestone>,
+    virtual_strategies: ListInput<VirtualStrategyInput>,
 });
 
 strict_input!(FollowsSettingsInput => FollowsSettings {
@@ -167,6 +236,8 @@ strict_input!(ChannelPointsSettingsInput => ChannelPointsSettings {
     goal_priority: bool,
     subscriber_priority: bool,
     prediction_history: bool,
+    prediction_details: bool,
+    prediction_retention: Option<HistoryRetention>,
     follows: FollowsSettingsInput,
     follow_sync: FollowSyncSettingsInput,
     support_redeem: bool,
@@ -221,11 +292,14 @@ strict_input!(NotificationEventsInput => NotificationEvents {
     bonus_claimed: bool,
     prediction_placed: bool,
     prediction_result: bool,
+    betting_stopped: bool,
     stream_online: bool,
     stream_offline: bool,
     raid: bool,
     moment: bool,
     chat_mention: bool,
+    creator_badge_obtained: bool,
+    creator_badge_lost: bool,
     session_expired: bool,
     errors: bool,
     update_available: bool,

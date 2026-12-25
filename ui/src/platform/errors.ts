@@ -27,3 +27,20 @@ export const PLATFORM_ERROR_MESSAGES: Record<
     t.error_beacon_unreachable({ beaconHost: code(BeaconHost.SPADE_TWITCH_TV) }),
   [ErrorApiMessage.VIDEO_UNAVAILABLE]: () => t.error_video_unavailable(),
 };
+
+// ! A part of the platform fails on its side, or it answers and says no.
+export const PLATFORM_FAILING = ErrorApiMessage.TWITCH_UNAVAILABLE;
+export const PLATFORM_REFUSING = ErrorApiMessage.TWITCH_REJECTED;
+
+// ! An account's problems that only signing it in again fixes: their notice has that button.
+export const PLATFORM_SIGN_IN_ERRORS: readonly ErrorApiMessage[] = [
+  ErrorApiMessage.INTEGRITY_CHECK_FAILED,
+];
+
+export const PLATFORM_LOGGED_ERRORS: readonly ErrorApiMessage[] = [
+  PLATFORM_FAILING,
+  PLATFORM_REFUSING,
+  ErrorApiMessage.INTEGRITY_CHECK_FAILED,
+  ErrorApiMessage.BEACON_UNREACHABLE,
+  ErrorApiMessage.VIDEO_UNAVAILABLE,
+];

@@ -36,7 +36,7 @@ export const reasonsLabel = (
   [...new Set([...refusals.map(refusalLabel), ...failures.map(describeCode)])].join(", ");
 
 // ! A burst's toast: one sentence naming the account and the channel (the toast's people 0 and 1:
-// avatar inline, the channel linked to its page), the reward, and why any of it was not sent.
+// avatar inline, the channel linked to its page), the reward as the caller names it, and why any of it was not sent.
 export const burstSentence = (count: number, result: BurstResultType, reward: string): string => {
   const { sent, cancelled } = result;
   const reason = [
@@ -52,7 +52,7 @@ export const burstSentence = (count: number, result: BurstResultType, reward: st
     return t.spam_toast_all({
       account: personMarker(0),
       rewardCount: strong(number(count)),
-      reward: strong(reward),
+      reward,
       channel: personMarker(1),
     });
   }
@@ -60,7 +60,7 @@ export const burstSentence = (count: number, result: BurstResultType, reward: st
   return sent > 0
     ? t.spam_toast_partial({
         account: personMarker(0),
-        reward: strong(reward),
+        reward,
         sent: strong(number(sent)),
         totalCount: strong(number(count)),
         channel: personMarker(1),
@@ -68,7 +68,7 @@ export const burstSentence = (count: number, result: BurstResultType, reward: st
       })
     : t.spam_toast_none({
         account: personMarker(0),
-        reward: strong(reward),
+        reward,
         channel: personMarker(1),
         reason,
       });
@@ -146,9 +146,3 @@ export const changedAgo = (iso: string, now: number): string => {
     ? t.spam_seconds_ago({ secondsCount: Math.max(1, Math.round(ms / SECOND_MS)) })
     : relativeTime(iso, now);
 };
-
-// ! Not `crypto.randomUUID()`: it needs a secure context, and a dashboard on the local network is plain HTTP.
-export const newBurstId = (): string =>
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");

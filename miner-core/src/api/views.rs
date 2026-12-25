@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use jiff::Timestamp;
 use miner_kit::account::status::AccountState;
 use miner_kit::follow_sync::FollowSyncView;
+use miner_kit::read_retry::FailingRead;
 use miner_kit::updates::AvailableUpdate;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -135,6 +136,13 @@ pub struct StreamerView {
     // ! The streamer's milestones already reached, kept until changed or removed.
     #[serde(default)]
     pub milestones_reached: Vec<ReachedMilestone>,
+    // ! While a loss limit is set there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub bet_loss: Option<miner_kit::predictions::BetLoss>,
+    #[serde(default)]
+    #[ts(as = "Vec<miner_kit::predictions::VirtualResult>")]
+    pub virtual_results: Vec<miner_kit::predictions::VirtualResult>,
     // ! The account has room to be told of this channel: its start, and while it is live all it
     // wants of its raids, moments and predictions.
     #[serde(default)]
@@ -198,6 +206,18 @@ pub struct AccountStats {
     pub predictions_lost: u64,
 }
 
+// ! What the list of an account's creator badge events stands for when it is empty.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum CreatorEventsRead {
+    // ! Some of its channels were not asked about yet.
+    #[default]
+    Unread,
+    Read,
+    Failed,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(rename = "AccountSnapshotType")]
 pub struct AccountSnapshot {
@@ -215,9 +235,14 @@ pub struct AccountSnapshot {
     pub avatar_url: Option<String>,
     pub settings: AccountSettings,
     pub status: AccountStatus,
+    // ! A problem worth showing: one that asks for the user or stops something at once, or a read
+    // that has kept failing (`failing_read`). A passing failure is only in the logs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub problem: Option<ErrorCode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub failing_read: Option<FailingRead>,
     // ! `status` and `problem` read as the app and the site show them (`AccountStatus::state`).
     pub state: AccountState,
     pub slots: Vec<SlotView>,
@@ -256,6 +281,12 @@ pub struct AccountSnapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub badges_read_at: Option<Timestamp>,
+    // ! The badge events of its channels, `creator_events_read_at` their last read that worked.
+    #[serde(default)]
+    pub creator_events: CreatorEventsRead,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub creator_events_read_at: Option<Timestamp>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub inventory_read_at: Option<Timestamp>,
@@ -546,6 +577,24 @@ pub struct CoreLimits {
     pub bet_gap_percent_max: u32,
     pub bet_min_bettors_min: u32,
     pub bet_min_bettors_max: u32,
+    pub bet_min_odds_min_hundredths: u32,
+    pub bet_min_odds_max: u32,
+    pub bet_loss_limit_min: u32,
+    pub bet_loss_limit_default: u32,
+    pub bet_min_odds_default_hundredths: u32,
+    pub bet_elapsed_seconds_max: u32,
+    pub bet_title_max_length: u32,
+    pub bet_rules_max: u32,
+    pub bet_rule_stake_min_tenths: u32,
+    pub bet_rule_stake_max: u32,
+    pub bet_rule_chance_min: u32,
+    pub bet_rule_chance_max: u32,
+    pub bet_stake_min: u32,
+    pub virtual_strategies_max: u32,
+    pub virtual_name_max_length: u32,
+    pub virtual_balance_min: u32,
+    pub virtual_balance_max: u32,
+    pub virtual_balance_default: u32,
     pub nickname_max_length: u32,
     pub milestones_max: u32,
     pub milestone_points_max: u32,
@@ -608,6 +657,27 @@ impl CoreLimits {
         bet_gap_percent_max: *crate::config::BET_GAP_PERCENT.end() as u32,
         bet_min_bettors_min: *crate::config::BET_MIN_BETTORS.start(),
         bet_min_bettors_max: *crate::config::BET_MIN_BETTORS.end(),
+        bet_min_odds_min_hundredths: (*miner_kit::predictions::BET_MIN_ODDS.start() * 100.0 + 0.5)
+            as u32,
+        bet_min_odds_max: *miner_kit::predictions::BET_MIN_ODDS.end() as u32,
+        bet_loss_limit_min: miner_kit::predictions::BET_LOSS_LIMIT_MIN,
+        bet_loss_limit_default: miner_kit::predictions::BET_LOSS_LIMIT_DEFAULT,
+        bet_min_odds_default_hundredths: (miner_kit::predictions::BET_MIN_ODDS_DEFAULT * 100.0
+            + 0.5) as u32,
+        bet_elapsed_seconds_max: miner_kit::predictions::BET_ELAPSED_SECONDS_MAX,
+        bet_title_max_length: miner_kit::predictions::BET_TITLE_MAX_LENGTH as u32,
+        bet_rules_max: miner_kit::predictions::BET_RULES_MAX as u32,
+        bet_rule_stake_min_tenths: (*miner_kit::predictions::BET_RULE_STAKE.start() * 10.0 + 0.5)
+            as u32,
+        bet_rule_stake_max: *miner_kit::predictions::BET_RULE_STAKE.end() as u32,
+        bet_rule_chance_min: *miner_kit::predictions::BET_RULE_CHANCE.start() as u32,
+        bet_rule_chance_max: *miner_kit::predictions::BET_RULE_CHANCE.end() as u32,
+        bet_stake_min: miner_kit::predictions::MIN_PREDICTION_POINTS as u32,
+        virtual_strategies_max: miner_kit::predictions::VIRTUAL_STRATEGIES_MAX as u32,
+        virtual_name_max_length: miner_kit::predictions::VIRTUAL_NAME_MAX_LENGTH as u32,
+        virtual_balance_min: miner_kit::predictions::VIRTUAL_BALANCE_MIN,
+        virtual_balance_max: miner_kit::predictions::VIRTUAL_BALANCE_MAX,
+        virtual_balance_default: miner_kit::predictions::VIRTUAL_BALANCE_DEFAULT,
         nickname_max_length: miner_kit::nickname::NICKNAME_MAX_LENGTH as u32,
         milestones_max: crate::config::MILESTONES_MAX as u32,
         milestone_points_max: *crate::config::MILESTONE_POINTS.end(),

@@ -6,18 +6,33 @@ automations. It reads the miner's [local API](LOCAL-API.md) and follows its live
 stream, so states change as soon as the miner's do.
 
 It works with every way of running the miner: the Home Assistant app (formerly add-ons), Docker,
-a NAS, the server binary, or the desktop app with **App settings › Security & proxy › Remote access** on.
+a NAS, the server binary, or the desktop app with **App settings › Security & proxy › Local API ›
+Reachable from** on **The local network**.
 
 ## Install
 
-The integration ships in this repository, with every release of the miner, and installs
-through Home Assistant's **Marketplace** (HACS before Home Assistant 2026.11):
+The integration has its own repository,
+[home-assistant-twitch-miner](https://github.com/SunkwiBOT/home-assistant-twitch-miner), and
+installs through Home Assistant's **Marketplace** (HACS before Home Assistant 2026.11). You need
+Home Assistant 2026.10 or later.
 
-1. **Settings › Marketplace**, menu **⋮ › Custom repositories**: add
-   `https://github.com/SunkwiBOT/twitch-miner`, type **Integration**.
-2. Open **Twitch Miner** in the Marketplace and install it. Its version is the miner's
-   own: update the integration along with the miner.
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=SunkwiBOT&repository=home-assistant-twitch-miner&category=integration)
+
+Or by hand:
+
+1. **Settings › Marketplace › Add from link** (**HACS › ⋮ › Custom repositories**, type
+   **Integration**, before Home Assistant 2026.11): enter
+   `https://github.com/SunkwiBOT/home-assistant-twitch-miner`.
+2. Open **Twitch Miner** and install it.
 3. **Settings › Devices & services › Add integration › Twitch Miner**.
+
+It has its own version, like `2026.12.0`: update it when Home Assistant offers it, whatever
+the miner's version is. An update comes out only when the integration changes.
+
+Installed before from `SunkwiBOT/twitch-miner`? It keeps working, but Home Assistant offers an
+update, and asks for a restart, at every release of the miner.
+[Change its repository](https://github.com/SunkwiBOT/home-assistant-twitch-miner#change-from-twitch-miners-repository)
+once to avoid this: your devices, entities and automations stay.
 
 The integration's own screens (setup, options, repairs) come in English and French, whatever
 language the miner's dashboard uses; Home Assistant shows English for every other language.
@@ -36,7 +51,8 @@ Otherwise, the integration asks for two things:
   `MINER_PUBLIC_URL` behind a reverse proxy. For the Twitch Miner app of this same Home
   Assistant, use `http://<hostname>:8080`, with the hostname its **Info** page shows (like
   `a0d7b954-twitch-miner`): Home Assistant reaches the app directly, the app's port does
-  not need to be published.
+  not need to be published. For the desktop app, use the address its **Local API** section
+  shows, on port `8090` by default.
 - **A local API token**, created in the miner's dashboard under **App settings › Security & proxy › Local API**
   (`mkt_…`, shown once). Pick:
   - **Read only** for the sensors, the events and the update entity;
@@ -61,16 +77,17 @@ One device for the miner, and one per Twitch account under it.
 | Entity | What it shows |
 |---|---|
 | Status | Starting, Farming, Idle, Paused or Signed out |
-| Problem | On while the miner reports a problem for the account; `code` names it (like `session_expired`, `integrity_check_failed`) |
+| Problem | On while the miner reports a problem for the account; `code` names it (like `session_expired`, `integrity_check_failed`), and when it is a read that keeps failing, `reading` says which one (`session`, `inventory` or `channels`), with `since`, `last_try` and `next_try`. A failure that passes within a few minutes is not reported |
 | Watched channel | The first channel watched; `channels` lists every one, with its category, viewers and what it is farmed for |
 | Category | The watched channel's category |
 | Channel points | Points held across every followed channel |
-| *Channel* points | One per channel among the account's richest (5 by default), with its watch streak and what this session earned; `paused_for_exclusion` is on while the channel is left unwatched because it streams a campaign the account excludes |
+| *Channel* points | One per channel among the account's richest (5 by default), with its watch streak and what this session earned; `paused_for_exclusion` is on while the channel is left unwatched because it streams a campaign the account excludes. One whose channel leaves them, or your list, goes at the next start, and comes back as you had set it when the channel does |
 | Drop campaign | The campaign of the Drop being watched for, with the Drop and its picture |
 | Drop progress | That Drop's progress in percent, with its minutes |
 | Next Drop campaign | The next campaign the account will watch, with why and how many minutes it needs |
 | Drops claimed today | Drops Twitch awarded today |
 | Drops to claim | Drops waiting for a claim; `drops` lists them with their ids |
+| Drops waiting for a linked account | Drops watched to the end that Twitch gives only once their publisher account is linked; `drops` lists them |
 | Longest watch streak | The longest current streak; `channels` lists each, `at_risk` the ones about to break |
 | Live updates | Hermes, or PubSub while Hermes fails (diagnostic) |
 | Farming (switch) | Off pauses the account until resumed, as the dashboard's pause does; on resumes it. **Control** token only |
@@ -99,10 +116,14 @@ Every account event of the miner's journal worth acting on also fires a
 | `drop_ready` | A Drop waits to be claimed, on an account that does not claim its Drops by itself (`drop_name`, `campaign_name`, `ends_at`; `count` alone when several are ready at once). `reminder` is `true` for the single reminder sent 24 hours before the campaign ends |
 | `campaign_ready` | The same, once per campaign when nothing is left to watch in it: comes instead of `drop_ready` when the miner is set to tell whole campaigns (`campaign_name`, `count`, `ends_at`) |
 | `badge_earned` | A badge Drop was claimed |
+| `creator_badge_obtained` | A creator badge was obtained by watching its channel (`badge`, `channel`): it can be seen and used only on that channel, not on all of Twitch |
+| `creator_badge_ready` | A creator badge waits to be claimed, on an account that does not claim by itself (`badge`, `channel`, `ends_at`). `reminder` is `true` for the single reminder sent 24 hours before its event ends |
+| `creator_badge_lost` | A creator badge was lost: its event ended first (`badge`, `channel`, with the minutes watched in `current` and `required`) |
 | `campaign_finished` | Every Drop of a campaign is claimed |
 | `bonus_claimed` | A bonus chest was claimed |
 | `prediction_placed` | A prediction was placed |
 | `prediction_won`, `prediction_lost`, `prediction_refunded` | Its result |
+| `betting_stopped` | A channel's loss limit is reached: betting stops there |
 | `raid_joined` | A raid was followed |
 | `moment_claimed` | A moment was claimed |
 | `streak_recovered` | A watch streak was recovered |
@@ -123,8 +144,8 @@ entity's own attributes are the same ones, minus the identity fields its device 
 carries.
 
 The account devices offer the main ones as device triggers: Drop claimed, Drop ready to claim, badge
-earned, bonus chest claimed, raid joined, prediction won, prediction lost, signed out,
-integrity refusal.
+earned, creator badge obtained, bonus chest claimed, raid joined, prediction won, prediction lost,
+betting stopped, signed out, integrity refusal.
 
 ```yaml
 automation:

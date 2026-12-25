@@ -74,6 +74,7 @@ export type DemoAccountType = {
   settings: AccountSettingsType;
   status: AccountStatus;
   problem?: AccountSnapshotType["problem"];
+  failing_read?: AccountSnapshotType["failing_read"];
   stats: AccountStatsType;
   spam_channels: AccountSnapshotType["spam_channels"];
   owned_badges: AccountSnapshotType["owned_badges"];
@@ -139,6 +140,24 @@ export const CORE_LIMITS: CoreLimitsType = {
   bet_gap_percent_max: 50,
   bet_min_bettors_min: 0,
   bet_min_bettors_max: 100_000,
+  bet_min_odds_min_hundredths: 101,
+  bet_min_odds_max: 1_000,
+  bet_loss_limit_min: 10,
+  bet_loss_limit_default: 100_000,
+  bet_min_odds_default_hundredths: 150,
+  bet_elapsed_seconds_max: 3_600,
+  bet_title_max_length: 100,
+  bet_rules_max: 20,
+  bet_rule_stake_min_tenths: 1,
+  bet_rule_stake_max: 100,
+  bet_rule_chance_min: 1,
+  bet_rule_chance_max: 99,
+  bet_stake_min: 10,
+  virtual_strategies_max: 5,
+  virtual_name_max_length: 40,
+  virtual_balance_min: 100,
+  virtual_balance_max: 100_000_000,
+  virtual_balance_default: 100_000,
   milestones_max: 10,
   milestone_points_max: 100_000_000,
   milestone_streak_max: 1_000,

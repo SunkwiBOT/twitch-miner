@@ -27,10 +27,24 @@ impl<T: TwitchApi> AccountMiner<T> {
                     drop.id == key && (drop.claimed || drop.current_minutes < drop.required_minutes)
                 })
         });
-        let events: Vec<MinerEvent> = notices
-            .iter()
-            .map(|notice| self.ready_event(notice))
-            .collect();
+        let mut events: Vec<MinerEvent> = Vec::new();
+
+        for ReadyNotice { kind, drops } in notices {
+            let (badges, drops): (Vec<_>, Vec<_>) = drops
+                .into_iter()
+                .partition(|drop| self.creator_campaign(&drop.campaign_id));
+            let reminder = kind == ReadyNoticeKind::Reminder;
+
+            events.extend(
+                badges
+                    .into_iter()
+                    .filter_map(|badge| self.creator_badge_ready(badge, reminder)),
+            );
+
+            if !drops.is_empty() {
+                events.push(self.ready_event(&ReadyNotice { kind, drops }));
+            }
+        }
 
         if self.ready_drops != before {
             self.store_ready_drops();

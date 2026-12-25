@@ -21,37 +21,41 @@ pub use miner_kit::notifications::{
     NotificationPreviewEntry, NotificationPreviewRequest, NotificationTarget,
     NotificationTestRequest,
 };
+pub use miner_kit::predictions::journal::JournalPredictionsPage;
 pub use miner_kit::remote_access::{RemoteAccessMethod, RemoteAccessProblem, RemoteAccessStatus};
 pub use miner_kit::server::access::ForwardedHeader;
 pub use miner_kit::server::sessions::SocketClose;
 pub use push::{DesktopEvent, ServerMessage, ServerMessageKind};
 pub use queries::{
-    ChannelBannersRequest, ChannelQuery, ChannelsLookupRequest, CheckPastedTokenRequest,
-    DashboardLoginRequest, FollowsQuery, HistoryCurveQuery, HistoryExportQuery, HistoryQuery,
-    HistoryStatsQuery, ImportTokensRequest, LogFileQuery, LogsQuery, PredictionExportQuery,
-    ProxyTestRequest, ProxyTestTarget, RedeemRequest, RequestsQuery, SearchQuery, SpamChannelQuery,
+    ChannelBadgesQuery, ChannelBannersRequest, ChannelQuery, ChannelsLookupRequest,
+    CheckPastedTokenRequest, DashboardLoginRequest, FollowsQuery, HistoryCurveQuery,
+    HistoryExportQuery, HistoryPredictionsQuery, HistoryQuery, HistoryStatsQuery,
+    ImportTokensRequest, LogFileQuery, LogsQuery, PredictionExportQuery, ProxyTestRequest,
+    ProxyTestTarget, RedeemRequest, RequestsQuery, SearchQuery, SpamChannelQuery,
     SupportRedeemRequest, SupportRewardQuery,
 };
 pub use responses::{
     AccountSignInResponse, AppInfo, AppInfoResponse, AuthResponse, AuthStatus, AutostartResponse,
-    BadgesResponse, CatalogResponse, CategoryCount, ChannelBannersResponse, ChannelResponse,
-    ChannelsLookupResponse, CheckPastedTokenResponse, DropsByCategory, FollowsResponse,
-    HistoryCurveResponse, HistoryExportResponse, HistoryResponse, HistoryStatsResponse,
-    ImportTokensResponse, LogFilesResponse, LoginFlowResponse, LogsResponse,
-    NotificationPreviewResponse, NotificationTest, PointsByDay, PredictionExportResponse,
-    ProxyTestResponse, RedeemResponse, RefreshCount, RefreshResponse, RequestsResponse,
-    SearchResponse, SnapshotResponse, SpamBalanceResponse, SpamChannelResponse, StartupProblem,
-    StartupProblemResponse, SteamLibraryResponse, SteamLinkGames, StreamerMinutes, StreamerPoints,
-    StreamerPredictions, SupportRedeemOutcome, SupportRedeemResponse, SupportRewardResponse,
-    SupportRewardView, UpdateCheck, UpdateCheckResponse,
+    BadgesResponse, CatalogResponse, CategoryCount, ChannelBadge, ChannelBadgeKind,
+    ChannelBadgeKindName, ChannelBadgesResponse, ChannelBannersResponse, ChannelGiven,
+    ChannelLeaders, ChannelResponse, ChannelsLookupResponse, CheckPastedTokenResponse,
+    DropsByCategory, FollowsResponse, HistoryCurveResponse, HistoryExportResponse, HistoryResponse,
+    HistoryStatsResponse, ImportTokensResponse, LeadersPeriod, LogFilesResponse, LoginFlowResponse,
+    LogsResponse, NotificationPreviewResponse, NotificationTest, PointsByDay,
+    PredictionExportResponse, ProxyTestResponse, RedeemResponse, RefreshCount, RefreshResponse,
+    RequestsResponse, SearchResponse, SnapshotResponse, SpamBalanceResponse, SpamChannelResponse,
+    StartupProblem, StartupProblemResponse, SteamLibraryResponse, SteamLinkGames, StreamerMinutes,
+    StreamerPoints, StreamerPredictions, SupportRedeemOutcome, SupportRedeemResponse,
+    SupportRewardResponse, SupportRewardView, UpdateCheck, UpdateCheckResponse,
 };
 pub use views::{
     AccountConnection, AccountProfile, AccountSignIn, AccountSignInStatus, AccountSnapshot,
     AccountStats, AccountStatus, AccountView, BadgeCatalogView, BesideFallbackView, BinaryAsset,
-    CampaignProgress, CatalogView, CoreLimits, DropProgressView, DropState, ImportTokenOutcome,
-    ImportTokenOutcomeKind, ImportTokensFlowStatus, ImportTokensFlowView, LiveTransport,
-    LiveUpdatesState, LoginFlowStatus, LoginFlowView, PinnedRulesView, ReachedMilestone, SlotView,
-    Snapshot, SteamLinkView, SteamView, StreamerView, SupportReward, TokenCheck,
+    CampaignProgress, CatalogView, CoreLimits, CreatorEventsRead, DropProgressView, DropState,
+    ImportTokenOutcome, ImportTokenOutcomeKind, ImportTokensFlowStatus, ImportTokensFlowView,
+    LiveTransport, LiveUpdatesState, LoginFlowStatus, LoginFlowView, PinnedRulesView,
+    ReachedMilestone, SlotView, Snapshot, SteamLinkView, SteamView, StreamerView, SupportReward,
+    TokenCheck,
 };
 
 use serde::{Deserialize, Serialize};
@@ -205,12 +209,14 @@ api_routes! {
     ChannelsLookup => "/api/channels/lookup" [Post],
     Search => "/api/search" [Get],
     ChannelBanners => "/api/channels/banners" [Post],
+    ChannelBadges => "/api/channels/badges" [Get],
     Follows => "/api/follows" [Get],
     NotificationsTest => "/api/notifications/test" [Post],
     NotificationsPreview => "/api/notifications/preview" [Post],
     ProxyTest => "/api/proxy/test" [Post],
     History => "/api/history" [Get],
     HistoryExport => "/api/history/export" [Get],
+    HistoryPredictions => "/api/history/predictions" [Get],
     HistoryStats => "/api/history/stats" [Get],
     HistoryCurve => "/api/history/curve" [Get],
     PredictionsExport => "/api/predictions/export" [Get],
@@ -240,6 +246,15 @@ api_routes! {
     LocalApiWebhookTest => "/api/local-api/webhooks/test" [Post],
     LocalApiWebhookDeliveries => "/api/local-api/webhooks/deliveries" [Get],
     LocalApiEvents => "/api/local-api/events" [Get],
+}
+
+// ! The host every read of an account goes to: a network that blocks it alone leaves the account
+// signed in with nothing to show (`ErrorCode::DataBlocked`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(repr(enum = name))]
+pub enum DataHost {
+    #[serde(rename = "gql.twitch.tv")]
+    Gql,
 }
 
 // ! The hosts Twitch's channel-points beacon needs reachable: the first one, then the names it points to.

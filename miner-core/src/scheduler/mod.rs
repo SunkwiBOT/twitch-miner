@@ -181,7 +181,7 @@ pub fn plan(
         .then(|| {
             ranked
                 .iter()
-                .find(|(c, _, _)| c.kind != CampaignKind::Quest)
+                .find(|(c, _, _)| c.kind == CampaignKind::Drops)
                 .map(|(c, _, _)| c.id.as_str())
         })
         .flatten();
@@ -310,6 +310,13 @@ pub fn plan(
         if let Some(index) = viable {
             let item = ranked.remove(index);
             ranked.insert(0, item);
+
+            // ! One more campaign is now ahead of those left out before its own place.
+            for left in plan.left_out.iter_mut().filter(|_| index > 0) {
+                if left.position <= index {
+                    left.position += 1;
+                }
+            }
         }
     }
 
@@ -347,7 +354,7 @@ pub fn plan(
             streak_bonus_finish_in: None,
         };
 
-        if campaign.kind != CampaignKind::Quest && probe_id.is_some_and(|id| id != campaign.id) {
+        if campaign.kind == CampaignKind::Drops && probe_id.is_some_and(|id| id != campaign.id) {
             item.blocked = Some(QueueBlock::DropsHeld);
             plan.queue.push(item);
 
@@ -458,7 +465,7 @@ pub fn plan(
             .filter(|(c, standing)| standing < &mined.1 && live_by_campaign.contains_key(&c.id))
             .map(|(c, _)| PassedOver {
                 campaign_id: c.id.clone(),
-                block: if c.kind != CampaignKind::Quest && probe_id.is_some_and(|id| id != c.id) {
+                block: if c.kind == CampaignKind::Drops && probe_id.is_some_and(|id| id != c.id) {
                     QueueBlock::DropsHeld
                 } else if aside.contains_key(&c.id) {
                     QueueBlock::SetAside

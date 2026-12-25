@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use ts_rs::TS;
 
+use super::creator_badges::channel_badge;
 use super::operations::Operation;
 use super::{count, gql_error, note_left_out, parse_time, text, values, TwitchClient};
 use crate::domain::{
@@ -27,7 +28,7 @@ pub enum QuestStatus {
 }
 
 impl QuestStatus {
-    fn from_twitch(status: Option<&str>) -> Self {
+    pub(super) fn from_twitch(status: Option<&str>) -> Self {
         match status {
             Some("IN_PROGRESS") => Self::InProgress,
             Some("CLAIMABLE") => Self::Claimable,
@@ -101,6 +102,10 @@ pub struct QuestGroup {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub chest_held: Option<bool>,
+    // ! The chest the group opens: the groups opening the same one share its watch.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub chest: Option<String>,
 }
 
 impl QuestGroup {
@@ -348,6 +353,7 @@ impl Quest {
                 .groups
                 .iter()
                 .any(|g| g.status != QuestStatus::NotStarted),
+            creator: None,
         })
     }
 
@@ -367,7 +373,7 @@ impl Quest {
     // ! Twitch's own repeat wins over the badge list's; a group keeps its lane
     // only on a track that offers a choice, and says whether the chest it opens is held once the
     // chests were read.
-    pub fn attach_tracks(&mut self, tracks: &Tracks) {
+    pub fn attach_tracks(&mut self, tracks: &Tracks, now: Timestamp) {
         for group in &mut self.groups {
             let known = tracks.groups.get(&group.id);
 
@@ -381,10 +387,57 @@ impl Quest {
                     equipped: tracks.selected.get(track) == Some(lane),
                     refused: false,
                 });
-            group.chest_held = known
-                .and_then(|k| k.chest.as_ref())
+            group.chest = known.and_then(|k| k.chest.clone());
+            group.chest_held = group
+                .chest
+                .as_ref()
                 .zip(tracks.held.as_ref())
                 .map(|(chest, held)| held.contains(chest));
+        }
+
+        self.share_chest_waits(now);
+    }
+
+    // ! Twitch counts one watch a day for all the groups opening the same chest: once one of them
+    // has its day, the others wait for the next one with it.
+    fn share_chest_waits(&mut self, now: Timestamp) {
+        let mut waits: HashMap<String, Timestamp> = HashMap::new();
+
+        for group in &self.groups {
+            let done_until = group.waiting_until(now).or_else(|| {
+                group
+                    .window_ends_at
+                    .filter(|at| *at > now && group.status == QuestStatus::Claimable)
+            });
+
+            if let Some((chest, until)) = group.chest.as_ref().zip(done_until) {
+                let wait = waits.entry(chest.clone()).or_insert(until);
+
+                *wait = until.max(*wait);
+            }
+        }
+
+        for group in &mut self.groups {
+            if group.earned() || group.waiting_until(now).is_some() {
+                continue;
+            }
+
+            if let Some(until) = group.chest.as_ref().and_then(|chest| waits.get(chest)) {
+                group.next_eligible_at = Some(*until);
+            }
+        }
+    }
+
+    // ! A read that could not tell which chests are held keeps what the one before said.
+    pub fn keep_chests_held(&mut self, before: &[Quest]) {
+        for group in &mut self.groups {
+            if group.chest.is_some() && group.chest_held.is_none() {
+                group.chest_held = before
+                    .iter()
+                    .flat_map(|quest| &quest.groups)
+                    .find(|known| known.id == group.id)
+                    .and_then(|known| known.chest_held);
+            }
         }
     }
 }
@@ -537,7 +590,7 @@ fn parse_category(node: &Value) -> Option<Category> {
     })
 }
 
-fn parse_badge(node: &Value) -> Option<BadgeRef> {
+pub(super) fn parse_badge(node: &Value) -> Option<BadgeRef> {
     Some(BadgeRef {
         set_id: text(&node["setID"])?,
         version: text(&node["version"]).unwrap_or_else(|| "1".to_owned()),
@@ -659,6 +712,7 @@ pub fn parse_quests(available: &Value, inventory: &Value) -> Vec<Quest> {
                                 refused: false,
                             }),
                         chest_held: None,
+                        chest: None,
                         id,
                     })
                 })
@@ -720,6 +774,7 @@ pub(crate) fn parse_viewer(body: &Value) -> Result<Viewer<'_>> {
     })
 }
 
+// ! Twitch's global badges only: one of the account's own channel events belongs to that channel.
 pub fn parse_owned_badges(body: &Value) -> Result<Vec<BadgeRef>> {
     let viewer = &body["data"]["channelViewer"];
 
@@ -729,6 +784,7 @@ pub fn parse_owned_badges(body: &Value) -> Result<Vec<BadgeRef>> {
 
     Ok(values(&viewer["earnedBadges"])
         .filter_map(parse_badge)
+        .filter(|badge| !channel_badge(badge))
         .collect())
 }
 
@@ -756,8 +812,10 @@ impl TwitchClient {
         let mut quests = parse_quests(list, inventory);
         let tracks = self.tracks(&quests).await?;
 
+        let now = Timestamp::now();
+
         for quest in &mut quests {
-            quest.attach_tracks(&tracks);
+            quest.attach_tracks(&tracks, now);
         }
 
         Ok(QuestsRead {
@@ -768,7 +826,7 @@ impl TwitchClient {
     }
 
     // ! Asked only for the campaigns that may need it (`Quest::asks_tracks`), in one request; the
-    // chests held are read only once a group opens one. An unread group stays farmed normally.
+    // chests held are read only once a group opens one. A group never read stays farmed normally.
     async fn tracks(&self, quests: &[Quest]) -> Result<Tracks> {
         let now = Timestamp::now();
         let asked: Vec<Value> = quests
@@ -804,7 +862,7 @@ impl TwitchClient {
                 Err(error) => tracing::debug!(
                     login = %self.login,
                     %error,
-                    "chests held not read: the groups opening one are farmed as before"
+                    "chests held not read: what the last read said stands"
                 ),
             }
         }

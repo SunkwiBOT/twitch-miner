@@ -96,14 +96,14 @@ a body when there is nothing to say, never `{}`.
 
 | Permission | Allows |
 |---|---|
-| `accounts:read` | The whole app state (`GET /api/snapshot`), badges, the live event stream |
-| `accounts:write` | Add accounts, refresh, pause, reorder, change an account's settings (turning on or widening its bets and community goals, or the DropsAlerts reward redeemed by itself, also needs `points:write`, its auto-claim `drops:write`), read the Steam accounts again (`READ_STEAM_LINKS`, `REFRESH_STEAM_LINK`); needed by every `POST /api/command` |
+| `accounts:read` | The whole app state (`GET /api/snapshot`), badges, those an account has on a channel (`GET /api/channels/badges`), the live event stream |
+| `accounts:write` | Add accounts, refresh, pause, reorder, change an account's settings (turning on or changing its bets, turning on its community goals, channel points farming over any of them, or the DropsAlerts reward redeemed by itself also needs `points:write`, its auto-claim `drops:write`), read the Steam accounts again (`READ_STEAM_LINKS`, `REFRESH_STEAM_LINK`); needed by every `POST /api/command` |
 | `accounts:delete` | Remove an account (`REMOVE_ACCOUNT`) |
 | `drops:read` | The Drops catalogue, channel lookups and search |
 | `drops:write` | Claim a Drop (`CLAIM_DROP`), turn an account's auto-claim on |
 | `points:read` | Channel points statistics and curves, channel points spam balances |
-| `points:write` | Spend channel points: channel points spam bursts and channels, turn an account's bets and community goals on or widen them, turn on the DropsAlerts reward redeemed by itself |
-| `points:redeem` | Redeem DropsAlerts' premium reward by hand (`POST /api/support/redeem`): in no preset but the admin's, tick it yourself |
+| `points:write` | Spend channel points: channel points spam bursts and channels, turn an account's bets on or change them while on, bet again on a channel its loss limit stopped (`RESUME_BETTING`), turn its community goals on, turn channel points farming on over any of them, turn on the DropsAlerts reward redeemed by itself |
+| `points:redeem` | Redeem DropsAlerts' Premium reward by hand (`POST /api/support/redeem`): in no preset but the admin's, tick it yourself |
 | `points:delete` | Reserved |
 | `settings:read` | Check for updates, preview the notifications, read how the dashboard's pages were left |
 | `settings:write` | Change the global settings (`SET_GLOBAL_SETTINGS`) except where the miner connects or sends to (below), sign in to or out of ttv-alerts.com (`CANCEL_ACCOUNT_SIGN_IN`, `SIGN_OUT_ACCOUNT`), your own Steam Web API key (`SET_STEAM_KEY`), unlinking a Steam account on ttv-alerts.com (`UNLINK_STEAM_LINK`) and keeping how the dashboard's pages were left |
@@ -492,6 +492,39 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | j
 { "channels": [{ "id": "71092938", "login": "playoverwatch", "display_name": "PlayOverwatch", "live": false, "drops_enabled": false }], "missing": ["nobody_here"], "unchecked": [] }
 ```
 
+#### `GET /api/channels/badges`
+
+- **Permission:** `accounts:read`
+- **Query:** `ChannelBadgesQueryType`: `account_id`, `login`
+- **Answers:** `200` `ChannelBadgesResponseType`: the channel's badges outside its events
+  (`SUBSCRIBER` with its `tier` and `months`, `BITS` with its `bits`, `OTHER`), `held` on the ones
+  the account has, the rankings the channel runs (`gift_leaders`, `bits_leaders`), and `given`, what
+  the account gave the channel in all: `bits`, `months` subscribed and `gifts`, each absent when
+  Twitch does not say. The badges can be seen and used only on that channel and are never farmed. One
+  request to Twitch per call
+- **Errors:** `404 UNKNOWN_ACCOUNT`, `404 UNKNOWN_CHANNEL`
+
+```json
+{
+  "badges": [
+    {
+      "badge": {
+        "set_id": "subscriber",
+        "version": "3",
+        "title": "3-Month Subscriber",
+        "image_url": "https://static-cdn.jtvnw.net/badges/v1/…/1"
+      },
+      "held": true,
+      "kind": "SUBSCRIBER",
+      "tier": 1,
+      "months": 3
+    }
+  ],
+  "gift_leaders": { "period": "MONTH", "held": false },
+  "given": { "bits": 240, "months": 5, "gifts": 3 }
+}
+```
+
 #### `POST /api/channels/banners`
 
 - **Permission:** `drops:read`
@@ -575,6 +608,23 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | j
 { "events": [{ "id": 4211, "at": "2026-12-12T10:00:00Z", "account_id": "123456789", "account_login": "someone", "kind": "POINTS_EARNED", "category": "POINTS", "title": "+50 points", "context": { "channel": "playoverwatch" } }], "next_before_id": 4211 }
 ```
 
+#### `GET /api/history/predictions`
+
+- **Permission:** `logs:read`
+- **Query:** `HistoryPredictionsQueryType`: `account_ids`, `before_at` and `before_row` (the page
+  after the one whose `next` gave them, always both), `limit` (1 to 500, 100 by default)
+- **Answers:** `200` `HistoryPredictionsResponseType`: the predictions that ended without a bet from
+  the account, by their end, newest first, with each side's channel points and bettors, the winner,
+  and why no bet was placed (`skip`) when the miner had to decide, with that reason's numbers when
+  it has any (`balance`, `count` of bettors, `required`); then `next` while there is another page.
+  Only accounts with “Prediction history” on have any. The “no bet” event of the same prediction
+  names it (`context.prediction_id` in `GET /api/history`)
+- **Errors:** `400` `INVALID_REQUEST` when `before_at` comes without `before_row`, or the reverse
+
+```json
+{ "predictions": [{ "id": "4f1c", "row": 812, "account_id": "123456789", "account_login": "someone", "channel": "playoverwatch", "title": "Will they win?", "created_at": "2026-12-12T09:54:00Z", "ended_at": "2026-12-12T10:00:00Z", "canceled": false, "skip": "PREDICTIONS_OFF", "outcomes": [{ "title": "Yes", "points": 42300, "users": 210, "winner": true }, { "title": "No", "points": 14100, "users": 96, "winner": false }] }], "next": { "before_at": "2026-12-12T10:00:00Z", "before_row": 812 } }
+```
+
 #### `GET /api/history/export`
 
 - **Permission:** `logs:read`
@@ -619,6 +669,13 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | j
 - **Answers:** `200` `PredictionExportResponseType`: the prediction history, how many rows, and
   whether it stopped at its limit
 - **Errors:** none of its own
+
+With `prediction_details` on, each prediction of the JSON holds `details`: `category`, `planned_at`,
+`decided_at`, `closes_at`, `settings` (the `PredictionSettingsType` it was decided with), `checks`
+(`check`: `BALANCE`, `BETTORS`, `FILTER` or `ODDS_AFTER_BET`, with `value`, `wanted` and `passed`),
+`balance_before`, `balance_after` and `snapshots` (`at`, and for each outcome its `points`, `users`,
+`largest_bet` and `odds`). The CSV then has seven more columns: Category, Planned bet time, Decision
+time, Planned closing, Balance before, Balance after, Largest bet.
 
 ```json
 { "content": "date,account,channel,…\r\n", "predictions": 0, "truncated": false }
@@ -716,7 +773,7 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | j
 
 - **Permission:** `points:read`
 - **Query:** `account_id`
-- **Answers:** `200` `SupportRewardResponseType`: DropsAlerts' premium reward read from Twitch now,
+- **Answers:** `200` `SupportRewardResponseType`: DropsAlerts' Premium reward read from Twitch now,
   its `cost`, the account's `balance` there, and `blocked` with Twitch's own code when it cannot be
   redeemed now (`NOT_ENOUGH_POINTS`, `PAUSED`, `OUT_OF_STOCK`, `GLOBAL_COOLDOWN`, `DISABLED`; ours,
   `NO_REWARD`, when the channel no longer lists it)
@@ -850,7 +907,7 @@ the bindings.
 | `SET_ACCOUNT_NICKNAME` | `account_id`, `nickname` (30 characters at most; empty or `null`: none) | `accounts:write` | The name the app and its notifications give an account instead of its Twitch one. The snapshot, the journal's events and the webhooks keep Twitch's name (`display_name`, `account_name`) and give the nickname beside it (`nickname`, `account_nickname`), absent when there is none |
 | `REORDER_ACCOUNTS` | `account_ids` (every account id, in the new order) | `accounts:write` | Reorder the accounts |
 | `SET_GLOBAL_SETTINGS` | `settings` (`GlobalSettingsType`, below) | `settings:write`; some fields `admin` (below) | Replace the global settings, every field given |
-| `REFRESH_ACCOUNT` | `account_id` | `accounts:write` | Read the account again now, as at start: its name, login and picture, its inventory while it farms Drops or badges, its badge collection while it farms badges, and its channels |
+| `REFRESH_ACCOUNT` | `account_id` | `accounts:write` | Read the account again now, as at start: its name, login and picture, its inventory while it farms Drops or badges, its badge collection while it farms badges, the channels it follows, the creator badges' events while it farms them, and its channels |
 | `REFRESH_INVENTORY` | `account_id` | `accounts:write` | Read the account's inventory now, with its badge collection whatever it farms, and answer once read: `429 ACTION_RATE_LIMITED` until the account's `next_inventory_refresh_at`, a minute after the last read |
 | `SYNC_FOLLOWS` | `account_id` | `accounts:write` | Read the followed channels now for `channel_points.follow_sync`, and answer once read: what came of it is the account's `follow_sync` in the snapshot. `429 ACTION_RATE_LIMITED` within 10 seconds of the last read |
 | `CLAIM_DROP` | `account_id`, `drop_instance_id` | `drops:write` | Claim a finished Drop |
@@ -866,6 +923,8 @@ the bindings.
 | `PAUSE_ALL_ACCOUNTS` | `until` (optional RFC 3339 time) | `accounts:write` | The same for every account |
 | `SET_ACCOUNT_MINING_ENABLED` | `account_id`, `enabled` (boolean) | `accounts:write` | Turn the account's farming on or off, nothing else of its settings |
 | `DISMISS_NOTICE` | `account_id`, `notice` (`NoticeKey`) | `accounts:write` | Close one of the dashboard's tips for that account for good: it joins its `dismissed_notices` |
+| `RESUME_BETTING` | `account_id`, `login` | `points:write` | Bet again on a channel its loss limit stopped: what it lost counts from 0 |
+| `RESTART_VIRTUAL_STRATEGY` | `account_id`, `login`, `strategy_id` | `accounts:write` | Bring a virtual strategy back to its starting balance and forget its virtual bets |
 | `CANCEL_ACCOUNT_SIGN_IN` | — | `settings:write` | Cancel the pending ttv-alerts.com sign-in |
 | `SIGN_OUT_ACCOUNT` | — | `settings:write` | Sign out of ttv-alerts.com, revoking the sign-in there too |
 | `SET_MINER_NAME` | `name` (`string` or `null`) | `settings:write` | This installation's name on ttv-alerts.com: 1 to 40 characters once trimmed, no control character; `null` or blank goes back to the default ttv-alerts.com gives it. Sent with the next live status |
@@ -1046,12 +1105,28 @@ The event names are the journal's own kinds: `INFO`, `ERROR`,
 `WATCH_STARTED`, `WATCH_STOPPED`, `DROP_PROGRESS`, `DROP_CLAIMED`,
 `CAMPAIGN_FINISHED`, `DROP_READY`, `CAMPAIGN_READY`, `CAMPAIGN_SET_ASIDE`, `CAMPAIGN_RETRIED`,
 `POINTS_EARNED`, `POINTS_SPENT`, `BONUS_CLAIMED`, `PREDICTION_PLACED`,
-`PREDICTION_SKIPPED`, `PREDICTION_RESULT`, `STREAM_ONLINE`, `STREAM_OFFLINE`, `RAID_JOINED`,
+`PREDICTION_SKIPPED`, `PREDICTION_RESULT`, `BETTING_STOPPED`, `STREAM_ONLINE`, `STREAM_OFFLINE`, `RAID_JOINED`,
 `MOMENT_CLAIMED`, `STREAK_RECOVERED`, `GOAL_CONTRIBUTED`, `CHAT_MENTION`,
 `SESSION_EXPIRED`, `LOGIN_COMPLETED`, `LOGIN_REFRESHED`, `UPDATE_AVAILABLE`, `VERSION_UPDATED`,
 `REWARD_REDEEMED`, `PAUSED`, `RESUMED`, `MILESTONE_REACHED`,
 `OWNED_CAMPAIGN_UNFINISHABLE`, `DROP_UNLINKED`, `CAMPAIGN_UNLINKED`,
-`SUPPORT_REDEEMED`, `SUPPORT_REDEEM_REFUSED`, `STEAM_LINK_GONE`, `STEAM_LINK_TAKEN`.
+`SUPPORT_REDEEMED`, `SUPPORT_REDEEM_REFUSED`, `STEAM_LINK_GONE`, `STEAM_LINK_TAKEN`,
+`CREATOR_BADGE_OBTAINED`, `CREATOR_BADGE_READY`, `CREATOR_BADGE_LOST`.
+
+`PREDICTION_RESULT` tells how a bet ended in `context.bet_result` (`WIN`,
+`LOSE`, `REFUND`). Without it, no result ever came for a bet on a channel
+with a loss limit: its stake (`context.staked`) counts as lost.
+
+A creator badge, given by a channel during its own event, can be seen and used
+only on that channel, not on all of Twitch: it is not one of `owned_badges`.
+Every event about one has `context.creator_badge` `true`, with the channel in
+`context.channel` and `context.channel_name`, and no category; its watch, its
+progress and a campaign set aside are the same kinds as any campaign's. Three
+kinds are its own, the badge in `context.badge` and its picture in
+`context.reward`: `CREATOR_BADGE_OBTAINED`; `CREATOR_BADGE_READY`, instead of
+`DROP_READY` or `CAMPAIGN_READY` and with the same `ends_at` and `reminder`;
+and `CREATOR_BADGE_LOST`, when the event ended first, with the minutes watched
+(`current`, `required`), equal when the badge only waited to be claimed.
 
 `DROP_READY` is the journal line of an account that does not claim its Drops
 by itself (`drops.auto_claim` off): a Drop waits to be claimed, or, with
@@ -1103,11 +1178,31 @@ it, built from its `farm` settings (below):
   its badge, says its Drops wait for the `UNLINKED` row alone: its publisher
   account is not linked while the Drops side is otherwise open (`Farm Drops`
   on, no exclusion).
-- `left_out`: every other campaign the account could see, with its `reason`
+- `other_campaigns`: the campaigns this account sees that the catalogue does
+  not list. A channel's badge event (`kind` `CREATOR_BADGE`) is one of them
+  while `farm.masters.creator_badges` is on, with no category and with
+  `creator` (`CreatorType`): the channel (`id`, `login`, `display_name`,
+  `avatar_url`), whether it is `live`, whether the account follows it
+  (`followed`) or is `banned` there, and `top_supporters`, the badge kept for
+  its first gifters and how many of them get it (`places`). Its `drops` are its
+  other badges, by watching (`required_minutes`) or by subscribing
+  (`required_subs`, never farmed); `claimed` says the account has the badge.
+  Each can be seen and used only on that channel.
+- `creator_events`: how far the badge events of the account's channels are
+  read. `UNREAD`: some of its channels were not asked about yet, `READ`: all of
+  them were, `FAILED`: the last read failed. `creator_events_read_at`: the last
+  read that worked. The channels are those of its list, then the first 1,000 it
+  follows.
+- `left_out`: every other campaign the account could see, in the same order. `position` is
+  where it would go in `queue`: the index of the campaign it would come before, the length of
+  `queue` for one after them all. Each has its `reason`
   (`LeftOutReason`): among them `NOT_PINNED` (its row takes only the pinned
   campaigns, below), `NOT_LINKED` (only the turned-off `UNLINKED` row
   would take it), `ROW_OFF` (no enabled row takes it), `MASTER_OFF` (Drops or badges
-  turned off), `IGNORED` and `FILTERED`. An excluded one names the list and
+  turned off), `PROGRESS_UNREAD` (Twitch does not say what the account has of a
+  creator badge, or no longer does for 30 minutes), `IGNORED` and `FILTERED`. `row` names the
+  row that keeps out a `NOT_PINNED`, `NOT_LINKED` or `ROW_OFF` one (`FarmRowKind`), when a row
+  is meant for it. An excluded one names the list and
   the side that left it out in `excluded_by` (`ExcludedByType`:
   `list` = `IGNORED`, `CATEGORY` or `WORD`; `side` = `DROPS`, `BADGES` or
   `CHANNEL_POINTS`). A Drops campaign whose publisher account is not linked,
@@ -1142,11 +1237,11 @@ The events view, one row per event:
 
 | Field | Value |
 |---|---|
-| `id` | The event's own id in the journal (`id` in `GET /api/history`) |
+| `id` | The event's own id in the journal (`id` in `GET /api/history`), or the prediction's id for a line of “Every prediction” |
 | `date` | When it happened |
 | `accountId`, `accountLogin`, `accountDisplayName` | The account |
 | `type` | Its mining type, `DROPS`, `BADGES`, `POINTS`, `OTHER` (`EventCategory`) |
-| `event` | Its kind, the `EventKind` code (`POINTS_EARNED`, `BONUS_CLAIMED`, `MENTION`, …) |
+| `event` | Its kind, the `EventKind` code (`POINTS_EARNED`, `BONUS_CLAIMED`, `CHAT_MENTION`, …) |
 | `eventText` | The sentence the Journal shows, in the dashboard's language |
 | `channelId`, `channelLogin`, `channelDisplayName` | The channel |
 | `categoryId`, `categorySlug`, `categoryName` | The channel's category or the campaign's game |
@@ -1283,11 +1378,14 @@ Each field turns one event's notification on (`true`) or off.
 | `drop_progress` | `boolean` | `settings:write` | A Drop's progress reaching a milestone (`drop_milestones`) |
 | `campaign_set_aside` | `boolean` | `settings:write` | A campaign set aside |
 | `drop_unlinked` | `boolean` | `settings:write` | A Drop done that waits for its publisher account to be linked |
+| `creator_badge_obtained` | `boolean` | `settings:write` | A creator badge obtained, seen and usable only on its creator's channel (on by default) |
+| `creator_badge_lost` | `boolean` | `settings:write` | A creator badge lost, its event over before the account obtained it (off by default) |
 | `campaign_unlinked` | `boolean` | `settings:write` | A campaign of a priority category or of a game the Steam library owns not farmed until its publisher account is linked |
 | `owned_unfinishable` | `boolean` | `settings:write` | A campaign of a game the Steam library owns that can no longer be finished |
 | `bonus_claimed` | `boolean` | `settings:write` | A channel points bonus claimed |
 | `prediction_placed` | `boolean` | `settings:write` | A prediction bet placed |
 | `prediction_result` | `boolean` | `settings:write` | A prediction's result |
+| `betting_stopped` | `boolean` | `settings:write` | A channel's loss limit reached: betting stops there |
 | `stream_online` | `boolean` | `settings:write` | A watched channel going live |
 | `stream_offline` | `boolean` | `settings:write` | A watched channel going offline |
 | `raid` | `boolean` | `settings:write` | A raid joined |
@@ -1344,10 +1442,10 @@ The permission is `accounts:write`; changing `proxy` needs `admin`, and a
 token without `settings:write`, which sees the proxy blank, keeps it as
 stored.
 
-What an account farms comes from three switches alone: `farm.masters.drops`,
-`farm.masters.badges` and `channel_points.enabled`. With all three off, it
-farms nothing and watches no channel, while it stays signed in and synced. An
-account has no `mode`: a settings object that still sends one is refused
+What an account farms comes from four switches alone: `farm.masters.drops`,
+`farm.masters.badges`, `farm.masters.creator_badges` and
+`channel_points.enabled`. With all four off, it farms nothing and watches no
+channel, while it stays signed in and synced. An account has no `mode`: a settings object that still sends one is refused
 (`INVALID_REQUEST`), and the `mode` of an older data folder became these
 switches when it was opened (Drops only: channel points off; channel points
 only: Drops and badges off).
@@ -1377,8 +1475,9 @@ campaign placed by hand (`campaign_order`) comes first; every other one is
 taken by the first enabled row of `rows` that takes it, rows in their order,
 then sorted by `sort`. A campaign no enabled row takes is not farmed (the
 snapshot's `left_out`, below, says why). The `UNLINKED` row is also a
-filter: off, it keeps a Drops campaign whose publisher account is not linked
-out of every row, unless the campaign is pinned or in `campaign_order`; with
+filter: off, or on with `priority_only`, it keeps a Drops campaign whose publisher account is not linked
+out of every row, unless the campaign is pinned or in `campaign_order`, or, with
+`priority_only`, of a priority category; with
 `pinned_only`, it keeps out such a campaign not pinned, one in
 `campaign_order` included. A campaign in `pinned_campaign_ids`
 that no enabled row takes is farmed all the same, in the place of its own row,
@@ -1386,8 +1485,8 @@ unless an exclusion or its master keeps it out.
 
 | Field | Type | Permission | Meaning |
 |---|---|---|---|
-| `masters` | `FarmMastersType` | `accounts:write` | Farm Drops, farm badges: off, that side of every campaign is left out whatever the rows say |
-| `rows` | `Array<FarmRowType>` | `accounts:write` | Every `FarmRowKind` exactly once, in the order they take campaigns |
+| `masters` | `FarmMastersType` | `accounts:write` | Farm Drops, farm badges, farm creator badges: off, that side of every campaign is left out whatever the rows say |
+| `rows` | `Array<FarmRowType>` | `accounts:write` | Every `FarmRowKind` exactly once, in the order they take campaigns. `MY_CHANNELS` and `FOLLOWED_CHANNELS` may both be left out: they then come on, right above `UNLINKED` when it is the last row, else last |
 | `sort` | `FarmSort` | `accounts:write` | Within a row: ending soonest, or fewest minutes left |
 | `campaign_order` | `Array<string>` | `accounts:write` | Campaign ids placed by hand, farmed first in this order |
 | `pinned_campaign_ids` | `Array<string>` | `accounts:write` | The pinned campaigns, the only ones a row with `pinned_only` takes; each is farmed even while its own row is off, never against an exclusion |
@@ -1404,14 +1503,16 @@ refused (`INVALID_REQUEST`).
 |---|---|---|---|
 | `drops` | `boolean` | `accounts:write` | Farm Drops (any reward but a badge) |
 | `badges` | `boolean` | `accounts:write` | Farm badges and quests |
+| `creator_badges` | `boolean` | `accounts:write` | Farm the badges channels give for watching them during their own events, those of the `MY_CHANNELS` and `FOLLOWED_CHANNELS` rows alone (off by default). Off, these events are neither read nor listed. Each badge can be seen and used only on its creator's channel |
 
 #### `FarmRowType`
 
 | Field | Type | Permission | Meaning |
 |---|---|---|---|
-| `kind` | `FarmRowKind` | `accounts:write` | Which campaigns the row takes: those of a priority category, of a game a linked Steam account owns, needing a subscription Twitch counts, giving a badge, whose next Drop is an in-game item or an emote, of a game whose account is linked, of a game whose account is not linked |
+| `kind` | `FarmRowKind` | `accounts:write` | Which campaigns the row takes: those of a priority category, of a game a linked Steam account owns, needing a subscription Twitch counts, giving a badge, a badge event of a channel turned on in `channel_points.streamers` (`MY_CHANNELS`, the first of the list first) or of one the account follows and the list does not turn off (`FOLLOWED_CHANNELS`), whose next Drop is an in-game item or an emote, of a game whose account is linked, of a game whose account is not linked |
 | `enabled` | `boolean` | `accounts:write` | Off, the row takes nothing: what it would take goes to the next enabled row that takes it |
 | `pinned_only` | `boolean` | `accounts:write` | `BADGES`, `LINKED` and `UNLINKED` only: the row takes pinned campaigns only (`pinned_campaign_ids`), and so do `IN_GAME_ITEMS` and `EMOTES` for the campaigns of the `LINKED` or `UNLINKED` row. Turned on for `LINKED`, the same save switches `PRIORITY_CATEGORIES`, `STEAM_GAMES` and `SUBSCRIBER_ONLY` off, whatever it sends for them: a later save may turn one back on. Turned off, it switches back on the ones it had switched off |
+| `priority_only` | `boolean` | `accounts:write` | Optional, `UNLINKED` only: on, the row lets through the campaigns of the priority categories alone, which the `PRIORITY_CATEGORIES` row takes while it is on, and takes none of its own. Kept while `enabled` is off, and not read with `pinned_only`. `true` for a new account; left out: `false` |
 
 #### `DropsSettingsType`
 
@@ -1491,16 +1592,18 @@ A Twitch category.
 
 | Field | Type | Permission | Meaning |
 |---|---|---|---|
-| `enabled` | `boolean` | `accounts:write` | Farm channel points: off, no channel is watched for its channel points, whatever `streamers` holds |
+| `enabled` | `boolean` | `accounts:write`, + `points:write` to turn on while a bet or community goals are on, in `streamers` or for the channels to come (`follow_sync`) | Farm channel points: off, no channel is watched for its channel points and no bet is placed, virtual ones included, whatever `streamers` holds |
 | `streamers` | `Array<StreamerSettingsType>` | `accounts:write` | The channels watched for channel points, in priority order |
 | `rule_order` | `Array<PointsRule>` | `accounts:write` | The viewing order, each rule once: the live channels of the list compare rule by rule from the first, a rule deciding only between the channels every rule above it ties (`STREAK` while `streak_priority` is on, `GOAL` while `goal_priority` is on, `SUBSCRIBED` while `subscriber_priority` is on, `LIST_ORDER` by their place in the list, `MILESTONE_REACHED` for the channels a reached goal set to `LAST` lowers, which no other rule ranks); followed channels and DropsAlerts come after |
 | `streak_priority` | `boolean` | `accounts:write` | A channel whose watch streak is at stake, or whose live just started with its bonus, first |
 | `goal_priority` | `boolean` | `accounts:write` | A channel with a goal under way first (`goal_pending` in the snapshot): a community goal the account gives to and still can, or a channel points goal of its `milestones` not reached yet. DropsAlerts last of the list then ranks as any other channel |
 | `subscriber_priority` | `boolean` | `accounts:write` | Channels the account subscribes to (more channel points) first |
 | `prediction_history` | `boolean` | `accounts:write` | Keep every prediction seen, bet on or not, for `GET /api/predictions/export` |
+| `prediction_details` | `boolean` | `accounts:write` | With `prediction_history`: also keep, for each prediction, its numbers over time, the balances around the bet, the settings and the checks at decision time, the planned and real times and the category (`GET /api/predictions/export`) |
+| `prediction_retention` | `HistoryRetention \| null` | `accounts:write` | Optional: how long this account's predictions are kept. Without one, as long as the Journal (`history_retention`) |
 | `follows` | `FollowsSettingsType` | `accounts:write` | Followed channels filling a free slot |
 | `follow_sync` | `FollowSyncSettingsType` | `accounts:write` | “Add the channels I follow”: the channels the account follows join `streamers` by themselves |
-| `support_redeem` | `boolean` | `accounts:write`, + `points:write` to turn on | Redeem DropsAlerts' premium reward as soon as the balance there covers it (off by default) |
+| `support_redeem` | `boolean` | `accounts:write`, + `points:write` to turn on | Redeem DropsAlerts' Premium reward as soon as the balance there covers it (off by default) |
 
 #### `StreamerSettingsType`
 
@@ -1516,6 +1619,7 @@ A Twitch category.
 | `chat` | `ChatPresence` | `accounts:write` | When the account joins its chat |
 | `predictions` | `PredictionSettingsType` | `accounts:write`, + `points:write` to turn on or change while on | Betting on its predictions |
 | `milestones` | `Array<MilestoneType>` | `accounts:write` | Points or streak goals that lower its priority or notify once reached |
+| `virtual_strategies` | `Array<VirtualStrategyType>` | `accounts:write` | Strategies tried on its predictions with virtual channel points, 5 at most; their results are `virtual_results` in the snapshot |
 
 #### `PredictionSettingsType`
 
@@ -1531,8 +1635,36 @@ A Twitch category.
 | `timing_percent` | `number` | `accounts:write` | With `PERCENT`: how much of the voting time has passed, in percent |
 | `stealth` | `boolean` | `accounts:write` | Never bet more than the current top bettor |
 | `percentage_gap` | `number` | `accounts:write` | With `SMART`: the gap, in percent, under which it takes the best odds rather than the side with the most points |
-| `min_bettors` | `number` | `accounts:write` | With `SMART`: the fewest bettors before it bets |
+| `min_bettors` | `number` | `accounts:write` | With `SMART` and `RULES`: the fewest bettors before it bets |
+| `min_elapsed_seconds` | `number` | `accounts:write` | With `WHEN_READY`: no bet before this many seconds of voting, up to 3600 (60 by default) |
+| `outcome_title` | `string` | `accounts:write` | With `OUTCOME_TITLE`: the whole title of the outcome to bet on, upper or lower case alike |
+| `title_filter` | `string` | `accounts:write` | Bet only on predictions whose title contains it; empty for all |
+| `rules` | `Array<BetRuleType>` | `accounts:write` | With `RULES`: the betting table, 20 lines at most, read from the first |
+| `min_odds` | `number` | `accounts:write` | Optional: the odds the bet must leave once placed; the stake is cut to keep them |
+| `min_odds_enabled` | `boolean` | `accounts:write` | Optional, `true` when left out: `false` keeps `min_odds` without using it |
+| `loss_limit` | `number \| null` | `accounts:write` | Optional: the most channel points this app's bets may lose on the channel, from 10. A stake is cut to what is left, and betting stops there once nothing is (`bet_loss` in the snapshot), until `RESUME_BETTING`. Left out, the channel keeps the limit it has; `null` removes it |
+| `loss_limit_enabled` | `boolean` | `accounts:write` | Optional, `true` when left out with a `loss_limit`: `false` keeps the limit without using it, and what was lost counts from 0 once it is back on |
 | `filter` | `BetFilterType` | `accounts:write` | Optional: a condition the prediction must meet |
+| `filter_enabled` | `boolean` | `accounts:write` | Optional, `true` when left out: `false` keeps `filter` without using it |
+
+#### `BetRuleType`
+
+| Field | Type | Permission | Meaning |
+|---|---|---|---|
+| `when` | `RuleShare` | `accounts:write` | `AT_MOST`: the side with the fewest channel points holds at most `share`; `AT_LEAST`: the side with the most holds at least `share`. The bet goes on that side |
+| `share` | `number` | `accounts:write` | Its share of all the channel points staked, in percent |
+| `stake` | `number` | `accounts:write` | The stake, in percent of the balance, from 0.1 to 100 by tenths |
+| `max_points` | `number` | `accounts:write` | Optional: the most channel points this line stakes, from 10 |
+| `chance` | `number` | `accounts:write` | Optional: how often the line bets when it fits, from 1 to 99 percent, drawn once per prediction |
+
+#### `VirtualStrategyType`
+
+| Field | Type | Permission | Meaning |
+|---|---|---|---|
+| `id` | `string` | `accounts:write` | Its own id, 40 characters at most, the only one of the account (else `INVALID_REQUEST`), kept for its results to follow it |
+| `name` | `string` | `accounts:write` | Its name, 1 to 40 characters |
+| `balance` | `number` | `accounts:write` | The virtual channel points it starts with, from 100 to 100000000 |
+| `predictions` | `PredictionSettingsType` | `accounts:write` | How it bets. No real channel point is ever spent. `loss_limit` is refused, unless its switch is off: its own balance is its limit |
 
 #### `BetFilterType`
 
@@ -1604,13 +1736,14 @@ changed on one of these channels stays.
 | `SlotsMode` | `TWO_POINTS_CHANNELS`, `ONE_POINTS_CHANNEL`, `SINGLE_CHANNEL` |
 | `SlotPurposeKind` | `DROP`, `POINTS` |
 | `NoticeKey` | `FREE_PLACES`, `PREDICTION_HISTORY`, `SUPPORT_BANNER`, `SPAM_GUIDE`, `SPAM_SUGGESTION`, `CAMPAIGN_LINK`, `PINNED_RULES` |
-| `FarmRowKind` | `PRIORITY_CATEGORIES`, `STEAM_GAMES`, `SUBSCRIBER_ONLY`, `BADGES`, `IN_GAME_ITEMS`, `EMOTES`, `LINKED`, `UNLINKED` |
+| `FarmRowKind` | `PRIORITY_CATEGORIES`, `STEAM_GAMES`, `SUBSCRIBER_ONLY`, `BADGES`, `IN_GAME_ITEMS`, `EMOTES`, `LINKED`, `MY_CHANNELS`, `FOLLOWED_CHANNELS`, `UNLINKED` |
 | `FarmSort` | `ENDING_SOONEST`, `LOWEST_REMAINING` |
 | `BonusChests` | `ALWAYS`, `FOLLOWED`, `NEVER` |
 | `IgnoredKind` | `CAMPAIGN`, `DROP`, `BADGE` |
 | `ChatPresence` | `NEVER`, `ONLINE`, `OFFLINE`, `ALWAYS` |
-| `Strategy` | `SMART`, `MOST_VOTED`, `HIGH_ODDS`, `PERCENTAGE`, `SMART_MONEY`, `NUMBER1`, `NUMBER2`, `NUMBER3`, `NUMBER4` |
-| `BetTiming` | `AT_OPEN`, `BEFORE_CLOSE`, `PERCENT` |
+| `Strategy` | `SMART`, `MOST_VOTED`, `HIGH_ODDS`, `PERCENTAGE`, `SMART_MONEY`, `NUMBER1`, `NUMBER2`, `NUMBER3`, `NUMBER4`, `OUTCOME_TITLE`, `RULES` |
+| `BetTiming` | `AT_OPEN`, `BEFORE_CLOSE`, `PERCENT`, `WHEN_READY` |
+| `RuleShare` | `AT_MOST`, `AT_LEAST` |
 | `FilterBy` | `TOTAL_USERS`, `TOTAL_POINTS`, `ODDS`, `ODDS_PERCENTAGE`, `PERCENTAGE_USERS`, `DECISION_USERS`, `DECISION_POINTS` |
 | `FilterOp` | `GT`, `LT`, `GTE`, `LTE` |
 | `MilestoneKind` | `POINTS`, `STREAK` |

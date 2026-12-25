@@ -53,6 +53,7 @@ export type EventContextType = {
   outcome?: string;
   bet_result?: BetResult;
   skip?: PredictionSkip;
+  prediction_id?: string;
   points_won?: number;
   staked?: number;
   version?: string;
@@ -67,6 +68,7 @@ export type EventContextType = {
   error_code?: ErrorApiMessage;
   badge?: string;
   badge_key?: string;
+  creator_badge?: boolean;
   lane?: string;
   pause_until?: string;
   pause_reason?: PauseReason;

@@ -10,7 +10,7 @@ How sessions, passwords and settings are protected, and what Twitch Miner sends 
   and runs over HTTPS behind a proxy. Five wrong passwords in a row block the IP address
   for 30 seconds.
 
-  <img src="../media/en/security-lock.avif" alt="The padlock: the app locked, then unlocked with its password">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="../media/en/security-lock.avif" alt="The padlock: the app locked, then unlocked with its password"></a>
 
 - A global or per-account proxy, and a proxy for all ttv-alerts.com traffic (the campaign and
   badge catalogues, the sign-in, the stats and the live status) when ttv-alerts.com is blocked

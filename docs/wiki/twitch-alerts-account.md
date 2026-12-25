@@ -8,10 +8,10 @@ What signing in to ttv-alerts.com brings, and what Twitch Miner sends there.
   libraries' games, your stats viewable remotely on ttv-alerts.com, Twitch Miner's live status
   on your phone, PC and extension, and notifications on your phone, PC and extension through
   Twitch Alerts; the sign-in lists them. Until then a one-line banner at the top of the app
-  offers it, and it comes back if ttv-alerts.com asks you to sign in again. Signed out or
-  with ttv-alerts.com out of
-  reach, the app keeps farming with the public catalogue. Leave **Sync with Twitch Alerts** on in the
-  settings of each account you want to follow on
+  offers it, with “More info” on what it is for, and it comes back if ttv-alerts.com asks you to
+  sign in again. Signed out or with ttv-alerts.com out of reach, the app keeps farming with the
+  public catalogue. Leave **Sync with Twitch Alerts** on in the settings of each account you want
+  to follow on
   [ttv-alerts.com](https://ttv-alerts.com): its stats of minutes watched, points
   earned and Drops claimed, hour by hour, to view them remotely and soon for a recap of
   your year, and what it is doing: a live status every 15 minutes, sent sooner when an account
@@ -25,4 +25,4 @@ What signing in to ttv-alerts.com brings, and what Twitch Miner sends there.
   “My miners” and in its notifications; the installation type by default, never the computer's
   name. No Twitch token, cookie, proxy or host name is ever sent.
 
-  <img src="../media/en/site-stats.avif" alt="The ttv-alerts.com account in the app settings, then an account's “Sync with Twitch Alerts”">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" alt="The ttv-alerts.com account in the app settings, then an account's “Sync with Twitch Alerts”"></a>

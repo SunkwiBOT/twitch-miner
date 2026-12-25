@@ -17,23 +17,24 @@ use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
 use miner_core::api::{
     AccountSignInResponse, ApiRoute, AppInfo, AppInfoResponse, AuthResponse, AuthStatus,
-    BadgesResponse, CatalogResponse, ChannelBannersRequest, ChannelBannersResponse, ChannelQuery,
-    ChannelResponse, ChannelsLookupRequest, ChannelsLookupResponse, CheckPastedTokenRequest,
+    BadgesResponse, CatalogResponse, ChannelBadgesQuery, ChannelBadgesResponse,
+    ChannelBannersRequest, ChannelBannersResponse, ChannelQuery, ChannelResponse,
+    ChannelsLookupRequest, ChannelsLookupResponse, CheckPastedTokenRequest,
     CheckPastedTokenResponse, Command, CreateLocalApiTokenRequest, CreateLocalApiTokenResponse,
     CreateWebhookRequest, CreateWebhookResponse, FollowsQuery, FollowsResponse, HistoryCurveQuery,
-    HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse, HistoryQuery, HistoryResponse,
-    HistoryStatsQuery, HistoryStatsResponse, ImportTokensRequest, ImportTokensResponse,
-    LocalApiPermission, LocalApiSwitchRequest, LocalApiTokenIdRequest, LocalApiTokensResponse,
-    LogFileQuery, LogFilesResponse, LoginFlowResponse, LogsQuery, LogsResponse,
-    NotificationPreviewRequest, NotificationPreviewResponse, NotificationTest,
-    NotificationTestRequest, PredictionExportQuery, PredictionExportResponse, ProxyTestRequest,
-    ProxyTestResponse, RedeemRequest, RedeemResponse, RefreshResponse,
-    RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse, SearchQuery, SearchResponse,
-    ServerMessage, SettingsCaller, SnapshotResponse, SpamBalanceResponse, SpamChannelQuery,
-    SpamChannelResponse, SteamLibraryResponse, SupportRedeemRequest, SupportRedeemResponse,
-    SupportRewardQuery, SupportRewardResponse, UpdateCheck, UpdateCheckResponse,
-    UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookDelivery, WebhookIdRequest,
-    WebhooksResponse,
+    HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse, HistoryPredictionsQuery,
+    HistoryQuery, HistoryResponse, HistoryStatsQuery, HistoryStatsResponse, ImportTokensRequest,
+    ImportTokensResponse, JournalPredictionsPage, LocalApiPermission, LocalApiSwitchRequest,
+    LocalApiTokenIdRequest, LocalApiTokensResponse, LogFileQuery, LogFilesResponse,
+    LoginFlowResponse, LogsQuery, LogsResponse, NotificationPreviewRequest,
+    NotificationPreviewResponse, NotificationTest, NotificationTestRequest, PredictionExportQuery,
+    PredictionExportResponse, ProxyTestRequest, ProxyTestResponse, RedeemRequest, RedeemResponse,
+    RefreshResponse, RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse, SearchQuery,
+    SearchResponse, ServerMessage, SettingsCaller, SnapshotResponse, SpamBalanceResponse,
+    SpamChannelQuery, SpamChannelResponse, SteamLibraryResponse, SupportRedeemRequest,
+    SupportRedeemResponse, SupportRewardQuery, SupportRewardResponse, UpdateCheck,
+    UpdateCheckResponse, UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookDelivery,
+    WebhookIdRequest, WebhooksResponse,
 };
 use miner_core::error::{ApiError, ErrorCode};
 use miner_core::Manager;
@@ -188,6 +189,7 @@ pub fn router(state: Shared) -> Router {
         .route(ApiRoute::ChannelsLookup.path(), post(lookup_channels))
         .route(ApiRoute::Search.path(), get(search))
         .route(ApiRoute::ChannelBanners.path(), post(channel_banners))
+        .route(ApiRoute::ChannelBadges.path(), get(channel_badges))
         .route(ApiRoute::Follows.path(), get(follows))
         .route(ApiRoute::NotificationsTest.path(), post(test_notification))
         .route(
@@ -197,6 +199,10 @@ pub fn router(state: Shared) -> Router {
         .route(ApiRoute::ProxyTest.path(), post(test_proxy))
         .route(ApiRoute::History.path(), get(history))
         .route(ApiRoute::HistoryExport.path(), get(history_export))
+        .route(
+            ApiRoute::HistoryPredictions.path(),
+            get(history_predictions),
+        )
         .route(ApiRoute::HistoryStats.path(), get(history_stats))
         .route(ApiRoute::HistoryCurve.path(), get(history_curve))
         .route(ApiRoute::PredictionsExport.path(), get(predictions_export))
@@ -458,6 +464,18 @@ async fn lookup_channel(
     }))
 }
 
+async fn channel_badges(
+    State(state): State<Shared>,
+    Params(query): Params<ChannelBadgesQuery>,
+) -> Result<Json<ChannelBadgesResponse>, Failure> {
+    Ok(Json(
+        state
+            .manager
+            .channel_badges(&query.account_id, &query.login)
+            .await?,
+    ))
+}
+
 async fn channel_banners(
     State(state): State<Shared>,
     Body(request): Body<ChannelBannersRequest>,
@@ -576,6 +594,13 @@ async fn history(
     Params(query): Params<HistoryQuery>,
 ) -> Result<Json<HistoryResponse>, Failure> {
     Ok(Json(state.manager.history_page(&query).await?))
+}
+
+async fn history_predictions(
+    State(state): State<Shared>,
+    Params(query): Params<HistoryPredictionsQuery>,
+) -> Result<Json<JournalPredictionsPage>, Failure> {
+    Ok(Json(state.manager.history_predictions(&query).await?))
 }
 
 async fn history_export(

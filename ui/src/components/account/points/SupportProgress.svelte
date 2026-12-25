@@ -3,7 +3,7 @@
   import { supportChannelOf } from "../../../platform/support";
   import type { StreamerBadgePropsType } from "../../../lib/accounts/streamer-slots.types";
   import type { AccountSettingsType } from "../../../lib/bindings/AccountSettingsType";
-  import { number } from "../../../lib/format.utils";
+  import { number, points } from "../../../lib/format.utils";
   import { t } from "../../../lib/i18n/i18n.svelte";
   import { updateAccountSettings } from "../../../lib/state/account-settings.svelte";
   import { app } from "../../../lib/state/app.svelte";
@@ -49,7 +49,7 @@
       current={Math.min(balance, reward.cost)}
       required={reward.cost}
       label={t.support_progress({
-        balance: strong(number(balance)),
+        balance: points(balance, login),
         cost: strong(number(reward.cost)),
         days: strong(reward.days),
       })}
@@ -58,7 +58,7 @@
       fill={ProgressFill.PREMIUM}
       look={view?.watching ? ProgressLook.MINED : ProgressLook.PLAIN}
     />
-    <SupportRedeem {account} days={reward.days} offered={full && !automatic} />
+    <SupportRedeem {account} {login} days={reward.days} offered={full && !automatic} />
     <label
       class="flex w-fit cursor-pointer items-center gap-2 text-xs"
       data-support-redeem

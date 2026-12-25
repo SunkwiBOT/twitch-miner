@@ -36,6 +36,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             } => self
                 .campaigns
                 .get(campaign_id)
+                .filter(|campaign| !campaign.of_creator())
                 .map(|campaign| (campaign, drop_id.as_str())),
             SlotPurpose::Points { .. } => None,
         });
@@ -43,6 +44,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             .last_queue
             .iter()
             .filter(|item| drops_slot.is_none_or(|(campaign, _)| campaign.id != item.campaign_id))
+            .filter(|item| !self.creator_campaign(&item.campaign_id))
             .map(|item| NextCampaign {
                 id: item.campaign_id.clone(),
                 name: item.name.clone(),
@@ -63,6 +65,8 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
+    // ! The site knows no channel's own badge: its slot is told as one farming badges, without a
+    // campaign the site would show as a global one.
     fn sheet_slot(&self, slot: &ActiveSlot) -> SheetSlot {
         let (purpose, reason, campaign) = match &slot.purpose {
             SlotPurpose::Drop { campaign_id, .. } => (
@@ -71,7 +75,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                     .iter()
                     .find(|item| &item.campaign_id == campaign_id)
                     .map(|item| queue_reason(item.reason)),
-                self.campaigns.get(campaign_id),
+                self.campaigns
+                    .get(campaign_id)
+                    .filter(|campaign| !campaign.of_creator()),
             ),
             SlotPurpose::Points { reason } => {
                 (SheetPurpose::Points, Some(points_reason(*reason)), None)
@@ -173,9 +179,14 @@ impl<T: TwitchApi> AccountMiner<T> {
 
             self.campaigns
                 .get(&left.campaign_id)
+                .filter(|campaign| !campaign.of_creator())
                 .map(|campaign| problem(code, campaign, None))
         });
-        let mut campaigns: Vec<&Campaign> = self.campaigns.values().collect();
+        let mut campaigns: Vec<&Campaign> = self
+            .campaigns
+            .values()
+            .filter(|campaign| !campaign.of_creator())
+            .collect();
 
         campaigns.sort_by_key(|campaign| campaign.ends_at);
 
@@ -205,7 +216,9 @@ fn queue_reason(reason: QueueReason) -> SlotReason {
         QueueReason::PriorityCategories => SlotReason::PriorityCategories,
         QueueReason::SteamGames => SlotReason::SteamGames,
         QueueReason::SubscriberOnly => SlotReason::SubscriberOnly,
-        QueueReason::Badges => SlotReason::Badges,
+        QueueReason::Badges | QueueReason::MyChannels | QueueReason::FollowedChannels => {
+            SlotReason::Badges
+        }
         QueueReason::InGameItems => SlotReason::InGameItems,
         QueueReason::Emotes => SlotReason::Emotes,
         QueueReason::Linked => SlotReason::Linked,
@@ -252,6 +265,7 @@ fn left_out_problem(reason: LeftOutReason) -> Option<ProblemCode> {
         | LeftOutReason::Ignored
         | LeftOutReason::EvolutionsOff
         | LeftOutReason::Filtered
+        | LeftOutReason::ProgressUnread
         | LeftOutReason::Waiting
         | LeftOutReason::NotPinned
         | LeftOutReason::NotLinked

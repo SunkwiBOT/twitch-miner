@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../ui/public/app-mark.svg" width="112" height="112" alt="Λογότυπο του Twitch Miner">
+  <img src="../../ui/public/logo.svg" width="112" height="98" alt="Λογότυπο του Twitch Miner">
 </p>
 
 <h1 align="center">Twitch Miner</h1>
@@ -14,19 +14,16 @@
   <a href="https://github.com/SunkwiBOT/twitch-miner/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fttv-alerts.com%2Fminer-downloads.json" alt="Λήψεις"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Πλατφόρμες: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="Εικόνα Docker για amd64 και arm64"></a>
-  <a href="https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Εφαρμογή Home Assistant"></a>
+  <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Εφαρμογή Home Assistant"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="Άδεια MIT"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Προβολές">
-</p>
-
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Προσθήκη του αποθετηρίου στην εγκατάστασή σας Home Assistant"></a>
 </p>
 
 <p align="center">
   <a href="#download"><strong>Λήψη</strong></a> •
   <a href="https://ttv-alerts.com/twitch-miner/demo">Δοκιμάστε το ντέμο</a> •
   <a href="../wiki/README.md">Τεκμηρίωση</a> •
+  <a href="#home-assistant">Home Assistant</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Αναφορά σφάλματος</a>
 </p>
 
@@ -63,33 +60,113 @@
 </sub></p>
 
 <p align="center">
-  <img src="../media/en/presentation.avif" alt="Παρουσίαση του Twitch Miner σε βίντεο">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/presentation.avif"><img src="../media/en/presentation.avif" alt="Παρουσίαση του Twitch Miner σε βίντεο"></a>
 </p>
+
+## <a name="home-assistant"></a>Home Assistant
+
+**Ποιο χρειάζομαι;**
+
+| Εφαρμογή | Ενσωμάτωση |
+|---|---|
+| Εκτελεί το Twitch Miner στο μηχάνημα του Home Assistant. Απαιτεί Home Assistant OS. | Δείχνει και ελέγχει το Twitch Miner στο Home Assistant, όπου κι αν εκτελείται: στην εφαρμογή, στο Docker, σε NAS ή σε άλλον υπολογιστή. |
+| [![Εφαρμογή Twitch Miner](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps) | [![Ενσωμάτωση Twitch Miner](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=SunkwiBOT&repository=home-assistant-twitch-miner&category=integration) |
+
+Λειτουργούν μαζί: η εφαρμογή εκτελεί το Twitch Miner και η ενσωμάτωση φέρνει τους λογαριασμούς του στους πίνακες ελέγχου και στους αυτοματισμούς σας.
 
 ## Λειτουργίες
 
-| Λειτουργία | Σε δράση |
-|---|---|
-| **Πολλοί λογαριασμοί, μία εφαρμογή**<br>Κάθε λογαριασμός μαζεύει ό,τι αφήνουν ενεργό οι διακόπτες του: Drops, σήματα, πόντους καναλιού. Η Επισκόπησή του δείχνει τι παρακολουθεί τώρα, τι ακολουθεί και γιατί. Η Αρχική δείχνει την καμπάνια που φαρμάρει κάθε λογαριασμός, τις ημερομηνίες της και τη γραμμή προόδου της. | <img src="../media/en/accounts-mining.avif" width="320" alt="Τρεις λογαριασμοί μαζεύουν ταυτόχρονα, στην Αρχική"> |
-| **Τι θα μαζεύεται, κατά σειρά**<br>Μια λίστα μαζέματος ανά λογαριασμό: κατηγορίες προτεραιότητας, παιχνίδια Steam που έχετε, απαιτείται συνδρομή, σήματα και αποστολές, αντικείμενα παιχνιδιού, emote, συνδεδεμένες και μη συνδεδεμένες κατηγορίες. Σύρετε τις σειρές, απενεργοποιήστε κάποια, κρατήστε μόνο τις καρφιτσωμένες καμπάνιες σας. Η γραμμή μιας καμπάνιας έχει ένα τμήμα ανά ανταμοιβή: δείξτε το για να δείτε τα λεπτά και την κατάστασή της. | <img src="../media/en/drops-order.avif" width="320" alt="Η σειρά μαζέματος: μια καμπάνια μετακινείται, μια κατηγορία προστίθεται και μετά μια καμπάνια μαζεύεται πρώτη"> |
-| **Πρώτα τα παιχνίδια σας στο Steam**<br>Συνδέστε τους λογαριασμούς σας Steam στο ttv-alerts.com ή εισαγάγετε το δικό σας κλειδί Steam Web API: οι καμπάνιες των παιχνιδιών που έχετε παίρνουν δική τους σειρά στη λίστα μαζέματος, και ενημερώνεστε όταν κάποια δεν μπορεί πλέον να ολοκληρωθεί εγκαίρως. Ο μόνος συνδεδεμένος λογαριασμός Steam επιλέγεται αυτόματα. | <img src="../media/en/steam-games.avif" width="320" alt="Ένας λογαριασμός Steam και τα παιχνίδια του και μετά η σειρά «Παιχνίδια Steam που έχετε»"> |
-| **Κάθε καμπάνια και κάθε σήμα**<br>Κάθε ενεργή καμπάνια Drops και κάθε καθολικό σήμα συνομιλίας, ως ημερολόγιο ή ως κάρτες, με αναζήτηση, φίλτρα και τις λεπτομέρειες κάθε καμπάνιας. Κάθε καμπάνια δείχνει την ημερομηνία έναρξης και λήξης και τον χρόνο που απομένει· μια ανταμοιβή, πόσες συνδρομές απαιτεί. | <img src="../media/en/drops-catalogue.avif" width="320" alt="Η σελίδα Drop & σήματα ως ημερολόγιο, οι κάρτες και μετά οι λεπτομέρειες μιας καμπάνιας"> |
-| **Σήματα και αποστολές (beta)**<br>Drops σημάτων, αποστολές του Twitch, εξελίξεις και σήματα Recap, που μαζεύονται με τη σειρά σας· η συλλογή σημάτων κάθε λογαριασμού. | <img src="../media/en/badges.avif" width="320" alt="Όλα τα σήματα, η συλλογή σημάτων ενός λογαριασμού και μετά η λίστα μαζέματός του"> |
-| **Συλλογή και παραλαβές**<br>Ανταμοιβές προς παραλαβή, που περιμένουν σύνδεση του λογαριασμού εκδότη, και που παραλήφθηκαν: «Παραλαβή όλων» ή αυτόματη παραλαβή. | <img src="../media/en/drops-inventory.avif" width="320" alt="Η Συλλογή Drop στο Twitch και το «Παραλαβή όλων»"> |
-| **Εξαιρέσεις, ανά πλευρά**<br>Αγνοήστε μια καμπάνια, ένα Drop ή ένα σήμα, εξαιρέστε μια κατηγορία ή μια λέξη, χωριστά για Drops, σήματα ή πόντους καναλιού· μια καμπάνια που μένει εκτός λέει γιατί. | <img src="../media/en/exclusions.avif" width="320" alt="Μια κατηγορία και μια λέξη εξαιρεμένες και μετά μια πλευρά απενεργοποιημένη"> |
-| **Τα κανάλια σας**<br>Προσθέστε τα μέσω της αναζήτησης του Twitch, επεξεργαστείτε πολλά μαζί, εισαγάγετε μια λίστα, τη λίστα ενός άλλου λογαριασμού ή τα ακολουθούμενα κανάλια· μια σειρά παρακολούθησης και ένας στόχος ανά κανάλι. | <img src="../media/en/streamer-add.avif" width="320" alt="Ένα κανάλι που προστέθηκε μέσω της αναζήτησης του Twitch"> |
-| **Πόντοι καναλιού**<br>Μπόνους σεντούκια, raid, στιγμές, σερί παρακολούθησης, προβλέψεις, παρουσία στη συνομιλία· 3 streams ταυτόχρονα όσο μαζεύεται ένα Drop. | <img src="../media/en/drops-streamers-first.avif" width="320" alt="Ένα κανάλι της λίστας, που παρακολουθείται για ένα Drop και για τους πόντους καναλιού του"> |
-| **Spam πόντων καναλιού**<br>Εξαργυρώστε μια προσαρμοσμένη ανταμοιβή ενός καναλιού έως 25 φορές στη σειρά, με κάθε σειρά στο Χρονικό. | <img src="../media/en/spam-points.avif" width="320" alt="Μια ανταμοιβή εξαργυρωμένη 10 φορές, που εμφανίζεται στη συνομιλία του καναλιού"> |
-| **Εφαρμογή σε άλλους λογαριασμούς**<br>Μια αλλαγή σε έναν λογαριασμό γίνεται ξανά στους λογαριασμούς που επιλέγετε, χωρίς να αγγίζεται τίποτε άλλο. | <img src="../media/en/apply-to-accounts.avif" width="320" alt="Μια ρύθμιση που άλλαξε και μετά εφαρμόστηκε σε δύο άλλους λογαριασμούς"> |
-| **Χρονικό**<br>Κάθε συμβάν και κάθε αίτημα, φιλτραρισμένα ανά λογαριασμό, επίπεδο και τύπο, με εξαγωγή σε CSV ή JSON. | <img src="../media/en/journal-requests.avif" width="320" alt="Τα τεχνικά αρχεία καταγραφής του Χρονικού, φιλτραρισμένα και μετά αντιγραμμένα"> |
-| **Στατιστικά**<br>Πόντοι καναλιού, Drops, χρόνος παρακολούθησης και προβλέψεις σε 7, 30 ή 90 ημέρες, και η καμπύλη πόντων κάθε καναλιού. | <img src="../media/en/stats.avif" width="320" alt="Τα Στατιστικά για 30 ημέρες και μετά η καμπύλη πόντων ενός καναλιού"> |
-| **Τα στατιστικά σας στο ttv-alerts.com**<br>Προαιρετικό: λεπτά παρακολούθησης, πόντοι που κερδήθηκαν και Drops που παραλήφθηκαν ώρα προς ώρα, προβλέψιμα από απόσταση, και η ζωντανή κατάσταση του Twitch Miner στο κινητό, στον υπολογιστή και στην επέκτασή σας. Το Twitch Miner στέλνει τι κάνει κάθε λογαριασμός (την κατάστασή του, τι παρακολουθεί, την πρόοδο των καμπανιών του και τα προβλήματά του) κάθε 15 λεπτά, και νωρίτερα όταν ένας λογαριασμός μπαίνει σε παύση ή έχει πρόβλημα. Εκεί εμφανίζεται με το όνομα από το «Όνομα που εμφανίζεται στο Twitch Alerts», ποτέ με το όνομα του υπολογιστή. | <img src="../media/en/site-stats.avif" width="320" alt="Ο λογαριασμός ttv-alerts.com στις ρυθμίσεις εφαρμογής και μετά το «Συγχρονισμός με Twitch Alerts» ενός λογαριασμού"> |
-| **Ειδοποιήσεις**<br>Discord, Telegram και webhook: πλήρη, σύντομα ή δικά σας μηνύματα με ζωντανή προεπισκόπηση, ανά λογαριασμό και στη δική τους γλώσσα. | <img src="../media/en/notifications.avif" width="320" alt="Οι μορφές μηνυμάτων: κανονική, συμπαγής ή προσαρμοσμένη"> |
-| **Home Assistant**<br>Μια εφαρμογή με τον πίνακα ελέγχου στην πλαϊνή στήλη του Home Assistant και μια ενσωμάτωση με τους αισθητήρες, τα συμβάντα και τις ενέργειες κάθε λογαριασμού. Με την ενσωμάτωση, η πλαϊνή γραμμή δείχνει το δικό του εικονίδιο του Twitch Miner. | <img src="../media/en/home-assistant.avif" width="320" alt="Το Twitch Miner στην πλαϊνή στήλη του Home Assistant"> |
-| **Τοπικό API και απομακρυσμένη πρόσβαση**<br>Token με δικά τους δικαιώματα, υπογεγραμμένα webhook και ζωντανή ροή συμβάντων· ο πίνακας ελέγχου στο τηλέφωνό σας μέσω Cloudflare Quick Tunnel ή Tailscale. | <img src="../media/en/remote-access.avif" width="320" alt="Απομακρυσμένη πρόσβαση ανοιγμένη μέσω Cloudflare Quick Tunnel, με τη διεύθυνση και τον κωδικό QR της"> |
-| **Επιφάνεια εργασίας ή server**<br>Linux, Windows και macOS ή Docker, NAS, Raspberry Pi ή systemd: ο ίδιος πίνακας ελέγχου, περίπου 3 MB μνήμης ανά λογαριασμό. | <img src="../media/en/updates.avif" width="320" alt="Η εφαρμογή επιφάνειας εργασίας και ο πίνακας ελέγχου του Docker, καθένας προτείνει την ενημέρωσή του"> |
-| **Ασφαλές από προεπιλογή**<br>Κανένας κωδικός Twitch, συνεδρίες κρυπτογραφημένες στον δίσκο, προαιρετικός κωδικός εφαρμογής, υπογεγραμμένες ενημερώσεις που εγκαθίστανται όταν το αποφασίσετε. | <img src="../media/en/security-lock.avif" width="320" alt="Ένας κωδικός εφαρμογής ορίζεται, η εφαρμογή κλειδώνει και μετά ξεκλειδώνει"> |
-| **29 γλώσσες**<br>Φωτεινό και σκούρο θέμα, εικονίδιο στη γραμμή συστήματος, ειδοποιήσεις επιφάνειας εργασίας· κάθε σελίδα θυμάται πώς την αφήσατε. Μέγεθος διεπαφής από 80 έως 150 % στην εφαρμογή υπολογιστή. | <img src="../media/en/basics.avif" width="320" alt="Γλώσσες, φωτεινό και σκούρο θέμα, μια ειδοποίηση επιφάνειας εργασίας και εκκίνηση με το σύστημα"> |
+<table>
+<tr><th>Λειτουργία</th><th width="346">Σε δράση</th></tr>
+<tr>
+<td><strong>Πολλοί λογαριασμοί, μία εφαρμογή</strong><br>Κάθε λογαριασμός μαζεύει ό,τι αφήνουν ενεργό οι διακόπτες του: Drops, σήματα, πόντους καναλιού. Η Επισκόπησή του δείχνει τι παρακολουθεί τώρα, τι ακολουθεί και γιατί. Η Αρχική δείχνει την καμπάνια που φαρμάρει κάθε λογαριασμός, τις ημερομηνίες της και τη γραμμή προόδου της.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="../media/en/accounts-mining.avif" width="320" alt="Τρεις λογαριασμοί μαζεύουν ταυτόχρονα, στην Αρχική"></a></td>
+</tr>
+<tr>
+<td><strong>Τι θα μαζεύεται, κατά σειρά</strong><br>Μια λίστα μαζέματος ανά λογαριασμό: κατηγορίες προτεραιότητας, παιχνίδια Steam που έχετε, απαιτείται συνδρομή, σήματα και αποστολές, αντικείμενα παιχνιδιού, emote, συνδεδεμένες και μη συνδεδεμένες κατηγορίες. Σύρετε τις σειρές, απενεργοποιήστε κάποια, κρατήστε μόνο τις καρφιτσωμένες καμπάνιες σας. Οι μη συνδεδεμένες κατηγορίες μπορούν να περιοριστούν στις κατηγορίες προτεραιότητάς σας. Η γραμμή μιας καμπάνιας έχει ένα τμήμα ανά ανταμοιβή: δείξτε το για να δείτε τα λεπτά και την κατάστασή της.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="../media/en/drops-order.avif" width="320" alt="Η σειρά μαζέματος: μια καμπάνια μετακινείται, μια κατηγορία προστίθεται και μετά μια καμπάνια μαζεύεται πρώτη"></a></td>
+</tr>
+<tr>
+<td><strong>Πρώτα τα παιχνίδια σας στο Steam</strong><br>Συνδέστε τους λογαριασμούς σας Steam στο ttv-alerts.com ή εισαγάγετε το δικό σας κλειδί Steam Web API: οι καμπάνιες των παιχνιδιών που έχετε παίρνουν δική τους σειρά στη λίστα μαζέματος, και ενημερώνεστε όταν κάποια δεν μπορεί πλέον να ολοκληρωθεί εγκαίρως. Ο μόνος συνδεδεμένος λογαριασμός Steam επιλέγεται αυτόματα.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="../media/en/steam-games.avif" width="320" alt="Ένας λογαριασμός Steam και τα παιχνίδια του και μετά η σειρά «Παιχνίδια Steam που έχετε»"></a></td>
+</tr>
+<tr>
+<td><strong>Κάθε καμπάνια και κάθε σήμα</strong><br>Κάθε ενεργή καμπάνια Drops και κάθε καθολικό σήμα συνομιλίας, ως ημερολόγιο ή ως κάρτες, με αναζήτηση, φίλτρα και τις λεπτομέρειες κάθε καμπάνιας. Κάθε καμπάνια δείχνει την ημερομηνία έναρξης και λήξης και τον χρόνο που απομένει· μια ανταμοιβή, πόσες συνδρομές απαιτεί.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-catalogue.avif"><img src="../media/en/drops-catalogue.avif" width="320" alt="Η σελίδα Drop & σήματα ως ημερολόγιο, οι κάρτες και μετά οι λεπτομέρειες μιας καμπάνιας"></a></td>
+</tr>
+<tr>
+<td><strong>Σήματα και αποστολές (beta)</strong><br>Drops σημάτων, αποστολές του Twitch, εξελίξεις και σήματα Recap, που μαζεύονται με τη σειρά σας· η συλλογή σημάτων κάθε λογαριασμού.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="../media/en/badges.avif" width="320" alt="Όλα τα σήματα, η συλλογή σημάτων ενός λογαριασμού και μετά η λίστα μαζέματός του"></a></td>
+</tr>
+<tr>
+<td><strong>Σήματα δημιουργών (beta)</strong><br>Τα σήματα που δίνουν τα κανάλια για την παρακολούθησή τους σε μια εκδήλωση, που μαζεύονται στα κανάλια της λίστας σας και σε όσα ακολουθείτε, μόλις το ενεργοποιήσετε. Κάθε σήμα φαίνεται και χρησιμοποιείται μόνο στο κανάλι του δημιουργού του, όχι σε όλο το Twitch. Εμφανίζονται και τα σήματα συνδρομητών και Bits ενός καναλιού, με την πρόοδό σας.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/creator-badges.avif"><img src="../media/en/creator-badges.avif" width="320" alt="Τα σήματα δημιουργών των καναλιών ενός λογαριασμού και μετά τα άλλα σήματα ενός καναλιού"></a></td>
+</tr>
+<tr>
+<td><strong>Συλλογή και παραλαβές</strong><br>Ανταμοιβές προς παραλαβή, που περιμένουν σύνδεση του λογαριασμού εκδότη, και που παραλήφθηκαν: «Παραλαβή όλων» ή αυτόματη παραλαβή.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Η Συλλογή Drop στο Twitch και το «Παραλαβή όλων»"></a></td>
+</tr>
+<tr>
+<td><strong>Εξαιρέσεις, ανά πλευρά</strong><br>Αγνοήστε μια καμπάνια, ένα Drop ή ένα σήμα, εξαιρέστε μια κατηγορία ή μια λέξη, χωριστά για Drops, σήματα ή πόντους καναλιού· μια καμπάνια που μένει εκτός λέει γιατί.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Μια κατηγορία και μια λέξη εξαιρεμένες και μετά μια πλευρά απενεργοποιημένη"></a></td>
+</tr>
+<tr>
+<td><strong>Τα κανάλια σας</strong><br>Προσθέστε τα μέσω της αναζήτησης του Twitch, επεξεργαστείτε πολλά μαζί, εισαγάγετε μια λίστα, τη λίστα ενός άλλου λογαριασμού ή τα ακολουθούμενα κανάλια· μια σειρά παρακολούθησης και ένας στόχος ανά κανάλι.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Ένα κανάλι που προστέθηκε μέσω της αναζήτησης του Twitch"></a></td>
+</tr>
+<tr>
+<td><strong>Πόντοι καναλιού</strong><br>Μπόνους σεντούκια, raid, στιγμές, σερί παρακολούθησης, παρουσία στη συνομιλία· 3 streams ταυτόχρονα όσο μαζεύεται ένα Drop.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Ένα κανάλι της λίστας, που παρακολουθείται για ένα Drop και για τους πόντους καναλιού του"></a></td>
+</tr>
+<tr>
+<td><strong>Προβλέψεις</strong><br>Στοιχηματίστε με μια στρατηγική ή με τον δικό σας πίνακα στοιχημάτων, σε σταθερή ώρα ή μόλις εκπληρωθούν οι όροι σας, ή στην επιλογή με τον τίτλο που ορίζετε. Η επίδραση του δικού σας στοιχήματος στην απόδοση υπολογίζεται, και ένα όριο απωλειών σταματά τα στοιχήματα σε ένα κανάλι. Οι εικονικές στρατηγικές δοκιμάζουν άλλες ρυθμίσεις χωρίς να ξοδεύουν τους πόντους καναλιού σας, και ένα αναλυτικό ιστορικό κρατά κάθε πρόβλεψη. Ανενεργό από προεπιλογή.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Οι επιλογές στοιχήματος ενός καναλιού, ο πίνακας στοιχημάτων του και μετά οι εικονικές στρατηγικές του"></a></td>
+</tr>
+<tr>
+<td><strong>Spam πόντων καναλιού</strong><br>Εξαργυρώστε μια προσαρμοσμένη ανταμοιβή ενός καναλιού έως 25 φορές στη σειρά, με κάθε σειρά στο Χρονικό.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="../media/en/spam-points.avif" width="320" alt="Μια ανταμοιβή εξαργυρωμένη 10 φορές, που εμφανίζεται στη συνομιλία του καναλιού"></a></td>
+</tr>
+<tr>
+<td><strong>Εφαρμογή σε άλλους λογαριασμούς</strong><br>Μια αλλαγή σε έναν λογαριασμό γίνεται ξανά στους λογαριασμούς που επιλέγετε, χωρίς να αγγίζεται τίποτε άλλο. Αντιγράψτε μονομιάς τις ρυθμίσεις ενός άλλου λογαριασμού ή εξαγάγετε σε αρχείο τους λογαριασμούς και τις ρυθμίσεις που επιλέγετε.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/apply-to-accounts.avif"><img src="../media/en/apply-to-accounts.avif" width="320" alt="Μια ρύθμιση που άλλαξε και μετά εφαρμόστηκε σε δύο άλλους λογαριασμούς"></a></td>
+</tr>
+<tr>
+<td><strong>Χρονικό</strong><br>Κάθε συμβάν, κάθε αίτημα και, αν θέλετε, κάθε πρόβλεψη, φιλτραρισμένα ανά λογαριασμό, επίπεδο και τύπο, με εξαγωγή σε CSV ή JSON. Ένα μήνυμα σφάλματος λέει τι συμβαίνει και οδηγεί στις λεπτομέρειές του.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="../media/en/journal-requests.avif" width="320" alt="Τα τεχνικά αρχεία καταγραφής του Χρονικού, φιλτραρισμένα και μετά αντιγραμμένα"></a></td>
+</tr>
+<tr>
+<td><strong>Στατιστικά</strong><br>Πόντοι καναλιού, Drops, χρόνος παρακολούθησης και προβλέψεις σε 7, 30 ή 90 ημέρες, και η καμπύλη πόντων κάθε καναλιού.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/stats.avif"><img src="../media/en/stats.avif" width="320" alt="Τα Στατιστικά για 30 ημέρες και μετά η καμπύλη πόντων ενός καναλιού"></a></td>
+</tr>
+<tr>
+<td><strong>Τα στατιστικά σας στο ttv-alerts.com</strong><br>Προαιρετικό: λεπτά παρακολούθησης, πόντοι που κερδήθηκαν και Drops που παραλήφθηκαν ώρα προς ώρα, προβλέψιμα από απόσταση, και η ζωντανή κατάσταση του Twitch Miner στο κινητό, στον υπολογιστή και στην επέκτασή σας. Το Twitch Miner στέλνει τι κάνει κάθε λογαριασμός (την κατάστασή του, τι παρακολουθεί, την πρόοδο των καμπανιών του και τα προβλήματά του) κάθε 15 λεπτά, και νωρίτερα όταν ένας λογαριασμός μπαίνει σε παύση ή έχει πρόβλημα. Εκεί εμφανίζεται με το όνομα από το «Όνομα που εμφανίζεται στο Twitch Alerts», ποτέ με το όνομα του υπολογιστή.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Ο λογαριασμός ttv-alerts.com στις ρυθμίσεις εφαρμογής και μετά το «Συγχρονισμός με Twitch Alerts» ενός λογαριασμού"></a></td>
+</tr>
+<tr>
+<td><strong>Ειδοποιήσεις</strong><br>Discord, Telegram και webhook: πλήρη, σύντομα ή δικά σας μηνύματα με ζωντανή προεπισκόπηση και αναφορά ενός ρόλου ή μέλους του Discord, ανά λογαριασμό και στη δική τους γλώσσα.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Οι μορφές μηνυμάτων: κανονική, συμπαγής ή προσαρμοσμένη"></a></td>
+</tr>
+<tr>
+<td><strong>Home Assistant</strong><br>Μια εφαρμογή με τον πίνακα ελέγχου στην πλαϊνή στήλη του Home Assistant και μια ενσωμάτωση με τους αισθητήρες, τα συμβάντα και τις ενέργειες κάθε λογαριασμού. Με την ενσωμάτωση, η πλαϊνή γραμμή δείχνει το δικό του εικονίδιο του Twitch Miner.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/home-assistant.avif"><img src="../media/en/home-assistant.avif" width="320" alt="Το Twitch Miner στην πλαϊνή στήλη του Home Assistant"></a></td>
+</tr>
+<tr>
+<td><strong>Τοπικό API και απομακρυσμένη πρόσβαση</strong><br>Token με δικά τους δικαιώματα, υπογεγραμμένα webhook και ζωντανή ροή συμβάντων· ο πίνακας ελέγχου στο τηλέφωνό σας μέσω Cloudflare Quick Tunnel ή Tailscale.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Απομακρυσμένη πρόσβαση ανοιγμένη μέσω Cloudflare Quick Tunnel, με τη διεύθυνση και τον κωδικό QR της"></a></td>
+</tr>
+<tr>
+<td><strong>Επιφάνεια εργασίας ή server</strong><br>Linux, Windows και macOS ή Docker, NAS, Raspberry Pi ή systemd: ο ίδιος πίνακας ελέγχου, περίπου 3 MB μνήμης ανά λογαριασμό.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Η εφαρμογή επιφάνειας εργασίας και ο πίνακας ελέγχου του Docker, καθένας προτείνει την ενημέρωσή του"></a></td>
+</tr>
+<tr>
+<td><strong>Ασφαλές από προεπιλογή</strong><br>Κανένας κωδικός Twitch, συνεδρίες κρυπτογραφημένες στον δίσκο, προαιρετικός κωδικός εφαρμογής, υπογεγραμμένες ενημερώσεις που εγκαθίστανται όταν το αποφασίσετε.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="../media/en/security-lock.avif" width="320" alt="Ένας κωδικός εφαρμογής ορίζεται, η εφαρμογή κλειδώνει και μετά ξεκλειδώνει"></a></td>
+</tr>
+<tr>
+<td><strong>29 γλώσσες</strong><br>Φωτεινό και σκούρο θέμα, εικονίδιο στη γραμμή συστήματος, ειδοποιήσεις επιφάνειας εργασίας· κάθε σελίδα θυμάται πώς την αφήσατε. Μέγεθος διεπαφής από 80 έως 150 % στην εφαρμογή υπολογιστή.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/basics.avif"><img src="../media/en/basics.avif" width="320" alt="Γλώσσες, φωτεινό και σκούρο θέμα, μια ειδοποίηση επιφάνειας εργασίας και εκκίνηση με το σύστημα"></a></td>
+</tr>
+</table>
 
 > [!NOTE]
 > Η σύνδεση σε λογαριασμό [ttv-alerts.com](https://ttv-alerts.com), στις

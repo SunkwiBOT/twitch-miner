@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../ui/public/app-mark.svg" width="112" height="112" alt="Logo Twitch Miner">
+  <img src="../../ui/public/logo.svg" width="112" height="98" alt="Logo Twitch Miner">
 </p>
 
 <h1 align="center">Twitch Miner</h1>
@@ -14,19 +14,16 @@
   <a href="https://github.com/SunkwiBOT/twitch-miner/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fttv-alerts.com%2Fminer-downloads.json" alt="Lượt tải"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Nền tảng: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="Image Docker cho amd64 và arm64"></a>
-  <a href="https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Ứng dụng Home Assistant"></a>
+  <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Ứng dụng Home Assistant"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="Giấy phép MIT"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Lượt xem">
-</p>
-
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Thêm kho lưu trữ vào Home Assistant của bạn"></a>
 </p>
 
 <p align="center">
   <a href="#download"><strong>Tải xuống</strong></a> •
   <a href="https://ttv-alerts.com/twitch-miner/demo">Dùng thử bản demo</a> •
   <a href="../wiki/README.md">Tài liệu</a> •
+  <a href="#home-assistant">Home Assistant</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Báo lỗi</a>
 </p>
 
@@ -63,33 +60,113 @@
 </sub></p>
 
 <p align="center">
-  <img src="../media/en/presentation.avif" alt="Video giới thiệu Twitch Miner">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/presentation.avif"><img src="../media/en/presentation.avif" alt="Video giới thiệu Twitch Miner"></a>
 </p>
+
+## <a name="home-assistant"></a>Home Assistant
+
+**Tôi cần cái nào?**
+
+| Ứng dụng | Tích hợp |
+|---|---|
+| Chạy Twitch Miner trên máy cài Home Assistant. Cần có Home Assistant OS. | Hiển thị và điều khiển Twitch Miner trong Home Assistant, dù nó chạy ở đâu: trong ứng dụng, Docker, NAS hay một máy tính khác. |
+| [![Ứng dụng Twitch Miner](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps) | [![Tích hợp Twitch Miner](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=SunkwiBOT&repository=home-assistant-twitch-miner&category=integration) |
+
+Hai thứ hoạt động cùng nhau: ứng dụng chạy Twitch Miner, còn tích hợp đưa các tài khoản của nó vào bảng điều khiển và tự động hóa của bạn.
 
 ## Tính năng
 
-| Tính năng | Thực tế |
-|---|---|
-| **Nhiều tài khoản, một ứng dụng**<br>Mỗi tài khoản farm những gì các công tắc của nó để bật: Drops, huy hiệu, điểm kênh. Trang Tổng quan của nó cho biết nó đang xem gì, sắp xem gì và vì sao. Trang chủ hiển thị chiến dịch mà từng tài khoản đang farm, thời gian của nó và thanh tiến độ. | <img src="../media/en/accounts-mining.avif" width="320" alt="Ba tài khoản cùng farm một lúc, trên Trang chủ"> |
-| **Farm gì, theo thứ tự**<br>Một danh sách farm cho mỗi tài khoản: danh mục ưu tiên, game Steam đã sở hữu, cần đăng ký, huy hiệu và nhiệm vụ, vật phẩm game, biểu tượng cảm xúc, danh mục đã liên kết và chưa liên kết. Kéo các hàng, tắt một hàng, chỉ giữ các chiến dịch bạn đã ghim. Thanh của một chiến dịch có một đoạn cho mỗi phần thưởng: trỏ vào một đoạn để xem số phút và trạng thái. | <img src="../media/en/drops-order.avif" width="320" alt="Thứ tự farm: một chiến dịch được di chuyển, một danh mục được thêm, rồi một chiến dịch được farm trước"> |
-| **Game Steam của bạn trước**<br>Liên kết các tài khoản Steam của bạn trên ttv-alerts.com, hoặc nhập khóa Steam Web API của riêng bạn: chiến dịch của những game bạn sở hữu có hàng riêng trong danh sách farm, và bạn được báo khi một chiến dịch không còn có thể hoàn thành kịp. Tài khoản Steam duy nhất được liên kết sẽ tự được chọn. | <img src="../media/en/steam-games.avif" width="320" alt="Một tài khoản Steam và các game đã sở hữu, rồi hàng “Game Steam đã sở hữu”"> |
-| **Mọi chiến dịch và huy hiệu**<br>Mọi chiến dịch Drops đang diễn ra và mọi huy hiệu chat toàn cầu, dạng lịch hoặc thẻ, kèm tìm kiếm, bộ lọc và chi tiết của từng chiến dịch. Mỗi chiến dịch hiển thị ngày bắt đầu, ngày kết thúc và thời gian còn lại; mỗi phần thưởng cho biết cần bao nhiêu lượt đăng ký. | <img src="../media/en/drops-catalogue.avif" width="320" alt="Trang Drops và huy hiệu dạng lịch, các thẻ, rồi chi tiết một chiến dịch"> |
-| **Huy hiệu và nhiệm vụ (beta)**<br>Drops huy hiệu, nhiệm vụ Twitch, tiến hóa và huy hiệu Recap, được farm theo thứ tự của bạn; bộ sưu tập huy hiệu của từng tài khoản. | <img src="../media/en/badges.avif" width="320" alt="Mọi huy hiệu, bộ sưu tập huy hiệu của một tài khoản, rồi danh sách farm của nó"> |
-| **Kho và nhận thưởng**<br>Phần thưởng có thể nhận, đang chờ liên kết tài khoản nhà phát hành, và đã nhận: “Nhận tất cả”, hoặc tự động nhận. | <img src="../media/en/drops-inventory.avif" width="320" alt="Kho Twitch và “Nhận tất cả”"> |
-| **Loại trừ, theo từng phía**<br>Bỏ qua một chiến dịch, một Drop hoặc một huy hiệu, loại trừ một danh mục hoặc một từ khóa, riêng cho Drops, huy hiệu hoặc điểm kênh; chiến dịch bị bỏ ra đều cho biết lý do. | <img src="../media/en/exclusions.avif" width="320" alt="Một danh mục và một từ khóa bị loại trừ, rồi một phía bị tắt"> |
-| **Kênh của bạn**<br>Thêm qua tìm kiếm Twitch, sửa nhiều kênh cùng lúc, nhập một danh sách, danh sách của tài khoản khác hoặc các kênh đang theo dõi; thứ tự xem và mục tiêu cho mỗi kênh. | <img src="../media/en/streamer-add.avif" width="320" alt="Một kênh được thêm qua tìm kiếm Twitch"> |
-| **Điểm kênh**<br>Rương thưởng, chuyển luồng người xem, khoảnh khắc, chuỗi xem, dự đoán, hiện diện trong chat; 3 buổi phát cùng lúc khi một Drop đang được farm. | <img src="../media/en/drops-streamers-first.avif" width="320" alt="Một kênh trong danh sách được xem để lấy Drop và điểm kênh của nó"> |
-| **Spam điểm kênh**<br>Đổi một phần thưởng tùy chỉnh của kênh tối đa 25 lần liên tiếp, mỗi loạt có trong Nhật ký. | <img src="../media/en/spam-points.avif" width="320" alt="Một phần thưởng được đổi 10 lần, hiện trong khung chat của kênh"> |
-| **Áp dụng cho tài khoản khác**<br>Một thay đổi trên một tài khoản được thực hiện lại trên các tài khoản bạn đánh dấu, không gì khác bị động đến. | <img src="../media/en/apply-to-accounts.avif" width="320" alt="Một cài đặt được thay đổi, rồi áp dụng cho hai tài khoản khác"> |
-| **Nhật ký**<br>Mọi sự kiện và mọi yêu cầu, lọc theo tài khoản, cấp độ và loại, xuất dạng CSV hoặc JSON. | <img src="../media/en/journal-requests.avif" width="320" alt="Log kỹ thuật của Nhật ký, đã lọc, rồi được sao chép"> |
-| **Thống kê**<br>Điểm kênh, Drops, thời gian xem và dự đoán trong 7, 30 hoặc 90 ngày, cùng đường biểu diễn điểm của từng kênh. | <img src="../media/en/stats.avif" width="320" alt="Thống kê trong 30 ngày, rồi đường biểu diễn điểm của một kênh"> |
-| **Thống kê của bạn trên ttv-alerts.com**<br>Tùy chọn: số phút đã xem, điểm kiếm được và Drops đã nhận theo từng giờ, xem được từ xa, cùng trạng thái trực tiếp của Twitch Miner trên điện thoại, PC và tiện ích mở rộng. Twitch Miner gửi những gì từng tài khoản đang làm (trạng thái, nội dung đang xem, tiến độ chiến dịch và các vấn đề) mỗi 15 phút, và sớm hơn khi một tài khoản tạm dừng hoặc gặp sự cố. Ở đó nó hiển thị bằng tên đặt trong “Tên hiển thị trên Twitch Alerts”, không bao giờ là tên máy tính. | <img src="../media/en/site-stats.avif" width="320" alt="Tài khoản ttv-alerts.com trong cài đặt ứng dụng, rồi “Đồng bộ với Twitch Alerts” của một tài khoản"> |
-| **Thông báo**<br>Discord, Telegram và webhook: tin nhắn đầy đủ, rút gọn hoặc của riêng bạn với bản xem trước trực tiếp, theo từng tài khoản và bằng ngôn ngữ riêng của chúng. | <img src="../media/en/notifications.avif" width="320" alt="Các định dạng tin nhắn: bình thường, gọn hoặc tùy chỉnh"> |
-| **Home Assistant**<br>Một ứng dụng đặt bảng điều khiển trong thanh bên của Home Assistant, và một tích hợp với cảm biến, sự kiện và hành động của từng tài khoản. Khi có tích hợp, thanh bên hiển thị biểu tượng riêng của Twitch Miner. | <img src="../media/en/home-assistant.avif" width="320" alt="Twitch Miner trong thanh bên của Home Assistant"> |
-| **API cục bộ và truy cập từ xa**<br>Token với quyền riêng, webhook có chữ ký và luồng sự kiện trực tiếp; bảng điều khiển trên điện thoại của bạn qua Cloudflare Quick Tunnel hoặc Tailscale. | <img src="../media/en/remote-access.avif" width="320" alt="Truy cập từ xa được mở qua Cloudflare Quick Tunnel, kèm địa chỉ và mã QR"> |
-| **Máy tính hoặc máy chủ**<br>Linux, Windows và macOS, hoặc Docker, NAS, Raspberry Pi hay systemd: cùng một bảng điều khiển, khoảng 3 MB bộ nhớ mỗi tài khoản. | <img src="../media/en/updates.avif" width="320" alt="Ứng dụng máy tính và bảng điều khiển Docker, mỗi bên đề xuất bản cập nhật của mình"> |
-| **An toàn theo mặc định**<br>Không cần mật khẩu Twitch, phiên được mã hóa trên ổ đĩa, mật khẩu ứng dụng tùy chọn, cập nhật có chữ ký chỉ cài khi bạn đồng ý. | <img src="../media/en/security-lock.avif" width="320" alt="Đặt mật khẩu ứng dụng, ứng dụng bị khóa, rồi được mở khóa"> |
-| **29 ngôn ngữ**<br>Giao diện sáng và tối, biểu tượng trong khay hệ thống, thông báo trên máy tính; mỗi trang nhớ trạng thái bạn để lại. Cỡ giao diện từ 80 đến 150 % trong ứng dụng máy tính. | <img src="../media/en/basics.avif" width="320" alt="Ngôn ngữ, giao diện sáng và tối, một thông báo trên máy tính và khởi động cùng hệ thống"> |
+<table>
+<tr><th>Tính năng</th><th width="346">Thực tế</th></tr>
+<tr>
+<td><strong>Nhiều tài khoản, một ứng dụng</strong><br>Mỗi tài khoản farm những gì các công tắc của nó để bật: Drops, huy hiệu, điểm kênh. Trang Tổng quan của nó cho biết nó đang xem gì, sắp xem gì và vì sao. Trang chủ hiển thị chiến dịch mà từng tài khoản đang farm, thời gian của nó và thanh tiến độ.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="../media/en/accounts-mining.avif" width="320" alt="Ba tài khoản cùng farm một lúc, trên Trang chủ"></a></td>
+</tr>
+<tr>
+<td><strong>Farm gì, theo thứ tự</strong><br>Một danh sách farm cho mỗi tài khoản: danh mục ưu tiên, game Steam đã sở hữu, cần đăng ký, huy hiệu và nhiệm vụ, vật phẩm game, biểu tượng cảm xúc, danh mục đã liên kết và chưa liên kết. Kéo các hàng, tắt một hàng, chỉ giữ các chiến dịch bạn đã ghim. Các danh mục chưa liên kết có thể giới hạn ở danh mục ưu tiên của bạn. Thanh của một chiến dịch có một đoạn cho mỗi phần thưởng: trỏ vào một đoạn để xem số phút và trạng thái.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="../media/en/drops-order.avif" width="320" alt="Thứ tự farm: một chiến dịch được di chuyển, một danh mục được thêm, rồi một chiến dịch được farm trước"></a></td>
+</tr>
+<tr>
+<td><strong>Game Steam của bạn trước</strong><br>Liên kết các tài khoản Steam của bạn trên ttv-alerts.com, hoặc nhập khóa Steam Web API của riêng bạn: chiến dịch của những game bạn sở hữu có hàng riêng trong danh sách farm, và bạn được báo khi một chiến dịch không còn có thể hoàn thành kịp. Tài khoản Steam duy nhất được liên kết sẽ tự được chọn.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="../media/en/steam-games.avif" width="320" alt="Một tài khoản Steam và các game đã sở hữu, rồi hàng “Game Steam đã sở hữu”"></a></td>
+</tr>
+<tr>
+<td><strong>Mọi chiến dịch và huy hiệu</strong><br>Mọi chiến dịch Drops đang diễn ra và mọi huy hiệu chat toàn cầu, dạng lịch hoặc thẻ, kèm tìm kiếm, bộ lọc và chi tiết của từng chiến dịch. Mỗi chiến dịch hiển thị ngày bắt đầu, ngày kết thúc và thời gian còn lại; mỗi phần thưởng cho biết cần bao nhiêu lượt đăng ký.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-catalogue.avif"><img src="../media/en/drops-catalogue.avif" width="320" alt="Trang Drops và huy hiệu dạng lịch, các thẻ, rồi chi tiết một chiến dịch"></a></td>
+</tr>
+<tr>
+<td><strong>Huy hiệu và nhiệm vụ (beta)</strong><br>Drops huy hiệu, nhiệm vụ Twitch, tiến hóa và huy hiệu Recap, được farm theo thứ tự của bạn; bộ sưu tập huy hiệu của từng tài khoản.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="../media/en/badges.avif" width="320" alt="Mọi huy hiệu, bộ sưu tập huy hiệu của một tài khoản, rồi danh sách farm của nó"></a></td>
+</tr>
+<tr>
+<td><strong>Huy hiệu nhà sáng tạo (beta)</strong><br>Những huy hiệu các kênh tặng khi xem trong một sự kiện, được farm trên các kênh trong danh sách của bạn và các kênh bạn theo dõi ngay khi bạn bật. Mỗi huy hiệu chỉ hiển thị và dùng được trên kênh của nhà sáng tạo, không phải trên toàn Twitch. Huy hiệu người đăng ký và Bits của một kênh cũng được liệt kê, kèm tiến độ của bạn.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/creator-badges.avif"><img src="../media/en/creator-badges.avif" width="320" alt="Huy hiệu nhà sáng tạo từ các kênh của một tài khoản, rồi các huy hiệu khác của một kênh"></a></td>
+</tr>
+<tr>
+<td><strong>Kho và nhận thưởng</strong><br>Phần thưởng có thể nhận, đang chờ liên kết tài khoản nhà phát hành, và đã nhận: “Nhận tất cả”, hoặc tự động nhận.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Kho Twitch và “Nhận tất cả”"></a></td>
+</tr>
+<tr>
+<td><strong>Loại trừ, theo từng phía</strong><br>Bỏ qua một chiến dịch, một Drop hoặc một huy hiệu, loại trừ một danh mục hoặc một từ khóa, riêng cho Drops, huy hiệu hoặc điểm kênh; chiến dịch bị bỏ ra đều cho biết lý do.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Một danh mục và một từ khóa bị loại trừ, rồi một phía bị tắt"></a></td>
+</tr>
+<tr>
+<td><strong>Kênh của bạn</strong><br>Thêm qua tìm kiếm Twitch, sửa nhiều kênh cùng lúc, nhập một danh sách, danh sách của tài khoản khác hoặc các kênh đang theo dõi; thứ tự xem và mục tiêu cho mỗi kênh.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Một kênh được thêm qua tìm kiếm Twitch"></a></td>
+</tr>
+<tr>
+<td><strong>Điểm kênh</strong><br>Rương thưởng, chuyển luồng người xem, khoảnh khắc, chuỗi xem, hiện diện trong chat; 3 buổi phát cùng lúc khi một Drop đang được farm.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Một kênh trong danh sách được xem để lấy Drop và điểm kênh của nó"></a></td>
+</tr>
+<tr>
+<td><strong>Dự đoán</strong><br>Đặt cược theo một chiến lược hoặc bảng cược của riêng bạn, vào thời điểm cố định hoặc ngay khi đủ điều kiện của bạn, hoặc vào kết quả có tiêu đề bạn chọn. Ảnh hưởng của chính lượt cược của bạn lên tỷ lệ cược được tính đến, và giới hạn thua sẽ dừng việc đặt cược trên một kênh. Các chiến lược ảo thử thiết lập khác mà không tiêu điểm kênh của bạn, và lịch sử chi tiết lưu lại mọi dự đoán. Mặc định tắt.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Tùy chọn đặt cược của một kênh, bảng cược, rồi các chiến lược ảo của kênh"></a></td>
+</tr>
+<tr>
+<td><strong>Spam điểm kênh</strong><br>Đổi một phần thưởng tùy chỉnh của kênh tối đa 25 lần liên tiếp, mỗi loạt có trong Nhật ký.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="../media/en/spam-points.avif" width="320" alt="Một phần thưởng được đổi 10 lần, hiện trong khung chat của kênh"></a></td>
+</tr>
+<tr>
+<td><strong>Áp dụng cho tài khoản khác</strong><br>Một thay đổi trên một tài khoản được thực hiện lại trên các tài khoản bạn đánh dấu, không gì khác bị động đến. Sao chép cài đặt của một tài khoản khác trong một lần, hoặc xuất các tài khoản và cài đặt bạn chọn ra tệp.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/apply-to-accounts.avif"><img src="../media/en/apply-to-accounts.avif" width="320" alt="Một cài đặt được thay đổi, rồi áp dụng cho hai tài khoản khác"></a></td>
+</tr>
+<tr>
+<td><strong>Nhật ký</strong><br>Mọi sự kiện, mọi yêu cầu và, nếu bạn muốn, mọi dự đoán, lọc theo tài khoản, cấp độ và loại, xuất dạng CSV hoặc JSON. Thông báo lỗi cho biết chuyện gì đang xảy ra và dẫn đến chi tiết.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="../media/en/journal-requests.avif" width="320" alt="Log kỹ thuật của Nhật ký, đã lọc, rồi được sao chép"></a></td>
+</tr>
+<tr>
+<td><strong>Thống kê</strong><br>Điểm kênh, Drops, thời gian xem và dự đoán trong 7, 30 hoặc 90 ngày, cùng đường biểu diễn điểm của từng kênh.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/stats.avif"><img src="../media/en/stats.avif" width="320" alt="Thống kê trong 30 ngày, rồi đường biểu diễn điểm của một kênh"></a></td>
+</tr>
+<tr>
+<td><strong>Thống kê của bạn trên ttv-alerts.com</strong><br>Tùy chọn: số phút đã xem, điểm kiếm được và Drops đã nhận theo từng giờ, xem được từ xa, cùng trạng thái trực tiếp của Twitch Miner trên điện thoại, PC và tiện ích mở rộng. Twitch Miner gửi những gì từng tài khoản đang làm (trạng thái, nội dung đang xem, tiến độ chiến dịch và các vấn đề) mỗi 15 phút, và sớm hơn khi một tài khoản tạm dừng hoặc gặp sự cố. Ở đó nó hiển thị bằng tên đặt trong “Tên hiển thị trên Twitch Alerts”, không bao giờ là tên máy tính.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Tài khoản ttv-alerts.com trong cài đặt ứng dụng, rồi “Đồng bộ với Twitch Alerts” của một tài khoản"></a></td>
+</tr>
+<tr>
+<td><strong>Thông báo</strong><br>Discord, Telegram và webhook: tin nhắn đầy đủ, rút gọn hoặc của riêng bạn với bản xem trước trực tiếp và nhắc đến một vai trò hoặc thành viên Discord, theo từng tài khoản và bằng ngôn ngữ riêng của chúng.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Các định dạng tin nhắn: bình thường, gọn hoặc tùy chỉnh"></a></td>
+</tr>
+<tr>
+<td><strong>Home Assistant</strong><br>Một ứng dụng đặt bảng điều khiển trong thanh bên của Home Assistant, và một tích hợp với cảm biến, sự kiện và hành động của từng tài khoản. Khi có tích hợp, thanh bên hiển thị biểu tượng riêng của Twitch Miner.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/home-assistant.avif"><img src="../media/en/home-assistant.avif" width="320" alt="Twitch Miner trong thanh bên của Home Assistant"></a></td>
+</tr>
+<tr>
+<td><strong>API cục bộ và truy cập từ xa</strong><br>Token với quyền riêng, webhook có chữ ký và luồng sự kiện trực tiếp; bảng điều khiển trên điện thoại của bạn qua Cloudflare Quick Tunnel hoặc Tailscale.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Truy cập từ xa được mở qua Cloudflare Quick Tunnel, kèm địa chỉ và mã QR"></a></td>
+</tr>
+<tr>
+<td><strong>Máy tính hoặc máy chủ</strong><br>Linux, Windows và macOS, hoặc Docker, NAS, Raspberry Pi hay systemd: cùng một bảng điều khiển, khoảng 3 MB bộ nhớ mỗi tài khoản.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Ứng dụng máy tính và bảng điều khiển Docker, mỗi bên đề xuất bản cập nhật của mình"></a></td>
+</tr>
+<tr>
+<td><strong>An toàn theo mặc định</strong><br>Không cần mật khẩu Twitch, phiên được mã hóa trên ổ đĩa, mật khẩu ứng dụng tùy chọn, cập nhật có chữ ký chỉ cài khi bạn đồng ý.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="../media/en/security-lock.avif" width="320" alt="Đặt mật khẩu ứng dụng, ứng dụng bị khóa, rồi được mở khóa"></a></td>
+</tr>
+<tr>
+<td><strong>29 ngôn ngữ</strong><br>Giao diện sáng và tối, biểu tượng trong khay hệ thống, thông báo trên máy tính; mỗi trang nhớ trạng thái bạn để lại. Cỡ giao diện từ 80 đến 150 % trong ứng dụng máy tính.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/basics.avif"><img src="../media/en/basics.avif" width="320" alt="Ngôn ngữ, giao diện sáng và tối, một thông báo trên máy tính và khởi động cùng hệ thống"></a></td>
+</tr>
+</table>
 
 > [!NOTE]
 > Đăng nhập vào một tài khoản [ttv-alerts.com](https://ttv-alerts.com), trong

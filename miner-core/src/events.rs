@@ -33,6 +33,7 @@ pub enum EventKind {
     // ! A prediction let go without a bet, with its reason: a journal line only.
     PredictionSkipped,
     PredictionResult,
+    BettingStopped,
     StreamOnline,
     StreamOffline,
     RaidJoined,
@@ -63,10 +64,17 @@ pub enum EventKind {
     // ! The only Steam account read, taken by an account that had chosen none, so its « Owned Steam
     // games » row works at once: told once in that account's journal.
     SteamLinkTaken,
+    // ! A channel's own badge: never told as one of Twitch's global badges, nor as a Drop. `Ready`:
+    // it waits for the user to claim it.
+    CreatorBadgeObtained,
+    CreatorBadgeReady,
+    // ! The event ended first. `current` and `required`: the minutes watched, all of them for a
+    // badge that only waited for its claim.
+    CreatorBadgeLost,
 }
 
 impl EventKind {
-    pub const ALL: [EventKind; 40] = [
+    pub const ALL: [EventKind; 44] = [
         Self::Info,
         Self::Error,
         Self::WatchStarted,
@@ -84,6 +92,7 @@ impl EventKind {
         Self::PredictionPlaced,
         Self::PredictionSkipped,
         Self::PredictionResult,
+        Self::BettingStopped,
         Self::StreamOnline,
         Self::StreamOffline,
         Self::RaidJoined,
@@ -107,6 +116,9 @@ impl EventKind {
         Self::SupportRedeemRefused,
         Self::SteamLinkGone,
         Self::SteamLinkTaken,
+        Self::CreatorBadgeObtained,
+        Self::CreatorBadgeReady,
+        Self::CreatorBadgeLost,
     ];
 
     pub fn miner(self) -> Option<MinerKind> {
@@ -127,6 +139,7 @@ impl EventKind {
             | Self::PredictionPlaced
             | Self::PredictionSkipped
             | Self::PredictionResult
+            | Self::BettingStopped
             | Self::StreamOnline
             | Self::StreamOffline
             | Self::RaidJoined
@@ -137,6 +150,9 @@ impl EventKind {
             | Self::MilestoneReached
             | Self::SupportRedeemed
             | Self::SupportRedeemRefused => Some(MinerKind::Points),
+            Self::CreatorBadgeObtained | Self::CreatorBadgeReady | Self::CreatorBadgeLost => {
+                Some(MinerKind::Badges)
+            }
             Self::Info
             | Self::Error
             | Self::WatchStarted
@@ -205,6 +221,7 @@ impl EventKind {
             Self::PredictionPlaced => "PREDICTION_PLACED",
             Self::PredictionSkipped => "PREDICTION_SKIPPED",
             Self::PredictionResult => "PREDICTION_RESULT",
+            Self::BettingStopped => "BETTING_STOPPED",
             Self::StreamOnline => "STREAM_ONLINE",
             Self::StreamOffline => "STREAM_OFFLINE",
             Self::RaidJoined => "RAID_JOINED",
@@ -228,6 +245,9 @@ impl EventKind {
             Self::SupportRedeemRefused => "SUPPORT_REDEEM_REFUSED",
             Self::SteamLinkGone => "STEAM_LINK_GONE",
             Self::SteamLinkTaken => "STEAM_LINK_TAKEN",
+            Self::CreatorBadgeObtained => "CREATOR_BADGE_OBTAINED",
+            Self::CreatorBadgeReady => "CREATOR_BADGE_READY",
+            Self::CreatorBadgeLost => "CREATOR_BADGE_LOST",
         }
     }
 
@@ -328,6 +348,8 @@ pub enum Notice {
     DropsWatchedElsewhereEnded,
     // ! `required`: by how many minutes this device's clock is off.
     ClockSkew,
+    // ! `badge`: its event is over, and Twitch never said whether the account obtained it.
+    CreatorEventUnsettled,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
@@ -424,6 +446,8 @@ pub struct EventContext {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skip: Option<Skip>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub prediction_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub points_won: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub staked: Option<i64>,
@@ -452,6 +476,9 @@ pub struct EventContext {
     pub badge: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub badge_key: Option<String>,
+    // ! About a badge of the event of `channel`: every sentence says no other chat shows it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub creator_badge: Option<bool>,
     // ! The Twitch track lane an equip event is about.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lane: Option<String>,
@@ -603,7 +630,8 @@ impl MinerEvent {
             context.miner = None;
         }
 
-        if event.kind == EventKind::DropProgress {
+        // ! A channel's event leaves the campaigns once over: nothing names its badge again then.
+        if event.kind == EventKind::DropProgress && context.creator_badge.is_none() {
             event.title = String::new();
             context.campaign_name = None;
             context.category = None;

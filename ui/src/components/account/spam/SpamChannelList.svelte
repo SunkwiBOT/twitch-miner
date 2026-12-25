@@ -3,11 +3,12 @@
 
   import { cn } from "$lib/utils";
   import type { SearchChannelType } from "../../../lib/bindings/SearchChannelType";
+  import { openChannelList } from "../../../lib/accounts/farm-switches";
   import { number } from "../../../lib/format.utils";
   import { t } from "../../../lib/i18n/i18n.svelte";
   import type { AccountSnapshotType } from "../../../lib/bindings/AccountSnapshotType";
   import type { SpamHistoryRowType } from "../../../lib/spam/spam.types";
-  import { accountPerson, personMarker } from "../../../lib/text.utils";
+  import { accountPerson, linkMarker, personMarker, strong } from "../../../lib/text.utils";
   import { channelVerified } from "../../../platform/search";
   import AddPicker from "../../ui/AddPicker.svelte";
   import ChannelAvatar from "../../ui/ChannelAvatar.svelte";
@@ -15,6 +16,8 @@
   import EmptyState from "../../ui/EmptyState.svelte";
   import Icon from "../../ui/Icon.svelte";
   import Panel from "../../ui/Panel.svelte";
+  import PointsAmount from "../../ui/PointsAmount.svelte";
+  import PointsIcon from "../../ui/PointsIcon.svelte";
   import VerifiedBadge from "../../ui/VerifiedBadge.svelte";
   import { AvatarSize } from "../../ui/picture.constants";
   import { IconName } from "../../../lib/icons.constants";
@@ -102,7 +105,10 @@
   <AddPicker
     label={t.channel_points_add_title()}
     placeholder={t.spam_search_placeholder()}
-    description={t.spam_add_text({ account: personMarker(0) })}
+    description={t.spam_add_text({
+      account: personMarker(0),
+      page: strong(t.nav_account_channel_points()),
+    })}
     people={[accountPerson(account)]}
     remote={true}
     offers={(_, results) => results.channels}
@@ -123,7 +129,15 @@
 <Panel title={t.spam_channels()} count={entries.length} class="h-full min-h-0" {actions} {help}>
   <div bind:this={panel} class="contents">
     {#if entries.length === 0}
-      <EmptyState text={t.spam_search_hint()} />
+      <EmptyState
+        text={t.spam_search_hint({ page: linkMarker(0) })}
+        links={[
+          {
+            label: t.nav_account_channel_points(),
+            open: () => openChannelList(account.id),
+          },
+        ]}
+      />
     {:else}
       <!-- ! The column's own box scrolls the list, only its rows near the view drawn. -->
       <div
@@ -167,15 +181,9 @@
                     role="img"
                     aria-label={t.spam_balance_unlimited()}
                   >
-                    <span class="text-link">
-                      <Icon name={IconName.CHANNEL_POINTS} size={13} />
-                    </span><Icon name={IconName.INFINITY} size={16} />
-                  </span>{:else if e.balance !== undefined}<span
-                    class="inline-flex shrink-0 items-center gap-1 text-hint font-semibold tabular-nums"
-                  >
-                    <span class="text-link">
-                      <Icon name={IconName.CHANNEL_POINTS} size={13} />
-                    </span>{number(e.balance)}
+                    <PointsIcon login={e.login} /><Icon name={IconName.INFINITY} size={16} />
+                  </span>{:else if e.balance !== undefined}<span class="shrink-0 text-hint">
+                    <PointsAmount text={number(e.balance)} login={e.login} />
                   </span>{/if}
               </button>
               {#if !e.in_points}

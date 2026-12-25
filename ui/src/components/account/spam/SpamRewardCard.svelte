@@ -12,6 +12,7 @@
   import { maxCount, UNAVAILABLE_BADGES } from "../../../lib/spam/spam.utils";
   import { escapeEmphasis, strong } from "../../../lib/text.utils";
   import Badge from "../../ui/Badge.svelte";
+  import PointsAmount from "../../ui/PointsAmount.svelte";
   import RichText from "../../ui/RichText.svelte";
   import Icon from "../../ui/Icon.svelte";
   import Spinner from "../../ui/Spinner.svelte";
@@ -124,11 +125,7 @@
       {shownName(reward.title)}
     </h4>
     <div class="flex min-h-8 items-center justify-between gap-2">
-      <span class="inline-flex items-center gap-1 text-hint font-semibold tabular-nums">
-        <span class="text-link"><Icon name={IconName.CHANNEL_POINTS} size={13} /></span>{number(
-          reward.cost,
-        )}
-      </span>
+      <span class="text-hint"><PointsAmount text={number(reward.cost)} {login} /></span>
       {#if badge}
         <Badge text={badge.label()} meaning={badge.meaning} icon={badge.icon} hint={badge.hint()} />
       {:else}
@@ -179,11 +176,8 @@
                 {t.spam_redeem()}
               {/if}
             </span>
-            {#if !free}<span
-                class="inline-flex items-center gap-1 font-semibold tabular-nums"
-                data-spam-cost
-              >
-                <Icon name={IconName.CHANNEL_POINTS} size={13} />{number(reward.cost * quantity)}
+            {#if !free}<span data-spam-cost>
+                <PointsAmount text={number(reward.cost * quantity)} {login} />
               </span>{/if}
           </Button>
         {/snippet}
@@ -191,9 +185,7 @@
           <p
             class="flex h-8 items-center justify-center gap-1 rounded-lg bg-muted text-hint text-muted-foreground tabular-nums"
           >
-            {t.spam_missing()}<span class="text-link">
-              <Icon name={IconName.CHANNEL_POINTS} size={13} />
-            </span><span class="font-semibold text-foreground">{number(missing)}</span>
+            {t.spam_missing()}<PointsAmount text={number(missing)} {login} />
           </p>
         {:else if needsText && !blocked}
           <Tip text={t.spam_message_needed()}>

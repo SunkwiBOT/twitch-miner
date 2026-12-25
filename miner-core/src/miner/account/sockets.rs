@@ -61,6 +61,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.record_prediction(|store, account| {
                     store.record_prediction_made(account, &event_id, &outcome_id, points)
                 });
+                self.stake_confirmed(&event_id, points);
 
                 self.predictions_seen
                     .insert(event_id.clone(), tokio::time::Instant::now());
@@ -283,6 +284,10 @@ impl<T: TwitchApi> AccountMiner<T> {
 
             points.earned_session += earned;
 
+            if pubsub::PREDICTION_REASONS.contains(&reason.as_str()) {
+                self.keep_credited_balance(login);
+            }
+
             if reason == pubsub::WATCH_STREAK_REASON {
                 self.streak_bonus_paid(login);
             }
@@ -447,6 +452,12 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.record_prediction(|store, account| {
             store.record_prediction_result(account, event_id, result, points_won)
         });
+
+        if let Some(login) = &login {
+            self.keep_result_balance(login, event_id, result);
+        }
+
+        self.count_result(event_id, result, points_won);
 
         let title = match result {
             BetResult::Win => {
@@ -645,7 +656,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 moments: watch.as_ref().is_some_and(|watch| watch.claim_moments),
                 predictions: listed
                     && watch.is_some_and(|watch| {
-                        watch.enabled && (watch.predictions.enabled || history)
+                        watch.enabled && (watch.follows_predictions() || history)
                     }),
             });
         }
@@ -674,7 +685,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 live: channel.live || self.listed.starting(&streamer.login),
                 raids: streamer.follow_raids,
                 moments: streamer.claim_moments,
-                predictions: streamer.predictions.enabled || history,
+                predictions: streamer.follows_predictions() || history,
             });
         }
 

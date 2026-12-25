@@ -2,7 +2,9 @@ use jiff::Timestamp;
 use serde_json::{json, Value};
 
 use super::operations::Operation;
+use super::points::points_look;
 use super::{gql_error, text, values, TwitchClient};
+use crate::domain::PointsLook;
 use crate::error::{Error, Result};
 use crate::spam::SpamReward;
 
@@ -14,6 +16,7 @@ pub struct RewardsContext {
     pub channel_id: String,
     pub balance: i64,
     pub rewards: Vec<SpamReward>,
+    pub look: Option<PointsLook>,
 }
 
 impl TwitchClient {
@@ -95,6 +98,7 @@ pub fn rewards_context(response: &Value) -> Result<Option<RewardsContext>> {
         channel_id,
         balance,
         rewards,
+        look: points_look(&channel["communityPointsSettings"]),
     }))
 }
 

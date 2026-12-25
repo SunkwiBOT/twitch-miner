@@ -11,12 +11,13 @@
     dailyWatchState,
     DailyWatchState,
   } from "../../../lib/badges/daily-watch.utils";
+  import { tilePicture } from "../../../lib/catalogue/campaign-picture.utils";
   import { campaignEnd, watchText } from "../../../lib/catalogue/campaign.utils";
   import { minutes } from "../../../lib/format.utils";
   import { IconName } from "../../../lib/icons.constants";
   import { t } from "../../../lib/i18n/i18n.svelte";
   import { ticker } from "../../../lib/state/ticker.svelte";
-  import { strong } from "../../../lib/text.utils";
+  import { picturedName, strong, type TextCategoryType } from "../../../lib/text.utils";
   import { relativeTime } from "../../../lib/time/time.utils";
   import { BadgeMeaning } from "../../../lib/badge-meanings.constants";
   import { openBadgeSheet } from "../../../platform/sheets";
@@ -58,7 +59,8 @@
       <List>
         {#each account.daily_watches as goal (badgeKey(goal.badge.set_id, goal.badge.version))}
           {@const state = dailyWatchState(goal, evolutions)}
-          {@const from = goal.evolution?.from?.title ?? ""}
+          {@const from = goal.evolution?.from}
+          {@const named: TextCategoryType[] = []}
           <ListRow
             title={goal.badge.title}
             details={goal.ends_at ? [campaignEnd(goal.ends_at, ticker.now)] : []}
@@ -86,12 +88,14 @@
                   icon={IconName.LOCK}
                   hint={t.daily_watch_hint_unknown()}
                 />
-              {:else if state === DailyWatchState.LOCKED}
+              {:else if state === DailyWatchState.LOCKED && from}
+                {@const badge = picturedName(from.title, tilePicture(from.image_url), named)}
                 <Badge
-                  text={t.badge_evolution_locked({ badge: strong(from) })}
+                  text={t.badge_evolution_locked({ badge })}
                   meaning={BadgeMeaning.ATTENTION}
                   icon={IconName.LOCK}
-                  hint={t.daily_watch_hint_locked({ badge: strong(from) })}
+                  hint={t.daily_watch_hint_locked({ badge })}
+                  categories={named}
                 />
               {:else if state === DailyWatchState.OFF}
                 <Badge {...badgeProps(EVOLUTION_OFF_VIEW)} />

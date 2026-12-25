@@ -133,6 +133,19 @@ impl Manager {
         })
     }
 
+    pub async fn channel_badges(
+        &self,
+        account_id: &str,
+        login: &str,
+    ) -> Result<crate::api::ChannelBadgesResponse> {
+        let login = crate::logins::normalize_login(login)
+            .ok_or_else(|| Error::UnknownChannel(login.to_owned()))?;
+        let access = self.account_access(account_id).await?;
+        let viewer = access.snapshot.borrow().login.clone();
+
+        access.client.one_channel_badges(&login, &viewer).await
+    }
+
     pub async fn followed_channels(&self, account_id: &str) -> Result<Vec<Channel>> {
         let access = self.account_access(account_id).await?;
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../ui/public/app-mark.svg" width="112" height="112" alt="Логотип Twitch Miner">
+  <img src="../../ui/public/logo.svg" width="112" height="98" alt="Логотип Twitch Miner">
 </p>
 
 <h1 align="center">Twitch Miner</h1>
@@ -14,19 +14,16 @@
   <a href="https://github.com/SunkwiBOT/twitch-miner/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fttv-alerts.com%2Fminer-downloads.json" alt="Завантаження"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Платформи: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="Образ Docker для amd64 і arm64"></a>
-  <a href="https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Застосунок для Home Assistant"></a>
+  <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Застосунок для Home Assistant"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="Ліцензія MIT"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Перегляди">
-</p>
-
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Додати репозиторій до вашого Home Assistant"></a>
 </p>
 
 <p align="center">
   <a href="#download"><strong>Завантажити</strong></a> •
   <a href="https://ttv-alerts.com/twitch-miner/demo">Спробувати демо</a> •
   <a href="../wiki/README.md">Документація</a> •
+  <a href="#home-assistant">Home Assistant</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Повідомити про помилку</a>
 </p>
 
@@ -63,33 +60,113 @@
 </sub></p>
 
 <p align="center">
-  <img src="../media/en/presentation.avif" alt="Відеоогляд Twitch Miner">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/presentation.avif"><img src="../media/en/presentation.avif" alt="Відеоогляд Twitch Miner"></a>
 </p>
+
+## <a name="home-assistant"></a>Home Assistant
+
+**Що мені потрібно?**
+
+| Застосунок | Інтеграція |
+|---|---|
+| Запускає Twitch Miner на пристрої з Home Assistant. Потрібна Home Assistant OS. | Показує Twitch Miner у Home Assistant і керує ним, хоч би де він працював: у застосунку, у Docker, на NAS чи на іншому комп’ютері. |
+| [![Застосунок Twitch Miner](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps) | [![Інтеграція Twitch Miner](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=SunkwiBOT&repository=home-assistant-twitch-miner&category=integration) |
+
+Вони працюють разом: застосунок запускає Twitch Miner, а інтеграція додає його акаунти до ваших панелей і автоматизацій.
 
 ## Можливості
 
-| Можливість | У дії |
-|---|---|
-| **Багато акаунтів, один застосунок**<br>Кожен акаунт фармить те, що залишають увімкненим його перемикачі: Drops, бейджі, бали каналу. Його Огляд показує, що він дивиться зараз, що буде далі і чому. Головна показує кампанію, яку фармить кожен акаунт, її дати та смугу прогресу. | <img src="../media/en/accounts-mining.avif" width="320" alt="Три акаунти фармлять одночасно, на сторінці «Головна»"> |
-| **Що фармити і в якому порядку**<br>Список фарму для кожного акаунта: пріоритетні категорії, ігри Steam, що у вас є, потрібна підписка, бейджі та завдання, ігрові предмети, смайлики, прив’язані й неприв’язані категорії. Перетягуйте рядки, вимкніть будь-який, залиште лише свої закріплені кампанії. Смуга кампанії поділена на відрізки за нагородами: наведіть на відрізок, щоб побачити його хвилини та стан. | <img src="../media/en/drops-order.avif" width="320" alt="Порядок фарму: кампанію переміщено, категорію додано, потім кампанія фармиться першою"> |
-| **Спершу ваші ігри Steam**<br>Прив’яжіть свої акаунти Steam на ttv-alerts.com або введіть власний ключ Steam Web API: кампанії ігор, що у вас є, отримують власний рядок у списку фарму, і ви дізнаєтеся, коли якась із них уже не встигне завершитися вчасно. Єдиний прив’язаний акаунт Steam вибирається сам. | <img src="../media/en/steam-games.avif" width="320" alt="Акаунт Steam та ігри, що в нього є, потім рядок «Ігри Steam, що у вас є»"> |
-| **Усі кампанії та бейджі**<br>Усі поточні кампанії Drops і всі глобальні бейджі чату, у вигляді календаря або карток, з пошуком, фільтрами й подробицями кожної кампанії. Кожна кампанія показує дати початку й кінця та час, що лишився; нагорода показує, скільки підписок вона потребує. | <img src="../media/en/drops-catalogue.avif" width="320" alt="Сторінка «Drops & бейджі» у вигляді календаря, картки, потім подробиці кампанії"> |
-| **Бейджі та завдання (бета)**<br>Drops із бейджами, завдання Twitch, еволюції та бейджі Recap фармляться у вашому порядку; колекція бейджів кожного акаунта. | <img src="../media/en/badges.avif" width="320" alt="Усі бейджі, колекція бейджів одного акаунта, потім його список фарму"> |
-| **Інвентар і отримання**<br>Нагороди до отримання, що чекають на прив’язку акаунта видавця, і отримані: «Отримати все» або автоматичне отримання. | <img src="../media/en/drops-inventory.avif" width="320" alt="Інвентар Twitch і «Отримати все»"> |
-| **Виключення, пліч-о-пліч**<br>Ігноруйте кампанію, Drop чи бейдж, виключайте категорію або слово окремо для Drops, бейджів чи балів каналу; відкинута кампанія пояснює чому. | <img src="../media/en/exclusions.avif" width="320" alt="Виключені категорія і слово, потім вимкнений бік"> |
-| **Ваші канали**<br>Додавайте їх через пошук Twitch, редагуйте кілька одразу, імпортуйте список, канали іншого акаунта або ті, за якими стежить акаунт; порядок перегляду і ціль для кожного каналу. | <img src="../media/en/streamer-add.avif" width="320" alt="Канал, доданий через пошук Twitch"> |
-| **Бали каналу**<br>Бонусні скрині, рейди, моменти, серії переглядів, прогнози, присутність у чаті; 3 стрими одночасно, поки фармиться Drop. | <img src="../media/en/drops-streamers-first.avif" width="320" alt="Канал зі списку, який дивляться заради Drop і заради його балів каналу"> |
-| **Спам балами каналу**<br>Обмінюйте користувацьку нагороду каналу до 25 разів поспіль, кожна серія в Журналі. | <img src="../media/en/spam-points.avif" width="320" alt="Нагороду обміняно 10 разів, обміни з’являються в чаті каналу"> |
-| **Застосувати до інших акаунтів**<br>Зміна, внесена в одному акаунті, повторюється в позначених акаунтах, а решта не змінюється. | <img src="../media/en/apply-to-accounts.avif" width="320" alt="Змінений параметр, потім застосований до двох інших акаунтів"> |
-| **Журнал**<br>Кожна подія й кожен запит, з фільтрами за акаунтом, рівнем і типом, експорт у CSV або JSON. | <img src="../media/en/journal-requests.avif" width="320" alt="Технічні логи Журналу, відфільтровані, потім скопійовані"> |
-| **Статистика**<br>Бали каналу, Drops, час перегляду й прогнози за 7, 30 або 90 днів і крива балів кожного каналу. | <img src="../media/en/stats.avif" width="320" alt="Статистика за 30 днів, потім крива балів каналу"> |
-| **Ваша статистика на ttv-alerts.com**<br>За бажанням: хвилини перегляду, зароблені бали й отримані Drops за годинами, доступні віддалено, і стан Twitch Miner у реальному часі на телефоні, ПК і в розширенні. Twitch Miner надсилає, що робить кожен акаунт (його стан, що він дивиться, поступ його кампаній і його проблеми), кожні 15 хвилин і раніше, коли акаунт призупинено або в нього виникла проблема. Там він показується під назвою з «Назва, що показується в Twitch Alerts», ніколи не під назвою комп’ютера. | <img src="../media/en/site-stats.avif" width="320" alt="Акаунт ttv-alerts.com у налаштуваннях застосунку, потім «Синхронізація з Twitch Alerts» акаунта"> |
-| **Сповіщення**<br>Discord, Telegram і вебхуки: звичайні, компактні або власні повідомлення з попереднім переглядом наживо, для кожного акаунта й власною мовою. | <img src="../media/en/notifications.avif" width="320" alt="Формати повідомлень: звичайний, компактний або власний"> |
-| **Home Assistant**<br>Застосунок із панеллю в бічній панелі Home Assistant та інтеграція з сенсорами, подіями й діями кожного акаунта. З інтеграцією бічна панель показує власний значок Twitch Miner. | <img src="../media/en/home-assistant.avif" width="320" alt="Twitch Miner у бічній панелі Home Assistant"> |
-| **Локальний API та віддалений доступ**<br>Токени з власними дозволами, підписані вебхуки й потік подій наживо; панель на вашому телефоні через Cloudflare Quick Tunnel або Tailscale. | <img src="../media/en/remote-access.avif" width="320" alt="Віддалений доступ, відкритий через Cloudflare Quick Tunnel, з адресою та QR-кодом"> |
-| **Комп’ютер чи сервер**<br>Linux, Windows і macOS або Docker, NAS, Raspberry Pi чи systemd: та сама панель, близько 3 МБ пам’яті на акаунт. | <img src="../media/en/updates.avif" width="320" alt="Десктопний застосунок і панель Docker, кожен пропонує своє оновлення"> |
-| **Безпечний за замовчуванням**<br>Жодного пароля від Twitch, сесії зашифровані на диску, необов’язковий пароль застосунку, підписані оновлення встановлюються, коли ви скажете. | <img src="../media/en/security-lock.avif" width="320" alt="Задано пароль застосунку, застосунок заблоковано, потім розблоковано"> |
-| **29 мов**<br>Світла й темна теми, значок у треї, сповіщення на робочому столі; кожна сторінка пам’ятає, якою ви її залишили. Розмір інтерфейсу від 80 до 150 % у застосунку для комп’ютера. | <img src="../media/en/basics.avif" width="320" alt="Мови, світла й темна теми, сповіщення на робочому столі та запуск разом із системою"> |
+<table>
+<tr><th>Можливість</th><th width="346">У дії</th></tr>
+<tr>
+<td><strong>Багато акаунтів, один застосунок</strong><br>Кожен акаунт фармить те, що залишають увімкненим його перемикачі: Drops, бейджі, бали каналу. Його Огляд показує, що він дивиться зараз, що буде далі і чому. Головна показує кампанію, яку фармить кожен акаунт, її дати та смугу прогресу.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="../media/en/accounts-mining.avif" width="320" alt="Три акаунти фармлять одночасно, на сторінці «Головна»"></a></td>
+</tr>
+<tr>
+<td><strong>Що фармити і в якому порядку</strong><br>Список фарму для кожного акаунта: пріоритетні категорії, ігри Steam, що у вас є, потрібна підписка, бейджі та завдання, ігрові предмети, смайлики, прив’язані й неприв’язані категорії. Перетягуйте рядки, вимкніть будь-який, залиште лише свої закріплені кампанії. Неприв’язані категорії можна обмежити вашими пріоритетними. Смуга кампанії поділена на відрізки за нагородами: наведіть на відрізок, щоб побачити його хвилини та стан.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="../media/en/drops-order.avif" width="320" alt="Порядок фарму: кампанію переміщено, категорію додано, потім кампанія фармиться першою"></a></td>
+</tr>
+<tr>
+<td><strong>Спершу ваші ігри Steam</strong><br>Прив’яжіть свої акаунти Steam на ttv-alerts.com або введіть власний ключ Steam Web API: кампанії ігор, що у вас є, отримують власний рядок у списку фарму, і ви дізнаєтеся, коли якась із них уже не встигне завершитися вчасно. Єдиний прив’язаний акаунт Steam вибирається сам.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="../media/en/steam-games.avif" width="320" alt="Акаунт Steam та ігри, що в нього є, потім рядок «Ігри Steam, що у вас є»"></a></td>
+</tr>
+<tr>
+<td><strong>Усі кампанії та бейджі</strong><br>Усі поточні кампанії Drops і всі глобальні бейджі чату, у вигляді календаря або карток, з пошуком, фільтрами й подробицями кожної кампанії. Кожна кампанія показує дати початку й кінця та час, що лишився; нагорода показує, скільки підписок вона потребує.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-catalogue.avif"><img src="../media/en/drops-catalogue.avif" width="320" alt="Сторінка «Drops & бейджі» у вигляді календаря, картки, потім подробиці кампанії"></a></td>
+</tr>
+<tr>
+<td><strong>Бейджі та завдання (бета)</strong><br>Drops із бейджами, завдання Twitch, еволюції та бейджі Recap фармляться у вашому порядку; колекція бейджів кожного акаунта.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="../media/en/badges.avif" width="320" alt="Усі бейджі, колекція бейджів одного акаунта, потім його список фарму"></a></td>
+</tr>
+<tr>
+<td><strong>Бейджі авторів (бета)</strong><br>Бейджі, які канали дають за перегляд під час події: фармляться на каналах із вашого списку й тих, за якими ви стежите, щойно ви це ввімкнете. Кожен бейдж видно й можна використовувати лише на каналі його автора, а не на всьому Twitch. Показано й бейджі каналу за підписку та Bits разом із вашим прогресом.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/creator-badges.avif"><img src="../media/en/creator-badges.avif" width="320" alt="Бейджі авторів на каналах акаунта, потім інші бейджі одного каналу"></a></td>
+</tr>
+<tr>
+<td><strong>Інвентар і отримання</strong><br>Нагороди до отримання, що чекають на прив’язку акаунта видавця, і отримані: «Отримати все» або автоматичне отримання.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Інвентар Twitch і «Отримати все»"></a></td>
+</tr>
+<tr>
+<td><strong>Виключення, пліч-о-пліч</strong><br>Ігноруйте кампанію, Drop чи бейдж, виключайте категорію або слово окремо для Drops, бейджів чи балів каналу; відкинута кампанія пояснює чому.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Виключені категорія і слово, потім вимкнений бік"></a></td>
+</tr>
+<tr>
+<td><strong>Ваші канали</strong><br>Додавайте їх через пошук Twitch, редагуйте кілька одразу, імпортуйте список, канали іншого акаунта або ті, за якими стежить акаунт; порядок перегляду і ціль для кожного каналу.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Канал, доданий через пошук Twitch"></a></td>
+</tr>
+<tr>
+<td><strong>Бали каналу</strong><br>Бонусні скрині, рейди, моменти, серії переглядів, присутність у чаті; 3 стрими одночасно, поки фармиться Drop.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Канал зі списку, який дивляться заради Drop і заради його балів каналу"></a></td>
+</tr>
+<tr>
+<td><strong>Прогнози</strong><br>Робіть ставки за стратегією або за власною таблицею ставок, у заданий час чи щойно виконано ваші умови, або на результат із вибраною вами назвою. Вплив вашої ставки на коефіцієнт ураховується, а ліміт втрат зупиняє ставки на каналі. Віртуальні стратегії пробують інші налаштування, не витрачаючи ваших балів каналу, а детальна історія зберігає кожен прогноз. Типово вимкнено.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Параметри ставок каналу, його таблиця ставок, потім його віртуальні стратегії"></a></td>
+</tr>
+<tr>
+<td><strong>Спам балами каналу</strong><br>Обмінюйте користувацьку нагороду каналу до 25 разів поспіль, кожна серія в Журналі.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="../media/en/spam-points.avif" width="320" alt="Нагороду обміняно 10 разів, обміни з’являються в чаті каналу"></a></td>
+</tr>
+<tr>
+<td><strong>Застосувати до інших акаунтів</strong><br>Зміна, внесена в одному акаунті, повторюється в позначених акаунтах, а решта не змінюється. Скопіюйте одразу всі налаштування іншого акаунта або експортуйте у файл вибрані акаунти й налаштування.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/apply-to-accounts.avif"><img src="../media/en/apply-to-accounts.avif" width="320" alt="Змінений параметр, потім застосований до двох інших акаунтів"></a></td>
+</tr>
+<tr>
+<td><strong>Журнал</strong><br>Кожна подія, кожен запит і, якщо хочете, кожен прогноз, з фільтрами за акаунтом, рівнем і типом, експорт у CSV або JSON. Повідомлення про помилку каже, що відбувається, і веде до подробиць.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="../media/en/journal-requests.avif" width="320" alt="Технічні логи Журналу, відфільтровані, потім скопійовані"></a></td>
+</tr>
+<tr>
+<td><strong>Статистика</strong><br>Бали каналу, Drops, час перегляду й прогнози за 7, 30 або 90 днів і крива балів кожного каналу.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/stats.avif"><img src="../media/en/stats.avif" width="320" alt="Статистика за 30 днів, потім крива балів каналу"></a></td>
+</tr>
+<tr>
+<td><strong>Ваша статистика на ttv-alerts.com</strong><br>За бажанням: хвилини перегляду, зароблені бали й отримані Drops за годинами, доступні віддалено, і стан Twitch Miner у реальному часі на телефоні, ПК і в розширенні. Twitch Miner надсилає, що робить кожен акаунт (його стан, що він дивиться, поступ його кампаній і його проблеми), кожні 15 хвилин і раніше, коли акаунт призупинено або в нього виникла проблема. Там він показується під назвою з «Назва, що показується в Twitch Alerts», ніколи не під назвою комп’ютера.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Акаунт ttv-alerts.com у налаштуваннях застосунку, потім «Синхронізація з Twitch Alerts» акаунта"></a></td>
+</tr>
+<tr>
+<td><strong>Сповіщення</strong><br>Discord, Telegram і вебхуки: звичайні, компактні або власні повідомлення з попереднім переглядом наживо та згадкою ролі чи учасника Discord, для кожного акаунта й власною мовою.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Формати повідомлень: звичайний, компактний або власний"></a></td>
+</tr>
+<tr>
+<td><strong>Home Assistant</strong><br>Застосунок із панеллю в бічній панелі Home Assistant та інтеграція з сенсорами, подіями й діями кожного акаунта. З інтеграцією бічна панель показує власний значок Twitch Miner.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/home-assistant.avif"><img src="../media/en/home-assistant.avif" width="320" alt="Twitch Miner у бічній панелі Home Assistant"></a></td>
+</tr>
+<tr>
+<td><strong>Локальний API та віддалений доступ</strong><br>Токени з власними дозволами, підписані вебхуки й потік подій наживо; панель на вашому телефоні через Cloudflare Quick Tunnel або Tailscale.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Віддалений доступ, відкритий через Cloudflare Quick Tunnel, з адресою та QR-кодом"></a></td>
+</tr>
+<tr>
+<td><strong>Комп’ютер чи сервер</strong><br>Linux, Windows і macOS або Docker, NAS, Raspberry Pi чи systemd: та сама панель, близько 3 МБ пам’яті на акаунт.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Десктопний застосунок і панель Docker, кожен пропонує своє оновлення"></a></td>
+</tr>
+<tr>
+<td><strong>Безпечний за замовчуванням</strong><br>Жодного пароля від Twitch, сесії зашифровані на диску, необов’язковий пароль застосунку, підписані оновлення встановлюються, коли ви скажете.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="../media/en/security-lock.avif" width="320" alt="Задано пароль застосунку, застосунок заблоковано, потім розблоковано"></a></td>
+</tr>
+<tr>
+<td><strong>29 мов</strong><br>Світла й темна теми, значок у треї, сповіщення на робочому столі; кожна сторінка пам’ятає, якою ви її залишили. Розмір інтерфейсу від 80 до 150 % у застосунку для комп’ютера.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/basics.avif"><img src="../media/en/basics.avif" width="320" alt="Мови, світла й темна теми, сповіщення на робочому столі та запуск разом із системою"></a></td>
+</tr>
+</table>
 
 > [!NOTE]
 > Вхід в акаунт [ttv-alerts.com](https://ttv-alerts.com), у **Налаштування застосунку › Twitch Alerts › Акаунт Twitch Alerts**,

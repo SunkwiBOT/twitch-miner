@@ -2,6 +2,7 @@ import { newStreamer } from "../lib/accounts/import.svelte";
 import type { AccountRemovalType } from "../lib/accounts/removal.types";
 import type { SetupStreamersSwitchType } from "../lib/accounts/streamer-slots.types";
 import { AccountSource } from "../lib/bindings/AccountSource";
+import type { AccountAlertType } from "../lib/accounts/account-alert.types";
 import type { AccountSnapshotType } from "../lib/bindings/AccountSnapshotType";
 import { BesideFallback } from "../lib/bindings/BesideFallback";
 import { CommandName } from "../lib/bindings/CommandName";
@@ -19,9 +20,9 @@ import { supportChannelOf } from "./support";
 
 // ! Drops Twitch holds back on this account, or its two points channels next to the Drop
 // given up until the next broadcast, said wherever the account shows.
-export const accountAlert = (account: AccountSnapshotType): string | null => {
+export const accountAlert = (account: AccountSnapshotType): AccountAlertType | null => {
   if (account.drops_held) {
-    return t.account_drops_hold({ count: strong(account.drops_held) });
+    return { text: t.account_drops_hold({ count: strong(account.drops_held) }), logged: true };
   }
 
   const fallback = account.beside_fallback;
@@ -30,9 +31,13 @@ export const accountAlert = (account: AccountSnapshotType): string | null => {
     return null;
   }
 
-  return fallback.reason === BesideFallback.POINTS_FLAT && fallback.channel
-    ? t.beside_fallback_points({ channel: strong(fallback.channel) })
-    : t.beside_fallback_drop();
+  return {
+    text:
+      fallback.reason === BesideFallback.POINTS_FLAT && fallback.channel
+        ? t.beside_fallback_points({ channel: strong(fallback.channel) })
+        : t.beside_fallback_drop(),
+    logged: false,
+  };
 };
 
 const BONUS_DIGITS = 5;

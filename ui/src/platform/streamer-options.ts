@@ -14,7 +14,7 @@ export enum PlatformStreamerOption {
 
 type StreamerFieldType = keyof Omit<
   StreamerSettingsType,
-  "login" | "enabled" | "predictions" | "milestones"
+  "login" | "enabled" | "predictions" | "milestones" | "virtual_strategies"
 >;
 
 const field = <K extends StreamerFieldType>(key: K): OptionAccessType => ({

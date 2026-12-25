@@ -4,6 +4,7 @@ import type { CampaignStatus } from "./CampaignStatus";
 import type { CategoryType } from "./CategoryType";
 import type { ChannelRefType } from "./ChannelRefType";
 import type { ChannelType } from "./ChannelType";
+import type { CreatorType } from "./CreatorType";
 import type { TimedDropType } from "./TimedDropType";
 
 export type CampaignType = {
@@ -26,4 +27,5 @@ export type CampaignType = {
   drops: Array<TimedDropType>;
   needs_link: boolean;
   in_inventory: boolean;
+  creator?: CreatorType;
 };

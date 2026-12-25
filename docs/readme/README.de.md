@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../ui/public/app-mark.svg" width="112" height="112" alt="Logo von Twitch Miner">
+  <img src="../../ui/public/logo.svg" width="112" height="98" alt="Logo von Twitch Miner">
 </p>
 
 <h1 align="center">Twitch Miner</h1>
@@ -14,19 +14,16 @@
   <a href="https://github.com/SunkwiBOT/twitch-miner/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fttv-alerts.com%2Fminer-downloads.json" alt="Downloads"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Plattformen: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="Docker-Image für amd64 und arm64"></a>
-  <a href="https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home-Assistant-App"></a>
+  <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home-Assistant-App"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="MIT-Lizenz"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Aufrufe">
-</p>
-
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Das Repository zu Ihrer Home-Assistant-Instanz hinzufügen"></a>
 </p>
 
 <p align="center">
   <a href="#download"><strong>Herunterladen</strong></a> •
   <a href="https://ttv-alerts.com/twitch-miner/demo">Demo ausprobieren</a> •
   <a href="../wiki/README.md">Dokumentation</a> •
+  <a href="#home-assistant">Home Assistant</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Fehler melden</a>
 </p>
 
@@ -63,33 +60,113 @@
 </sub></p>
 
 <p align="center">
-  <img src="../media/en/presentation.avif" alt="Video-Überblick über Twitch Miner">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/presentation.avif"><img src="../media/en/presentation.avif" alt="Video-Überblick über Twitch Miner"></a>
 </p>
+
+## <a name="home-assistant"></a>Home Assistant
+
+**Was brauche ich?**
+
+| App | Integration |
+|---|---|
+| Führt Twitch Miner auf dem Rechner aus, auf dem Home Assistant läuft. Benötigt Home Assistant OS. | Zeigt und steuert Twitch Miner in Home Assistant, egal wo es läuft: in der App, in Docker, auf einem NAS oder auf einem anderen Rechner. |
+| [![App Twitch Miner](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps) | [![Integration Twitch Miner](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=SunkwiBOT&repository=home-assistant-twitch-miner&category=integration) |
+
+Beide arbeiten zusammen: Die App führt Twitch Miner aus, und die Integration bringt seine Konten in Ihre Dashboards und Automatisierungen.
 
 ## Funktionen
 
-| Funktion | In Aktion |
-|---|---|
-| **Viele Konten, eine App**<br>Jedes Konto sammelt, was seine Schalter anlassen: Drops, Abzeichen, Kanalpunkte. Seine Übersicht zeigt, was es gerade schaut, was als Nächstes kommt und warum. Die Startseite zeigt die Kampagne, die jedes Konto sammelt, ihre Daten und ihren Fortschrittsbalken. | <img src="../media/en/accounts-mining.avif" width="320" alt="Drei Konten, die gleichzeitig sammeln, auf der Startseite"> |
-| **Was gesammelt wird, der Reihe nach**<br>Eine Sammelliste pro Konto: Prioritätskategorien, eigene Steam-Spiele, Abo erforderlich, Abzeichen und Quests, Ingame-Gegenstände, Emotes, verknüpfte und nicht verknüpfte Kategorien. Ziehen Sie die Zeilen, schalten Sie eine aus, behalten Sie nur Ihre angehefteten Kampagnen. Der Balken einer Kampagne hat einen Abschnitt pro Belohnung: Zeigen Sie darauf für ihre Minuten und ihren Stand. | <img src="../media/en/drops-order.avif" width="320" alt="Die Sammelreihenfolge: eine Kampagne verschoben, eine Kategorie hinzugefügt, dann eine Kampagne zuerst gesammelt"> |
-| **Ihre Steam-Spiele zuerst**<br>Verknüpfen Sie Ihre Steam-Konten auf ttv-alerts.com oder geben Sie Ihren eigenen Steam-Web-API-Schlüssel ein: Die Kampagnen Ihrer eigenen Spiele bekommen eine eigene Zeile in der Sammelliste, und Sie erfahren, wenn eine nicht mehr rechtzeitig abgeschlossen werden kann. Das einzige verknüpfte Steam-Konto wird von selbst gewählt. | <img src="../media/en/steam-games.avif" width="320" alt="Ein Steam-Konto und seine eigenen Spiele, dann die Zeile „Eigene Steam-Spiele“"> |
-| **Alle Kampagnen und Abzeichen**<br>Alle laufenden Drops-Kampagnen und alle globalen Chat-Abzeichen, als Kalender oder als Karten, mit Suche, Filtern und den Details jeder Kampagne. Jede Kampagne zeigt ihr Start- und Enddatum und ihre Restzeit; eine Belohnung, wie viele Abonnements sie verlangt. | <img src="../media/en/drops-catalogue.avif" width="320" alt="Die Seite Drops & Abzeichen als Kalender, die Karten, dann die Details einer Kampagne"> |
-| **Abzeichen und Quests (Beta)**<br>Abzeichen-Drops, Twitch-Quests, Entwicklungen und Recap-Abzeichen, in Ihrer Reihenfolge gesammelt; die Abzeichensammlung jedes Kontos. | <img src="../media/en/badges.avif" width="320" alt="Alle Abzeichen, die Abzeichensammlung eines Kontos, dann seine Sammelliste"> |
-| **Inventar und Abholen**<br>Abzuholende Belohnungen, solche, die auf die Verknüpfung des Herausgeberkontos warten, und abgeholte: „Alle abholen“ oder automatisch abgeholt. | <img src="../media/en/drops-inventory.avif" width="320" alt="Das Twitch-Inventar und „Alle abholen“"> |
-| **Ausschlüsse, Seite für Seite**<br>Ignorieren Sie eine Kampagne, einen Drop oder ein Abzeichen, schließen Sie eine Kategorie oder ein Wort aus, getrennt für Drops, Abzeichen oder Kanalpunkte; eine ausgelassene Kampagne sagt, warum. | <img src="../media/en/exclusions.avif" width="320" alt="Eine Kategorie und ein Wort ausgeschlossen, dann eine Seite ausgeschaltet"> |
-| **Ihre Kanäle**<br>Fügen Sie sie über die Twitch-Suche hinzu, bearbeiten Sie mehrere auf einmal, importieren Sie eine Liste, die eines anderen Kontos oder die gefolgten Kanäle; eine Reihenfolge beim Zuschauen und ein Ziel pro Kanal. | <img src="../media/en/streamer-add.avif" width="320" alt="Ein Kanal, über die Twitch-Suche hinzugefügt"> |
-| **Kanalpunkte**<br>Bonus-Truhen, Raids, Momente, Zuschauerserien, Vorhersagen, Chat-Präsenz; 3 Streams gleichzeitig, während ein Drop gesammelt wird. | <img src="../media/en/drops-streamers-first.avif" width="320" alt="Ein Kanal aus der Liste, geschaut für einen Drop und für seine Kanalpunkte"> |
-| **Kanalpunkte-Spam**<br>Lösen Sie eine benutzerdefinierte Belohnung eines Kanals bis zu 25 Mal hintereinander ein, jede Serie im Journal. | <img src="../media/en/spam-points.avif" width="320" alt="Eine Belohnung 10 Mal eingelöst, die im Chat des Kanals erscheint"> |
-| **Auf andere Konten anwenden**<br>Eine Änderung an einem Konto, auf den angehakten Konten wiederholt, ohne sonst etwas zu ändern. | <img src="../media/en/apply-to-accounts.avif" width="320" alt="Eine Einstellung geändert, dann auf zwei weitere Konten angewendet"> |
-| **Journal**<br>Jedes Ereignis und jede Anfrage, gefiltert nach Konto, Stufe und Typ, als CSV oder JSON exportiert. | <img src="../media/en/journal-requests.avif" width="320" alt="Die technischen Protokolle des Journals, gefiltert, dann kopiert"> |
-| **Statistik**<br>Kanalpunkte, Drops, Zuschauzeit und Vorhersagen über 7, 30 oder 90 Tage, und die Punktekurve jedes Kanals. | <img src="../media/en/stats.avif" width="320" alt="Die Statistik über 30 Tage, dann die Punktekurve eines Kanals"> |
-| **Ihre Statistiken auf ttv-alerts.com**<br>Optional: Zuschauminuten, verdiente Punkte und abgeholte Drops Stunde für Stunde, aus der Ferne einsehbar, und der Live-Status von Twitch Miner auf Ihrem Handy, PC und in der Erweiterung. Twitch Miner sendet alle 15 Minuten, was jedes Konto tut (seinen Zustand, was es schaut, den Fortschritt seiner Kampagnen und seine Probleme), und früher, wenn ein Konto pausiert wird oder ein Problem hat. Dort erscheint es unter dem Namen aus „Auf Twitch Alerts angezeigter Name“, nie unter dem Namen des Computers. | <img src="../media/en/site-stats.avif" width="320" alt="Das ttv-alerts.com-Konto in den App-Einstellungen, dann „Mit Twitch Alerts synchronisieren“ eines Kontos"> |
-| **Benachrichtigungen**<br>Discord, Telegram und Webhooks: normal, kompakt oder eigene Nachrichten mit Live-Vorschau, pro Konto und in eigener Sprache. | <img src="../media/en/notifications.avif" width="320" alt="Die Nachrichtenformate: normal, kompakt oder benutzerdefiniert"> |
-| **Home Assistant**<br>Eine App mit dem Dashboard in der Seitenleiste von Home Assistant und eine Integration mit Sensoren, Ereignissen und Aktionen für jedes Konto. Mit der Integration zeigt die Seitenleiste das eigene Symbol von Twitch Miner. | <img src="../media/en/home-assistant.avif" width="320" alt="Twitch Miner in der Seitenleiste von Home Assistant"> |
-| **Lokale API und Fernzugriff**<br>Tokens mit eigenen Berechtigungen, signierte Webhooks und ein Live-Ereignisstream; das Dashboard auf Ihrem Smartphone über Cloudflare Quick Tunnel oder Tailscale. | <img src="../media/en/remote-access.avif" width="320" alt="Fernzugriff über einen Cloudflare Quick Tunnel geöffnet, mit Adresse und QR-Code"> |
-| **Desktop oder Server**<br>Linux, Windows und macOS oder Docker, ein NAS, ein Raspberry Pi oder systemd: dasselbe Dashboard, etwa 3 MB Arbeitsspeicher pro Konto. | <img src="../media/en/updates.avif" width="320" alt="Die Desktop-App und das Docker-Dashboard, die jeweils ihr Update anbieten"> |
-| **Standardmäßig sicher**<br>Kein Twitch-Passwort, verschlüsselt auf der Festplatte gespeicherte Sitzungen, ein optionales App-Passwort, signierte Updates, installiert, wann Sie es sagen. | <img src="../media/en/security-lock.avif" width="320" alt="Ein App-Passwort festgelegt, die App gesperrt, dann entsperrt"> |
-| **29 Sprachen**<br>Helles und dunkles Design, Symbol im Infobereich, Desktop-Benachrichtigungen; jede Seite merkt sich, wie Sie sie verlassen haben. Eine Oberflächengröße von 80 bis 150 % in der Desktop-App. | <img src="../media/en/basics.avif" width="320" alt="Sprachen, helles und dunkles Design, eine Desktop-Benachrichtigung und Start mit dem System"> |
+<table>
+<tr><th>Funktion</th><th width="346">In Aktion</th></tr>
+<tr>
+<td><strong>Viele Konten, eine App</strong><br>Jedes Konto sammelt, was seine Schalter anlassen: Drops, Abzeichen, Kanalpunkte. Seine Übersicht zeigt, was es gerade schaut, was als Nächstes kommt und warum. Die Startseite zeigt die Kampagne, die jedes Konto sammelt, ihre Daten und ihren Fortschrittsbalken.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="../media/en/accounts-mining.avif" width="320" alt="Drei Konten, die gleichzeitig sammeln, auf der Startseite"></a></td>
+</tr>
+<tr>
+<td><strong>Was gesammelt wird, der Reihe nach</strong><br>Eine Sammelliste pro Konto: Prioritätskategorien, eigene Steam-Spiele, Abo erforderlich, Abzeichen und Quests, Ingame-Gegenstände, Emotes, verknüpfte und nicht verknüpfte Kategorien. Ziehen Sie die Zeilen, schalten Sie eine aus, behalten Sie nur Ihre angehefteten Kampagnen. Nicht verknüpfte Kategorien lassen sich auf Ihre Prioritätskategorien beschränken. Der Balken einer Kampagne hat einen Abschnitt pro Belohnung: Zeigen Sie darauf für ihre Minuten und ihren Stand.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="../media/en/drops-order.avif" width="320" alt="Die Sammelreihenfolge: eine Kampagne verschoben, eine Kategorie hinzugefügt, dann eine Kampagne zuerst gesammelt"></a></td>
+</tr>
+<tr>
+<td><strong>Ihre Steam-Spiele zuerst</strong><br>Verknüpfen Sie Ihre Steam-Konten auf ttv-alerts.com oder geben Sie Ihren eigenen Steam-Web-API-Schlüssel ein: Die Kampagnen Ihrer eigenen Spiele bekommen eine eigene Zeile in der Sammelliste, und Sie erfahren, wenn eine nicht mehr rechtzeitig abgeschlossen werden kann. Das einzige verknüpfte Steam-Konto wird von selbst gewählt.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="../media/en/steam-games.avif" width="320" alt="Ein Steam-Konto und seine eigenen Spiele, dann die Zeile „Eigene Steam-Spiele“"></a></td>
+</tr>
+<tr>
+<td><strong>Alle Kampagnen und Abzeichen</strong><br>Alle laufenden Drops-Kampagnen und alle globalen Chat-Abzeichen, als Kalender oder als Karten, mit Suche, Filtern und den Details jeder Kampagne. Jede Kampagne zeigt ihr Start- und Enddatum und ihre Restzeit; eine Belohnung, wie viele Abonnements sie verlangt.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-catalogue.avif"><img src="../media/en/drops-catalogue.avif" width="320" alt="Die Seite Drops & Abzeichen als Kalender, die Karten, dann die Details einer Kampagne"></a></td>
+</tr>
+<tr>
+<td><strong>Abzeichen und Quests (Beta)</strong><br>Abzeichen-Drops, Twitch-Quests, Entwicklungen und Recap-Abzeichen, in Ihrer Reihenfolge gesammelt; die Abzeichensammlung jedes Kontos.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="../media/en/badges.avif" width="320" alt="Alle Abzeichen, die Abzeichensammlung eines Kontos, dann seine Sammelliste"></a></td>
+</tr>
+<tr>
+<td><strong>Creator-Abzeichen (Beta)</strong><br>Die Abzeichen, die Kanäle während eines Events fürs Zuschauen vergeben, gesammelt auf den Kanälen Ihrer Liste und denen, denen Sie folgen, sobald Sie es einschalten. Jedes Abzeichen ist nur auf dem Kanal seines Creators zu sehen und zu verwenden, nicht auf ganz Twitch. Auch die Abonnenten- und Bits-Abzeichen eines Kanals werden mit Ihrem Fortschritt aufgeführt.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/creator-badges.avif"><img src="../media/en/creator-badges.avif" width="320" alt="Die Creator-Abzeichen der Kanäle eines Kontos, dann die anderen Abzeichen eines Kanals"></a></td>
+</tr>
+<tr>
+<td><strong>Inventar und Abholen</strong><br>Abzuholende Belohnungen, solche, die auf die Verknüpfung des Herausgeberkontos warten, und abgeholte: „Alle abholen“ oder automatisch abgeholt.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Das Twitch-Inventar und „Alle abholen“"></a></td>
+</tr>
+<tr>
+<td><strong>Ausschlüsse, Seite für Seite</strong><br>Ignorieren Sie eine Kampagne, einen Drop oder ein Abzeichen, schließen Sie eine Kategorie oder ein Wort aus, getrennt für Drops, Abzeichen oder Kanalpunkte; eine ausgelassene Kampagne sagt, warum.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Eine Kategorie und ein Wort ausgeschlossen, dann eine Seite ausgeschaltet"></a></td>
+</tr>
+<tr>
+<td><strong>Ihre Kanäle</strong><br>Fügen Sie sie über die Twitch-Suche hinzu, bearbeiten Sie mehrere auf einmal, importieren Sie eine Liste, die eines anderen Kontos oder die gefolgten Kanäle; eine Reihenfolge beim Zuschauen und ein Ziel pro Kanal.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Ein Kanal, über die Twitch-Suche hinzugefügt"></a></td>
+</tr>
+<tr>
+<td><strong>Kanalpunkte</strong><br>Bonus-Truhen, Raids, Momente, Zuschauerserien, Chat-Präsenz; 3 Streams gleichzeitig, während ein Drop gesammelt wird.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Ein Kanal aus der Liste, geschaut für einen Drop und für seine Kanalpunkte"></a></td>
+</tr>
+<tr>
+<td><strong>Vorhersagen</strong><br>Wetten Sie mit einer Strategie oder Ihrer eigenen Wetttabelle, zu einem festen Zeitpunkt oder sobald Ihre Bedingungen erfüllt sind, oder auf das Ergebnis mit dem Titel Ihrer Wahl. Die Wirkung Ihrer eigenen Wette auf die Quote wird mitgerechnet, und ein Verlustlimit beendet das Wetten auf einem Kanal. Virtuelle Strategien testen andere Einstellungen, ohne Ihre Kanalpunkte auszugeben, und ein detaillierter Verlauf bewahrt jede Vorhersage auf. Standardmäßig aus.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Die Wettoptionen eines Kanals, seine Wetttabelle, dann seine virtuellen Strategien"></a></td>
+</tr>
+<tr>
+<td><strong>Kanalpunkte-Spam</strong><br>Lösen Sie eine benutzerdefinierte Belohnung eines Kanals bis zu 25 Mal hintereinander ein, jede Serie im Journal.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="../media/en/spam-points.avif" width="320" alt="Eine Belohnung 10 Mal eingelöst, die im Chat des Kanals erscheint"></a></td>
+</tr>
+<tr>
+<td><strong>Auf andere Konten anwenden</strong><br>Eine Änderung an einem Konto, auf den angehakten Konten wiederholt, ohne sonst etwas zu ändern. Kopieren Sie die Einstellungen eines anderen Kontos auf einmal, oder exportieren Sie die Konten und Einstellungen Ihrer Wahl in eine Datei.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/apply-to-accounts.avif"><img src="../media/en/apply-to-accounts.avif" width="320" alt="Eine Einstellung geändert, dann auf zwei weitere Konten angewendet"></a></td>
+</tr>
+<tr>
+<td><strong>Journal</strong><br>Jedes Ereignis, jede Anfrage und auf Wunsch jede Vorhersage, gefiltert nach Konto, Stufe und Typ, als CSV oder JSON exportiert. Eine Fehlermeldung sagt, was los ist, und führt zu ihren Details.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="../media/en/journal-requests.avif" width="320" alt="Die technischen Protokolle des Journals, gefiltert, dann kopiert"></a></td>
+</tr>
+<tr>
+<td><strong>Statistik</strong><br>Kanalpunkte, Drops, Zuschauzeit und Vorhersagen über 7, 30 oder 90 Tage, und die Punktekurve jedes Kanals.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/stats.avif"><img src="../media/en/stats.avif" width="320" alt="Die Statistik über 30 Tage, dann die Punktekurve eines Kanals"></a></td>
+</tr>
+<tr>
+<td><strong>Ihre Statistiken auf ttv-alerts.com</strong><br>Optional: Zuschauminuten, verdiente Punkte und abgeholte Drops Stunde für Stunde, aus der Ferne einsehbar, und der Live-Status von Twitch Miner auf Ihrem Handy, PC und in der Erweiterung. Twitch Miner sendet alle 15 Minuten, was jedes Konto tut (seinen Zustand, was es schaut, den Fortschritt seiner Kampagnen und seine Probleme), und früher, wenn ein Konto pausiert wird oder ein Problem hat. Dort erscheint es unter dem Namen aus „Auf Twitch Alerts angezeigter Name“, nie unter dem Namen des Computers.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Das ttv-alerts.com-Konto in den App-Einstellungen, dann „Mit Twitch Alerts synchronisieren“ eines Kontos"></a></td>
+</tr>
+<tr>
+<td><strong>Benachrichtigungen</strong><br>Discord, Telegram und Webhooks: normal, kompakt oder eigene Nachrichten mit Live-Vorschau und Erwähnung einer Discord-Rolle oder eines Mitglieds, pro Konto und in eigener Sprache.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Die Nachrichtenformate: normal, kompakt oder benutzerdefiniert"></a></td>
+</tr>
+<tr>
+<td><strong>Home Assistant</strong><br>Eine App mit dem Dashboard in der Seitenleiste von Home Assistant und eine Integration mit Sensoren, Ereignissen und Aktionen für jedes Konto. Mit der Integration zeigt die Seitenleiste das eigene Symbol von Twitch Miner.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/home-assistant.avif"><img src="../media/en/home-assistant.avif" width="320" alt="Twitch Miner in der Seitenleiste von Home Assistant"></a></td>
+</tr>
+<tr>
+<td><strong>Lokale API und Fernzugriff</strong><br>Tokens mit eigenen Berechtigungen, signierte Webhooks und ein Live-Ereignisstream; das Dashboard auf Ihrem Smartphone über Cloudflare Quick Tunnel oder Tailscale.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Fernzugriff über einen Cloudflare Quick Tunnel geöffnet, mit Adresse und QR-Code"></a></td>
+</tr>
+<tr>
+<td><strong>Desktop oder Server</strong><br>Linux, Windows und macOS oder Docker, ein NAS, ein Raspberry Pi oder systemd: dasselbe Dashboard, etwa 3 MB Arbeitsspeicher pro Konto.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Die Desktop-App und das Docker-Dashboard, die jeweils ihr Update anbieten"></a></td>
+</tr>
+<tr>
+<td><strong>Standardmäßig sicher</strong><br>Kein Twitch-Passwort, verschlüsselt auf der Festplatte gespeicherte Sitzungen, ein optionales App-Passwort, signierte Updates, installiert, wann Sie es sagen.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="../media/en/security-lock.avif" width="320" alt="Ein App-Passwort festgelegt, die App gesperrt, dann entsperrt"></a></td>
+</tr>
+<tr>
+<td><strong>29 Sprachen</strong><br>Helles und dunkles Design, Symbol im Infobereich, Desktop-Benachrichtigungen; jede Seite merkt sich, wie Sie sie verlassen haben. Eine Oberflächengröße von 80 bis 150 % in der Desktop-App.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/basics.avif"><img src="../media/en/basics.avif" width="320" alt="Sprachen, helles und dunkles Design, eine Desktop-Benachrichtigung und Start mit dem System"></a></td>
+</tr>
+</table>
 
 > [!NOTE]
 > Die Anmeldung bei einem [ttv-alerts.com](https://ttv-alerts.com)-Konto unter

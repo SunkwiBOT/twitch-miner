@@ -27,7 +27,8 @@ export enum SteamKeyPlace {
 // this tab"): the same phrase fits every sentence it is embedded in.
 export const STEAM_KEY_LINK_LABEL = (): string => t.steam_key_label();
 
-export type SteamProblemTextType = { text: string; links: TextLinkType[] };
+// ! `logged`: the technical logs say more, for what could not be reached.
+export type SteamProblemTextType = { text: string; links: TextLinkType[]; logged: boolean };
 
 // ! A problem with its other fix on the page: a private profile's games are read with the owner's
 // own key (Steam's `GetOwnedGames` answers the key's owner even for a private profile), and a
@@ -42,19 +43,19 @@ export const steamProblemText = (
 
   switch (problem) {
     case SteamProblem.KEY_REFUSED:
-      return { text: t.steam_problem_key_refused({ where }), links: [key] };
+      return { text: t.steam_problem_key_refused({ where }), links: [key], logged: false };
     case SteamProblem.LIBRARY_PRIVATE:
       return source === SteamSource.KEY
-        ? { text: t.steam_problem_key_library_private({ where }), links: [key] }
-        : { text: t.steam_problem_library_private({ where }), links: [key] };
+        ? { text: t.steam_problem_key_library_private({ where }), links: [key], logged: false }
+        : { text: t.steam_problem_library_private({ where }), links: [key], logged: false };
     case SteamProblem.STEAM_UNREACHABLE:
-      return { text: t.steam_problem_steam_unreachable(), links: [] };
+      return { text: t.steam_problem_steam_unreachable(), links: [], logged: true };
     case SteamProblem.MAP_UNREACHABLE:
-      return { text: t.steam_problem_map_unreachable({ domain }), links: [] };
+      return { text: t.steam_problem_map_unreachable({ domain }), links: [], logged: true };
     case SteamProblem.MAP_SIGN_IN_NEEDED:
-      return { text: t.steam_problem_map_sign_in_needed({ domain }), links: [] };
+      return { text: t.steam_problem_map_sign_in_needed({ domain }), links: [], logged: false };
     case SteamProblem.SITE_UNREACHABLE:
-      return { text: t.steam_problem_site_unreachable({ domain }), links: [] };
+      return { text: t.steam_problem_site_unreachable({ domain }), links: [], logged: true };
   }
 };
 

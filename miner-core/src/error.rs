@@ -135,6 +135,8 @@ pub enum Error {
 #[ts(rename = "ErrorApiMessage", repr(enum = name))]
 pub enum ErrorCode {
     NetworkError,
+    // ! Its data address stays silent while another of its addresses answers (`Reach`).
+    DataBlocked,
     TwitchUnavailable,
     SessionExpired,
     InvalidResponse,
@@ -221,13 +223,15 @@ impl Error {
     pub fn code(&self) -> ErrorCode {
         match self {
             Error::Network(_) | Error::Transport(_) => ErrorCode::NetworkError,
-            Error::Status(_) => ErrorCode::TwitchUnavailable,
+            Error::Status(status) if status.is_server_error() => ErrorCode::TwitchUnavailable,
+            Error::Status(_) => ErrorCode::TwitchRejected,
             Error::Unauthorized => ErrorCode::SessionExpired,
             Error::InvalidResponse(_) => ErrorCode::InvalidResponse,
             Error::ClaimRefused(_) => ErrorCode::TwitchRejected,
             Error::Gql { code, .. } if code == INTEGRITY_CHECK_FAILED => {
                 ErrorCode::IntegrityCheckFailed
             }
+            Error::Gql { .. } if crate::twitch::busy(self) => ErrorCode::TwitchUnavailable,
             Error::Gql { .. } => ErrorCode::TwitchRejected,
             Error::DeviceCodeExpired => ErrorCode::DeviceCodeExpired,
             Error::Storage(_) => ErrorCode::StorageError,
@@ -260,6 +264,16 @@ impl Error {
             Error::AccountUnreachable => ErrorCode::AccountUnreachable,
             Error::AccountSignedOut => ErrorCode::AccountSignedOut,
             Error::AccountRefused(_) => ErrorCode::AccountRefused,
+        }
+    }
+
+    // ! Twitch read the request and said no: not a part of it failing, nor a status it or an
+    // address on the way answers.
+    pub(crate) fn refused_by_twitch(&self) -> bool {
+        match self {
+            Error::ClaimRefused(_) => true,
+            Error::Gql { .. } => self.code() == ErrorCode::TwitchRejected,
+            _ => false,
         }
     }
 

@@ -9,11 +9,14 @@
   import { BALANCE_HINTS, changedAgo } from "../../../lib/spam/spam.utils";
   import { strong } from "../../../lib/text.utils";
   import Icon from "../../ui/Icon.svelte";
+  import PointsAmount from "../../ui/PointsAmount.svelte";
+  import PointsIcon from "../../ui/PointsIcon.svelte";
   import RichText from "../../ui/RichText.svelte";
   import Tip from "../../ui/Tip.svelte";
   import { IconName } from "../../../lib/icons.constants";
 
   type SpamBalancePropsType = {
+    login: string;
     balance: number;
     changedAt: string;
     tracking: BalanceTracking;
@@ -21,7 +24,7 @@
     now: number;
   };
 
-  let { balance, changedAt, tracking, free, now }: SpamBalancePropsType = $props();
+  let { login, balance, changedAt, tracking, free, now }: SpamBalancePropsType = $props();
 
   const status = $derived.by(() => {
     switch (tracking) {
@@ -39,10 +42,10 @@
     role="img"
     aria-label={free ? t.spam_balance_unlimited() : t.spam_balance({ points: number(balance) })}
   >
-    <span class="text-link"><Icon name={IconName.CHANNEL_POINTS} size={18} /></span>{#if free}<Icon
-        name={IconName.INFINITY}
-        size={22}
-      />{:else}{number(balance)}{/if}
+    {#if free}<PointsIcon {login} /><Icon name={IconName.INFINITY} size={22} />{:else}<PointsAmount
+        text={number(balance)}
+        {login}
+      />{/if}
   </span>
   <Tip text={BALANCE_HINTS[tracking]()}>
     {#snippet children(props)}

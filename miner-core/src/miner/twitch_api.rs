@@ -12,6 +12,7 @@ use crate::spam::SpamReward;
 use crate::twitch::auth::{self, TokenSet, Validation};
 use crate::twitch::channels::{BatchRead, FollowsRead, Profile};
 use crate::twitch::chat::Chat;
+use crate::twitch::creator_badges::{CreatorEvent, EventProgress, EventState};
 use crate::twitch::drops::{ClaimOutcome, DropSession, Inventory};
 use crate::twitch::playback::Playback;
 use crate::twitch::points::{Goal, PointsContext};
@@ -38,6 +39,23 @@ pub(crate) trait TwitchApi {
 
     async fn quests(&self) -> Result<QuestsRead>;
 
+    async fn creator_events(&self, channel_ids: &[String]) -> Result<Vec<CreatorEvent>>;
+
+    async fn badged_channels(
+        &self,
+        channel_ids: &[String],
+    ) -> Result<HashMap<String, Option<Vec<String>>>>;
+
+    async fn creator_event_states(
+        &self,
+        event_ids: &[String],
+    ) -> Result<HashMap<String, EventState>>;
+
+    async fn creator_event_progress(
+        &self,
+        event_ids: &[String],
+    ) -> Result<HashMap<String, Option<EventProgress>>>;
+
     async fn select_badge(&self, badge: &BadgeRef) -> Result<Option<BadgeRef>>;
 
     async fn select_lane(&self, lane: &TrackLane) -> Result<Option<String>>;
@@ -59,6 +77,9 @@ pub(crate) trait TwitchApi {
         &self,
         channel_ids: &[String],
     ) -> Result<HashMap<String, Option<Timestamp>>>;
+
+    // ! `ErrorCode::DataBlocked`, told by the calls already made.
+    fn data_blocked(&self) -> bool;
 
     async fn points_context(&self, login: &str) -> Result<Option<PointsContext>>;
 
@@ -142,6 +163,31 @@ impl TwitchApi for TwitchClient {
         TwitchClient::quests(self).await
     }
 
+    async fn creator_events(&self, channel_ids: &[String]) -> Result<Vec<CreatorEvent>> {
+        TwitchClient::creator_events(self, channel_ids).await
+    }
+
+    async fn badged_channels(
+        &self,
+        channel_ids: &[String],
+    ) -> Result<HashMap<String, Option<Vec<String>>>> {
+        TwitchClient::badged_channels(self, channel_ids).await
+    }
+
+    async fn creator_event_states(
+        &self,
+        event_ids: &[String],
+    ) -> Result<HashMap<String, EventState>> {
+        TwitchClient::creator_event_states(self, event_ids).await
+    }
+
+    async fn creator_event_progress(
+        &self,
+        event_ids: &[String],
+    ) -> Result<HashMap<String, Option<EventProgress>>> {
+        TwitchClient::creator_event_progress(self, event_ids).await
+    }
+
     async fn select_badge(&self, badge: &BadgeRef) -> Result<Option<BadgeRef>> {
         TwitchClient::select_badge(self, badge).await
     }
@@ -178,6 +224,10 @@ impl TwitchApi for TwitchClient {
         channel_ids: &[String],
     ) -> Result<HashMap<String, Option<Timestamp>>> {
         TwitchClient::channel_bans(self, channel_ids).await
+    }
+
+    fn data_blocked(&self) -> bool {
+        self.http.reach.data_blocked()
     }
 
     async fn points_context(&self, login: &str) -> Result<Option<PointsContext>> {

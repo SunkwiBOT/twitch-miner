@@ -19,7 +19,9 @@
     collectionText,
   } from "../../lib/badges/badges.utils";
   import type { CampaignType } from "../../lib/bindings/CampaignType";
+  import type { BadgeRefType } from "../../lib/bindings/BadgeRefType";
   import type { GlobalBadgeType } from "../../lib/bindings/GlobalBadgeType";
+  import { tilePicture } from "../../lib/catalogue/campaign-picture.utils";
   import { categoryUrl, periodsText, watchText } from "../../lib/catalogue/campaign.utils";
   import { siteHost } from "../../lib/site-account/site.utils";
   import { NEW_VIEW } from "../../lib/badge-views.constants";
@@ -35,7 +37,14 @@
   import { shownName, t } from "../../lib/i18n/i18n.svelte";
   import { app, type SheetType } from "../../lib/state/app.svelte";
   import { ticker } from "../../lib/state/ticker.svelte";
-  import { strong } from "../../lib/text.utils";
+  import {
+    linkMarker,
+    picturedName,
+    strong,
+    type SentenceType,
+    type TextCategoryType,
+    type TextLinkType,
+  } from "../../lib/text.utils";
   import { formatDate, relativeTime } from "../../lib/time/time.utils";
   import { campaignDates } from "../../lib/accounts/why.utils";
   import AccountProgressList from "../catalogue/AccountProgressList.svelte";
@@ -171,6 +180,21 @@
     visited = { root, trail: [...trail, next] };
 
     return focus("[data-badge-back] button");
+  };
+
+  // ! The badge an evolution comes from, its picture beside its name: a link where the list knows it.
+  const sourceSentence = (
+    source: BadgeRefType,
+    known: GlobalBadgeType | undefined,
+  ): SentenceType => {
+    const links: TextLinkType[] = [];
+    const categories: TextCategoryType[] = [];
+    const picture = tilePicture(source.image_url);
+    const badge = known
+      ? linkMarker(links.push({ label: source.title, picture, open: () => openBadge(known) }) - 1)
+      : picturedName(source.title, picture, categories);
+
+    return { text: t.badge_dialog_evolves_from({ badge }), links, people: [], categories };
   };
 
   const back = (): Promise<void> => {
@@ -480,22 +504,9 @@
           {@render section(t.badge_dialog_evolution(), null)}
           {#if evolution.from}
             {@const source = evolution.from}
-            <div class="flex items-center gap-3">
-              {#if from && fromKey}
-                {@const target = from}
-                <span class="grid" data-badge={fromKey}>
-                  <BadgeTile
-                    image={source.image_url}
-                    title={source.title}
-                    small={true}
-                    onclick={() => openBadge(target)}
-                  />
-                </span>
-              {/if}
-              <p class="min-w-0 flex-1 text-hint text-muted-foreground">
-                <RichText text={t.badge_dialog_evolves_from({ badge: strong(source.title) })} />
-              </p>
-            </div>
+            <p class="text-hint text-muted-foreground" data-badge={from && fromKey}>
+              <RichText {...sourceSentence(source, from)} />
+            </p>
           {:else}
             <p class="text-hint text-muted-foreground">{t.badge_hint_evolution_unknown()}</p>
           {/if}
@@ -513,11 +524,15 @@
               />
             {/if}
             {#if evolution?.from && lacksFrom(entry)}
+              {@const { title, image_url } = evolution.from}
+              {@const named: TextCategoryType[] = []}
+              {@const badge = picturedName(title, tilePicture(image_url), named)}
               <Badge
-                text={t.badge_evolution_locked({ badge: strong(evolution.from.title) })}
+                text={t.badge_evolution_locked({ badge })}
                 meaning={BadgeMeaning.ATTENTION}
                 icon={IconName.LOCK}
-                hint={t.badge_hint_evolution_locked({ badge: strong(evolution.from.title) })}
+                hint={t.badge_hint_evolution_locked({ badge })}
+                categories={named}
               />
             {/if}
           {/snippet}

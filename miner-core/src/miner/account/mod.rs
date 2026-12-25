@@ -1,8 +1,10 @@
 mod bans;
 mod beside;
 mod bets;
+mod betting;
 mod channels;
 mod claims;
+mod creators;
 mod daily;
 mod drops_hold;
 mod equip;
@@ -39,6 +41,7 @@ use tokio_util::sync::CancellationToken;
 use url::Url;
 
 use super::channel_reads::ChannelReads;
+use super::creator_events::CreatorEvents;
 use super::record_event;
 use super::twitch_api::TwitchApi;
 use crate::api::{
@@ -54,8 +57,8 @@ use crate::config::{
 };
 use crate::daily_watch::{self, DailyWatchGoal, DailyWatchProgress};
 use crate::domain::{
-    BadgeRef, BoxArts, Campaign, CampaignKind, Category, Channel, PointsState, Repeat, TimedDrop,
-    TrackLane,
+    BadgeRef, BoxArts, Campaign, CampaignKind, Category, Channel, ChannelRef, PointsState, Repeat,
+    TimedDrop, TrackLane,
 };
 use crate::drops_api;
 use crate::error::{Error, ErrorCode, NetworkErrorKind, Result};
@@ -81,7 +84,8 @@ use miner_kit::account::site_events::{
     ActionEvent, ActionReason, BadgeEvent, CampaignEvent, PointsGainEvent, PointsGainReason,
     PredictionEvent as SitePrediction, SiteEventDetail,
 };
-use miner_kit::predictions::{self, BetResult, PredictionEvent};
+use miner_kit::predictions::{self, BetResult, BettingDesk, PredictionEvent, Skip, VirtualResult};
+use miner_kit::read_retry::{AccountRead, FailingRead};
 use miner_kit::ready_drops::ReadyDrops;
 use miner_kit::sync::sleep_until_some;
 use miner_kit::vault::Vault;
@@ -89,40 +93,9 @@ use miner_kit::vault::Vault;
 use inventory::*;
 use registry::{ClaimRegistry, Refusal};
 
-const TICK: Duration = Duration::from_secs(20);
+type ReadRetry = miner_kit::read_retry::ReadRetry<ErrorCode>;
 
-// ! A periodic read that failed is tried again at the next pass; each further failure in a row
-// waits twice as long, never longer than the read's own interval. Its problem stays shown
-// meanwhile.
-#[derive(Default)]
-struct ReadRetry {
-    failures: u32,
-    at: Option<tokio::time::Instant>,
-    problem: Option<ErrorCode>,
-}
-
-impl ReadRetry {
-    fn due(&self, now: tokio::time::Instant) -> bool {
-        self.at.is_none_or(|at| at <= now)
-    }
-
-    fn failed(&mut self, now: tokio::time::Instant, interval: Duration, error: &Error) {
-        self.failures = self.failures.saturating_add(1);
-        // ! A refused session is the sign-in's own business, decided by its probe.
-        self.problem = (*error != Error::Unauthorized).then(|| error.code());
-
-        let wait = match self.failures {
-            1 => Duration::ZERO,
-            n => TICK.saturating_mul(1 << (n - 1).min(8)),
-        };
-
-        self.at = Some(now + wait.min(interval));
-    }
-
-    fn succeeded(&mut self) {
-        *self = Self::default();
-    }
-}
+const TICK: Duration = miner_kit::read_retry::PASS;
 const INVENTORY_INTERVAL: Duration = Duration::from_secs(5 * 60);
 // ! A read asked by hand waits this long after the last one: clicks never turn into a burst of
 // inventory and quests reads Twitch could throttle.
@@ -222,6 +195,12 @@ pub enum AccountCommand {
         reply: oneshot::Sender<Result<SupportRedeemResponse>>,
     },
     Session(oneshot::Sender<Result<()>>),
+    ResumeBetting(String, oneshot::Sender<Result<()>>),
+    RestartVirtualStrategy {
+        login: String,
+        strategy_id: String,
+        reply: oneshot::Sender<Result<()>>,
+    },
 }
 
 enum Wake {
@@ -370,6 +349,7 @@ pub struct AccountContext {
     pub catalog: Arc<RwLock<Catalog>>,
     pub box_arts: BoxArts,
     pub(crate) channel_reads: ChannelReads,
+    pub(crate) creator_events: CreatorEvents,
     pub badges: Arc<RwLock<BadgeCatalog>>,
     pub install_id: String,
     pub spread_rank: usize,
@@ -386,6 +366,8 @@ pub struct AccountContext {
     pub owned_games: watch::Receiver<crate::steam::OwnedGames>,
     // ! The device's clock against Twitch's: one for every account.
     pub clock: &'static miner_kit::clock::Clock,
+    // ! The bets of every account of the app: one for all of them.
+    pub own_bets: Arc<miner_kit::predictions::OwnBets>,
     pub logs: miner_kit::logs::LogBuffer,
 }
 
@@ -431,6 +413,7 @@ struct AccountMiner<T> {
     badges_read_at: Option<Timestamp>,
     inventory_read_at: Option<Timestamp>,
     inventory_at: Option<tokio::time::Instant>,
+    session_retry: ReadRetry,
     inventory_retry: ReadRetry,
     drop_session_at: Option<tokio::time::Instant>,
     // ! Campaigns whose current Drop watch already earned a minute, or that
@@ -514,6 +497,10 @@ struct AccountMiner<T> {
     bonus_claims: HashMap<String, String>,
     // ! `BeaconBlocked` or `BeaconUnreachable`, kept over any other problem until a beacon goes through.
     beacon_problem: Option<ErrorCode>,
+    // ! Why no minute gets through, several in a row: the beacon's address not found on the channel's
+    // page, no answer, a connection cut, or an answer that does not accept it. Kept until a minute is
+    // really sent, whatever is watched meanwhile; shown only while a watched channel owes one.
+    beacon_silent: Option<ErrorCode>,
     beacon_connect_failures: u32,
     beacon_reported: HashSet<ErrorCode>,
     // ! Set while a watched video keeps failing, once it was told: one journal line per episode.
@@ -548,12 +535,18 @@ struct AccountMiner<T> {
     chat: Option<Chat>,
     mentioned_at: HashMap<(String, String), tokio::time::Instant>,
     // ! In follow order, oldest first.
-    followed: Vec<String>,
+    followed: Vec<ChannelRef>,
     followed_at: Option<tokio::time::Instant>,
     followed_live: Vec<Channel>,
     followed_live_at: Option<tokio::time::Instant>,
+    creators: creators::Creators,
     // ! By streamer login, as stored: read once at start, written when one is reached.
     milestones_reached: HashMap<String, Vec<ReachedMilestone>>,
+    betting: BettingDesk,
+    // ! Why an open prediction has no bet yet, while the bet waits for its conditions: told once
+    // it closes.
+    held_bets: HashMap<String, (Skip, EventContext)>,
+    virtual_results: HashMap<String, Vec<VirtualResult>>,
     // ! Campaigns of owned games already told as out of time.
     unfinishable_told: HashSet<String>,
     // ! Campaigns already told as not farmed until their game account is linked.
@@ -622,6 +615,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             settings: record.settings.clone(),
             status: AccountStatus::Starting,
             problem: None,
+            failing_read: None,
             state: AccountStatus::Starting.state(None),
             slots: vec![],
             capacity,
@@ -639,6 +633,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             drop_dates: HashMap::new(),
             refused_claims: vec![],
             badges_read_at: None,
+            creator_events: Default::default(),
+            creator_events_read_at: None,
             inventory_read_at: None,
             next_inventory_refresh_at: None,
             stats: context.stats.clone(),
@@ -655,6 +651,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             follow_sync: Default::default(),
         };
         let (snapshot, receiver) = watch::channel(initial);
+        let mut betting = BettingDesk::new(&record.id);
+
+        if let Err(error) = betting.read(&context.store, Timestamp::now()) {
+            tracing::warn!(account = %record.login, %error, "the betting counts could not be read");
+        }
+
         let mut milestones_reached: HashMap<String, Vec<ReachedMilestone>> = HashMap::new();
 
         match context.store.reached_milestones(&record.id) {
@@ -729,6 +731,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             badges_read_at: None,
             inventory_read_at: None,
             inventory_at: None,
+            session_retry: ReadRetry::default(),
             inventory_retry: ReadRetry::default(),
             drop_session_at: None,
             stall_explained: HashSet::new(),
@@ -778,6 +781,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             drops_hold: drops_hold::DropsHold::default(),
             bonus_claims: HashMap::new(),
             beacon_problem: None,
+            beacon_silent: None,
             beacon_connect_failures: 0,
             beacon_reported: HashSet::new(),
             video_told: false,
@@ -804,7 +808,11 @@ impl<T: TwitchApi> AccountMiner<T> {
             followed_at: None,
             followed_live: Vec::new(),
             followed_live_at: None,
+            creators: creators::Creators::default(),
             milestones_reached,
+            betting,
+            held_bets: HashMap::new(),
+            virtual_results: HashMap::new(),
             unfinishable_told: HashSet::new(),
             unlinked_told: HashSet::new(),
             ready_drops,
@@ -868,7 +876,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                 context.avatar = Some(avatar);
             }
 
-            played = channel.and_then(|c| c.category.clone());
+            // ! A channel's own event has no game, whatever its channel plays.
+            played = channel
+                .filter(|_| context.creator_badge.is_none())
+                .and_then(|c| c.category.clone());
             // ! A channel this account does not know keeps the name its event read, else its login.
             context.channel_name = channel
                 .map(|c| c.display_name.clone())
@@ -881,14 +892,17 @@ impl<T: TwitchApi> AccountMiner<T> {
             .as_deref()
             .and_then(|id| self.campaigns.get(id))
         {
-            if let Some(art) = &campaign.category.box_art_url {
-                context.art = Some(art.clone());
+            if let Some(category) = campaign.own_category() {
+                if let Some(art) = &category.box_art_url {
+                    context.art = Some(art.clone());
+                }
+
+                context.category = Some(category.name.clone());
+                context.category_slug = Some(category.slug()).filter(|slug| !slug.is_empty());
             }
 
-            context.category = Some(campaign.category.name.clone());
-            context.category_slug = Some(campaign.category.slug()).filter(|slug| !slug.is_empty());
             context.campaign_name = Some(campaign.name.clone());
-            context.page = Some(campaign.site_page(context.drop_id.as_deref()));
+            context.page = campaign.site_page(context.drop_id.as_deref());
 
             let drop = context
                 .drop_id
@@ -915,7 +929,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         // ! A badge event about no campaign (a daily streak, an equip, a badge
         // obtained outside a drop) still links to the badge's own page.
-        if context.page.is_none() {
+        if context.page.is_none() && context.creator_badge.is_none() {
             if let Some((set_id, version)) = context
                 .badge_key
                 .as_deref()
@@ -930,6 +944,18 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     fn publish(&mut self, mut event: MinerEvent) {
+        if let Some(creator) = event
+            .context
+            .campaign_id
+            .as_deref()
+            .and_then(|id| self.campaigns.get(id)?.creator.as_ref())
+        {
+            event.context.creator_badge = Some(true);
+            event.context.channel = Some(creator.login.clone());
+            event.context.channel_name = Some(creator.display_name.clone());
+            event.context.avatar = creator.avatar_url.clone();
+        }
+
         if event.context.channel.is_none() {
             if let Some(campaign_id) = event.context.campaign_id.as_deref() {
                 event.context.channel = self
@@ -944,6 +970,10 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         self.illustrate(&mut event);
+
+        if event.context.creator_badge == Some(true) {
+            event.title = crate::i18n::event_text(crate::i18n::FALLBACK, &event);
+        }
 
         // ! A quest's progress is told before the quest joins the campaigns.
         if event.context.miner.is_none() {
@@ -1039,6 +1069,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             self.set_status(AccountStatus::Paused, None);
         }
 
+        self.betting_settings_changed();
         self.push_snapshot();
 
         let mut pace = miner_kit::pace::Pace::new(TICK);
@@ -1099,6 +1130,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.profile_at = None;
                 self.inventory_at = None;
                 self.channels_at = None;
+                self.read_creators_by_hand();
                 self.tick().await;
             }
             Wake::Command(AccountCommand::CatalogChanged) => {
@@ -1133,6 +1165,22 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                 self.push_snapshot();
                 let _ = reply.send(answer);
+            }
+            Wake::Command(AccountCommand::ResumeBetting(login, reply)) => {
+                let resumed = self.resume_betting(&login);
+
+                self.push_snapshot();
+                let _ = reply.send(resumed);
+            }
+            Wake::Command(AccountCommand::RestartVirtualStrategy {
+                login,
+                strategy_id,
+                reply,
+            }) => {
+                let restarted = self.restart_virtual_strategy(&login, &strategy_id);
+
+                self.push_snapshot();
+                let _ = reply.send(restarted);
             }
             Wake::Command(AccountCommand::Session(reply)) => {
                 if self.status == AccountStatus::LoginRequired {
@@ -1220,6 +1268,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.settings = settings;
         self.remember_settings_box_arts();
         self.forget_changed_milestones();
+        self.betting_settings_changed();
         self.apply_mining_transition(was_mining).await;
 
         if channels_changed {
@@ -1228,6 +1277,10 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         if reads_changed {
             self.inventory_at = None;
+        }
+
+        if channels_changed || reads_changed {
+            self.creators.read_again();
         }
 
         self.tick().await;
@@ -1324,12 +1377,14 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.passes = self.passes.wrapping_add(1);
         self.resync_clock(Timestamp::now());
         self.report_clock_skew();
+        self.close_forgotten_bets(Timestamp::now());
 
         if self.status != AccountStatus::LoginRequired {
             self.problem = None;
         }
 
         if !self.effectively_mining() {
+            self.forget_failures();
             self.push_snapshot();
 
             return;
@@ -1344,7 +1399,14 @@ impl<T: TwitchApi> AccountMiner<T> {
         if let Err(error) = self.ensure_session().await {
             match error {
                 Error::Unauthorized => self.require_login().await,
-                other => self.report_problem(other),
+                other => {
+                    self.session_retry.failed(
+                        tokio::time::Instant::now(),
+                        TICK,
+                        Some(other.code()),
+                    );
+                    self.report_problem(other);
+                }
             }
 
             self.push_snapshot();
@@ -1353,6 +1415,9 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         let now = tokio::time::Instant::now();
+        let lasted = self.session_retry.succeeded(now);
+
+        self.tell_answered_again(AccountRead::Session, lasted);
 
         self.refresh_profile(now).await;
 
@@ -1365,6 +1430,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             // holds is claimed automatically with both sides off.
             if !self.settings.farms_campaigns() {
                 self.campaigns_from_catalog().await;
+                self.inventory_retry.forget();
                 self.inventory_at = Some(now);
                 self.forget_stale_state(now);
             } else {
@@ -1382,7 +1448,9 @@ impl<T: TwitchApi> AccountMiner<T> {
         {
             match self.refresh_channels().await {
                 Err(error) => {
-                    self.channels_retry.failed(now, CHANNELS_INTERVAL, &error);
+                    self.channels_retry
+                        .failed(now, CHANNELS_INTERVAL, retried(&error));
+                    self.ask_sign_in_host(&error).await;
                     self.handle_error(error).await;
                 }
                 Ok(looked_up) => {
@@ -1390,16 +1458,23 @@ impl<T: TwitchApi> AccountMiner<T> {
                         self.channels_at = Some(now);
                     }
 
-                    self.channels_retry.succeeded();
+                    let lasted = self.channels_retry.succeeded(now);
+
+                    self.tell_answered_again(AccountRead::Channels, lasted);
                 }
             }
 
             self.serve_waiting().await;
         }
 
-        for code in [self.inventory_retry.problem, self.channels_retry.problem]
-            .into_iter()
-            .flatten()
+        self.refresh_creators(now, Timestamp::now()).await;
+
+        for code in [
+            self.inventory_retry.problem(),
+            self.channels_retry.problem(),
+        ]
+        .into_iter()
+        .flatten()
         {
             self.set_problem(code);
         }
@@ -1460,10 +1535,16 @@ impl<T: TwitchApi> AccountMiner<T> {
             Ok(_) => {
                 self.inventory_at = Some(now);
                 self.inventory_read_at = Some(Timestamp::now());
-                self.inventory_retry.succeeded();
+                let lasted = self.inventory_retry.succeeded(now);
+
+                self.tell_answered_again(AccountRead::Inventory, lasted);
                 self.forget_stale_state(now);
             }
-            Err(error) => self.inventory_retry.failed(now, INVENTORY_INTERVAL, error),
+            Err(error) => {
+                self.inventory_retry
+                    .failed(now, INVENTORY_INTERVAL, retried(error));
+                self.ask_sign_in_host(error).await;
+            }
         }
 
         read
@@ -1489,9 +1570,14 @@ impl<T: TwitchApi> AccountMiner<T> {
             return Err(error);
         }
 
+        let now = tokio::time::Instant::now();
+
+        self.read_creators_by_hand();
+        self.refresh_creators(now, Timestamp::now()).await;
+
         // ! Asked by hand, the badge collection is read too whatever « Farm badges »: the Badges
         // page and the owned badges of the campaign sheets come from it.
-        match self.read_inventory(tokio::time::Instant::now(), true).await {
+        match self.read_inventory(now, true).await {
             Ok(None) => Ok(()),
             Ok(Some(quests)) => Err(quests),
             Err(error) => {
@@ -1545,6 +1631,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.bets_tried.retain(|id| seen.contains_key(id));
         self.no_bets_told.retain(|id, _| seen.contains_key(id));
+        self.held_bets.retain(|id, _| seen.contains_key(id));
         self.predictions_placed
             .retain(|id, _| seen.contains_key(id));
     }
@@ -1598,9 +1685,40 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.reported.insert(code);
 
         if self.beacon_problem.is_none() {
-            self.problem = Some(code);
+            self.problem = Some(self.named(code));
         }
     }
+
+    // ! An address blocked on the way says so, not that the whole platform is out of reach.
+    fn named(&self, code: ErrorCode) -> ErrorCode {
+        match code {
+            ErrorCode::NetworkError if self.client.data_blocked() => ErrorCode::DataBlocked,
+            code => code,
+        }
+    }
+
+    fn forget_failures(&mut self) {
+        for retry in [
+            &mut self.session_retry,
+            &mut self.inventory_retry,
+            &mut self.channels_retry,
+        ] {
+            retry.forget();
+        }
+    }
+
+    fn tell_answered_again(&self, read: AccountRead, lasted: Option<Duration>) {
+        if let Some(lasted) = lasted {
+            let minutes = lasted.as_secs() / 60;
+
+            tracing::info!(account = %self.login, ?read, minutes, "answered again");
+        }
+    }
+}
+
+// ! A refused session is the sign-in's own business, decided by its probe.
+fn retried(error: &Error) -> Option<ErrorCode> {
+    (*error != Error::Unauthorized).then(|| error.code())
 }
 
 fn watched_logins(settings: &AccountSettings) -> BTreeSet<&str> {

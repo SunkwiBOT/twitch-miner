@@ -1,7 +1,30 @@
 use super::*;
 use crate::i18n;
 use miner_kit::predictions::PredictionBet;
-use miner_kit::predictions::{Skip, Verdict, MIN_PREDICTION_POINTS};
+use miner_kit::predictions::{BetTiming, PredictionSettings, Skip, Verdict, MIN_PREDICTION_POINTS};
+
+// ! Said once, at the close, whatever the timing.
+const HELD_SKIPS: [Skip; 6] = [
+    Skip::TitleFiltered,
+    Skip::OutcomeNotFound,
+    Skip::NoRule,
+    Skip::RuleNotDrawn,
+    Skip::OddsTooLow,
+    Skip::NothingToWin,
+];
+
+// ! A failure that proves the bet did not go: refused, or never sent. Any other may hide one
+// Twitch took, whose stake stays counted.
+pub(super) fn surely_not_taken(error: &Error) -> bool {
+    match error {
+        Error::Unauthorized
+        | Error::InvalidRequest(_)
+        | Error::Transport(NetworkErrorKind::Connect) => true,
+        Error::Gql { .. } => !twitch::transient(error),
+        Error::Status(status) => status.is_client_error() && *status != StatusCode::REQUEST_TIMEOUT,
+        _ => false,
+    }
+}
 
 impl<T: TwitchApi> AccountMiner<T> {
     // ! Only while this account's prediction history is on; a failed write
@@ -20,6 +43,8 @@ impl<T: TwitchApi> AccountMiner<T> {
     // its history row and, once per prediction and reason, to the journal, never
     // to the recent events or the notifications since nothing happened.
     fn no_bet(&mut self, event: &PredictionEvent, login: &str, skip: Skip, context: EventContext) {
+        self.held_bets.remove(&event.id);
+
         if self.no_bets_told.get(&event.id) == Some(&skip) {
             return;
         }
@@ -34,6 +59,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             .detail(event.title.clone())
             .context(EventContext {
                 skip: Some(skip),
+                prediction_id: Some(event.id.clone()),
                 miner: Some(MinerKind::Points),
                 channel: Some(login.to_owned()),
                 ..context
@@ -55,7 +81,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             .channel_points
             .streamers
             .iter()
-            .any(|s| s.login == login && s.predictions.enabled);
+            .any(|s| s.login == login && self.settings.bets_on(s));
         let skip = if betting {
             Skip::ClosedBeforeBetTime
         } else {
@@ -63,6 +89,21 @@ impl<T: TwitchApi> AccountMiner<T> {
         };
 
         self.no_bet(event, login, skip, EventContext::default());
+    }
+
+    fn hold_bet(&mut self, event: &PredictionEvent, skip: Skip, context: EventContext) {
+        self.held_bets.insert(event.id.clone(), (skip, context));
+    }
+
+    // ! A bet that waited for its conditions to the end tells the last one missing.
+    fn told_at_close(&mut self, event: &PredictionEvent, login: &str, queued: bool) {
+        match self.held_bets.remove(&event.id) {
+            Some((skip, context)) if !self.predictions_placed.contains_key(&event.id) => {
+                self.no_bet(event, login, skip, context);
+            }
+            _ if queued => self.closed_unbet(event, login),
+            _ => {}
+        }
     }
 
     pub(super) fn consider_prediction(&mut self, event: PredictionEvent) {
@@ -75,6 +116,14 @@ impl<T: TwitchApi> AccountMiner<T> {
             self.record_prediction(|store, account| {
                 store.record_prediction(account, login, &event, Timestamp::now())
             });
+            self.keep_snapshot(login, &event);
+            self.virtual_seen(login, &event);
+        }
+
+        if event.ended() {
+            self.count_end(&event);
+        } else {
+            self.give_up_bets(Some(&event));
         }
 
         if event.status != "ACTIVE" {
@@ -83,8 +132,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             self.pending_bets.retain(|(p, _)| p.id != event.id);
             self.bets_tried.remove(&event.id);
 
-            if let Some(login) = login.as_deref().filter(|_| queued) {
-                self.closed_unbet(&event, login);
+            if let Some(login) = login.as_deref() {
+                self.told_at_close(&event, login, queued);
             }
 
             self.no_bets_told.remove(&event.id);
@@ -107,8 +156,9 @@ impl<T: TwitchApi> AccountMiner<T> {
         };
 
         // ! The history wants the numbers at the bet time even where no bet goes.
-        let betting =
-            settings.predictions.enabled && !self.predictions_placed.contains_key(&event.id);
+        let betting = self.settings.bets_on(settings)
+            && !self.predictions_placed.contains_key(&event.id)
+            && !self.betting.has_bet(&event.id);
 
         if !(betting || self.settings.channel_points.prediction_history)
             || self.bets_tried.contains(&event.id)
@@ -125,8 +175,12 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
-    pub(super) fn next_bet_at(&self) -> Option<tokio::time::Instant> {
-        let due = self.pending_bets.iter().map(|(_, at)| *at).min()?;
+    pub(super) fn next_bet_at(&mut self) -> Option<tokio::time::Instant> {
+        let pending = self.pending_bets.iter().map(|(_, at)| *at).min();
+        let due = pending
+            .into_iter()
+            .chain(self.next_virtual_bet_at())
+            .min()?;
         let wait = Duration::try_from(due.duration_since(self.context.clock.latest_now()))
             .unwrap_or(Duration::ZERO);
         Some(tokio::time::Instant::now() + wait)
@@ -138,6 +192,9 @@ impl<T: TwitchApi> AccountMiner<T> {
     pub(super) async fn place_due_bets(&mut self) {
         let now = Timestamp::now();
         let platform_now = self.context.clock.latest_now();
+
+        self.place_virtual_bets(platform_now);
+
         let due: Vec<PredictionEvent> = self
             .pending_bets
             .iter()
@@ -154,7 +211,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
             if self.context.clock.corrected_now() > event.closes_at() {
                 self.bets_tried.insert(event.id.clone());
-                self.closed_unbet(&event, &login);
+                self.told_at_close(&event, &login, true);
 
                 continue;
             }
@@ -165,7 +222,14 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .streamers
                 .iter()
                 .find(|s| s.login == login)
-                .map(|s| (s.predictions.clone(), s.enabled))
+                .map(|s| {
+                    let settings = PredictionSettings {
+                        enabled: self.settings.bets_on(s),
+                        ..s.predictions.clone()
+                    };
+
+                    (settings, s.enabled)
+                })
             else {
                 continue;
             };
@@ -174,11 +238,18 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .get(&login)
                 .map(|p| p.balance)
                 .unwrap_or(0);
-            self.record_prediction(|store, account| {
-                store.record_prediction_bet_time(account, &event, now)
-            });
+            // ! A bet that waits for its conditions has its time once it goes.
+            let waits = settings.enabled && settings.timing == BetTiming::WhenReady;
 
-            if self.predictions_placed.contains_key(&event.id) {
+            if !waits {
+                self.record_prediction(|store, account| {
+                    store.record_prediction_bet_time(account, &event, now)
+                });
+            }
+
+            self.read_betting_again(now);
+
+            if self.predictions_placed.contains_key(&event.id) || self.betting.has_bet(&event.id) {
                 self.bets_tried.insert(event.id.clone());
 
                 continue;
@@ -188,6 +259,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             // window or a streamer turned off since then spends nothing.
             if settings.enabled && (!streamer_on || !self.effectively_mining()) {
                 self.bets_tried.insert(event.id.clone());
+                self.keep_no_look(&login, &event, &settings, balance);
                 self.no_bet(&event, &login, Skip::Paused, EventContext::default());
 
                 continue;
@@ -206,25 +278,52 @@ impl<T: TwitchApi> AccountMiner<T> {
                 )
             }) {
                 self.bets_tried.insert(event.id.clone());
+                self.keep_no_look(&login, &event, &settings, balance);
                 self.no_bet(&event, &login, Skip::Excluded, EventContext::default());
 
                 continue;
             }
 
-            let decision = match predictions::decide(&event, &settings, balance) {
+            let room = if settings.enabled {
+                match self.bet_room(&event, &login, &settings) {
+                    Ok(room) => room,
+                    Err(skip) => {
+                        self.bets_tried.insert(event.id.clone());
+                        self.keep_no_look(&login, &event, &settings, balance);
+                        self.no_bet(&event, &login, skip, EventContext::default());
+
+                        continue;
+                    }
+                }
+            } else {
+                None
+            };
+
+            let seen_at = self
+                .predictions_seen
+                .get(&event.id)
+                .copied()
+                .unwrap_or_else(tokio::time::Instant::now);
+            let (verdict, checks) = self.decide_bet(&event, &settings, balance, room, seen_at);
+            let last_look = verdict.is_final(&settings);
+
+            self.keep_decision(&login, &event, &settings, &checks);
+
+            let decision = match verdict {
                 Verdict::Bet(decision) => decision,
                 Verdict::TooFewBettors { bettors, minimum } => {
-                    self.bets_tried.insert(event.id.clone());
-                    self.no_bet(
-                        &event,
-                        &login,
-                        Skip::TooFewBettors,
-                        EventContext {
-                            count: Some(u32::try_from(bettors).unwrap_or(u32::MAX)),
-                            required: Some(minimum),
-                            ..EventContext::default()
-                        },
-                    );
+                    let context = EventContext {
+                        count: Some(u32::try_from(bettors).unwrap_or(u32::MAX)),
+                        required: Some(minimum),
+                        ..EventContext::default()
+                    };
+
+                    if last_look {
+                        self.bets_tried.insert(event.id.clone());
+                        self.no_bet(&event, &login, Skip::TooFewBettors, context);
+                    } else {
+                        self.hold_bet(&event, Skip::TooFewBettors, context);
+                    }
 
                     continue;
                 }
@@ -248,13 +347,42 @@ impl<T: TwitchApi> AccountMiner<T> {
                         _ => EventContext::default(),
                     };
 
-                    self.no_bet(&event, &login, skip, context);
+                    if waits || HELD_SKIPS.contains(&skip) {
+                        self.hold_bet(&event, skip, context);
+                    } else {
+                        self.no_bet(&event, &login, skip, context);
+                    }
 
                     continue;
                 }
             };
 
             self.bets_tried.insert(event.id.clone());
+            self.held_bets.remove(&event.id);
+
+            if waits {
+                self.record_prediction(|store, account| {
+                    store.record_prediction_bet_time(account, &event, now)
+                });
+            }
+
+            if !self.stake_written(
+                &event,
+                &login,
+                &settings,
+                &decision.outcome_id,
+                decision.points,
+            ) {
+                self.context.own_bets.refused(&event.id, &self.id);
+                self.no_bet(
+                    &event,
+                    &login,
+                    Skip::LossCountUnread,
+                    EventContext::default(),
+                );
+
+                continue;
+            }
 
             match self
                 .client
@@ -276,6 +404,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                                 .map(|o| o.title.clone()),
                         },
                     );
+                    self.stake_confirmed(&event.id, decision.points);
                     self.record_prediction(|store, account| {
                         store.record_prediction_bet(
                             account,
@@ -330,9 +459,14 @@ impl<T: TwitchApi> AccountMiner<T> {
                     if PREDICTION_CLOSED.iter().any(|part| code.contains(part)) =>
                 {
                     tracing::debug!(account = %self.login, channel = %login, %code, "bet refused: the prediction closed first");
+                    self.stake_refused(&event.id);
                     self.no_bet(&event, &login, Skip::BetRefused, EventContext::default());
                 }
                 Err(error) => {
+                    if surely_not_taken(&error) {
+                        self.stake_refused(&event.id);
+                    }
+
                     self.record_prediction(|store, account| {
                         store.record_prediction_skip(account, &event.id, Skip::BetFailed)
                     });

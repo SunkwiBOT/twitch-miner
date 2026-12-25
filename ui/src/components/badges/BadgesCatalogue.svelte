@@ -38,6 +38,7 @@
   import Timeline from "../catalogue/Timeline.svelte";
   import ViewToggle from "../catalogue/ViewToggle.svelte";
   import { zoomOptions } from "../catalogue/catalogue.utils";
+  import ErrorLogsLink from "../ui/ErrorLogsLink.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
   import Notice from "../ui/Notice.svelte";
   import PageHeader from "../ui/PageHeader.svelte";
@@ -67,10 +68,8 @@
   );
   const zoom = $derived(openTab(TIMELINE_ZOOM_PARAM, TIMELINE_ZOOMS, TimelineZoom.TWO_WEEKS));
 
-  const titles = $derived(
-    new Map(
-      badgeList.badges.map((badge) => [badgeKey(badge.set_id, badge.version_id), badge.title]),
-    ),
+  const badges = $derived(
+    new Map(badgeList.badges.map((badge) => [badgeKey(badge.set_id, badge.version_id), badge])),
   );
 
   const list = $derived(snapshot.badges);
@@ -171,10 +170,13 @@
   <ViewToggle {view} />
 </div>
 
+{#snippet logs()}<ErrorLogsLink accountId={null} />{/snippet}
+
 {#if shown.length === 0}
   <EmptyState
     text={badgeList.badges.length === 0 ? problem || t.badges_none() : t.badges_empty()}
     icon={IconName.AWARD}
+    action={badgeList.badges.length === 0 && problem ? logs : undefined}
   />
 {:else if view === TimelineView.TIMELINE}
   {#if offCalendar > 0}
@@ -211,7 +213,7 @@
       <BadgeCard
         {badge}
         now={ticker.now}
-        evolvesFrom={titles.get(badge.requirement?.evolves_from ?? "") ?? null}
+        evolvesFrom={badges.get(badge.requirement?.evolves_from ?? "")}
         onopen={() => openBadgeSheet(badge, null)}
       />
     {/snippet}

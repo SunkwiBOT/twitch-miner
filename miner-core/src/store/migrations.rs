@@ -5,9 +5,9 @@ use serde_json::{Map, Value};
 
 use super::{foreign_data, json_error, Store, GLOBAL_SETTINGS_KEY};
 use crate::config::{
-    AccountSettings, BadgeSettings, BonusChests, CategoryEntry, DropsSettings, ExcludedCategory,
-    ExcludedWord, ExclusionSides, Exclusions, FarmRow, FarmRowKind, FarmSettings, FarmSort,
-    GlobalSettings, IgnoredEntry, IgnoredKind,
+    with_creator_rows, AccountSettings, BadgeSettings, BonusChests, CategoryEntry, DropsSettings,
+    ExcludedCategory, ExcludedWord, ExclusionSides, Exclusions, FarmRow, FarmRowKind, FarmSettings,
+    FarmSort, GlobalSettings, IgnoredEntry, IgnoredKind,
 };
 use crate::domain::BenefitKind;
 use crate::error::Result;
@@ -375,7 +375,8 @@ fn section<T: for<'de> Deserialize<'de> + Default>(
 
 // ! The 1.x lanes keep their order and switches; each new row takes the
 // place that changes nothing: Steam and « Subscription required » right after the
-// priority categories, the reward kinds just above the linked categories in
+// priority categories, the creators' rows under every other but the unlinked one (off with their
+// master), the reward kinds just above the linked categories in
 // `reward_priority`'s order, on as a new account's while « Other campaigns »
 // was on, and 1.x's « Other campaigns » split into linked then unlinked.
 // « Linked only » on either side is the unlinked row turned off. « Only my
@@ -401,12 +402,8 @@ fn farm_rows_from_1x(drops: &Drops1x, badges: &Badges1x) -> Vec<FarmRow> {
     }
 
     let linked_only = drops.scope == Scope1x::LinkedOnly || badges.scope == Scope1x::LinkedOnly;
-    let reward_row = |kind: FarmRowKind, enabled: bool| {
-        FarmRow::new(
-            kind,
-            enabled && !drops.selection_only && kind.enabled_by_default(),
-        )
-    };
+    let reward_row =
+        |kind: FarmRowKind, enabled: bool| FarmRow::new(kind, enabled && !drops.selection_only);
     let mut rows = Vec::with_capacity(FarmRowKind::ALL.len());
 
     for (lane, enabled) in lanes {
@@ -453,7 +450,7 @@ fn farm_rows_from_1x(drops: &Drops1x, badges: &Badges1x) -> Vec<FarmRow> {
         }
     }
 
-    rows
+    with_creator_rows(rows)
 }
 
 fn exclusions_from_1x(drops: Drops1x, badges: Badges1x) -> Exclusions {

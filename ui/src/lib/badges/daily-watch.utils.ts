@@ -1,6 +1,10 @@
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
+import type { BadgeRefType } from "../bindings/BadgeRefType";
 import type { DailyWatchGoalType } from "../bindings/DailyWatchGoalType";
 import type { RepeatType } from "../bindings/RepeatType";
+import { tilePicture } from "../catalogue/campaign-picture.utils";
+import { t } from "../i18n/i18n.svelte";
+import { picturedName, type SentenceType, type TextCategoryType } from "../text.utils";
 import { DAY_HOURS } from "../time/time.constants";
 import { badgeKey } from "./badges.utils";
 
@@ -46,7 +50,12 @@ export const dailyRepeat = (goal: DailyWatchGoalType): RepeatType => ({
 });
 
 // ! `key` is the badge to own first: its link is resolved by the backend from that key.
-export type UnlockNoticeType = { key: string; badge: string; next: string; url: string };
+export type UnlockNoticeType = {
+  key: string;
+  badge: BadgeRefType;
+  next: BadgeRefType;
+  url: string;
+};
 
 // ! One per badge to own first that Twitch gives on its own page, not for watching.
 export const unlockNotices = (account: AccountSnapshotType): UnlockNoticeType[] => {
@@ -58,9 +67,25 @@ export const unlockNotices = (account: AccountSnapshotType): UnlockNoticeType[] 
     if (from && goal.unlock_url && !goal.evolution?.owned) {
       const key = badgeKey(from.set_id, from.version);
 
-      notices.set(key, { key, badge: from.title, next: goal.badge.title, url: goal.unlock_url });
+      notices.set(key, { key, badge: from, next: goal.badge, url: goal.unlock_url });
     }
   }
 
   return [...notices.values()];
+};
+
+// ! Its own list of pictures at every call: a sentence built twice never counts them twice.
+export const unlockSentence = ({
+  badge,
+  next,
+}: UnlockNoticeType): Pick<SentenceType, "text" | "categories"> => {
+  const categories: TextCategoryType[] = [];
+
+  return {
+    text: t.daily_watch_unlock({
+      badge: picturedName(badge.title, tilePicture(badge.image_url), categories),
+      next: picturedName(next.title, tilePicture(next.image_url), categories),
+    }),
+    categories,
+  };
 };

@@ -87,13 +87,17 @@ async fn oauth(
     identity: &AccountIdentity,
 ) -> Result<(StatusCode, Value)> {
     let address = format!("{OAUTH_URL}/{path}");
-    let response = http
+    let sent = http
         .requests
         .start(RequestKind::Auth, address_target(&address))
         .account(account_id)
         .expecting(expected)
         .send(http.request(Method::POST, &address, identity).form(form))
-        .await?;
+        .await;
+
+    http.reach.elsewhere(OAUTH_URL, sent.is_ok());
+
+    let response = sent?;
     let status = response.status();
     let body: Value = response.json().await.unwrap_or(Value::Null);
 
@@ -224,7 +228,7 @@ async fn validate_raw(
     access_token: &str,
 ) -> Result<ValidationOutcome> {
     let address = format!("{OAUTH_URL}/validate");
-    let response = http
+    let sent = http
         .requests
         .start(RequestKind::Auth, address_target(&address))
         .account(account_id)
@@ -232,7 +236,11 @@ async fn validate_raw(
             http.request(Method::GET, &address, identity)
                 .header("Authorization", format!("OAuth {access_token}")),
         )
-        .await?;
+        .await;
+
+    http.reach.elsewhere(OAUTH_URL, sent.is_ok());
+
+    let response = sent?;
     let status = response.status();
 
     if status == StatusCode::UNAUTHORIZED {

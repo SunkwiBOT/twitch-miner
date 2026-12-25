@@ -1,8 +1,10 @@
 pub mod identity;
 
 pub mod auth;
+pub mod channel_badges;
 pub mod channels;
 pub mod chat;
+pub mod creator_badges;
 pub mod drops;
 mod hermes;
 pub mod operations;
@@ -34,6 +36,7 @@ use crate::config::ProxyScheme;
 use crate::error::{Error, NetworkErrorKind, Result, INTEGRITY_CHECK_FAILED};
 use crate::requests::{address_target, RequestKind, RequestLog};
 use identity::AccountIdentity;
+use miner_kit::http::Reach;
 use miner_kit::pace::spread_retry;
 use operations::Operation;
 
@@ -65,6 +68,7 @@ pub struct TwitchHttp {
     // ! Shared with every other account sending through this same egress
     // (direct, or this same proxy): a 429 on any of them pauses them all.
     limiter: Arc<miner_kit::http::EgressLimiter>,
+    pub(crate) reach: Reach,
 }
 
 impl TwitchHttp {
@@ -107,6 +111,7 @@ impl TwitchHttp {
             requests,
             concurrent: Semaphore::new(MAX_CONCURRENT),
             limiter: miner_kit::http::limiter_for(proxy_address),
+            reach: Reach::default(),
         })
     }
 
@@ -194,6 +199,7 @@ impl TwitchHttp {
             Err(error) => {
                 let error = Error::from(error);
 
+                self.reach.data(false);
                 pending.failed(&error);
 
                 return Err(error);
@@ -224,6 +230,7 @@ impl TwitchHttp {
         }
 
         if !status.is_success() {
+            self.reach.data(true);
             pending.answered(status);
 
             return Err(Error::Status(status));
@@ -233,6 +240,8 @@ impl TwitchHttp {
 
         match response.json::<Value>().await {
             Ok(answer) => {
+                self.reach.data(true);
+
                 let answer = GqlAnswer::new(answer);
 
                 pending.graphql(status, &answer.body, answer.refusal.is_some());
@@ -240,6 +249,9 @@ impl TwitchHttp {
                 Ok(answer)
             }
             Err(error) => {
+                // ! An answer cut on its way is no answer: some networks let only its start through.
+                self.reach.data(false);
+
                 let error = Error::from(error);
 
                 pending.failed(&error);
@@ -503,7 +515,8 @@ fn retried_status(status: StatusCode) -> bool {
         || status.is_server_error()
 }
 
-fn busy(error: &Error) -> bool {
+// ! Twitch answered that a part of it is failing: not a refusal.
+pub(crate) fn busy(error: &Error) -> bool {
     matches!(error, Error::Gql { code, .. } if SERVICE_ERRORS.contains(&code.as_str()))
 }
 

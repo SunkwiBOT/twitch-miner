@@ -228,6 +228,7 @@ impl SpamPoints {
             login,
             balance,
             rewards: read.rewards,
+            look: read.look,
         })
     }
 

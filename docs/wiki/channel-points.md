@@ -6,19 +6,19 @@ Each account's channel list, its watch order and goals, followed channels, Chann
   the app's default options. Adjust them on the spot if needed: bonus chests, raids, moments,
   watch streak, chat, predictions.
 
-  <img src="../media/en/streamer-add.avif" alt="Adding a channel through the Twitch search, then its options">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" alt="Adding a channel through the Twitch search, then its options"></a>
 
 - **Edit a channel.** “Edit” opens its options: bonus chests, raids, moments, watch
   streak, chat, predictions… A switch turns it on or off without removing it from the
   list.
 
-  <img src="../media/en/streamer-edit.avif" alt="A channel's options, opened from its row">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-edit.avif"><img src="../media/en/streamer-edit.avif" alt="A channel's options, opened from its row"></a>
 
 - **Edit several channels at once.** Tick them, then “Edit”.
   Only the options you change are applied. An option that differs between them shows
   “Mixed”, and its switch becomes two buttons, “Yes” and “No”.
 
-  <img src="../media/en/streamers-group-edit.avif" alt="Editing several channels, with “Mixed” options">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamers-group-edit.avif"><img src="../media/en/streamers-group-edit.avif" alt="Editing several channels, with “Mixed” options"></a>
 
 - **Import channels.** Paste a list (up to 500 names), or reuse another account's list or
   the channels the account follows. The list is checked so that only channels that exist
@@ -29,7 +29,7 @@ Each account's channel list, its watch order and goals, followed channels, Chann
   order. A channel without them is seen going live up to 2 minutes later and can miss its
   raids, moments and predictions.
 
-  <img src="../media/en/streamers-import.avif" alt="Importing channels: a pasted list, another account, followed channels">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamers-import.avif"><img src="../media/en/streamers-import.avif" alt="Importing channels: a pasted list, another account, followed channels"></a>
 
 - **Add the channels I follow.** Off until you turn it on. The channels the account follows on
   Twitch then join the end of the list by themselves, checked every 30 minutes, hour, 6 hours or
@@ -52,7 +52,7 @@ Each account's channel list, its watch order and goals, followed channels, Chann
 - **Support DropsAlerts.** DropsAlerts, the 24/7 Drops news channel from the team behind the
   Twitch Alerts, Kick Alerts and Tickets bots, sits at the end of your channel list, off until
   you turn it on. On, it only takes a channel points slot nothing else uses, after your
-  followed channels; its channel points unlock premium pass days for all three bots, for free,
+  followed channels; its channel points unlock days of Premium for all three bots, for free,
   on up to 3 servers of your choice. Removing it asks first: its switch turns it off instead.
 
 - **Followed channels in free slots.** With “Watch a followed channel in a slot no listed channel
@@ -65,9 +65,10 @@ Each account's channel list, its watch order and goals, followed channels, Chann
   channel from your list, or any channel found with the Twitch search: its rewards show
   with the account's balance, read live. Set the quantity (up to 25, within the balance),
   then “Redeem”. The result shows when the burst ends, and each burst has its line in the
-  Journal.
+  Journal. “Try on DropsAlerts” picks a channel to try it on, whose rewards cost 1 channel point,
+  and opens it on Twitch: follow it to get the channel points to try with.
 
-  <img src="../media/en/spam-points.avif" alt="Channel points spam: a channel picked, 10 × a reward with a message redeemed, the redemptions landing in the channel's Twitch chat, then the Journal line">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="../media/en/spam-points.avif" alt="Channel points spam: a channel picked, 10 × a reward with a message redeemed, the redemptions landing in the channel's Twitch chat, then the Journal line"></a>
 
 ## Bonus chests, raids, moments and predictions
 
@@ -87,8 +88,39 @@ each gain.
 Yes, channel points can be lost. Predictions are off by default, channel by channel. You set
 the strategy, when to bet, the stake (5% of the balance by default, 50,000 points at most), a
 minimum balance and, if you want, a condition, such as odds of at least 1.5. Keep the
-stake small.
-A bet under 10 points is never placed.
+stake small. With “Farm channel points” off, no bet is placed on any channel.
+
+<a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" alt="A channel's betting options, its betting table, then its virtual strategies"></a>
+
+What you can set, channel by channel, all off by default:
+
+- **“Keep minimum odds after my bet”.** Your own bet lowers the odds. The stake is cut so that they
+  are at your minimum when the bet is placed, the bets of your other accounts counted in. The
+  bets of other people may still move them until voting ends.
+- **“Loss limit on this channel”.** The most the channel's bets can lose: a stake is cut to what is
+  left, the bets still open counted in, and betting stops once nothing is left. Wins bring the count
+  down, and only you turn betting back on: the losses then count from 0 again. A bet whose result
+  never came counts as lost.
+- **“My betting table”.** Each line gives a stake for a share of the channel points, with its own
+  maximum and an optional chance. ≤ bets on the side with the fewest channel points, ≥ on the
+  side with the most. The first line that fits places the bet, once the minimum of bettors is
+  reached. “Copy as text” shares the table, and “Paste a table” takes someone else's.
+- **“As soon as the conditions are met”**, in “When to bet”, bets after a minimum time, one minute by
+  default, once every condition is met. When voting ends without that, the Journal says why no bet
+  was placed.
+- **“The outcome with the chosen title”**, and “Only predictions whose title contains” your words.
+
+A bet under 10 channel points is never placed, nor one with nobody on another side: it could win
+nothing. Only “As soon as voting opens” still bets first, without a betting table.
+
+## Virtual strategies
+
+Up to 5 strategies per channel bet virtual channel points on its real predictions, side by side, in the
+channel's options. Each has its balance, stake, timing and conditions, and shows its net profit,
+ROI, win rate, maximum drawdown and why it last placed no bet. Its virtual stake counts in the
+odds it would have been paid, and it follows the rules of a real bet: none on a paused account, an
+excluded live or with “Farm channel points” off.
+No real channel point is ever spent, even with “Bet on predictions” off.
 
 ## A channel is not being watched
 

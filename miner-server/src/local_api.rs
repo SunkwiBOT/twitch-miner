@@ -72,9 +72,10 @@ pub fn route_callers(route: ApiRoute) -> Callers {
         | ApiRoute::LogFiles
         | ApiRoute::LogFile => Callers::App,
         ApiRoute::LocalApiTokenRevokeSelf => Callers::Anyone,
-        ApiRoute::Snapshot | ApiRoute::Badges | ApiRoute::LocalApiEvents => {
-            Callers::Holding(Permission::AccountsRead)
-        }
+        ApiRoute::Snapshot
+        | ApiRoute::Badges
+        | ApiRoute::ChannelBadges
+        | ApiRoute::LocalApiEvents => Callers::Holding(Permission::AccountsRead),
         // ! Every command needs at least this; `command_permission` then asks
         // for the command's own permission on top, once the body is read.
         ApiRoute::Command
@@ -100,6 +101,7 @@ pub fn route_callers(route: ApiRoute) -> Callers {
         ApiRoute::NotificationsTest | ApiRoute::ProxyTest => Callers::Holding(Permission::Admin),
         ApiRoute::History
         | ApiRoute::HistoryExport
+        | ApiRoute::HistoryPredictions
         | ApiRoute::Logs
         | ApiRoute::Requests => Callers::Holding(Permission::LogsRead),
         ApiRoute::HistoryStats
@@ -128,13 +130,16 @@ pub fn command_permission(command: &Command) -> Permission {
         | Command::PauseAccount { .. }
         | Command::PauseAllAccounts { .. }
         | Command::SetAccountMiningEnabled { .. }
+        | Command::RestartVirtualStrategy { .. }
         | Command::DismissNotice { .. }
         | Command::SetAccountNickname { .. } => Permission::AccountsWrite,
         Command::RemoveAccount { .. } => Permission::AccountsDelete,
         Command::ClaimDrop { .. } => Permission::DropsWrite,
         Command::AddSpamChannel { .. }
         | Command::ForgetSpamChannel { .. }
-        | Command::CancelBurst { .. } => Permission::PointsWrite,
+        | Command::CancelBurst { .. }
+        // ! It lets the account spend points by itself again.
+        | Command::ResumeBetting { .. } => Permission::PointsWrite,
         Command::SetGlobalSettings { .. }
         | Command::CancelAccountSignIn {}
         | Command::SignOutAccount {}

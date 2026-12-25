@@ -3,4 +3,5 @@
 export enum CampaignKind {
   DROPS = "DROPS",
   QUEST = "QUEST",
+  CREATOR_BADGE = "CREATOR_BADGE",
 }

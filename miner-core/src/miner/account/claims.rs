@@ -91,6 +91,11 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
 
             match answer {
+                Ok(ClaimOutcome::Claimed | ClaimOutcome::AlreadyClaimed)
+                    if self.creator_campaign(&campaign_id) =>
+                {
+                    self.creator_badge_obtained(&campaign_id, &drop_id);
+                }
                 Ok(ClaimOutcome::AlreadyClaimed) => {
                     self.record_claim(&campaign_id, &drop_id, false);
 
@@ -143,10 +148,16 @@ impl<T: TwitchApi> AccountMiner<T> {
                         Err(error) => self.handle_error(error).await,
                     }
                 }
-                Ok(ClaimOutcome::Refused(status)) if self.quest_group(&drop_id).is_some() => {
-                    let grant = self.quest_group(&drop_id).map_or(0, |g| g.grant_count);
+                Ok(ClaimOutcome::Refused(status))
+                    if self.quest_group(&drop_id).is_some()
+                        || self.creator_campaign(&campaign_id) =>
+                {
+                    let first = match self.quest_group(&drop_id).map(|g| g.grant_count) {
+                        Some(grant) => self.claims.refuse_window(&drop_id, grant),
+                        None => self.creators.refuse(&drop_id),
+                    };
 
-                    if self.claims.refuse_window(&drop_id, grant) {
+                    if first {
                         let event = self
                             .emit(
                                 EventKind::Error,
@@ -239,7 +250,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .claims
                         .claim_failed(&drop_id, tokio::time::Instant::now());
 
-                    if error.code() == ErrorCode::TwitchRejected {
+                    if error.refused_by_twitch() {
                         self.claims.claim_rejected(&drop_id);
                     }
 
@@ -329,8 +340,8 @@ impl<T: TwitchApi> AccountMiner<T> {
     // ! `claimDropRewards` answers ELIGIBLE_FOR_ALL even when the reward never
     // reaches the account (a publisher account Twitch does not see as linked):
     // only the inventory read right after says whether it did. A repeated
-    // reward or a quest group is settled by its own period or window
-    // bookkeeping instead. An inventory that cannot be read now settles
+    // reward, a quest group or a channel's badge is settled by its own period,
+    // window or progress instead. An inventory that cannot be read now settles
     // nothing: the next one that can does.
     async fn claim_confirmed(
         &mut self,
@@ -341,6 +352,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         let Some(drop) = self
             .campaigns
             .get(campaign_id)
+            .filter(|campaign| !campaign.of_creator())
             .and_then(|campaign| campaign.drops.iter().find(|drop| drop.id == drop_id))
             .filter(|drop| drop.repeat.is_none() && self.quest_group(drop_id).is_none())
             .cloned()
@@ -396,6 +408,20 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         self.unchecked_claims.push(claim);
+    }
+
+    // ! A badge's claim whose answer was lost: its progress, read since, says it is held, or still to
+    // claim. No inventory knows of it.
+    pub(super) fn settle_creator_claims(&mut self, asked_at: tokio::time::Instant) {
+        let untold = self.creators.untold_since(asked_at);
+        let campaigns = &self.campaigns;
+
+        self.unchecked_claims.retain(|claim| {
+            untold.contains(&claim.campaign_id)
+                || !campaigns
+                    .get(&claim.campaign_id)
+                    .is_some_and(Campaign::of_creator)
+        });
     }
 
     // ! With the inventory read that settles them, before its merge.
@@ -509,6 +535,12 @@ impl<T: TwitchApi> AccountMiner<T> {
         drop_id: &str,
         drop_name: &str,
     ) {
+        if self.creator_campaign(campaign_id) {
+            self.creator_badge_obtained(campaign_id, drop_id);
+
+            return;
+        }
+
         self.stats.drops_claimed += 1;
         self.share_claim(campaign_id, drop_id, drop_name);
 
@@ -529,6 +561,13 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.publish(event);
         self.tell_finished(campaign_id, campaign_name);
+    }
+
+    // ! A channel's own badge is no Drop: it is never counted nor told as one.
+    pub(super) fn creator_campaign(&self, campaign_id: &str) -> bool {
+        self.campaigns
+            .get(campaign_id)
+            .is_some_and(Campaign::of_creator)
     }
 
     pub(super) fn tell_finished(&mut self, campaign_id: &str, campaign_name: &str) {
@@ -634,7 +673,8 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                         self.record_claim(&campaign_id, &drop_id, fresh);
 
-                        if fresh {
+                        // ! A channel's badge is told once obtained, wherever it was claimed.
+                        if fresh || self.creator_campaign(&campaign_id) {
                             self.tell_claimed(&campaign_id, &campaign_name, &drop_id, &drop_name);
                         }
                     }

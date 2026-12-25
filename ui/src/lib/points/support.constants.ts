@@ -7,7 +7,7 @@ export const SUPPORT_VOTE_URLS: Record<PartnerId, string> = {
   [PartnerId.KICK_ALERTS]: "https://top.gg/bot/1074725940325793902/vote",
 };
 
-// ! The bots one premium pass covers at once: the live ones and those with no site yet.
+// ! The bots Premium covers at once: the live ones and those with no site yet.
 export const SUPPORT_BOTS = PARTNERS.length + UPCOMING_PRODUCTS.length;
 
 // ! Where a bot's premium days are placed on a server.

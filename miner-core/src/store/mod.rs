@@ -362,6 +362,8 @@ impl Store {
         back_up_and_check_version(dir, &connection, app_version)?;
         connection.execute_batch("BEGIN IMMEDIATE")?;
         connection.execute_batch(SCHEMA)?;
+        connection.execute_batch(miner_kit::predictions::store::SCHEMA)?;
+        connection.execute_batch(miner_kit::predictions::journal::SCHEMA)?;
         add_account_nickname(&connection)?;
 
         // ! Never a silent fresh key over data it cannot read: refuse
@@ -505,12 +507,22 @@ impl Store {
         Ok(())
     }
 
-    // ! Batches with pauses between: a long journal never holds back the accounts' writes.
-    fn delete_in_batches(&self, sql: &str, key: &dyn rusqlite::ToSql) -> Result<usize> {
+    // ! Batches with pauses between: a long journal never holds back the accounts' writes. `more`:
+    // what the statement binds after its key and the size of a batch.
+    fn delete_in_batches(
+        &self,
+        sql: &str,
+        key: &dyn rusqlite::ToSql,
+        more: &[&dyn rusqlite::ToSql],
+    ) -> Result<usize> {
+        let batch = PRUNE_BATCH as i64;
+        let mut bound: Vec<&dyn rusqlite::ToSql> = vec![key, &batch];
         let mut deleted = 0;
 
+        bound.extend_from_slice(more);
+
         loop {
-            let removed = self.lock().execute(sql, params![key, PRUNE_BATCH as i64])?;
+            let removed = self.lock().execute(sql, bound.as_slice())?;
 
             deleted += removed;
 

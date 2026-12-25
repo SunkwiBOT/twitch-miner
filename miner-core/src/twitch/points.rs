@@ -2,12 +2,16 @@ use std::collections::HashMap;
 
 use jiff::Timestamp;
 use serde_json::{json, Value};
+use url::Url;
 
 use super::operations::Operation;
 use super::{gql_error, text, values, TwitchClient};
-use crate::domain::WatchStreak;
+use crate::domain::{PointsLook, WatchStreak};
 use crate::error::{Error, Result};
+use miner_kit::http::trusted_host;
 use miner_kit::ids::random_hex;
+
+const PICTURE_HOST: &str = "jtvnw.net";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PointsContext {
@@ -16,6 +20,7 @@ pub struct PointsContext {
     pub balance: Option<i64>,
     pub available_claim_id: Option<String>,
     pub subscribed: bool,
+    pub look: Option<PointsLook>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,6 +64,7 @@ impl TwitchClient {
             balance: points["balance"].as_i64(),
             available_claim_id: text(&points["availableClaim"]["id"]),
             subscribed: subscribed(&points["activeMultipliers"]),
+            look: points_look(&channel["communityPointsSettings"]),
         }))
     }
 
@@ -149,10 +155,9 @@ impl TwitchClient {
         outcome_id: &str,
         points: i64,
     ) -> Result<()> {
-        let operation = Operation::MakePrediction;
         let response = self
             .gql_once(
-                operation,
+                Operation::MakePrediction,
                 json!({"input": {
                     "eventID": event_id, "outcomeID": outcome_id, "points": points,
                     "transactionID": random_hex(16)
@@ -161,7 +166,7 @@ impl TwitchClient {
             )
             .await?;
 
-        mutation(operation, &response, "makePrediction").map(|_| ())
+        bet_taken(&response)
     }
 
     pub async fn contribute_goal(
@@ -207,6 +212,17 @@ impl TwitchClient {
     }
 }
 
+// ! Only an error of the bet itself refuses it: one of the whole answer may hide a bet Twitch took.
+fn bet_taken(response: &Value) -> Result<()> {
+    let operation = Operation::MakePrediction;
+
+    if let Some(error) = gql_error(operation, response) {
+        return Err(Error::InvalidResponse(error.to_string()));
+    }
+
+    mutation(operation, response, "makePrediction").map(|_| ())
+}
+
 // ! A refusal comes in the data with status 200; a mutation Twitch could not run, as `errors` and no result.
 fn mutation<'a>(operation: Operation, response: &'a Value, field: &str) -> Result<&'a Value> {
     if let Some(error) = gql_error(operation, response) {
@@ -229,6 +245,24 @@ fn mutation<'a>(operation: Operation, response: &'a Value, field: &str) -> Resul
         }),
         None => Ok(result),
     }
+}
+
+// ! Both are null while the channel keeps Twitch's own. The dashboard loads pictures from Twitch's
+// picture hosts alone: any other address is left out.
+pub fn points_look(settings: &Value) -> Option<PointsLook> {
+    let name = text(&settings["name"]).map(|name| name.trim().to_owned());
+    let look = PointsLook {
+        name: name.filter(|name| !name.is_empty()),
+        icon_url: ["url2x", "url4x", "url"]
+            .into_iter()
+            .find_map(|size| text(&settings["image"][size]))
+            .filter(|address| {
+                Url::parse(address)
+                    .is_ok_and(|address| trusted_host(&address, "https", &[PICTURE_HOST]))
+            }),
+    };
+
+    (look.name.is_some() || look.icon_url.is_some()).then_some(look)
 }
 
 // ! Multipliers add up on a base of 1: a subscription lists only its bonus (0.2 for ×1.2).

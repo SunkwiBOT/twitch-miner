@@ -1,6 +1,6 @@
 <script lang="ts">
   import { NoticeKey } from "../../../lib/bindings/NoticeKey";
-  import { number } from "../../../lib/format.utils";
+  import { number, points } from "../../../lib/format.utils";
   import { t } from "../../../lib/i18n/i18n.svelte";
   import type { PointsBannerPropsType } from "../../../lib/points/points.utils";
   import { SUPPORT_BOTS } from "../../../lib/points/support.constants";
@@ -38,7 +38,7 @@
       />
       <RichText
         text={t.support_banner_rewards({
-          cost: strong(number(reward.cost)),
+          cost: points(reward.cost, login),
           days: strong(reward.days),
           bots: strong(SUPPORT_BOTS),
           servers: strong(reward.servers),
@@ -46,7 +46,7 @@
       />
       <RichText
         text={t.support_banner_time({
-          cost: strong(number(reward.cost)),
+          cost: points(reward.cost, login),
           fast: strong(number(hours.fast)),
           slow: strong(number(hours.slow)),
           fastDays: strong(number(days.fast)),

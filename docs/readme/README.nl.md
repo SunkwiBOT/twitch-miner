@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../ui/public/app-mark.svg" width="112" height="112" alt="Logo van Twitch Miner">
+  <img src="../../ui/public/logo.svg" width="112" height="98" alt="Logo van Twitch Miner">
 </p>
 
 <h1 align="center">Twitch Miner</h1>
@@ -14,19 +14,16 @@
   <a href="https://github.com/SunkwiBOT/twitch-miner/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fttv-alerts.com%2Fminer-downloads.json" alt="Downloads"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Platforms: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="Docker-image voor amd64 en arm64"></a>
-  <a href="https://github.com/SunkwiBOT/home-assistant-apps/tree/main/twitch-miner"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant-app"></a>
+  <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant-app"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="MIT-licentie"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Weergaven">
-</p>
-
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Voeg de repository toe aan je Home Assistant-installatie"></a>
 </p>
 
 <p align="center">
   <a href="#download"><strong>Downloaden</strong></a> •
   <a href="https://ttv-alerts.com/twitch-miner/demo">De demo proberen</a> •
   <a href="../wiki/README.md">Documentatie</a> •
+  <a href="#home-assistant">Home Assistant</a> •
   <a href="https://github.com/SunkwiBOT/twitch-miner/issues/new">Bug melden</a>
 </p>
 
@@ -63,33 +60,113 @@
 </sub></p>
 
 <p align="center">
-  <img src="../media/en/presentation.avif" alt="Video-overzicht van Twitch Miner">
+  <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/presentation.avif"><img src="../media/en/presentation.avif" alt="Video-overzicht van Twitch Miner"></a>
 </p>
+
+## <a name="home-assistant"></a>Home Assistant
+
+**Welke heb ik nodig?**
+
+| App | Integratie |
+|---|---|
+| Draait Twitch Miner op de machine van Home Assistant. Vereist Home Assistant OS. | Toont en bedient Twitch Miner in Home Assistant, waar het ook draait: in de app, in Docker, op een NAS of op een andere computer. |
+| [![App Twitch Miner](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FSunkwiBOT%2Fhome-assistant-apps) | [![Integratie Twitch Miner](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=SunkwiBOT&repository=home-assistant-twitch-miner&category=integration) |
+
+Ze werken samen: de app draait Twitch Miner en de integratie brengt de accounts ervan naar je dashboards en automatiseringen.
 
 ## Functies
 
-| Functie | In actie |
-|---|---|
-| **Veel accounts, één app**<br>Elk account farmt wat zijn schakelaars aan laten: Drops, badges, kanaalpunten. Zijn Overzicht toont wat het nu bekijkt, wat er daarna komt en waarom. De Home-pagina toont de campagne die elk account farmt, de data en de voortgangsbalk. | <img src="../media/en/accounts-mining.avif" width="320" alt="Drie accounts die tegelijk farmen, op de pagina Home"> |
-| **Wat te farmen, op volgorde**<br>Een farmlijst per account: prioriteitscategorieën, Steam-games in bezit, abonnement vereist, badges en quests, in-game-items, emotes, gekoppelde en niet-gekoppelde categorieën. Sleep de rijen, zet er een uit, houd alleen je vastgezette campagnes. De balk van een campagne heeft een stuk per beloning: wijs er een aan voor de minuten en de status. | <img src="../media/en/drops-order.avif" width="320" alt="De farmvolgorde: een campagne verplaatst, een categorie toegevoegd, daarna een campagne die eerst wordt gefarmd"> |
-| **Eerst je Steam-games**<br>Koppel je Steam-accounts op ttv-alerts.com, of vul je eigen Steam Web API-sleutel in: de campagnes van de games die je bezit krijgen een eigen rij in de farmlijst, en je hoort het wanneer er een niet meer op tijd kan worden voltooid. Het enige gekoppelde Steam-account wordt vanzelf gekozen. | <img src="../media/en/steam-games.avif" width="320" alt="Een Steam-account en zijn games in bezit, daarna de rij „Steam-games in bezit”"> |
-| **Elke campagne en badge**<br>Elke lopende Drops-campagne en elke globale chatbadge, als kalender of als kaarten, met zoekfunctie, filters en de details van elke campagne. Elke campagne toont de begin- en einddatum en de resterende tijd; een beloning, hoeveel abonnementen ze vraagt. | <img src="../media/en/drops-catalogue.avif" width="320" alt="De pagina Drops & badges als kalender, de kaarten, daarna de details van een campagne"> |
-| **Badges en quests (bèta)**<br>Badge-Drops, Twitch-quests, evoluties en Recap-badges, gefarmd in jouw volgorde; de badgecollectie van elk account. | <img src="../media/en/badges.avif" width="320" alt="Alle badges, de badgecollectie van een account, daarna de farmlijst ervan"> |
-| **Inventaris en claimen**<br>Beloningen om te claimen, wachtend op koppeling van het uitgeversaccount, en geclaimd: „Alles claimen”, of automatisch geclaimd. | <img src="../media/en/drops-inventory.avif" width="320" alt="De Twitch-inventaris en „Alles claimen”"> |
-| **Uitsluitingen, naast elkaar**<br>Negeer een campagne, een Drop of een badge, sluit een categorie of een woord uit, apart voor Drops, badges of kanaalpunten; een weggelaten campagne zegt waarom. | <img src="../media/en/exclusions.avif" width="320" alt="Een categorie en een woord uitgesloten, daarna een kant uitgezet"> |
-| **Je kanalen**<br>Voeg ze toe via de Twitch-zoekfunctie, bewerk er meerdere tegelijk, importeer een lijst, die van een ander account of de gevolgde kanalen; een kijkvolgorde en een doel per kanaal. | <img src="../media/en/streamer-add.avif" width="320" alt="Een kanaal toegevoegd via de Twitch-zoekfunctie"> |
-| **Kanaalpunten**<br>Bonuskisten, raids, momenten, kijkreeksen, voorspellingen, aanwezigheid in de chat; 3 streams tegelijk terwijl een Drop wordt gefarmd. | <img src="../media/en/drops-streamers-first.avif" width="320" alt="Een kanaal uit de lijst, bekeken voor een Drop en voor zijn kanaalpunten"> |
-| **Kanaalpuntenspam**<br>Wissel een aangepaste beloning van een kanaal tot 25 keer achter elkaar in, elke reeks in het Journaal. | <img src="../media/en/spam-points.avif" width="320" alt="Een beloning 10 keer ingewisseld, die in de chat van het kanaal verschijnt"> |
-| **Toepassen op andere accounts**<br>Een wijziging op één account, herhaald op de accounts die je aanvinkt, zonder iets anders aan te raken. | <img src="../media/en/apply-to-accounts.avif" width="320" alt="Een instelling gewijzigd, daarna toegepast op twee andere accounts"> |
-| **Journaal**<br>Elke gebeurtenis en elk verzoek, gefilterd op account, niveau en type, geëxporteerd als CSV of JSON. | <img src="../media/en/journal-requests.avif" width="320" alt="Het technisch logboek van het Journaal, gefilterd, daarna gekopieerd"> |
-| **Statistieken**<br>Kanaalpunten, Drops, kijktijd en voorspellingen over 7, 30 of 90 dagen, en de puntencurve van elk kanaal. | <img src="../media/en/stats.avif" width="320" alt="De Statistieken over 30 dagen, daarna de puntencurve van een kanaal"> |
-| **Je statistieken op ttv-alerts.com**<br>Optioneel: kijkminuten, verdiende punten en geclaimde Drops per uur, op afstand te bekijken, en de livestatus van Twitch Miner op je telefoon, pc en extensie. Twitch Miner stuurt elke 15 minuten wat elk account doet (zijn status, wat het kijkt, de voortgang van zijn campagnes en zijn problemen), en eerder wanneer een account wordt gepauzeerd of een probleem heeft. Daar verschijnt het onder de naam uit „Naam op Twitch Alerts”, nooit onder de naam van de computer. | <img src="../media/en/site-stats.avif" width="320" alt="Het ttv-alerts.com-account in de app-instellingen, daarna „Synchroniseren met Twitch Alerts” van een account"> |
-| **Meldingen**<br>Discord, Telegram en webhooks: normale, compacte of je eigen berichten met een livevoorbeeld, per account en in een eigen taal. | <img src="../media/en/notifications.avif" width="320" alt="De berichtformaten: normaal, compact of aangepast"> |
-| **Home Assistant**<br>Een app met het dashboard in de zijbalk van Home Assistant, en een integratie met de sensoren, gebeurtenissen en acties van elk account. Met de integratie toont de zijbalk het eigen pictogram van Twitch Miner. | <img src="../media/en/home-assistant.avif" width="320" alt="Twitch Miner in de zijbalk van Home Assistant"> |
-| **Lokale API en externe toegang**<br>Tokens met eigen rechten, ondertekende webhooks en een live gebeurtenissenstream; het dashboard op je telefoon via Cloudflare Quick Tunnel of Tailscale. | <img src="../media/en/remote-access.avif" width="320" alt="Externe toegang geopend via een Cloudflare Quick Tunnel, met het adres en de QR-code"> |
-| **Desktop of server**<br>Linux, Windows en macOS, of Docker, een NAS, een Raspberry Pi of systemd: hetzelfde dashboard, ongeveer 3 MB geheugen per account. | <img src="../media/en/updates.avif" width="320" alt="De desktop-app en het Docker-dashboard, die elk hun update aanbieden"> |
-| **Standaard veilig**<br>Geen Twitch-wachtwoord, sessies versleuteld op schijf, een optioneel app-wachtwoord, ondertekende updates die worden geïnstalleerd wanneer jij dat zegt. | <img src="../media/en/security-lock.avif" width="320" alt="Een app-wachtwoord ingesteld, de app vergrendeld, daarna ontgrendeld"> |
-| **29 talen**<br>Licht en donker thema, een pictogram in het systeemvak, bureaubladmeldingen; elke pagina onthoudt hoe je haar hebt achtergelaten. Een interfacegrootte van 80 tot 150 % in de desktop-app. | <img src="../media/en/basics.avif" width="320" alt="Talen, licht en donker thema, een bureaubladmelding en starten met het systeem"> |
+<table>
+<tr><th>Functie</th><th width="346">In actie</th></tr>
+<tr>
+<td><strong>Veel accounts, één app</strong><br>Elk account farmt wat zijn schakelaars aan laten: Drops, badges, kanaalpunten. Zijn Overzicht toont wat het nu bekijkt, wat er daarna komt en waarom. De Home-pagina toont de campagne die elk account farmt, de data en de voortgangsbalk.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="../media/en/accounts-mining.avif" width="320" alt="Drie accounts die tegelijk farmen, op de pagina Home"></a></td>
+</tr>
+<tr>
+<td><strong>Wat te farmen, op volgorde</strong><br>Een farmlijst per account: prioriteitscategorieën, Steam-games in bezit, abonnement vereist, badges en quests, in-game-items, emotes, gekoppelde en niet-gekoppelde categorieën. Sleep de rijen, zet er een uit, houd alleen je vastgezette campagnes. Niet-gekoppelde categorieën kun je beperken tot je prioriteitscategorieën. De balk van een campagne heeft een stuk per beloning: wijs er een aan voor de minuten en de status.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="../media/en/drops-order.avif" width="320" alt="De farmvolgorde: een campagne verplaatst, een categorie toegevoegd, daarna een campagne die eerst wordt gefarmd"></a></td>
+</tr>
+<tr>
+<td><strong>Eerst je Steam-games</strong><br>Koppel je Steam-accounts op ttv-alerts.com, of vul je eigen Steam Web API-sleutel in: de campagnes van de games die je bezit krijgen een eigen rij in de farmlijst, en je hoort het wanneer er een niet meer op tijd kan worden voltooid. Het enige gekoppelde Steam-account wordt vanzelf gekozen.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="../media/en/steam-games.avif" width="320" alt="Een Steam-account en zijn games in bezit, daarna de rij „Steam-games in bezit”"></a></td>
+</tr>
+<tr>
+<td><strong>Elke campagne en badge</strong><br>Elke lopende Drops-campagne en elke globale chatbadge, als kalender of als kaarten, met zoekfunctie, filters en de details van elke campagne. Elke campagne toont de begin- en einddatum en de resterende tijd; een beloning, hoeveel abonnementen ze vraagt.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-catalogue.avif"><img src="../media/en/drops-catalogue.avif" width="320" alt="De pagina Drops & badges als kalender, de kaarten, daarna de details van een campagne"></a></td>
+</tr>
+<tr>
+<td><strong>Badges en quests (bèta)</strong><br>Badge-Drops, Twitch-quests, evoluties en Recap-badges, gefarmd in jouw volgorde; de badgecollectie van elk account.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="../media/en/badges.avif" width="320" alt="Alle badges, de badgecollectie van een account, daarna de farmlijst ervan"></a></td>
+</tr>
+<tr>
+<td><strong>Creatorbadges (bèta)</strong><br>De badges die kanalen tijdens een evenement geven om naar ze te kijken, gefarmd op de kanalen van je lijst en die je volgt zodra je het aanzet. Elke badge is alleen te zien en te gebruiken op het kanaal van de creator, niet op heel Twitch. Ook de abonnee- en Bits-badges van een kanaal staan er, met je voortgang.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/creator-badges.avif"><img src="../media/en/creator-badges.avif" width="320" alt="De creatorbadges van de kanalen van een account, daarna de andere badges van een kanaal"></a></td>
+</tr>
+<tr>
+<td><strong>Inventaris en claimen</strong><br>Beloningen om te claimen, wachtend op koppeling van het uitgeversaccount, en geclaimd: „Alles claimen”, of automatisch geclaimd.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="De Twitch-inventaris en „Alles claimen”"></a></td>
+</tr>
+<tr>
+<td><strong>Uitsluitingen, naast elkaar</strong><br>Negeer een campagne, een Drop of een badge, sluit een categorie of een woord uit, apart voor Drops, badges of kanaalpunten; een weggelaten campagne zegt waarom.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Een categorie en een woord uitgesloten, daarna een kant uitgezet"></a></td>
+</tr>
+<tr>
+<td><strong>Je kanalen</strong><br>Voeg ze toe via de Twitch-zoekfunctie, bewerk er meerdere tegelijk, importeer een lijst, die van een ander account of de gevolgde kanalen; een kijkvolgorde en een doel per kanaal.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Een kanaal toegevoegd via de Twitch-zoekfunctie"></a></td>
+</tr>
+<tr>
+<td><strong>Kanaalpunten</strong><br>Bonuskisten, raids, momenten, kijkreeksen, aanwezigheid in de chat; 3 streams tegelijk terwijl een Drop wordt gefarmd.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Een kanaal uit de lijst, bekeken voor een Drop en voor zijn kanaalpunten"></a></td>
+</tr>
+<tr>
+<td><strong>Voorspellingen</strong><br>Zet in met een strategie of je eigen inzettabel, op een vast moment of zodra aan je voorwaarden is voldaan, of op de uitkomst met de titel die je kiest. Het effect van je eigen inzet op de odds telt mee, en een verlieslimiet stopt het inzetten op een kanaal. Virtuele strategieën proberen andere instellingen zonder je kanaalpunten uit te geven, en een gedetailleerde geschiedenis bewaart elke voorspelling. Standaard uit.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="De inzetopties van een kanaal, de inzettabel, daarna de virtuele strategieën"></a></td>
+</tr>
+<tr>
+<td><strong>Kanaalpuntenspam</strong><br>Wissel een aangepaste beloning van een kanaal tot 25 keer achter elkaar in, elke reeks in het Journaal.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/spam-points.avif"><img src="../media/en/spam-points.avif" width="320" alt="Een beloning 10 keer ingewisseld, die in de chat van het kanaal verschijnt"></a></td>
+</tr>
+<tr>
+<td><strong>Toepassen op andere accounts</strong><br>Een wijziging op één account, herhaald op de accounts die je aanvinkt, zonder iets anders aan te raken. Kopieer in één keer de instellingen van een ander account, of exporteer de accounts en instellingen die je kiest naar een bestand.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/apply-to-accounts.avif"><img src="../media/en/apply-to-accounts.avif" width="320" alt="Een instelling gewijzigd, daarna toegepast op twee andere accounts"></a></td>
+</tr>
+<tr>
+<td><strong>Journaal</strong><br>Elke gebeurtenis, elk verzoek en als je wilt elke voorspelling, gefilterd op account, niveau en type, geëxporteerd als CSV of JSON. Een foutmelding zegt wat er aan de hand is en leidt naar de details.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="../media/en/journal-requests.avif" width="320" alt="Het technisch logboek van het Journaal, gefilterd, daarna gekopieerd"></a></td>
+</tr>
+<tr>
+<td><strong>Statistieken</strong><br>Kanaalpunten, Drops, kijktijd en voorspellingen over 7, 30 of 90 dagen, en de puntencurve van elk kanaal.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/stats.avif"><img src="../media/en/stats.avif" width="320" alt="De Statistieken over 30 dagen, daarna de puntencurve van een kanaal"></a></td>
+</tr>
+<tr>
+<td><strong>Je statistieken op ttv-alerts.com</strong><br>Optioneel: kijkminuten, verdiende punten en geclaimde Drops per uur, op afstand te bekijken, en de livestatus van Twitch Miner op je telefoon, pc en extensie. Twitch Miner stuurt elke 15 minuten wat elk account doet (zijn status, wat het kijkt, de voortgang van zijn campagnes en zijn problemen), en eerder wanneer een account wordt gepauzeerd of een probleem heeft. Daar verschijnt het onder de naam uit „Naam op Twitch Alerts”, nooit onder de naam van de computer.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Het ttv-alerts.com-account in de app-instellingen, daarna „Synchroniseren met Twitch Alerts” van een account"></a></td>
+</tr>
+<tr>
+<td><strong>Meldingen</strong><br>Discord, Telegram en webhooks: normale, compacte of je eigen berichten met een livevoorbeeld en een vermelding van een Discord-rol of -lid, per account en in een eigen taal.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="De berichtformaten: normaal, compact of aangepast"></a></td>
+</tr>
+<tr>
+<td><strong>Home Assistant</strong><br>Een app met het dashboard in de zijbalk van Home Assistant, en een integratie met de sensoren, gebeurtenissen en acties van elk account. Met de integratie toont de zijbalk het eigen pictogram van Twitch Miner.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/home-assistant.avif"><img src="../media/en/home-assistant.avif" width="320" alt="Twitch Miner in de zijbalk van Home Assistant"></a></td>
+</tr>
+<tr>
+<td><strong>Lokale API en externe toegang</strong><br>Tokens met eigen rechten, ondertekende webhooks en een live gebeurtenissenstream; het dashboard op je telefoon via Cloudflare Quick Tunnel of Tailscale.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Externe toegang geopend via een Cloudflare Quick Tunnel, met het adres en de QR-code"></a></td>
+</tr>
+<tr>
+<td><strong>Desktop of server</strong><br>Linux, Windows en macOS, of Docker, een NAS, een Raspberry Pi of systemd: hetzelfde dashboard, ongeveer 3 MB geheugen per account.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="De desktop-app en het Docker-dashboard, die elk hun update aanbieden"></a></td>
+</tr>
+<tr>
+<td><strong>Standaard veilig</strong><br>Geen Twitch-wachtwoord, sessies versleuteld op schijf, een optioneel app-wachtwoord, ondertekende updates die worden geïnstalleerd wanneer jij dat zegt.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/security-lock.avif"><img src="../media/en/security-lock.avif" width="320" alt="Een app-wachtwoord ingesteld, de app vergrendeld, daarna ontgrendeld"></a></td>
+</tr>
+<tr>
+<td><strong>29 talen</strong><br>Licht en donker thema, een pictogram in het systeemvak, bureaubladmeldingen; elke pagina onthoudt hoe je haar hebt achtergelaten. Een interfacegrootte van 80 tot 150 % in de desktop-app.</td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/basics.avif"><img src="../media/en/basics.avif" width="320" alt="Talen, licht en donker thema, een bureaubladmelding en starten met het systeem"></a></td>
+</tr>
+</table>
 
 > [!NOTE]
 > Inloggen op een [ttv-alerts.com](https://ttv-alerts.com)-account, via

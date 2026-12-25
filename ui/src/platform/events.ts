@@ -1,3 +1,4 @@
+import { BesideFallback } from "../lib/bindings/BesideFallback";
 import { EventCategory } from "../lib/bindings/EventCategory";
 import { EventKind } from "../lib/bindings/EventKind";
 import { MinerKind } from "../lib/bindings/MinerKind";
@@ -17,6 +18,7 @@ export const PLATFORM_EVENT_KIND_LABELS = {
   [EventKind.PREDICTION_PLACED]: () => t.event_kind_prediction_placed(),
   [EventKind.PREDICTION_SKIPPED]: () => t.event_kind_prediction_skipped(),
   [EventKind.PREDICTION_RESULT]: () => t.event_kind_prediction_result(),
+  [EventKind.BETTING_STOPPED]: () => t.event_kind_betting_stopped(),
   [EventKind.RAID_JOINED]: () => t.event_kind_raid_joined(),
   [EventKind.MOMENT_CLAIMED]: () => t.event_kind_moment_claimed(),
   [EventKind.STREAK_RECOVERED]: () => t.event_kind_streak_recovered(),
@@ -26,6 +28,9 @@ export const PLATFORM_EVENT_KIND_LABELS = {
   [EventKind.STEAM_LINK_TAKEN]: () => t.event_kind_steam_link_taken(),
   [EventKind.GOAL_CONTRIBUTED]: () => t.event_kind_goal_contributed(),
   [EventKind.CHAT_MENTION]: () => t.event_kind_chat_mention(),
+  [EventKind.CREATOR_BADGE_OBTAINED]: () => t.event_kind_creator_badge_obtained(),
+  [EventKind.CREATOR_BADGE_READY]: () => t.event_kind_creator_badge_ready(),
+  [EventKind.CREATOR_BADGE_LOST]: () => t.event_kind_creator_badge_lost(),
 };
 
 export const PLATFORM_MINER_TEXTS = {
@@ -55,28 +60,34 @@ export const PLATFORM_KIND_GROUP_LABELS = {};
 // same palette instead of defaulting to one color.
 export const PLATFORM_POINTS_REASONS: readonly string[] = Object.values(TwitchPointsReason);
 
-// ! A watch streak's bonus or recovery shows its flame; other points show their reason's icon.
-export const platformEventIcon = (event: MinerEventType): IconName | undefined => {
-  const streakBonus =
-    event.kind === EventKind.POINTS_EARNED &&
-    event.context.reason === TwitchPointsReason.WATCH_STREAK;
+const BESIDE_ICONS: Record<BesideFallback, IconName> = {
+  [BesideFallback.POINTS_FLAT]: IconName.CHANNEL_POINTS,
+  [BesideFallback.DROP_SLOW]: IconName.GIFT,
+};
 
-  if (streakBonus || event.kind === EventKind.STREAK_RECOVERED) {
+// ! A watch streak's bonus or recovery shows its flame; other points show their reason's icon; an
+// information line, the kind of what it tells: badges, or what suffers when a Drop and channel points
+// are watched side by side, the points or the Drop.
+export const platformEventIcon = (event: MinerEventType): IconName | undefined => {
+  const { kind, category, context } = event;
+  const streakBonus =
+    kind === EventKind.POINTS_EARNED && context.reason === TwitchPointsReason.WATCH_STREAK;
+
+  if (streakBonus || kind === EventKind.STREAK_RECOVERED) {
     return IconName.WATCH_STREAK;
   }
 
-  return event.kind === EventKind.POINTS_EARNED
-    ? pointsEarnedIcon(event.context.reason)
-    : undefined;
+  if (kind === EventKind.POINTS_EARNED) {
+    return pointsEarnedIcon(context.reason);
+  }
+
+  if (kind !== EventKind.INFO) {
+    return undefined;
+  }
+
+  if (category === EventCategory.BADGES) {
+    return IconName.AWARD;
+  }
+
+  return context.beside_fallback && BESIDE_ICONS[context.beside_fallback];
 };
-
-export type RedeemedRewardType = { url: string; color: string | undefined };
-
-export const redeemedReward = (event: MinerEventType): RedeemedRewardType | null =>
-  event.kind === EventKind.REWARD_REDEEMED && event.context.reward
-    ? { url: event.context.reward, color: event.context.reward_color }
-    : null;
-
-// ! A redeemed reward's own image stands for the event.
-export const eventRewardPicture = (event: MinerEventType): string | undefined =>
-  event.context.reward ?? undefined;

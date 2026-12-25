@@ -2,6 +2,7 @@
 import type { ChatPresence } from "./ChatPresence";
 import type { MilestoneType } from "./MilestoneType";
 import type { PredictionSettingsType } from "./PredictionSettingsType";
+import type { VirtualStrategyType } from "./VirtualStrategyType";
 
 export type StreamerSettingsType = {
   login: string;
@@ -14,4 +15,5 @@ export type StreamerSettingsType = {
   chat: ChatPresence;
   predictions: PredictionSettingsType;
   milestones: Array<MilestoneType>;
+  virtual_strategies: Array<VirtualStrategyType>;
 };

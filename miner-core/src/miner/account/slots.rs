@@ -6,6 +6,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     pub(super) async fn apply_plan(&mut self, now: Timestamp) {
         self.settle_streak_bonuses(now);
         self.check_milestones(now);
+        self.place_creators();
 
         let campaigns: Vec<Campaign> = self.campaigns.values().cloned().collect();
         setaside::expire(&mut self.set_aside, now);
@@ -290,6 +291,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         points.farm.masters = FarmMasters {
             drops: false,
             badges: false,
+            creator_badges: false,
         };
         points.channel_points.enabled = true;
 
@@ -389,12 +391,14 @@ impl<T: TwitchApi> AccountMiner<T> {
                 continue;
             }
 
-            let name = self
-                .campaigns
-                .get(campaign_id)
-                .map(|c| c.name.clone())
-                .unwrap_or_default();
+            let campaign = self.campaigns.get(campaign_id);
+            let banned = campaign
+                .and_then(|campaign| campaign.creator.as_ref())
+                .is_some_and(|creator| self.banned_from(&creator.id));
+            let name = campaign.map(|c| c.name.clone()).unwrap_or_default();
             let title = match block {
+                // ! Its channel may well be live: the ban is told by its own event.
+                QueueBlock::NoLiveChannel if banned => continue,
                 QueueBlock::NoLiveChannel => {
                     format!("{name} is not farmed: none of its channels is live in its category")
                 }

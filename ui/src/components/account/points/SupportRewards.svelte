@@ -2,7 +2,7 @@
   import { t } from "../../../lib/i18n/i18n.svelte";
   import { IconName } from "../../../lib/icons.constants";
   import { PARTNERS } from "../../../lib/partners.constants";
-  import { number } from "../../../lib/format.utils";
+  import { points } from "../../../lib/format.utils";
   import {
     DASHBOARD_PATH,
     SUPPORT_BOTS,
@@ -76,7 +76,7 @@
     <RichText text={t.support_hint()} />
     {#if reward}<RichText
         text={t.support_rewards({
-          cost: strong(number(reward.cost)),
+          cost: points(reward.cost, app.snapshot?.support_channel),
           days: strong(reward.days),
           bots: strong(SUPPORT_BOTS),
           servers: strong(reward.servers),

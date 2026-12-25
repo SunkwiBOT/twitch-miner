@@ -20,10 +20,12 @@ TRIGGER_TYPES = (
     "drop_claimed",
     "drop_ready",
     "badge_earned",
+    "creator_badge_obtained",
     "bonus_claimed",
     "raid_joined",
     "prediction_won",
     "prediction_lost",
+    "betting_stopped",
     "signed_out",
     "integrity_refused",
 )

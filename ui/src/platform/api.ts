@@ -1,5 +1,6 @@
 import type { BadgesResponseType } from "../lib/bindings/BadgesResponseType";
 import type { BurstProgressType } from "../lib/bindings/BurstProgressType";
+import type { ChannelBadgesResponseType } from "../lib/bindings/ChannelBadgesResponseType";
 import type { ChannelBannersResponseType } from "../lib/bindings/ChannelBannersResponseType";
 import type { DesktopEvent } from "../lib/bindings/DesktopEvent";
 import type { LoginFlowResponseType } from "../lib/bindings/LoginFlowResponseType";
@@ -17,6 +18,7 @@ export const PLATFORM_TAURI_COMMANDS = {
   REFRESH_BADGES: "refresh_badges",
   START_LOGIN: "start_login",
   CHANNEL_BANNERS: "channel_banners",
+  CHANNEL_BADGES: "channel_badges",
   SPAM_CHANNEL: "spam_channel",
   SPAM_BALANCE: "spam_balance",
   REDEEM: "redeem",
@@ -34,6 +36,10 @@ export type PlatformTauriCommandsType = {
   [PLATFORM_TAURI_COMMANDS.CHANNEL_BANNERS]: {
     args: { logins: string[] };
     result: ChannelBannersResponseType;
+  };
+  [PLATFORM_TAURI_COMMANDS.CHANNEL_BADGES]: {
+    args: { accountId: string; login: string };
+    result: ChannelBadgesResponseType;
   };
   [PLATFORM_TAURI_COMMANDS.SPAM_CHANNEL]: {
     args: { accountId: string; login: string };

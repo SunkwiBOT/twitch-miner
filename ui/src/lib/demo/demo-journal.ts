@@ -11,6 +11,7 @@ import { PointsReason } from "../bindings/PointsReason";
 import { TwitchPointsReason } from "../events/events.constants";
 import { MINUTE_MS } from "../time/time.constants";
 import { REAL_BALANCE } from "./demo-accounts";
+import { demoCreatorCampaigns } from "./demo-creators";
 import { DEMO_REAL_CHANNELS, demoJournalEvent, type RealChannelType } from "./demo-fixtures";
 import { DAY_MS, HOUR_MS, JOURNAL_CAP, demo, iso, now, type DemoAccountType } from "./demo-state";
 
@@ -343,8 +344,9 @@ export const seedJournal = (): MinerEventType[] => {
   }
 
   // ! Lately, on the first rich account: a prediction left alone where an exclusion covers the
-  // channel, this device's clock found off by a few minutes, and a campaign of its last priority
-  // category left out because its publisher account is not linked.
+  // channel, this device's clock found off by a few minutes, a badge of a channel's own event
+  // obtained, and a campaign of its last priority category left out because its publisher account
+  // is not linked.
   const [first] = richAccounts;
   const excluded = accountChannels(first).at(0) ?? DEMO_REAL_CHANNELS[0];
   const priority = first.settings.farm.priority_categories.at(-1);
@@ -373,6 +375,32 @@ export const seedJournal = (): MinerEventType[] => {
   }
 
   events.push(
+    ...demoCreatorCampaigns(first).flatMap((event) =>
+      event.creator && event.drops[0].claimed
+        ? [
+            demoJournalEvent(
+              0,
+              iso(now() - 100 * MINUTE_MS),
+              first.id,
+              first.login,
+              EventKind.CREATOR_BADGE_OBTAINED,
+              EventCategory.BADGES,
+              event.drops[0].name,
+              {
+                miner: MinerKind.BADGES,
+                campaign_id: event.id,
+                drop_id: event.drops[0].id,
+                badge: event.drops[0].name,
+                creator_badge: true,
+                reward: event.image_url,
+                channel: event.creator.login,
+                channel_name: event.creator.display_name,
+                avatar: event.creator.avatar_url,
+              },
+            ),
+          ]
+        : [],
+    ),
     demoJournalEvent(
       0,
       iso(now() - 40 * MINUTE_MS),

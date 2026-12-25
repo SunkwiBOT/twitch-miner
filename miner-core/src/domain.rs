@@ -374,8 +374,12 @@ impl TimedDrop {
         !self.complete() && self.minable(excluded) && self.ends_at > now
     }
 
+    pub fn gives(&self, kind: BenefitKind) -> bool {
+        self.benefits.iter().any(|b| b.kind == kind)
+    }
+
     pub fn gives_badge(&self) -> bool {
-        self.benefits.iter().any(|b| b.kind == BenefitKind::Badge)
+        self.gives(BenefitKind::Badge)
     }
 }
 
@@ -405,6 +409,43 @@ pub enum CampaignKind {
     #[default]
     Drops,
     Quest,
+    // ! The event of one channel (`twitch::creator_badges`): its badges are never counted nor listed
+    // among Twitch's global ones.
+    CreatorBadge,
+}
+
+// ! The channel of a `CREATOR_BADGE` campaign, the only one it is earned on, and where the account
+// knows it from.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "CreatorType")]
+pub struct Creator {
+    pub id: String,
+    pub login: String,
+    pub display_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub avatar_url: Option<String>,
+    pub live: bool,
+    pub followed: bool,
+    // ! The account is banned or timed out there: it cannot watch it.
+    #[serde(default)]
+    pub banned: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub top_supporters: Option<TopSupporters>,
+    // ! Twitch told lately what the account has of its badges: without it, one already obtained
+    // would be watched for nothing.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub progress_read: bool,
+}
+
+// ! The badge of an event kept for its `places` first gifters: no watch earns it, so it is no drop.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "TopSupportersType")]
+pub struct TopSupporters {
+    pub places: u32,
+    pub badge: BadgeRef,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -454,9 +495,22 @@ pub struct Campaign {
     pub needs_link: bool,
     #[serde(default)]
     pub in_inventory: bool,
+    // ! Set on a `CREATOR_BADGE` campaign only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub creator: Option<Creator>,
 }
 
 impl Campaign {
+    pub fn of_creator(&self) -> bool {
+        self.kind == CampaignKind::CreatorBadge
+    }
+
+    // ! A channel's event has no category: whatever the channel streams counts.
+    pub fn own_category(&self) -> Option<&Category> {
+        (!self.of_creator()).then_some(&self.category)
+    }
+
     // ! Twitch hands chat badges out itself, though it says "not connected" for
     // their campaign too: a campaign of badges only has no game account to link.
     pub fn drops_need_link(drops: &[TimedDrop]) -> bool {
@@ -480,7 +534,7 @@ impl Campaign {
     // ! `linked` stays unknown for a campaign the account never started, from the public
     // catalogue, when no other campaign of its game says how that game account stands.
     pub fn link_standing(&self) -> LinkStanding {
-        if self.kind == CampaignKind::Quest || !self.needs_link {
+        if self.kind != CampaignKind::Drops || !self.needs_link {
             return LinkStanding::Ready;
         }
 
@@ -566,28 +620,57 @@ impl Campaign {
             })
     }
 
+    // ! A watch moves it now: started, not earned for its period, the rewards before it earned.
+    fn open(&self, drop: &TimedDrop, now: Timestamp, excluded: &[String]) -> bool {
+        !drop.earned_for_now(now)
+            && drop.active_at(now)
+            && drop.minable(excluded)
+            && drop.preconditions_met.unwrap_or(true)
+            && drop
+                .precondition_drop_ids
+                .iter()
+                .all(|id| self.drops.iter().any(|d| d.id == *id && d.complete()))
+    }
+
+    // ! A watch now brings a reward of that kind closer: it is open, or waits behind one that is,
+    // the rewards on its way being its price.
+    pub fn leads_to(&self, kind: BenefitKind, now: Timestamp, excluded: &[String]) -> bool {
+        let mut way: Vec<&TimedDrop> = self
+            .drops
+            .iter()
+            .filter(|d| d.gives(kind) && d.earnable(now, excluded))
+            .collect();
+        let mut at = 0;
+
+        while let Some(&drop) = way.get(at) {
+            if self.open(drop, now, excluded) {
+                return true;
+            }
+
+            for before in &self.drops {
+                if drop.precondition_drop_ids.contains(&before.id)
+                    && before.earnable(now, excluded)
+                    && !way.iter().any(|known| known.id == before.id)
+                {
+                    way.push(before);
+                }
+            }
+
+            at += 1;
+        }
+
+        false
+    }
+
     pub fn next_drop(
         &self,
         now: Timestamp,
         excluded: &[String],
         priority: &[BenefitKind],
     ) -> Option<&TimedDrop> {
-        let completed: Vec<&str> = self
-            .drops
-            .iter()
-            .filter(|d| d.complete())
-            .map(|d| d.id.as_str())
-            .collect();
-
         self.drops
             .iter()
-            .filter(|d| !d.earned_for_now(now) && d.active_at(now) && d.minable(excluded))
-            .filter(|d| {
-                d.preconditions_met.unwrap_or(true)
-                    && d.precondition_drop_ids
-                        .iter()
-                        .all(|id| completed.contains(&id.as_str()))
-            })
+            .filter(|d| self.open(d, now, excluded))
             .min_by_key(|d| {
                 (
                     BenefitKind::rank_of(d.benefits.iter().map(|b| b.kind), priority),
@@ -624,8 +707,13 @@ impl Campaign {
     }
 
     // ! Its page on ttv-alerts.com: the badge a drop gives, else its game's, as the public
-    // catalogue addresses it, else as the site writes a game's name.
-    pub fn site_page(&self, drop_id: Option<&str>) -> String {
+    // catalogue addresses it, else as the site writes a game's name. The site lists no channel's
+    // own badge.
+    pub fn site_page(&self, drop_id: Option<&str>) -> Option<String> {
+        if self.of_creator() {
+            return None;
+        }
+
         let badge = drop_id
             .and_then(|id| self.drops.iter().find(|d| d.id == id))
             .and_then(|drop| {
@@ -639,13 +727,14 @@ impl Campaign {
             });
 
         if let Some(badge) = badge {
-            return format!(
+            return Some(format!(
                 "/badges/{}",
                 miner_kit::text::badge_slug(&badge.set_id, &badge.version)
-            );
+            ));
         }
 
-        self.web_url
+        let game = self
+            .web_url
             .as_deref()
             .and_then(|url| url::Url::parse(url).ok())
             .map(|url| url.path().to_owned())
@@ -655,7 +744,9 @@ impl Campaign {
                     "{GAME_PAGES}{}",
                     miner_kit::text::site_slug(&self.category.name)
                 )
-            })
+            });
+
+        Some(game)
     }
 
     pub fn played(&self) -> impl Iterator<Item = &Category> {
@@ -751,6 +842,21 @@ pub struct PointsState {
     pub last_bonus_at: Option<Timestamp>,
     #[serde(default)]
     pub subscribed: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub look: Option<PointsLook>,
+}
+
+// ! What a channel calls its points and the icon it draws them with, each where it chose its own.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(rename = "PointsLookType")]
+pub struct PointsLook {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub icon_url: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default, TS)]

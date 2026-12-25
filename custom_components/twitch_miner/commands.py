@@ -8,7 +8,13 @@ from typing import Any
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util
 
-from .api import TwitchMinerAuthError, TwitchMinerError, TwitchMinerPermissionError
+from .api import (
+    VAULT_LOCKED,
+    TwitchMinerApiError,
+    TwitchMinerAuthError,
+    TwitchMinerError,
+    TwitchMinerPermissionError,
+)
 from .const import DOMAIN
 from .coordinator import TwitchMinerCoordinator
 from .models import claimable_drops
@@ -31,6 +37,11 @@ async def _send(
     except TwitchMinerAuthError as err:
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="invalid_auth") from err
     except TwitchMinerError as err:
+        if isinstance(err, TwitchMinerApiError) and err.code == VAULT_LOCKED:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="vault_locked"
+            ) from err
+
         raise HomeAssistantError(
             translation_domain=DOMAIN,
             translation_key="command_failed",

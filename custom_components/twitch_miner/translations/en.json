@@ -44,15 +44,13 @@
       "cannot_connect": "The miner did not answer at this address.",
       "invalid_auth": "The miner refused the token: unknown, revoked, expired, or not allowed from this address.",
       "missing_permission": "The token lacks the accounts:read permission: create one with the Read only or Control preset.",
-      "host_not_allowed": "The miner refused the Home Assistant address: add it to MINER_ALLOWED_HOSTS.",
+      "host_not_allowed": "The miner refused the host name of its address. Use its IP address, or add the name to MINER_ALLOWED_HOSTS.",
       "not_twitch_miner": "This address does not answer as a Twitch Miner.",
       "kick_miner": "This is a Kick Miner: add it with the Kick Miner integration.",
       "local_api_disabled": "The miner's local API is turned off: turn it on in Twitch Miner's App settings › Security & proxy › Local API."
     },
     "abort": {
-      "already_configured": "This miner is already set up.",
-      "reauth_successful": "The new token works.",
-      "reconfigure_successful": "The miner's address and token are saved."
+      "already_configured": "This miner is already set up."
     }
   },
   "options": {
@@ -76,7 +74,43 @@
   "entity": {
     "binary_sensor": {
       "problem": {
-        "name": "Problem"
+        "name": "Problem",
+        "state_attributes": {
+          "code": {
+            "name": "Cause",
+            "state": {
+              "session_expired": "Signed out, sign in again",
+              "invalid_proxy": "The proxy is not valid",
+              "proxy_unreadable": "The proxy cannot be read, type it again",
+              "network_error": "Twitch cannot be reached, check the connection or the proxy",
+              "data_blocked": "The network blocks the address Twitch gives its data from, a VPN or a proxy solves it",
+              "twitch_unavailable": "Twitch has a problem on its side, you have nothing to do",
+              "twitch_rejected": "Twitch refuses to answer",
+              "invalid_response": "The answers from Twitch cannot be understood",
+              "integrity_check_failed": "Twitch blocks the claims of this account, sign in again with the code",
+              "beacon_blocked": "The DNS or an ad blocker stops the channel points",
+              "beacon_unreachable": "The address that counts channel points cannot be reached",
+              "video_unavailable": "Twitch does not serve the video, Drops wait"
+            }
+          },
+          "reading": {
+            "name": "What does not answer",
+            "state": {
+              "session": "The sign-in check",
+              "inventory": "The Drops inventory",
+              "channels": "The list of live channels"
+            }
+          },
+          "since": {
+            "name": "Since"
+          },
+          "last_try": {
+            "name": "Last try"
+          },
+          "next_try": {
+            "name": "Next try"
+          }
+        }
       }
     },
     "button": {
@@ -160,10 +194,12 @@
       "drop_claimed": "A Drop was claimed",
       "drop_ready": "A Drop is ready to claim",
       "badge_earned": "A badge was earned",
+      "creator_badge_obtained": "A creator badge was obtained",
       "bonus_claimed": "A bonus chest was claimed",
       "raid_joined": "A raid was joined",
       "prediction_won": "A prediction was won",
       "prediction_lost": "A prediction was lost",
+      "betting_stopped": "Betting stopped on a channel",
       "signed_out": "The account was signed out",
       "integrity_refused": "Twitch refused a claim over its integrity check"
     }
@@ -188,6 +224,9 @@
     },
     "invalid_auth": {
       "message": "The miner refused the token."
+    },
+    "vault_locked": {
+      "message": "The miner is locked by its app password: unlock it first."
     },
     "command_failed": {
       "message": "The miner could not do it: {error}."
