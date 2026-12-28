@@ -3,10 +3,10 @@
     "step": {
       "user": {
         "title": "Ajouter un Twitch Miner",
-        "description": "Créez un jeton dans le tableau de bord de Twitch Miner, sous **Paramètres de l’app › Sécurité & proxy › API locale**. Le préréglage **Lecture seule** suffit pour les capteurs et les événements ; choisissez **Contrôle** pour aussi mettre en pause, reprendre et actualiser les comptes et récupérer les Drops depuis Home Assistant.\n\nVous faites déjà tourner l’app Twitch Miner sur ce Home Assistant ? Elle se propose comme « Découverte » (**Paramètres › Appareils et services**) une fois démarrée, sans adresse ni jeton à saisir.",
+        "description": "Créez un token dans le tableau de bord de Twitch Miner, sous **Paramètres de l’app › Sécurité & proxy › API locale**. Le préréglage **Lecture seule** suffit pour les capteurs et les événements ; choisissez **Contrôle** pour aussi mettre en pause, reprendre et actualiser les comptes et récupérer les Drops depuis Home Assistant.\n\nVous faites déjà tourner l’app Twitch Miner sur ce Home Assistant ? Elle se propose comme « Découverte » (**Paramètres › Appareils et services**) une fois démarrée, sans adresse ni token à saisir.",
         "data": {
           "url": "Adresse de Twitch Miner",
-          "api_token": "Jeton de l’API locale"
+          "api_token": "Token de l’API locale"
         },
         "data_description": {
           "url": "L’adresse à laquelle répond le tableau de bord de Twitch Miner, par exemple `http://192.168.1.20:8080`.",
@@ -15,19 +15,19 @@
       },
       "reauth_confirm": {
         "title": "Se reconnecter à Twitch Miner",
-        "description": "Twitch Miner, à l’adresse {url}, a refusé le jeton : il a été révoqué, il a expiré ou il n’autorise pas l’adresse de ce Home Assistant. Créez-en un nouveau sous **Paramètres de l’app › Sécurité & proxy › API locale**.",
+        "description": "Twitch Miner, à l’adresse {url}, a refusé le token : il a été révoqué, il a expiré ou il n’autorise pas l’adresse de ce Home Assistant. Créez-en un nouveau sous **Paramètres de l’app › Sécurité & proxy › API locale**.",
         "data": {
-          "api_token": "Jeton de l’API locale"
+          "api_token": "Token de l’API locale"
         },
         "data_description": {
           "api_token": "Commence par `mkt_` ; il n’est affiché qu’une fois, à sa création."
         }
       },
       "reconfigure": {
-        "title": "Changer l’adresse ou le jeton de Twitch Miner",
+        "title": "Changer l’adresse ou le token de Twitch Miner",
         "data": {
           "url": "Adresse de Twitch Miner",
-          "api_token": "Jeton de l’API locale"
+          "api_token": "Token de l’API locale"
         },
         "data_description": {
           "url": "L’adresse à laquelle répond le tableau de bord de Twitch Miner, par exemple `http://192.168.1.20:8080`.",
@@ -36,14 +36,14 @@
       },
       "hassio_confirm": {
         "title": "Twitch Miner découvert",
-        "description": "Home Assistant a trouvé une app Twitch Miner sur ce système, à l’adresse {url}. Elle a déjà créé un jeton en lecture seule pour Home Assistant : ajoutez-la pour voir ses comptes ici. Pour l’interrupteur Farm et les actions, créez plutôt un jeton Contrôle dans Twitch Miner sous Paramètres de l’app › Sécurité & proxy › API locale, puis reconfigurez cette intégration."
+        "description": "Home Assistant a trouvé une app Twitch Miner sur ce système, à l’adresse {url}. Elle a déjà créé un token en lecture seule pour Home Assistant : ajoutez-la pour voir ses comptes ici. Pour l’interrupteur Farm et les actions, créez plutôt un token Contrôle dans Twitch Miner sous Paramètres de l’app › Sécurité & proxy › API locale, puis reconfigurez cette intégration."
       }
     },
     "error": {
       "invalid_url": "Saisissez une adresse commençant par http:// ou https://.",
       "cannot_connect": "Twitch Miner n’a pas répondu à cette adresse.",
-      "invalid_auth": "Twitch Miner a refusé le jeton : inconnu, révoqué, expiré ou non autorisé depuis cette adresse.",
-      "missing_permission": "Le jeton n’a pas la permission accounts:read : créez-en un avec le préréglage Lecture seule ou Contrôle.",
+      "invalid_auth": "Twitch Miner a refusé le token : inconnu, révoqué, expiré ou non autorisé depuis cette adresse.",
+      "missing_permission": "Le token n’a pas la permission accounts:read : créez-en un avec le préréglage Lecture seule ou Contrôle.",
       "host_not_allowed": "Twitch Miner a refusé le nom d’hôte de son adresse. Utilisez son adresse IP, ou ajoutez ce nom à MINER_ALLOWED_HOSTS.",
       "not_twitch_miner": "Cette adresse ne répond pas comme un Twitch Miner.",
       "kick_miner": "C’est un Kick Miner : ajoutez-le avec l’intégration Kick Miner.",
@@ -206,8 +206,8 @@
   },
   "issues": {
     "read_only_token": {
-      "title": "Le jeton de Twitch Miner est en lecture seule",
-      "description": "Ce jeton ne fait que lire Twitch Miner : l’interrupteur Farm, le bouton Actualiser et les actions pause/reprise/actualisation/récupération restent cachés. Créez un jeton avec le préréglage Contrôle dans Twitch Miner sous Paramètres de l’app › Sécurité & proxy › API locale, puis utilisez Paramètres › Appareils et services › Twitch Miner › Reconfigurer pour en changer."
+      "title": "Le token de Twitch Miner est en lecture seule",
+      "description": "Ce token ne fait que lire Twitch Miner : l’interrupteur Farm, le bouton Actualiser et les actions pause/reprise/actualisation/récupération restent cachés. Créez un token avec le préréglage Contrôle dans Twitch Miner sous Paramètres de l’app › Sécurité & proxy › API locale, puis utilisez Paramètres › Appareils et services › Twitch Miner › Reconfigurer pour en changer."
     },
     "login_required": {
       "title": "{account} doit se reconnecter sur Twitch",
@@ -215,15 +215,15 @@
     },
     "local_api_disabled": {
       "title": "API locale désactivée dans Paramètres de l’app",
-      "description": "L’API locale de Twitch Miner est désactivée : elle refuse tout jeton, celui de Home Assistant compris. Dans Twitch Miner, activez Paramètres de l’app › Sécurité & proxy › API locale › API locale. Ce message disparaît dès que Twitch Miner répond à nouveau."
+      "description": "L’API locale de Twitch Miner est désactivée : elle refuse tout token, celui de Home Assistant compris. Dans Twitch Miner, activez Paramètres de l’app › Sécurité & proxy › API locale › API locale. Ce message disparaît dès que Twitch Miner répond à nouveau."
     }
   },
   "exceptions": {
     "missing_permission": {
-      "message": "Le jeton de Twitch Miner n’a pas la permission {permission} : créez-en un avec le préréglage Contrôle."
+      "message": "Le token de Twitch Miner n’a pas la permission {permission} : créez-en un avec le préréglage Contrôle."
     },
     "invalid_auth": {
-      "message": "Twitch Miner a refusé le jeton."
+      "message": "Twitch Miner a refusé le token."
     },
     "vault_locked": {
       "message": "Twitch Miner est verrouillé par le mot de passe de l’app : déverrouillez-le d’abord."
