@@ -863,6 +863,32 @@ time, Planned closing, Balance before, Balance after, Largest bet.
 { "target": "DISCORD" }
 ```
 
+#### `POST /api/notifications/summary/preview`
+
+- **Permission:** app only
+- **Body:** `SummaryPreviewRequestType`: the `format` and the `style` to show (not saved), the
+  `language`, and the `time_zone` its date is read in (an IANA zone)
+- **Answers:** `200` `NotificationPreviewType`: the day's summary as Discord and Telegram would show
+  it, of the last 24 hours, or of a made-up day when nothing happened in them. Its picture is a
+  `data:` address
+- **Errors:** `400 INVALID_REQUEST` for an unknown zone
+
+```json
+{ "username": "Twitch Miner", "app_name": "Twitch Miner", "discord": { "title": "Summary of the day", "image": { "url": "data:image/png;base64,…" }, "…": "…" }, "telegram": { "photo": "data:image/png;base64,…", "text": "…" } }
+```
+
+#### `POST /api/notifications/summary/test`
+
+- **Permission:** `admin`
+- **Body:** `SummaryTestRequestType`: the `summary` to send, as above, and the `target` to try, as
+  `POST /api/notifications/test` takes it
+- **Answers:** `200` `NotificationTestType`: the target, with the `problem` it met
+- **Errors:** as `POST /api/notifications/test`
+
+```json
+{ "target": "TELEGRAM" }
+```
+
 #### `POST /api/proxy/test`
 
 - **Permission:** `admin`
@@ -1365,6 +1391,7 @@ auto-lock off or lengthen it (shortening it or turning it on needs only
 | `format` | `NotificationFormatType` | `settings:write` | How Discord, Telegram and ntfy messages look |
 | `drop_ready` | `DropReadyNotice` | `settings:write` | With `events.drop_ready` on: a message for each Drop ready to claim (`EACH`), or one per campaign once nothing is left to watch in it (`CAMPAIGN`) |
 | `drop_milestones` | `DropMilestonesType` | `settings:write` | The Drop progress worth a message, with `events.drop_progress` on |
+| `summary` | `SummarySettingsType` | `settings:write` | One message a day: what the notified accounts earned and what needs you |
 | `muted_accounts` | `Array<string>` | `settings:write` | Ids of the accounts whose notifications are off |
 | `site` | `SiteNotificationSettingsType` | (below) | The events sent to ttv-alerts.com, which notifies your devices |
 
@@ -1453,6 +1480,20 @@ Each field turns one event's notification on (`true`) or off.
 | `mode` | `NotificationMode` | `settings:write` | Full messages, compact ones, or your own lines (`templates`) |
 | `show_image` | `boolean` | `settings:write` | Show the event's picture |
 | `templates` | `{ [key in string]: string }` | `settings:write` | Your own line per event (keyed by the event's field name in `NotificationEventsType`), used in `CUSTOM` mode; `POST /api/notifications/preview` checks them |
+
+#### `SummarySettingsType`
+
+Sent once a day to every target that is on, never for a day with nothing to tell; a day the computer
+missed is sent once it is back. A webhook gets its text and its numbers (`context`), under the kind
+`DAILY_SUMMARY`; ntfy gets the text.
+
+| Field | Type | Permission | Meaning |
+|---|---|---|---|
+| `enabled` | `boolean` | `settings:write` | Send it; off by default |
+| `minutes` | `number` | `settings:write` | When, in minutes since midnight in `time_zone`; `1260` (21:00) by default |
+| `time_zone` | `string` | `settings:write` | An IANA zone, never `AUTO`: the server cannot see the viewer's |
+| `format` | `SummaryFormat` | `settings:write` | On Discord and Telegram, a picture (`PICTURE`) or the text (`TEXT`) |
+| `style` | `SummaryStyle` | `settings:write` | The picture: like the app's cards (`APP`) or a short strip (`STRIP`) |
 
 #### `DropMilestonesType`
 
@@ -1790,6 +1831,8 @@ changed on one of these channels stays.
 | `NotificationMode` | `NORMAL`, `COMPACT`, `CUSTOM` |
 | `DropReadyNotice` | `EACH`, `CAMPAIGN` |
 | `MilestoneStep` | `EVERY5`, `EVERY25`, `CUSTOM` |
+| `SummaryFormat` | `PICTURE`, `TEXT` |
+| `SummaryStyle` | `APP`, `STRIP` |
 | `SlotsMode` | `TWO_POINTS_CHANNELS`, `ONE_POINTS_CHANNEL`, `SINGLE_CHANNEL` |
 | `SlotPurposeKind` | `DROP`, `POINTS` |
 | `NoticeKey` | `FREE_PLACES`, `PREDICTION_HISTORY`, `SUPPORT_BANNER`, `SPAM_GUIDE`, `SPAM_SUGGESTION`, `CAMPAIGN_LINK`, `PINNED_RULES` |

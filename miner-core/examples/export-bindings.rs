@@ -21,10 +21,10 @@ use miner_core::api::{
     RegenerateWebhookSecretResponse, RemoteAccessStatus, RequestsQuery, RequestsResponse,
     RevokedLocalApiTokenResponse, SearchQuery, SearchResponse, ServerMessage, ServerMessageKind,
     SnapshotResponse, SocketClose, SpamBalanceResponse, SpamChannelQuery, SpamChannelResponse,
-    StartupProblemResponse, SteamLibraryResponse, SupportRedeemOutcome, SupportRedeemRequest,
-    SupportRedeemResponse, SupportRewardQuery, SupportRewardResponse, SupportRewardView,
-    TwitchPage, UpdateCheckResponse, UpdateWebhookRequest, WebhookDeliveriesResponse,
-    WebhookIdRequest, WebhooksResponse,
+    StartupProblemResponse, SteamLibraryResponse, SummaryPreviewRequest, SummaryTestRequest,
+    SupportRedeemOutcome, SupportRedeemRequest, SupportRedeemResponse, SupportRewardQuery,
+    SupportRewardResponse, SupportRewardView, TwitchPage, UpdateCheckResponse,
+    UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookIdRequest, WebhooksResponse,
 };
 use miner_core::error::{ApiError, ErrorCode};
 use miner_core::scheduler::SlotPurposeKind;
@@ -121,6 +121,8 @@ fn main() {
     export::<NotificationTest>(&cfg);
     export::<NotificationTestRequest>(&cfg);
     export::<NotificationPreviewRequest>(&cfg);
+    export::<SummaryPreviewRequest>(&cfg);
+    export::<SummaryTestRequest>(&cfg);
     export::<NotificationPreviewEntry>(&cfg);
     export::<HistoryExportQuery>(&cfg);
     export::<HistoryExportResponse>(&cfg);

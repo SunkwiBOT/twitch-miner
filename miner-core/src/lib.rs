@@ -21,6 +21,7 @@ pub mod spam;
 pub mod steam;
 pub mod steam_links;
 pub mod store;
+pub mod summary;
 pub mod twitch;
 pub mod updates;
 

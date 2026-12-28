@@ -34,6 +34,8 @@ import { LoginFlowStatus } from "../bindings/LoginFlowStatus";
 import type { NotificationPreviewRequestType } from "../bindings/NotificationPreviewRequestType";
 import type { NotificationTestRequestType } from "../bindings/NotificationTestRequestType";
 import type { NotificationTestType } from "../bindings/NotificationTestType";
+import type { SummaryPreviewRequestType } from "../bindings/SummaryPreviewRequestType";
+import type { SummaryTestRequestType } from "../bindings/SummaryTestRequestType";
 import { NotificationTarget } from "../bindings/NotificationTarget";
 import type { PointsByDayType } from "../bindings/PointsByDayType";
 import { ExportFormat } from "../bindings/ExportFormat";
@@ -84,7 +86,7 @@ import { channelBook } from "./demo-history";
 import { inRange } from "./demo-time";
 import { seedJournal } from "./demo-journal";
 import { demoHistoryPredictions, demoPredictions, demoPredictionsCsv } from "./demo-predictions";
-import { demoPreviews } from "./demo-previews";
+import { demoPreviews, demoSummary } from "./demo-previews";
 import { buildSnapshot, emit, firstUnclaimedDrop, progressFor, push } from "./demo-snapshot";
 import { demo, iso, now } from "./demo-state";
 import { DEMO_STEAM_READ_MS, demoSteamLibrary } from "./demo-steam";
@@ -419,6 +421,15 @@ export const demoTransport = async (
 
     case TauriCommand.PREVIEW_NOTIFICATIONS:
       return { previews: await demoPreviews(request.data as NotificationPreviewRequestType) };
+
+    case TauriCommand.PREVIEW_SUMMARY:
+      return await demoSummary(request.data as SummaryPreviewRequestType);
+
+    case TauriCommand.TEST_SUMMARY:
+      return {
+        target: NotificationTarget[(request.data as SummaryTestRequestType).target.target],
+        problem: undefined,
+      } satisfies NotificationTestType;
 
     case TauriCommand.TEST_PROXY:
       return { latency_ms: 80 };

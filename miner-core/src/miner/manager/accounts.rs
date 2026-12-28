@@ -121,6 +121,7 @@ impl Manager {
             site_account: self.site_account.clone(),
             owned_games: self.steam.owned.subscribe(),
             clock: miner_kit::clock::shared(),
+            sleeps: self.sleeps.clone(),
             own_bets: miner_kit::predictions::own_bets::shared(),
             logs: self.logs.clone(),
         };

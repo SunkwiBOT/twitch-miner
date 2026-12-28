@@ -87,6 +87,7 @@ pub(super) async fn forward_events(
     let asked = app.state::<SnapshotAsked>();
     let mut sent = Sent::default();
     let mut bursts = manager.subscribe_bursts();
+    let mut summaries = manager.subscribe_summaries();
     let mut dirty = false;
     let mut held = false;
     let mut sent_unlocked: Option<bool> = None;
@@ -182,6 +183,11 @@ pub(super) async fn forward_events(
                 Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => { dirty = true; }
                 Err(_) => break,
             },
+            Ok(summary) = summaries.recv() => {
+                if summary.system {
+                    desktop.notify(summary.notice.clone());
+                }
+            }
             progress = bursts.recv() => match progress {
                 Ok(progress) => {
                     if manager.vault_status().await.unlocked {

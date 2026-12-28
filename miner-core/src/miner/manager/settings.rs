@@ -324,6 +324,10 @@ impl Manager {
             None
         };
 
+        self.reschedule_summary(
+            &current.notifications.summary,
+            &settings.notifications.summary,
+        )?;
         self.store.save_global_settings(&settings)?;
 
         let steam_changed = current.steam != settings.steam;

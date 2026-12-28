@@ -12,6 +12,7 @@ mod pins;
 mod settings;
 mod snapshot;
 mod steam;
+mod summary;
 mod vault;
 
 pub(crate) use listed_names::store_key as listed_channels_key;
@@ -42,16 +43,17 @@ use crate::api::{
     HistoryStatsResponse, ImportTokenOutcome, ImportTokensFlowStatus, ImportTokensFlowView,
     InstallKind, Installation, JournalPredictionsPage, LiveUpdatesState, LocalApiPermission,
     LocalApiPreset, LocalApiTokenExpiry, LocalApiTokenView, LoginFlowStatus, LoginFlowView,
-    LogsQuery, LogsResponse, NotificationPreviewEntry, NotificationPreviewRequest,
-    NotificationTarget, NotificationTest, NotificationTestRequest, PointsByDay,
-    PredictionExportQuery, PredictionExportResponse, ProxyTestResponse, ProxyTestTarget,
-    RedeemRequest, RefreshCount, RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse,
-    SettingsCaller, Snapshot, StreamerMinutes, StreamerPoints, StreamerPredictions,
-    SupportRedeemRequest, SupportRedeemResponse, SupportRewardView, TokenCheck,
-    UpdateWebhookRequest, WebhookView, BINARY_ASSET_PREFIX, CHANNELS_LOOKUP_MAX, FOLLOWS_MAX,
-    HISTORY_EXPORT_MAX, HISTORY_LIMIT_DEFAULT, HISTORY_LIMIT_MAX, HISTORY_STATS_DAY_CHANNELS_MAX,
-    HISTORY_STATS_MAX_SPAN_DAYS, HISTORY_STATS_TOP_MAX, LOGS_LIMIT_DEFAULT, LOGS_LIMIT_MAX,
-    REQUESTS_LIMIT_DEFAULT, REQUESTS_LIMIT_MAX, TOKENS_IMPORT_MAX, TOKEN_LINE_MAX_CHARS,
+    LogsQuery, LogsResponse, NotificationPreview, NotificationPreviewEntry,
+    NotificationPreviewRequest, NotificationTarget, NotificationTest, NotificationTestRequest,
+    PointsByDay, PredictionExportQuery, PredictionExportResponse, ProxyTestResponse,
+    ProxyTestTarget, RedeemRequest, RefreshCount, RegenerateWebhookSecretResponse, RequestsQuery,
+    RequestsResponse, SettingsCaller, Snapshot, StreamerMinutes, StreamerPoints,
+    StreamerPredictions, SupportRedeemRequest, SupportRedeemResponse, SupportRewardView,
+    TokenCheck, UpdateWebhookRequest, WebhookView, BINARY_ASSET_PREFIX, CHANNELS_LOOKUP_MAX,
+    FOLLOWS_MAX, HISTORY_EXPORT_MAX, HISTORY_LIMIT_DEFAULT, HISTORY_LIMIT_MAX,
+    HISTORY_STATS_DAY_CHANNELS_MAX, HISTORY_STATS_MAX_SPAN_DAYS, HISTORY_STATS_TOP_MAX,
+    LOGS_LIMIT_DEFAULT, LOGS_LIMIT_MAX, REQUESTS_LIMIT_DEFAULT, REQUESTS_LIMIT_MAX,
+    TOKENS_IMPORT_MAX, TOKEN_LINE_MAX_CHARS,
 };
 use crate::badges::BadgeCatalog;
 use crate::catalog::Catalog;
@@ -95,6 +97,7 @@ const RECENT_EVENTS: usize = 100;
 // outbound requests, short enough to feel instant on the first try.
 const TEST_ACTION_GAP: Duration = Duration::from_secs(5);
 const PAUSE_TICK: Duration = Duration::from_secs(30);
+const SLEEP_TICK: Duration = Duration::from_secs(30);
 
 fn recent_kinds() -> Vec<EventKind> {
     EventKind::ALL
@@ -347,6 +350,9 @@ pub struct Manager {
     pub store: Store,
     // ! Held for the manager's life: one process per data folder.
     _data_lock: miner_kit::fs::DataDirLock,
+    // ! A watch open before it is one the last run never ended.
+    run_start: miner_kit::watches::RunStart,
+    sleeps: Arc<miner_kit::clock::Sleeps>,
     vault: SharedVault,
     site_account: Arc<SiteAccount>,
     // ! Swapped when the default proxy changes: read through `http()` at each use.
@@ -414,6 +420,10 @@ pub struct Manager {
     // ! See `single_flight`.
     check_token_busy: std::sync::Mutex<bool>,
     spam: Arc<SpamPoints>,
+    // ! The day's summary once sent, for the desktop app and the open dashboards.
+    summaries: broadcast::Sender<Arc<crate::notifications::DaySummary>>,
+    summary_images:
+        tokio::sync::OnceCell<miner_kit::notifications::ImageCache<crate::requests::RequestKind>>,
     // ! The local API's own tokens, hashed with a key separate from the
     // vault: never sealed, so they stay usable while the vault is locked.
     local_api_tokens: Tokens,
@@ -470,6 +480,7 @@ impl Manager {
         box_arts.remember_categories(catalog.campaigns.iter().flat_map(Campaign::played));
         let badges = BadgeCatalog::kept(&store);
         box_arts.remember_categories(badges.categories());
+        let run_start = store.run_start()?;
         let recent = read_recent(&store)?;
         let follow_syncs = follow_sync::FollowSyncs::open(&store)?;
         let (events, _) = broadcast::channel(512);
@@ -507,6 +518,8 @@ impl Manager {
             notifier: Notifier::new(&settings, requests.clone(), installation.kind)?,
             store,
             _data_lock: data_lock,
+            run_start,
+            sleeps: Arc::default(),
             vault,
             site_account,
             http: std::sync::RwLock::new(http.map(Arc::new)),
@@ -527,6 +540,8 @@ impl Manager {
             carried_stats: std::sync::Mutex::new(HashMap::new()),
             events,
             webhook_changes: broadcast::channel(WEBHOOK_CHANGES_CAPACITY).0,
+            summaries: broadcast::channel(1).0,
+            summary_images: tokio::sync::OnceCell::new(),
             token_revocations: broadcast::channel(TOKEN_REVOCATIONS_CAPACITY).0,
             login: Mutex::new(None),
             import: Mutex::new(None),
@@ -605,6 +620,12 @@ impl Manager {
 
         let this = self.clone();
         tokio::spawn(async move { this.pause_loop().await });
+
+        let this = self.clone();
+        tokio::spawn(async move { this.sleep_loop().await });
+
+        let this = self.clone();
+        tokio::spawn(async move { this.summary_loop().await });
 
         if read_locked(&self.vault).is_some() {
             self.activate_site_account().await;

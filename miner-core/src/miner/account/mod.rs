@@ -86,6 +86,7 @@ use miner_kit::account::site_events::{
     PredictionEvent as SitePrediction, SiteEventDetail,
 };
 use miner_kit::balances::KeptBalances;
+use miner_kit::clock::Sleep;
 use miner_kit::predictions::{self, BetResult, BettingDesk, PredictionEvent, Skip, VirtualResult};
 use miner_kit::read_retry::{AccountRead, FailingRead};
 use miner_kit::ready_drops::ReadyDrops;
@@ -403,6 +404,7 @@ pub struct AccountContext {
     pub owned_games: watch::Receiver<crate::steam::OwnedGames>,
     // ! The device's clock against Twitch's: one for every account.
     pub clock: &'static miner_kit::clock::Clock,
+    pub sleeps: Arc<miner_kit::clock::Sleeps>,
     // ! The bets of every account of the app: one for all of them.
     pub own_bets: Arc<miner_kit::predictions::OwnBets>,
     pub logs: miner_kit::logs::LogBuffer,
@@ -467,6 +469,8 @@ struct AccountMiner<T> {
     // ! The last session read naming a channel this account does not watch for the Drop.
     elsewhere_read: Option<slot_loop::ElsewhereRead>,
     sleep_watch: miner_kit::clock::SleepWatch,
+    // ! How many of `context.sleeps` were left out of its watches.
+    sleeps_seen: usize,
     // ! (campaign, channel) pairs left after a stall, until their cooldown ends.
     cooled_channels: HashMap<(String, String), Timestamp>,
     // ! Channels this account is banned or timed out from, by channel id.
@@ -735,6 +739,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             avatar_url: record.avatar_url,
             source: record.source,
             settings: record.settings,
+            sleeps_seen: context.sleeps.count(),
             context,
             client,
             credential,
@@ -1132,6 +1137,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
         }
 
+        self.resync_clock(Timestamp::now());
         self.stop_all_slots("stopped").await;
         self.close_sockets().await;
 
@@ -1143,6 +1149,9 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     async fn wake(&mut self, wake: Wake) {
+        // ! Before anything else: a pause asked right after a sleep would end the watch there.
+        self.resync_clock(Timestamp::now());
+
         match wake {
             Wake::Bets => {
                 self.place_due_bets().await;
@@ -1379,6 +1388,13 @@ impl<T: TwitchApi> AccountMiner<T> {
     // video was watched then, so every wall-clock "no credit since" window
     // restarts fresh instead of counting that gap as a stall.
     fn resync_clock(&mut self, wall: Timestamp) {
+        self.context.sleeps.look();
+
+        for sleep in self.context.sleeps.after(self.sleeps_seen) {
+            self.sleeps_seen += 1;
+            self.split_watches(sleep);
+        }
+
         let Some(gap) = self.sleep_watch.woke(wall) else {
             return;
         };
@@ -1394,6 +1410,34 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         for slot in &mut self.slots {
             slot.credit_mark = None;
+        }
+    }
+
+    // ! The time asleep is not time watched: each watch ends where it began, and starts again.
+    fn split_watches(&mut self, sleep: Sleep) {
+        let watched: Vec<(Channel, SlotPurpose)> = self
+            .slots
+            .iter()
+            .filter(|slot| slot.since < sleep.from)
+            .map(|slot| (slot.channel.clone(), slot.purpose.clone()))
+            .collect();
+
+        for (channel, purpose) in watched {
+            let mut stopped = self
+                .emit(
+                    EventKind::WatchStopped,
+                    format!("Stopped watching {} (asleep)", channel.display_name),
+                )
+                .context(EventContext {
+                    miner: Some(miner_of(&purpose, &self.campaigns)),
+                    ..EventContext::channel(&channel.login)
+                });
+            stopped.at = sleep.from;
+            self.publish(stopped);
+
+            let mut started = self.watch_started(&channel, &purpose);
+            started.at = sleep.to;
+            self.publish(started);
         }
     }
 
@@ -1422,7 +1466,6 @@ impl<T: TwitchApi> AccountMiner<T> {
 
     async fn tick(&mut self) {
         self.passes = self.passes.wrapping_add(1);
-        self.resync_clock(Timestamp::now());
         self.report_clock_skew();
         self.close_forgotten_bets(Timestamp::now());
 

@@ -27,10 +27,6 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) async fn pump_slots(&mut self) -> bool {
-        // ! A slot timer can fire before the next `tick`: the sleep/wake
-        // resync runs here too, not only there.
-        self.resync_clock(Timestamp::now());
-
         let now = tokio::time::Instant::now();
         let mut errors: Vec<Error> = Vec::new();
         let mut timeouts: Vec<Error> = Vec::new();

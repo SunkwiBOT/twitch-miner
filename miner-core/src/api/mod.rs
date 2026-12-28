@@ -18,7 +18,7 @@ pub use miner_kit::local_api::listen::{
     LocalApiReach, LocalApiServerProblem, LocalApiServerStatus,
 };
 pub use miner_kit::notifications::{
-    NotificationPreviewEntry, NotificationPreviewRequest, NotificationTarget,
+    NotificationPreview, NotificationPreviewEntry, NotificationPreviewRequest, NotificationTarget,
     NotificationTestRequest,
 };
 pub use miner_kit::predictions::journal::JournalPredictionsPage;
@@ -26,6 +26,7 @@ pub use miner_kit::remote_access::{RemoteAccessMethod, RemoteAccessProblem, Remo
 pub use miner_kit::server::access::ForwardedHeader;
 pub use miner_kit::server::password::{PasswordOrigin, PasswordStatus};
 pub use miner_kit::server::sessions::SocketClose;
+pub use miner_kit::summary::{SummaryPreviewRequest, SummaryTestRequest};
 pub use push::{DesktopEvent, ServerMessage, ServerMessageKind};
 pub use queries::{
     ChangePasswordRequest, ChannelBadgesQuery, ChannelBannersRequest, ChannelQuery,
@@ -216,6 +217,8 @@ api_routes! {
     Follows => "/api/follows" [Get],
     NotificationsTest => "/api/notifications/test" [Post],
     NotificationsPreview => "/api/notifications/preview" [Post],
+    NotificationsSummaryPreview => "/api/notifications/summary/preview" [Post],
+    NotificationsSummaryTest => "/api/notifications/summary/test" [Post],
     ProxyTest => "/api/proxy/test" [Post],
     History => "/api/history" [Get],
     HistoryExport => "/api/history/export" [Get],

@@ -23,14 +23,14 @@ use miner_core::api::{
     HistoryCurveResponse, HistoryPredictionsQuery, HistoryQuery, HistoryResponse,
     HistoryStatsQuery, HistoryStatsResponse, ImportTokensResponse, Installation,
     JournalPredictionsPage, LocalApiReach, LocalApiServerStatus, LocalApiTokensResponse,
-    LoginFlowResponse, LogsQuery, LogsResponse, NotificationPreviewRequest,
+    LoginFlowResponse, LogsQuery, LogsResponse, NotificationPreview, NotificationPreviewRequest,
     NotificationPreviewResponse, NotificationTest, NotificationTestRequest, PredictionExportQuery,
     PredictionExportResponse, ProxyTestResponse, ProxyTestTarget, RedeemRequest, RedeemResponse,
     RefreshResponse, RegenerateWebhookSecretResponse, RemoteAccessMethod, RemoteAccessStatus,
     RequestsQuery, RequestsResponse, SearchResponse, SnapshotResponse, SpamBalanceResponse,
-    SpamChannelResponse, StartupProblem, StartupProblemResponse, SupportRedeemRequest,
-    SupportRedeemResponse, SupportRewardResponse, UpdateWebhookRequest, WebhookDeliveriesResponse,
-    WebhookDelivery, WebhooksResponse,
+    SpamChannelResponse, StartupProblem, StartupProblemResponse, SummaryPreviewRequest,
+    SummaryTestRequest, SupportRedeemRequest, SupportRedeemResponse, SupportRewardResponse,
+    UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookDelivery, WebhooksResponse,
 };
 use miner_core::config::{AccountSettingsPatch, CloseAction, LocalApiSettings};
 use miner_core::error::{ApiError, ErrorCode};
@@ -183,6 +183,8 @@ fn main() {
             redeem_support,
             test_notification,
             preview_notifications,
+            preview_summary,
+            test_summary,
             test_proxy,
             history,
             history_stats,
