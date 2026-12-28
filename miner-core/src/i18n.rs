@@ -2,6 +2,7 @@ use std::borrow::Cow;
 
 use crate::api::{BeaconHost, ForwardedHeader};
 use crate::config::FarmRowKind;
+use crate::domain::StreakSave;
 use crate::error::ErrorCode;
 use crate::events::{EventContext, EventKind, LiveUpdate, MinerEvent, Notice, PauseReason};
 use crate::scheduler::{PointsPause, PointsReason, QueueBlock};
@@ -696,9 +697,21 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             ),
             _ => None,
         },
-        EventKind::StreakRecovered => {
-            channel.and_then(|channel| say("ev_streak_recovered", &[("channel", channel)]))
-        }
+        EventKind::StreakRecovered => channel.and_then(|channel| {
+            let key = match context.streak_save {
+                Some(StreakSave::Clip) => "ev_streak_saved_clip",
+                Some(StreakSave::Replay) => "ev_streak_saved_replay",
+                _ => "ev_streak_recovered",
+            };
+
+            say(
+                key,
+                &[
+                    ("channel", channel),
+                    ("streak", &count(i64::from(context.count.unwrap_or(0)))),
+                ],
+            )
+        }),
         EventKind::OwnedCampaignUnfinishable => match (campaign, context.category.as_deref()) {
             (Some(campaign), Some(game)) => say(
                 "ev_owned_unfinishable_game",
@@ -901,12 +914,46 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             (None, None, None) if context.points_pause == Some(PointsPause::StreakOnly) => {
                 channel.and_then(|channel| say("ev_points_paused_streak", &[("channel", channel)]))
             }
+            (None, None, None) => match (
+                channel,
+                context.count,
+                context.streak_save.and_then(streak_unsaved_key),
+            ) {
+                (Some(channel), Some(streak), Some(key)) => say(
+                    "ev_streak_unsaved",
+                    &[
+                        ("channel", channel),
+                        ("streak", &count(i64::from(streak))),
+                        ("reason", &text(language, key, &[]).replace("**", "")),
+                    ],
+                ),
+                _ => None,
+            },
             _ => None,
         },
         EventKind::RewardRedeemed => None,
     };
 
     sentence.unwrap_or_else(|| event.title.clone())
+}
+
+// ! What keeps a streak from being saved, for the states the journal tells.
+fn streak_unsaved_key(save: StreakSave) -> Option<&'static str> {
+    match save {
+        StreakSave::NoPlace => Some("streak_save_no_place"),
+        StreakSave::NoRecording => Some("streak_save_no_recording"),
+        StreakSave::ReplayTooShort => Some("streak_save_replay_too_short"),
+        StreakSave::SubscribersOnly => Some("streak_save_subscribers_only"),
+        StreakSave::NoTime => Some("streak_save_no_time"),
+        StreakSave::StillMissed => Some("streak_save_still_missed"),
+        StreakSave::Unreachable => Some("streak_save_unreachable"),
+        StreakSave::Clip
+        | StreakSave::Replay
+        | StreakSave::Off
+        | StreakSave::TooShort
+        | StreakSave::Excluded
+        | StreakSave::WaitingPlace => None,
+    }
 }
 
 // ! A channel's own event has that channel alone, on any category: it only waits for its stream.

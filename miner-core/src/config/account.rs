@@ -179,6 +179,9 @@ pub struct StreamerSettings {
     pub follow_raids: bool,
     pub claim_moments: bool,
     pub watch_streak: bool,
+    // ! « Save the watch streak »: a clip or the replay of a missed stream. Decides nothing while
+    // `watch_streak` is off.
+    pub save_streak: bool,
     // ! « Only for the watch streak »: watched for its points until this stream's bonus is settled.
     // Decides nothing while `watch_streak` is off.
     pub streak_only: bool,
@@ -199,6 +202,7 @@ impl Default for StreamerSettings {
             follow_raids: true,
             claim_moments: true,
             watch_streak: true,
+            save_streak: true,
             streak_only: false,
             community_goals: false,
             chat: ChatPresence::default(),
@@ -239,6 +243,7 @@ pub struct FollowSyncOptions {
     pub follow_raids: bool,
     pub claim_moments: bool,
     pub watch_streak: bool,
+    pub save_streak: bool,
     pub streak_only: bool,
     pub community_goals: bool,
     pub chat: ChatPresence,
@@ -276,6 +281,7 @@ impl Listed for StreamerSettings {
             follow_raids: self.follow_raids,
             claim_moments: self.claim_moments,
             watch_streak: self.watch_streak,
+            save_streak: self.save_streak,
             streak_only: self.streak_only,
             community_goals: self.community_goals,
             chat: self.chat,
@@ -289,6 +295,7 @@ impl Listed for StreamerSettings {
             follow_raids,
             claim_moments,
             watch_streak,
+            save_streak,
             streak_only,
             community_goals,
             chat,
@@ -299,6 +306,7 @@ impl Listed for StreamerSettings {
         self.follow_raids = follow_raids;
         self.claim_moments = claim_moments;
         self.watch_streak = watch_streak;
+        self.save_streak = save_streak;
         self.streak_only = streak_only;
         self.community_goals = community_goals;
         self.chat = chat;
@@ -366,6 +374,7 @@ impl FollowsSettings {
             follow_raids: self.follow_raids,
             claim_moments: self.claim_moments,
             watch_streak: false,
+            save_streak: false,
             streak_only: false,
             community_goals: false,
             chat: ChatPresence::Never,

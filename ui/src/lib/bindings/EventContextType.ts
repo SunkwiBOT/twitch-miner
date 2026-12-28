@@ -13,6 +13,7 @@ import type { PointsPause } from "./PointsPause";
 import type { PointsReason } from "./PointsReason";
 import type { PredictionSkip } from "./PredictionSkip";
 import type { QueueBlock } from "./QueueBlock";
+import type { StreakSave } from "./StreakSave";
 
 export type EventContextType = {
   account_name?: string;
@@ -38,6 +39,7 @@ export type EventContextType = {
   watch_reason?: PointsReason;
   queue_block?: QueueBlock;
   points_pause?: PointsPause;
+  streak_save?: StreakSave;
   excluded_by?: ExcludedByType;
   word?: string;
   beside_fallback?: BesideFallback;

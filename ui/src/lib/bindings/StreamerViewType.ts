@@ -5,6 +5,7 @@ import type { ExcludedByType } from "./ExcludedByType";
 import type { PointsPause } from "./PointsPause";
 import type { PointsStateType } from "./PointsStateType";
 import type { ReachedMilestoneType } from "./ReachedMilestoneType";
+import type { StreakSave } from "./StreakSave";
 import type { VirtualResultType } from "./VirtualResultType";
 
 export type StreamerViewType = {
@@ -13,6 +14,7 @@ export type StreamerViewType = {
   points: PointsStateType;
   watching: boolean;
   streak_at_risk: boolean;
+  streak_save?: StreakSave;
   paused?: PointsPause;
   paused_by?: ExcludedByType;
   goal_pending: boolean;

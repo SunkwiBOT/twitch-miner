@@ -5,10 +5,11 @@ use std::{env, fs};
 
 use serde_json::Value;
 
-const PREFIXES: [&str; 6] = [
+const PREFIXES: [&str; 7] = [
     "ev_",
     "event_kind_",
     "notify_",
+    "streak_save_",
     "time_in_",
     "error_",
     "summary_",

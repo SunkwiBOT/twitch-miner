@@ -180,6 +180,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
 
             self.settle_extended_streaks(&streaks_read).await?;
+            self.follow_missed_streams(&streaks_read);
         }
 
         self.streamer_channels

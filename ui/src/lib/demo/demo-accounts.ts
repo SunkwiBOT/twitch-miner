@@ -7,6 +7,7 @@ import type { CampaignType } from "../bindings/CampaignType";
 import { ChatPresence } from "../bindings/ChatPresence";
 import { PointsReason } from "../bindings/PointsReason";
 import { SlotsMode } from "../bindings/SlotsMode";
+import { StreakSave } from "../bindings/StreakSave";
 import type { StreamerSettingsType } from "../bindings/StreamerSettingsType";
 import {
   DEMO_ACCOUNT_CHANNELS,
@@ -108,6 +109,7 @@ const configuredStreamers = (
     follow_raids: false,
     claim_moments: true,
     watch_streak: true,
+    save_streak: true,
     streak_only: STREAK_ONLY_LOGINS.has(login_),
     community_goals: true,
     chat: ChatPresence.NEVER,
@@ -361,6 +363,7 @@ demo.accounts = [
     staticStreamers: [
       staticStreamer("stableronaldo", {
         streakAtRisk: true,
+        streakSave: StreakSave.WAITING_PLACE,
         streak: { count: 2, missed_streams: 1, expires_at: iso(now() + 2 * HOUR_MS) },
       }),
       staticStreamer("kaicenat", { subscribed: true }),

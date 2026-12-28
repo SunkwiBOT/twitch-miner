@@ -18,6 +18,7 @@ use crate::twitch::playback::Playback;
 use crate::twitch::points::{Goal, PointsContext};
 use crate::twitch::pubsub::{PubSub, PubSubEvent};
 use crate::twitch::quests::QuestsRead;
+use crate::twitch::recordings::{PlayerReport, Recording};
 use crate::twitch::rewards::RewardsContext;
 use crate::twitch::spade;
 use crate::twitch::TwitchClient;
@@ -84,6 +85,18 @@ pub(crate) trait TwitchApi {
     async fn points_context(&self, login: &str) -> Result<Option<PointsContext>>;
 
     async fn watch_streak(&self, login: &str, channel_id: &str) -> Result<Option<WatchStreak>>;
+
+    async fn recordings(&self, channel_id: &str) -> Result<Vec<Recording>>;
+
+    async fn report_recording(
+        &self,
+        beacon: &Url,
+        channel: &Channel,
+        recording: &Recording,
+        session: &str,
+        at: u64,
+        report: PlayerReport,
+    ) -> Result<bool>;
 
     async fn stream_starts(&self, channel_ids: &[String]) -> Result<HashMap<String, Timestamp>>;
 
@@ -238,6 +251,22 @@ impl TwitchApi for TwitchClient {
 
     async fn watch_streak(&self, login: &str, channel_id: &str) -> Result<Option<WatchStreak>> {
         TwitchClient::watch_streak(self, login, channel_id).await
+    }
+
+    async fn recordings(&self, channel_id: &str) -> Result<Vec<Recording>> {
+        TwitchClient::recordings(self, channel_id).await
+    }
+
+    async fn report_recording(
+        &self,
+        beacon: &Url,
+        channel: &Channel,
+        recording: &Recording,
+        session: &str,
+        at: u64,
+        report: PlayerReport,
+    ) -> Result<bool> {
+        TwitchClient::report_recording(self, beacon, channel, recording, session, at, report).await
     }
 
     async fn stream_starts(&self, channel_ids: &[String]) -> Result<HashMap<String, Timestamp>> {

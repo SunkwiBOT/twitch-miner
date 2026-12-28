@@ -6,6 +6,7 @@ import type { StreamerSettingsType } from "../lib/bindings/StreamerSettingsType"
 export enum PlatformStreamerOption {
   CLAIM_BONUS = "CLAIM_BONUS",
   WATCH_STREAK = "WATCH_STREAK",
+  SAVE_STREAK = "SAVE_STREAK",
   STREAK_ONLY = "STREAK_ONLY",
   FOLLOW_RAIDS = "FOLLOW_RAIDS",
   CLAIM_MOMENTS = "CLAIM_MOMENTS",
@@ -28,6 +29,7 @@ const field = <K extends StreamerFieldType>(key: K): OptionAccessType => ({
 export const PLATFORM_STREAMER_OPTIONS: Record<PlatformStreamerOption, OptionAccessType> = {
   [PlatformStreamerOption.CLAIM_BONUS]: field("claim_bonus"),
   [PlatformStreamerOption.WATCH_STREAK]: field("watch_streak"),
+  [PlatformStreamerOption.SAVE_STREAK]: field("save_streak"),
   [PlatformStreamerOption.STREAK_ONLY]: field("streak_only"),
   [PlatformStreamerOption.FOLLOW_RAIDS]: field("follow_raids"),
   [PlatformStreamerOption.CLAIM_MOMENTS]: field("claim_moments"),

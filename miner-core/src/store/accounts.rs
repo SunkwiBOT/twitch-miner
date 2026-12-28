@@ -481,6 +481,7 @@ impl Store {
         )?;
         self.delete_setting(&crate::daily_watch::store_key(id))?;
         self.delete_setting(&crate::miner::account::ready_drops_key(id))?;
+        self.delete_setting(&crate::miner::account::streak_saves_key(id))?;
         self.delete_setting(&crate::miner::account::kept_claims_key(id))?;
         self.delete_setting(&crate::miner::manager::listed_channels_key(id))?;
         self.delete_setting(&miner_kit::channel_breaks::store_key(id))?;

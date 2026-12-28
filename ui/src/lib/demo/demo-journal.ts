@@ -8,6 +8,7 @@ import { Notice } from "../bindings/Notice";
 import { PredictionSkip } from "../bindings/PredictionSkip";
 import type { MinerEventType } from "../bindings/MinerEventType";
 import { PointsReason } from "../bindings/PointsReason";
+import { StreakSave } from "../bindings/StreakSave";
 import { TwitchPointsReason } from "../events/events.constants";
 import { MINUTE_MS } from "../time/time.constants";
 import { REAL_BALANCE } from "./demo-accounts";
@@ -186,7 +187,10 @@ const seedPointsSeries = (accountId: string, channel: RealChannelType): SeededEv
     const end = Math.min(now() - MINUTE_MS, start + (2 + random() * 3) * HOUR_MS);
 
     if (random() < 0.06) {
-      mark(start, EventKind.STREAK_RECOVERED, EventCategory.OTHER);
+      mark(start, EventKind.STREAK_RECOVERED, EventCategory.OTHER, {
+        count: 2 + (dayOffset % 19),
+        streak_save: dayOffset % 3 === 0 ? StreakSave.REPLAY : StreakSave.CLIP,
+      });
     }
 
     if (random() < 0.45) {

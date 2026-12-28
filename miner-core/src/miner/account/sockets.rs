@@ -588,6 +588,19 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) fn streak_recovered(&mut self, channel_id: &str) {
+        if let Some(streak) = self
+            .channel_login(channel_id)
+            .and_then(|login| self.streamer_points.get_mut(&login)?.streak.as_mut())
+        {
+            streak.missed.clear();
+            streak.missed_streams = 0;
+            streak.expires_at = None;
+        }
+
+        if self.streak_saved_as_announced(channel_id) {
+            return;
+        }
+
         let login = self.channel_login(channel_id);
         let name = login
             .as_deref()

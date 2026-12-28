@@ -225,6 +225,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             });
         }
 
+        self.leave_recording_in_the_way();
+
         let leavable = self.leavable(&plan, now, |miner| {
             miner.plan_for(&campaigns, &aside, &mut miner.balances.clone(), now)
         });

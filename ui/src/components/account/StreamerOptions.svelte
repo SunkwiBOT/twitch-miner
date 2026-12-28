@@ -38,6 +38,8 @@
 
   const isMixed = (option: StreamerOption): boolean => mixed.includes(option);
 
+  const protects = $derived(isMixed(StreamerOption.WATCH_STREAK) || options.watch_streak);
+
   const markOf = (option: StreamerOption): string | undefined =>
     isMixed(option) ? t.streamer_option_mixed() : undefined;
 
@@ -72,10 +74,18 @@
         onchange={(value) =>
           change(StreamerOption.WATCH_STREAK, () => (options.watch_streak = value))}
       />
-      <SwitchedPart
-        on={isMixed(StreamerOption.WATCH_STREAK) || options.watch_streak}
-        class="border-y"
-      >
+      <Setting
+        title={t.streamer_save_streak()}
+        description={protects
+          ? t.streamer_save_streak_hint()
+          : t.streamer_save_streak_off({ option: strong(t.streamer_watch_streak()) })}
+        checked={protects && (shown(StreamerOption.SAVE_STREAK, options.save_streak) ?? false)}
+        disabled={!protects}
+        mark={protects ? markOf(StreamerOption.SAVE_STREAK) : undefined}
+        onchange={(value) =>
+          change(StreamerOption.SAVE_STREAK, () => (options.save_streak = value))}
+      />
+      <SwitchedPart on={protects} class="border-y">
         <Setting
           title={t.streamer_streak_only()}
           description={t.streamer_streak_only_hint()}

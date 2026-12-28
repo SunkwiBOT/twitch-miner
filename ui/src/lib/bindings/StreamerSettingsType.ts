@@ -11,6 +11,7 @@ export type StreamerSettingsType = {
   follow_raids: boolean;
   claim_moments: boolean;
   watch_streak: boolean;
+  save_streak: boolean;
   streak_only: boolean;
   community_goals: boolean;
   chat: ChatPresence;

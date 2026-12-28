@@ -153,6 +153,7 @@ export const demoNewStreamer: StreamerSettingsType = {
   follow_raids: false,
   claim_moments: true,
   watch_streak: true,
+  save_streak: true,
   streak_only: false,
   community_goals: true,
   chat: ChatPresence.NEVER,

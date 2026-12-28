@@ -14,7 +14,7 @@ use crate::config::{
     AccountSettings, AccountSettingsPatch, FarmRowKind, GlobalSettings, StreamerSettings,
 };
 use crate::daily_watch::DailyWatchGoal;
-use crate::domain::{BadgeRef, Campaign, Channel, PointsState};
+use crate::domain::{BadgeRef, Campaign, Channel, PointsState, StreakSave};
 use crate::error::ErrorCode;
 use crate::events::{MinerEvent, MinerKind};
 use crate::scheduler::{
@@ -136,6 +136,10 @@ pub struct StreamerView {
     pub watching: bool,
     #[serde(default)]
     pub streak_at_risk: bool,
+    // ! While Twitch counts a stream as missed: how far saving the streak is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub streak_save: Option<StreakSave>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub paused: Option<PointsPause>,
@@ -534,12 +538,29 @@ pub struct Snapshot {
     pub site_url: String,
 }
 
+impl AccountSnapshot {
+    // ! A clip or a replay saving a streak is watched too, though no slot is taken.
+    pub fn farming(&self) -> Farming {
+        let saving = self
+            .streamers
+            .iter()
+            .filter_map(|streamer| streamer.streak_save)
+            .any(StreakSave::watching);
+
+        if saving {
+            Farming::Active
+        } else {
+            self.status.farming()
+        }
+    }
+}
+
 impl Snapshot {
     // ! The busiest account's.
     pub fn farming(&self) -> Farming {
         self.accounts
             .iter()
-            .map(|account| account.status.farming())
+            .map(AccountSnapshot::farming)
             .max()
             .unwrap_or_default()
     }

@@ -6,6 +6,7 @@ Every release of Twitch Miner, newest first, with the same notes as its GitHub r
 
 ### Features
 - Leave the channel an account watches with “Change”, on its overview: for 30 minutes, or for good with “Never watch this channel”.
+- A watch streak is saved after a missed stream, with a clip or the replay, within the 24 hours Twitch gives. A channel can also be watched “Only for the watch streak”.
 - A “Summary of the day”: one message at the hour you choose, with what your accounts earned and what needs you, as a picture or as text.
 - Notifications on your phone through ntfy, an app that needs no account.
 - The desktop app keeps the computer awake while an account farms. The screen can still turn off.

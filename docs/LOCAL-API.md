@@ -1290,6 +1290,18 @@ it, built from its `farm` settings (below):
   The `INFO` journal line telling it carries the same `context.points_pause`
   and `context.excluded_by`, with `context.category` or `context.word` for the
   category or word matched.
+- `streamers[].streak_save`: while Twitch counts a stream of the channel as
+  missed, how far saving its watch streak is: `CLIP` or `REPLAY` while a clip
+  or the replay of that stream is being watched, `WAITING_PLACE` until a
+  watching place is free, `NO_RECORDING`, `REPLAY_TOO_SHORT`,
+  `SUBSCRIBERS_ONLY` or `NO_TIME` when nothing can be watched, `STILL_MISSED`
+  when Twitch still counts the stream as missed after a try, `UNREACHABLE`
+  when Twitch did not answer or did not take a report, `OFF`,
+  `TOO_SHORT` (a streak of one stream) or `EXCLUDED` when nothing is tried.
+  `STREAK_RECOVERED` carries it as `context.streak_save` (`CLIP` or `REPLAY`)
+  with the streak's length in `context.count` when a recording saved the
+  streak, and the `INFO` journal line of a streak not saved carries the reason,
+  `NO_PLACE` when no place was free within the 24 hours.
 
 ### Journal exports (dashboard)
 
@@ -1732,6 +1744,7 @@ A Twitch category.
 | `follow_raids` | `boolean` | `accounts:write` | Follow its raids |
 | `claim_moments` | `boolean` | `accounts:write` | Claim its moments |
 | `watch_streak` | `boolean` | `accounts:write` | Keep its watch streak: a reached channel points goal does not end it |
+| `save_streak` | `boolean` | `accounts:write` | Save its watch streak after a missed stream: a clip of that stream, or its replay, watched while a place is free (on by default). Not read while `watch_streak` is off |
 | `streak_only` | `boolean` | `accounts:write` | Watch it for its channel points only until the streak bonus of its stream is paid, or can no longer come (off by default). Not read while `watch_streak` is off |
 | `community_goals` | `boolean` | `accounts:write`, + `points:write` to turn on | Give points to its community goals |
 | `chat` | `ChatPresence` | `accounts:write` | When the account joins its chat |
@@ -1833,6 +1846,7 @@ changed on one of these channels stays.
 | `follow_raids` | `boolean` | `accounts:write` | Follow their raids |
 | `claim_moments` | `boolean` | `accounts:write` | Claim their moments |
 | `watch_streak` | `boolean` | `accounts:write` | Keep their watch streak |
+| `save_streak` | `boolean` | `accounts:write` | Save their watch streak after a missed stream |
 | `streak_only` | `boolean` | `accounts:write` | Watch them for their watch streak only |
 | `community_goals` | `boolean` | `accounts:write`, + `points:write` to turn on | Give points to their community goals |
 | `chat` | `ChatPresence` | `accounts:write` | When the account joins their chat |

@@ -25,11 +25,13 @@ mod slot_loop;
 mod slots;
 mod snapshot;
 mod sockets;
+mod streak_saves;
 mod support;
 mod unlinked;
 
 pub(crate) use inventory::kept_claims_key;
 pub(crate) use ready::store_key as ready_drops_key;
+pub(crate) use streak_saves::store_key as streak_saves_key;
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
@@ -97,6 +99,7 @@ use miner_kit::vault::Vault;
 
 use inventory::*;
 use registry::{ClaimRegistry, KeptClaims, Refusal};
+use streak_saves::StreakSaves;
 
 type ReadRetry = miner_kit::read_retry::ReadRetry<ErrorCode>;
 
@@ -497,6 +500,7 @@ struct AccountMiner<T> {
     streamer_channels: HashMap<String, Channel>,
     streamer_points: HashMap<String, PointsState>,
     streak_bonuses: HashMap<String, StreakBonus>,
+    streak_saves: StreakSaves,
     own_spends: OwnSpends,
     offered_drops: HashMap<String, OfferedDrops>,
     points_at: HashMap<String, tokio::time::Instant>,
@@ -727,6 +731,13 @@ impl<T: TwitchApi> AccountMiner<T> {
             kept.read(&daily_watch::store_key(&record.id), "the daily watch days");
         let ready_drops: ReadyDrops =
             kept.read(&ready::store_key(&record.id), "the Drops told as ready");
+        let mut streak_saves: StreakSaves = kept.read(
+            &streak_saves::store_key(&record.id),
+            "the tries to save watch streaks",
+        );
+
+        streak_saves.wait_no_more();
+
         let channel_breaks: ChannelBreaks = kept.read(
             &channel_breaks::store_key(&record.id),
             "the channels left for a while",
@@ -797,6 +808,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             streamer_channels: HashMap::new(),
             streamer_points: HashMap::new(),
             streak_bonuses: HashMap::new(),
+            streak_saves,
             own_spends: OwnSpends::default(),
             offered_drops: HashMap::new(),
             points_at: HashMap::new(),
@@ -1174,7 +1186,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.push_snapshot();
             }
             Wake::Slots => {
-                if self.pump_slots().await {
+                let moved = self.pump_slots().await;
+
+                if self.advance_streak_save().await || moved {
                     self.push_snapshot();
                 }
             }
@@ -1511,6 +1525,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         if !self.effectively_mining() {
             self.forget_failures();
+            self.streak_saves.wait_no_more();
             self.push_snapshot();
 
             return;
@@ -1620,6 +1635,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.apply_plan(Timestamp::now()).await;
         self.pump_slots().await;
         self.serve_waiting().await;
+        self.save_streaks().await;
         self.contribute_goals(now).await;
         self.redeem_support(now).await;
         self.serve_waiting().await;

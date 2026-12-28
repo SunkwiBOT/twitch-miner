@@ -880,6 +880,63 @@ pub struct WatchStreak {
     pub expires_at: Option<Timestamp>,
     #[serde(skip)]
     pub extended_at: Option<Timestamp>,
+    // ! The broadcasts of each missed stream: one cut and started again has several.
+    #[serde(skip)]
+    pub missed: Vec<Vec<String>>,
+}
+
+// ! Where saving a streak whose stream was missed stands: on the channel's row, and in the journal
+// once it is settled.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[ts(repr(enum = name))]
+pub enum StreakSave {
+    // ! A clip or the replay of the missed stream: being watched, or what saved the streak.
+    Clip,
+    Replay,
+    // ! « Protect » or « Save the watch streak » is off on the channel.
+    Off,
+    // ! A streak of one stream: Twitch never lets it be saved.
+    TooShort,
+    // ! An exclusion covers the channel on the channel points side.
+    Excluded,
+    // ! Every place watches something else, now and until the end.
+    WaitingPlace,
+    NoPlace,
+    NoRecording,
+    // ! No clip, and a replay that cannot be watched for long enough.
+    ReplayTooShort,
+    SubscribersOnly,
+    NoTime,
+    // ! Twitch goes on counting the stream as missed after a clip or its replay was watched.
+    StillMissed,
+    // ! Its clips were not read, or a report was not taken: a network that blocks it, or an outage.
+    Unreachable,
+}
+
+impl StreakSave {
+    // ! In the view of a channel: a recording is being watched right now.
+    pub fn watching(self) -> bool {
+        matches!(self, Self::Clip | Self::Replay)
+    }
+
+    pub fn describe(self) -> &'static str {
+        match self {
+            Self::Clip => "a clip of the missed stream",
+            Self::Replay => "the replay of the missed stream",
+            Self::Off => "saving it is off on the channel",
+            Self::TooShort => "a streak of one stream cannot be saved",
+            Self::Excluded => "the channel is excluded from channel points",
+            Self::WaitingPlace => "no watching place is free yet",
+            Self::NoPlace => "no watching place was free within the 24 hours",
+            Self::NoRecording => "neither a clip nor the replay of the missed stream",
+            Self::ReplayTooShort => "no clip, and the replay lasts less than 5 minutes",
+            Self::SubscribersOnly => "no clip, and the replay is for subscribers only",
+            Self::NoTime => "the 24 hours end before 5 minutes of the replay",
+            Self::StillMissed => "Twitch still counts the stream as missed",
+            Self::Unreachable => "Twitch could not be reached",
+        }
+    }
 }
 
 const STREAK_RISK_WINDOW: jiff::SignedDuration = jiff::SignedDuration::from_hours(6);

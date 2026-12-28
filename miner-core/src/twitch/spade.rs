@@ -6,7 +6,7 @@ use base64::Engine;
 use jiff::Timestamp;
 use regex::Regex;
 use reqwest::Method;
-use serde_json::json;
+use serde_json::{json, Value};
 use std::net::IpAddr;
 use std::sync::OnceLock;
 use url::Url;
@@ -114,20 +114,29 @@ pub async fn send_minute_watched(
     let Some(broadcast_id) = &channel.broadcast_id else {
         return Ok(false);
     };
-    let payload = json!([{
-        "event": "minute-watched",
-        "properties": {
-            "broadcast_id": broadcast_id,
-            "channel_id": channel.id,
-            "channel": channel.login,
-            "client_time": format!("{:.6}", Timestamp::now()),
-            "game": channel.category.as_ref().map_or("", |g| g.name.as_str()),
-            "game_id": channel.category.as_ref().map_or("", |g| g.id.as_str()),
-            "hidden": false, "is_live": true, "live": true, "location": "channel",
-            "logged_in": true, "minutes_logged": 1, "muted": false, "player": "site",
-            "user_id": client.user_id.parse::<u64>().ok(),
-        }
-    }]);
+    let properties = json!({
+        "broadcast_id": broadcast_id,
+        "channel_id": channel.id,
+        "channel": channel.login,
+        "client_time": format!("{:.6}", Timestamp::now()),
+        "game": channel.category.as_ref().map_or("", |g| g.name.as_str()),
+        "game_id": channel.category.as_ref().map_or("", |g| g.id.as_str()),
+        "hidden": false, "is_live": true, "live": true, "location": "channel",
+        "logged_in": true, "minutes_logged": 1, "muted": false, "player": "site",
+        "user_id": client.user_id.parse::<u64>().ok(),
+    });
+
+    send(client, beacon, "minute-watched", properties).await
+}
+
+// ! `true` once Twitch took it.
+pub async fn send(
+    client: &TwitchClient,
+    beacon: &Url,
+    event: &str,
+    properties: Value,
+) -> Result<bool> {
+    let payload = json!([{"event": event, "properties": properties}]);
     let data = base64::engine::general_purpose::STANDARD.encode(payload.to_string());
 
     let _permit = client.http.permit().await;

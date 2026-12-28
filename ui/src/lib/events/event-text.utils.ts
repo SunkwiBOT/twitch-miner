@@ -12,6 +12,7 @@ import { PointsReason } from "../bindings/PointsReason";
 import { PredictionSkip } from "../bindings/PredictionSkip";
 import { PauseReason } from "../bindings/PauseReason";
 import { QueueBlock } from "../bindings/QueueBlock";
+import { StreakSave } from "../bindings/StreakSave";
 import { badgeList } from "../badges/badges.svelte";
 import { badgeKey } from "../badges/badges.utils";
 import { BADGE_OBTAINED_REASON } from "../badges/badges.constants";
@@ -22,6 +23,7 @@ import { campaignPicture, tilePicture } from "../catalogue/campaign-picture.util
 import { textCategory } from "../catalogue/categories.utils";
 import { POINTS_EARNED_REASON_TEXT, reasonLabel } from "./event-reasons.utils";
 import { number, points } from "../format.utils";
+import { STREAK_SAVE_TEXTS } from "../points/streak-save.constants";
 import { reasonsLabel } from "../spam/spam.utils";
 import { t } from "../i18n/i18n.svelte";
 import { account } from "../state/app.svelte";
@@ -668,6 +670,18 @@ export const eventText = (
             })
           : fallback;
       case EventKind.STREAK_RECOVERED:
+        if (context.streak_save === StreakSave.CLIP) {
+          return pick([t.ev_streak_saved_clip_short, t.ev_streak_saved_clip], {
+            streak: bold(context.count) ?? "",
+          });
+        }
+
+        if (context.streak_save === StreakSave.REPLAY) {
+          return pick([t.ev_streak_saved_replay_short, t.ev_streak_saved_replay], {
+            streak: bold(context.count) ?? "",
+          });
+        }
+
         return channelOnly([t.ev_streak_recovered_short, t.ev_streak_recovered]);
       case EventKind.MILESTONE_REACHED:
         if (context.points !== undefined) {
@@ -779,6 +793,13 @@ export const eventText = (
 
         if (context.points_pause === PointsPause.STREAK_ONLY) {
           return pick([t.ev_points_paused_streak_short, t.ev_points_paused_streak], {});
+        }
+
+        if (context.streak_save) {
+          return pick([t.ev_streak_unsaved_short, t.ev_streak_unsaved], {
+            streak: bold(context.count) ?? "",
+            reason: STREAK_SAVE_TEXTS[context.streak_save](),
+          });
         }
 
         if (context.beside_fallback === BesideFallback.POINTS_FLAT && channel) {

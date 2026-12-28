@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::config::FarmRowKind;
+use crate::domain::StreakSave;
 use crate::error::ErrorCode;
 use crate::scheduler::{BesideFallback, ExcludedBy, PointsPause, PointsReason, QueueBlock};
 use miner_kit::account::site_events::SiteEventDetail;
@@ -415,6 +416,9 @@ pub struct EventContext {
     pub queue_block: Option<QueueBlock>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub points_pause: Option<PointsPause>,
+    // ! What saved a watch streak (`STREAK_RECOVERED`, `count`: its length), or why it is not saved.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub streak_save: Option<StreakSave>,
     // ! The exclusion behind an `EXCLUDED` points pause; a word's pause names
     // the word, a category's fills `category`.
     #[serde(skip_serializing_if = "Option::is_none")]

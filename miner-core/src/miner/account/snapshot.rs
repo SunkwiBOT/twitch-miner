@@ -141,6 +141,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .streak
                         .as_ref()
                         .is_some_and(|streak| streak.at_risk(now)),
+                    streak_save: self.streak_save(s, now),
                     points,
                     watching: self.slots.iter().any(|slot| slot.channel.login == s.login),
                     paused: if own {

@@ -47,6 +47,20 @@ Each account's channel list, its watch order and goals, followed channels, Chann
   stream starts, so two channels never keep taking each other's place. A channel whose balance
   is not known yet comes after the others.
 
+- **Save the watch streak.** In a channel's options, under “Protect the watch streak” and on by
+  default. Twitch keeps a watch streak of 2 streams or more when a clip of the stream you missed
+  is watched for 5 seconds, or its replay for 5 minutes, within 24 hours of its end. Twitch Miner
+  does it for you: a clip first, else the replay, then it reads the streak again. The journal says
+  “saved” only once Twitch does.
+  - It only uses a free place, never one a Drop or a live channel needs. If one of them needs the
+    place meanwhile, the clip or the replay stops at once.
+  - One try an hour at most for a channel, and two for a missed stream.
+  - Nothing can be done when the stream has no clip and no replay, when the replay lasts less than
+    5 minutes or is for subscribers only, or when the 24 hours are nearly over. Clips and replays
+    are looked for again each hour, and the journal gives the reason in the end.
+  - Where it stands shows on the channel's “Streak at risk” badge. A channel turned off, removed or
+    excluded from channel points is left alone.
+
 - **Only for the watch streak.** In a channel's options, under “Protect the watch streak” and off by
   default. The channel is watched at the start of each stream, until its streak bonus is paid or can
   no longer come. Its place then goes to another channel: a long list keeps its streaks and leaves

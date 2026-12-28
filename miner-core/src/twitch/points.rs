@@ -292,6 +292,14 @@ fn parse_streak(milestone: &Value) -> WatchStreak {
             })
             .unwrap_or(0),
         expires_at: parse_time(&milestone["expiresAt"]),
+        missed: values(&milestone["missedStreams"])
+            .map(|stream| {
+                values(&stream["broadcastIdentifiers"])
+                    .filter_map(|broadcast| text(&broadcast["id"]))
+                    .collect::<Vec<_>>()
+            })
+            .filter(|broadcasts| !broadcasts.is_empty())
+            .collect(),
         extended_at: parse_time(&milestone["watchStreakMilestone"]["achievementTimestamp"]),
     }
 }

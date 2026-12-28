@@ -44,6 +44,7 @@ pub enum Operation {
     CreatorEventProgress,
     ChannelBadges,
     OneChannelBadges,
+    MissedStreamRecordings,
 }
 
 // ! Twitch has no persisted query of ours for these: the TV client may send
@@ -112,6 +113,10 @@ const CREATOR_EVENT_PROGRESS_QUERY: &str = "query CreatorEventProgress($id: ID!)
 const CHANNEL_BADGES_QUERY: &str = "query ChannelBadges($channels: [ID!]) { users(ids: $channels) { id broadcastBadges { setID } } }";
 
 const ONE_CHANNEL_BADGES_QUERY: &str = "query OneChannelBadges($login: String!, $viewer: String!) { user(login: $login) { id self { bitsBadge { totalBits } subscriptionTenure(tenureMethod: CUMULATIVE) { months } subscriptionGiftCount } broadcastBadges { setID version title imageURL(size: QUADRUPLE) } settings { leaderboard { isSubGiftEnabled isCheerEnabled timePeriod } } } channelViewer(userLogin: $viewer, channelLogin: $login) { earnedBadges { setID version } } }";
+
+// ! What a stream missed by the account left to watch: the clips made of it, newest and most seen
+// (a large channel has more in a day than one list holds), and its replay.
+const MISSED_STREAM_RECORDINGS_QUERY: &str = "query MissedStreamRecordings($channelID: ID!) { user(id: $channelID) { id recent: clips(first: 100, criteria: {filter: LAST_DAY, sort: CREATED_AT_DESC}) { edges { node { id slug durationSeconds broadcast { id } } } } popular: clips(first: 100, criteria: {filter: LAST_DAY, sort: VIEWS_DESC}) { edges { node { id slug durationSeconds broadcast { id } } } } videos(first: 20, type: ARCHIVE, sort: TIME) { edges { node { id lengthSeconds broadcastIdentifier { id } self { isRestricted } } } } } }";
 
 // ! The texts behind the hashes, as Twitch's own site writes them, cut to what is read here.
 const STREAM_INFO_QUERY: &str = "query VideoPlayerStreamInfoOverlayChannel($channel: String) { user(login: $channel) { id login displayName profileImageURL(width: 150) broadcastSettings { id title game { id displayName name slug } } stream { id viewersCount } } }";
@@ -187,6 +192,7 @@ impl Operation {
             Self::CreatorEventProgress => "CreatorEventProgress",
             Self::ChannelBadges => "ChannelBadges",
             Self::OneChannelBadges => "OneChannelBadges",
+            Self::MissedStreamRecordings => "MissedStreamRecordings",
         }
     }
 
@@ -210,6 +216,7 @@ impl Operation {
             Self::CreatorEventProgress => Some(CREATOR_EVENT_PROGRESS_QUERY),
             Self::ChannelBadges => Some(CHANNEL_BADGES_QUERY),
             Self::OneChannelBadges => Some(ONE_CHANNEL_BADGES_QUERY),
+            Self::MissedStreamRecordings => Some(MISSED_STREAM_RECORDINGS_QUERY),
             _ => None,
         }
     }
@@ -330,7 +337,8 @@ impl Operation {
             | Self::CreatorEvent
             | Self::CreatorEventProgress
             | Self::ChannelBadges
-            | Self::OneChannelBadges => "",
+            | Self::OneChannelBadges
+            | Self::MissedStreamRecordings => "",
         }
     }
 

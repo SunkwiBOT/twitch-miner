@@ -12,6 +12,7 @@ pub mod playback;
 pub mod points;
 pub mod pubsub;
 pub mod quests;
+pub mod recordings;
 pub mod rewards;
 pub mod search;
 mod socket;

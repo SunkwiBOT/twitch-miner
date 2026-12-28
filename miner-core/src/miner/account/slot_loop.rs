@@ -23,6 +23,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 ]
             })
             .flatten()
+            .chain(self.streak_saves.next_at())
             .min()
     }
 

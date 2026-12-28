@@ -3,6 +3,7 @@ import { MilestoneKind } from "../bindings/MilestoneKind";
 import { DEMO_FOLLOWED_CHANNELS, demoFollowSync } from "./demo-follow-sync";
 import { PointsPause } from "../bindings/PointsPause";
 import { PointsReason } from "../bindings/PointsReason";
+import { StreakSave } from "../bindings/StreakSave";
 import type { AccountSettingsPatchType } from "../bindings/AccountSettingsPatchType";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import type { CampaignProgressType } from "../bindings/CampaignProgressType";
@@ -520,6 +521,7 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
       },
       watching: false,
       streak_at_risk: entry.streakAtRisk ?? false,
+      streak_save: entry.streakSave,
       paused: entry.paused,
       goal_pending: false,
       milestones_reached: [],
@@ -581,6 +583,10 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     return {
       ...view,
       paused: view.paused ?? (settled ? PointsPause.STREAK_ONLY : undefined),
+      streak_save:
+        view.streak_save && listed && !(listed.watch_streak && listed.save_streak)
+          ? StreakSave.OFF
+          : view.streak_save,
       goal_pending: goalPending(account, view.login, view.points.balance),
       ...demoBettingView(account.id, listed),
     };

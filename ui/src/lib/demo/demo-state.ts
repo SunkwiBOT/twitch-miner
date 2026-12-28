@@ -24,6 +24,7 @@ import type { QuestType } from "../bindings/QuestType";
 import { ProxyScheme } from "../bindings/ProxyScheme";
 import { MINUTE_MS } from "../time/time.constants";
 import type { SpamRewardType } from "../bindings/SpamRewardType";
+import type { StreakSave } from "../bindings/StreakSave";
 import type { WatchStreakType } from "../bindings/WatchStreakType";
 import type { LocalApiTokenViewType } from "../bindings/LocalApiTokenViewType";
 import type { WebhookViewType } from "../bindings/WebhookViewType";
@@ -61,6 +62,7 @@ export type StaticStreamerType = {
   streak?: WatchStreakType;
   subscribed?: boolean;
   streakAtRisk?: boolean;
+  streakSave?: StreakSave;
   paused?: PointsPause;
 };
 
