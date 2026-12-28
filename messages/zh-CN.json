@@ -368,7 +368,7 @@
   "settings_vault_current": "当前密码",
   "settings_vault_mismatch": "两次输入的密码不一致。",
   "settings_about": "关于",
-  "settings_about_text": "开源，MIT 许可证。与 Twitch 无关联。",
+  "settings_about_text": "开源，AGPL-3.0 许可证。与 Twitch 无关联。",
   "settings_about_repo": "源代码",
   "settings_dashboard_password_hint": "由运行此控制面板的服务器上的 {passwordVariable} 设置：请在那里修改，然后重启该服务器。",
   "settings_dashboard_password_home_assistant": "在 Home Assistant 中 {appName} 的“**配置**”标签页设置（{passwordVariable}）：请在那里修改，然后重启应用。",

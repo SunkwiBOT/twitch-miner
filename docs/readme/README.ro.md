@@ -15,7 +15,7 @@
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Platforme: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="Imagine Docker pentru amd64 și arm64"></a>
   <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Aplicație Home Assistant"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="Licență MIT"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-9146FF" alt="Licență AGPL-3.0"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Vizualizări">
 </p>
 
@@ -229,6 +229,6 @@ variabilele, HTTPS în spatele unui reverse proxy, autentificare unică și ghid
 
 De la echipa din spatele [**Twitch Alerts 🔔**](https://ttv-alerts.com) și
 [**Kick Alerts 🔔**](https://kick-alerts.com), boturile Discord care anunță transmisiunile live și
-campaniile de Dropuri. [MIT](../../LICENSE). Inspirat de [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner),
+campaniile de Dropuri. [AGPL-3.0](../../LICENSE). Inspirat de [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner),
 [Twitch-Channel-Points-Miner-v2](https://github.com/rdavydov/Twitch-Channel-Points-Miner-v2)
 și fork-urile lor.

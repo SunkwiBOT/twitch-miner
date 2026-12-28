@@ -15,7 +15,7 @@
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="平台：Linux、Windows、macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="支援 amd64 和 arm64 的 Docker 映像檔"></a>
   <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant 應用程式"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="MIT 授權"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-9146FF" alt="AGPL-3.0 授權"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="瀏覽次數">
 </p>
 
@@ -229,6 +229,6 @@ volumes:
 
 由 [**Twitch Alerts 🔔**](https://ttv-alerts.com) 和
 [**Kick Alerts 🔔**](https://kick-alerts.com) 背後的團隊打造，這兩個 Discord 機器人會通知直播開台和
-掉寶活動。[MIT](../../LICENSE)。靈感來自 [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner)、
+掉寶活動。[AGPL-3.0](../../LICENSE)。靈感來自 [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner)、
 [Twitch-Channel-Points-Miner-v2](https://github.com/rdavydov/Twitch-Channel-Points-Miner-v2)
 及它們的分支。

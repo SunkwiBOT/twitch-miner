@@ -368,7 +368,7 @@
   "settings_vault_current": "目前的密碼",
   "settings_vault_mismatch": "兩次輸入的密碼不一致。",
   "settings_about": "關於",
-  "settings_about_text": "開放原始碼，MIT 授權。與 Twitch 無關聯。",
+  "settings_about_text": "開放原始碼，AGPL-3.0 授權。與 Twitch 無關聯。",
   "settings_about_repo": "原始碼",
   "settings_dashboard_password_hint": "在執行此儀表板的伺服器上以 {passwordVariable} 設定：請在那裡修改，然後重新啟動該伺服器。",
   "settings_dashboard_password_home_assistant": "在 Home Assistant 中 {appName} 的「**設定**」分頁設定（{passwordVariable}）：請在那裡修改，然後重新啟動應用程式。",

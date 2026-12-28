@@ -408,7 +408,7 @@
   "settings_vault_current": "Huidig wachtwoord",
   "settings_vault_mismatch": "De wachtwoorden komen niet overeen.",
   "settings_about": "Over",
-  "settings_about_text": "Open source, MIT-licentie. Niet gelieerd aan Twitch.",
+  "settings_about_text": "Open source, AGPL-3.0-licentie. Niet gelieerd aan Twitch.",
   "settings_about_repo": "Broncode",
   "settings_dashboard_password_hint": "Ingesteld met {passwordVariable} op de server waarop dit dashboard draait: wijzig het daar en start die server daarna opnieuw.",
   "settings_dashboard_password_home_assistant": "Ingesteld op het tabblad Configuratie van {appName} in Home Assistant ({passwordVariable}): wijzig het daar en start de app daarna opnieuw.",

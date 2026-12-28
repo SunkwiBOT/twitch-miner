@@ -408,7 +408,7 @@
   "settings_vault_current": "Palavra-passe atual",
   "settings_vault_mismatch": "As palavras-passe não coincidem.",
   "settings_about": "Acerca de",
-  "settings_about_text": "Código aberto, licença MIT. Sem afiliação com a Twitch.",
+  "settings_about_text": "Código aberto, licença AGPL-3.0. Sem afiliação com a Twitch.",
   "settings_about_repo": "Código-fonte",
   "settings_dashboard_password_hint": "Definida por {passwordVariable} no servidor onde este painel corre: altere-a aí e depois reinicie esse servidor.",
   "settings_dashboard_password_home_assistant": "Definida no separador Configuração de {appName} no Home Assistant ({passwordVariable}): altere-a aí e depois reinicie a app.",

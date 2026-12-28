@@ -369,7 +369,7 @@
   "settings_vault_current": "Jelenlegi jelszó",
   "settings_vault_mismatch": "A jelszavak nem egyeznek.",
   "settings_about": "Névjegy",
-  "settings_about_text": "Nyílt forráskódú, MIT licenc. Nem áll kapcsolatban a Twitchcsel.",
+  "settings_about_text": "Nyílt forráskódú, AGPL-3.0 licenc. Nem áll kapcsolatban a Twitchcsel.",
   "settings_about_repo": "Forráskód",
   "settings_dashboard_password_hint": "A(z) {passwordVariable} változó állítja be azon a szerveren, amelyen ez az irányítópult fut: ott módosítsd, majd indítsd újra azt a szervert.",
   "settings_dashboard_password_home_assistant": "A(z) {appName} Konfiguráció lapján állítható be a Home Assistantban ({passwordVariable}): ott módosítsd, majd indítsd újra az alkalmazást.",

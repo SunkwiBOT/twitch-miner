@@ -369,7 +369,7 @@
   "settings_vault_current": "Mevcut şifre",
   "settings_vault_mismatch": "Şifreler eşleşmiyor.",
   "settings_about": "Hakkında",
-  "settings_about_text": "Açık kaynak, MIT lisansı. Twitch ile bağlantılı değildir.",
+  "settings_about_text": "Açık kaynak, AGPL-3.0 lisansı. Twitch ile bağlantılı değildir.",
   "settings_about_repo": "Kaynak kodu",
   "settings_dashboard_password_hint": "Bu panelin çalıştığı sunucudaki {passwordVariable} ile belirlenir: orada değiştirin, ardından o sunucuyu yeniden başlatın.",
   "settings_dashboard_password_home_assistant": "Home Assistant'ta {appName} uygulamasının Yapılandırma sekmesinde belirlenir ({passwordVariable}): orada değiştirin, ardından uygulamayı yeniden başlatın.",

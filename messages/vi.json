@@ -368,7 +368,7 @@
   "settings_vault_current": "Mật khẩu hiện tại",
   "settings_vault_mismatch": "Mật khẩu không khớp.",
   "settings_about": "Giới thiệu",
-  "settings_about_text": "Mã nguồn mở, giấy phép MIT. Không liên kết với Twitch.",
+  "settings_about_text": "Mã nguồn mở, giấy phép AGPL-3.0. Không liên kết với Twitch.",
   "settings_about_repo": "Mã nguồn",
   "settings_dashboard_password_hint": "Được đặt bằng {passwordVariable} trên máy chủ chạy bảng điều khiển này: hãy đổi ở đó, rồi khởi động lại máy chủ đó.",
   "settings_dashboard_password_home_assistant": "Được đặt trong thẻ Cấu hình của {appName} trong Home Assistant ({passwordVariable}): hãy đổi ở đó, rồi khởi động lại ứng dụng.",

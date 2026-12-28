@@ -15,7 +15,7 @@
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="แพลตฟอร์ม: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="อิมเมจ Docker สำหรับ amd64 และ arm64"></a>
   <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="แอป Home Assistant"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="สัญญาอนุญาต MIT"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-9146FF" alt="สัญญาอนุญาต AGPL-3.0"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="ยอดเข้าชม">
 </p>
 
@@ -229,6 +229,6 @@ volumes:
 
 จากทีมผู้สร้าง [**Twitch Alerts 🔔**](https://ttv-alerts.com) และ
 [**Kick Alerts 🔔**](https://kick-alerts.com) บอท Discord ที่ประกาศการถ่ายทอดสดและ
-แคมเปญ Drops [MIT](../../LICENSE) ได้แรงบันดาลใจจาก [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner),
+แคมเปญ Drops [AGPL-3.0](../../LICENSE) ได้แรงบันดาลใจจาก [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner),
 [Twitch-Channel-Points-Miner-v2](https://github.com/rdavydov/Twitch-Channel-Points-Miner-v2)
 และ fork ของทั้งสองโปรเจกต์

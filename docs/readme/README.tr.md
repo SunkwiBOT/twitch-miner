@@ -15,7 +15,7 @@
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Platformlar: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="amd64 ve arm64 için Docker imajı"></a>
   <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant uygulaması"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="MIT lisansı"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-9146FF" alt="AGPL-3.0 lisansı"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Görüntülenme">
 </p>
 
@@ -229,6 +229,6 @@ değişkenler, ters proxy arkasında HTTPS, tek oturum açma ve NAS kılavuzlar�
 > koşullarını veya bir kampanyanın kurallarını ihlal edebilir.
 
 Canlı yayınları ve Drops kampanyalarını duyuran Discord botları [**Twitch Alerts 🔔**](https://ttv-alerts.com) ve
-[**Kick Alerts 🔔**](https://kick-alerts.com) ekibinden. [MIT](../../LICENSE). [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner),
+[**Kick Alerts 🔔**](https://kick-alerts.com) ekibinden. [AGPL-3.0](../../LICENSE). [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner),
 [Twitch-Channel-Points-Miner-v2](https://github.com/rdavydov/Twitch-Channel-Points-Miner-v2)
 ve onların fork'larından esinlenilmiştir.

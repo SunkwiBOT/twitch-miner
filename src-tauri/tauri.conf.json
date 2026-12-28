@@ -56,6 +56,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md"
+    },
     "category": "Utility",
     "shortDescription": "Farm Twitch Drops, badges and channel points on as many accounts as you want",
     "longDescription": "Watches Twitch streams without video for you, on as many accounts as you want: farms timed Drops, badges and channel points, with priorities per category and per channel, auto-claim, predictions, Discord and Telegram notifications. No browser needed: sign in with a code on twitch.tv/activate.",

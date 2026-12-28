@@ -57,3 +57,11 @@ How sessions, passwords and settings are protected, and what Twitch Miner sends 
   and the desktop app downloads them from the project's GitHub releases. They are signed:
   only the version shown is installed. What ttv-alerts.com does with this data:
   [its privacy policy](https://ttv-alerts.com/privacy#miner).
+
+## Source code and licence
+
+Twitch Miner is open source, under the [AGPL-3.0](../../LICENSE) licence. The version number at the
+bottom of the menu, and **Source code** in the app settings, open the source of the version you
+run. If you change Twitch Miner and let other people use yours, over a network included, offer them
+your source too: set `repository.url` in `package.json` to your own repository before you build, and
+those links open it.

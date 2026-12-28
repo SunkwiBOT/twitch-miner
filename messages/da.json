@@ -409,7 +409,7 @@
   "settings_vault_current": "Nuværende adgangskode",
   "settings_vault_mismatch": "Adgangskoderne stemmer ikke overens.",
   "settings_about": "Om",
-  "settings_about_text": "Open source, MIT-licens. Ikke tilknyttet Twitch.",
+  "settings_about_text": "Open source, AGPL-3.0-licens. Ikke tilknyttet Twitch.",
   "settings_about_repo": "Kildekode",
   "settings_dashboard_password_hint": "Sættes med {passwordVariable} på den server, dette dashboard kører på: skift den der, og genstart derefter den server.",
   "settings_dashboard_password_home_assistant": "Sættes under fanen Konfiguration for {appName} i Home Assistant ({passwordVariable}): skift den der, og genstart derefter appen.",

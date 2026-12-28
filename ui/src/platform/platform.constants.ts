@@ -1,4 +1,4 @@
-import { name as packageName } from "../../../package.json";
+import { name as packageName, repository } from "../../../package.json";
 import { DataHost } from "../lib/bindings/DataHost";
 import { ProxyTestTarget } from "../lib/bindings/ProxyTestTarget";
 import { TwitchPage } from "../lib/bindings/TwitchPage";
@@ -11,7 +11,7 @@ export const APP_TITLE = "Twitch Miner";
 // ! The package's name: the README's systemd section installs `/usr/local/bin/<name>` as the
 // `<name>` service, and the build writes the boot scripts' storage keys from it (`vite.config.js`).
 export const BINARY_NAME = packageName;
-export const REPO_URL = "https://github.com/SunkwiBOT/twitch-miner";
+export const REPO_URL = repository.url;
 export const BRAND_TEXT_CLASS = "text-brand-twitch";
 // ! The proxy test's target for the platform itself, beside ttv-alerts.com.
 export const PROXY_TARGET = ProxyTestTarget.TWITCH;

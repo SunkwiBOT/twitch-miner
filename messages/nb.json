@@ -409,7 +409,7 @@
   "settings_vault_current": "Nåværende passord",
   "settings_vault_mismatch": "Passordene samsvarer ikke.",
   "settings_about": "Om",
-  "settings_about_text": "Åpen kildekode, MIT-lisens. Ikke tilknyttet Twitch.",
+  "settings_about_text": "Åpen kildekode, AGPL-3.0-lisens. Ikke tilknyttet Twitch.",
   "settings_about_repo": "Kildekode",
   "settings_dashboard_password_hint": "Settes med {passwordVariable} på serveren dette dashbordet kjører på: endre det der, og start deretter den serveren på nytt.",
   "settings_dashboard_password_home_assistant": "Settes i fanen Konfigurasjon for {appName} i Home Assistant ({passwordVariable}): endre det der, og start deretter appen på nytt.",

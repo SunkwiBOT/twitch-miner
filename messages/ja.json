@@ -368,7 +368,7 @@
   "settings_vault_current": "現在のパスワード",
   "settings_vault_mismatch": "パスワードが一致しません。",
   "settings_about": "情報",
-  "settings_about_text": "オープンソース、MIT ライセンス。Twitch とは無関係です。",
+  "settings_about_text": "オープンソース、AGPL-3.0 ライセンス。Twitch とは無関係です。",
   "settings_about_repo": "ソースコード",
   "settings_dashboard_password_hint": "このダッシュボードが動いているサーバーの {passwordVariable} で設定します。変更するにはそこで書き換えて、そのサーバーを再起動してください。",
   "settings_dashboard_password_home_assistant": "Home Assistant の {appName} の「**構成**」タブで設定します（{passwordVariable}）。変更するにはそこで書き換えて、アプリを再起動してください。",

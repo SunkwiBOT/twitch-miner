@@ -409,7 +409,7 @@
   "settings_vault_current": "Mot de passe actuel",
   "settings_vault_mismatch": "Les mots de passe ne correspondent pas.",
   "settings_about": "À propos",
-  "settings_about_text": "Open source, licence MIT. Non affilié à Twitch.",
+  "settings_about_text": "Open source, licence AGPL-3.0. Non affilié à Twitch.",
   "settings_about_repo": "Code source",
   "settings_dashboard_password_hint": "Défini par {passwordVariable} sur le serveur où tourne ce tableau de bord : modifiez-le à cet endroit, puis redémarrez ce serveur.",
   "settings_dashboard_password_home_assistant": "Défini dans l’onglet Configuration de {appName} dans Home Assistant ({passwordVariable}) : modifiez-le à cet endroit, puis redémarrez l’application.",

@@ -368,7 +368,7 @@
   "settings_vault_current": "รหัสผ่านปัจจุบัน",
   "settings_vault_mismatch": "รหัสผ่านไม่ตรงกัน",
   "settings_about": "เกี่ยวกับ",
-  "settings_about_text": "โอเพนซอร์ส สัญญาอนุญาต MIT ไม่มีส่วนเกี่ยวข้องกับ Twitch",
+  "settings_about_text": "โอเพนซอร์ส สัญญาอนุญาต AGPL-3.0 ไม่มีส่วนเกี่ยวข้องกับ Twitch",
   "settings_about_repo": "ซอร์สโค้ด",
   "settings_dashboard_password_hint": "ตั้งค่าด้วย {passwordVariable} บนเซิร์ฟเวอร์ที่แดชบอร์ดนี้ทำงานอยู่ หากต้องการเปลี่ยน ให้แก้ไขที่นั่นแล้วรีสตาร์ตเซิร์ฟเวอร์นั้น",
   "settings_dashboard_password_home_assistant": "ตั้งค่าในแท็บ Configuration ของ {appName} ใน Home Assistant ({passwordVariable}) หากต้องการเปลี่ยน ให้แก้ไขที่นั่นแล้วรีสตาร์ตแอป",

@@ -437,7 +437,7 @@
   "settings_vault_current": "Текущий пароль",
   "settings_vault_mismatch": "Пароли не совпадают.",
   "settings_about": "О программе",
-  "settings_about_text": "Открытый исходный код, лицензия MIT. Не связано с Twitch.",
+  "settings_about_text": "Открытый исходный код, лицензия AGPL-3.0. Не связано с Twitch.",
   "settings_about_repo": "Исходный код",
   "settings_dashboard_password_hint": "Задаётся через {passwordVariable} на сервере, где работает эта панель: измените его там, затем перезапустите этот сервер.",
   "settings_dashboard_password_home_assistant": "Задаётся на вкладке «**Конфигурация**» приложения {appName} в Home Assistant ({passwordVariable}): измените его там, затем перезапустите приложение.",

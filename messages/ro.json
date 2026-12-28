@@ -418,7 +418,7 @@
   "settings_vault_current": "Parola actuală",
   "settings_vault_mismatch": "Parolele nu coincid.",
   "settings_about": "Despre",
-  "settings_about_text": "Open source, licență MIT. Neafiliat cu Twitch.",
+  "settings_about_text": "Open source, licență AGPL-3.0. Neafiliat cu Twitch.",
   "settings_about_repo": "Cod sursă",
   "settings_dashboard_password_hint": "Se setează prin {passwordVariable} pe serverul pe care rulează acest panou: schimb-o acolo, apoi repornește acel server.",
   "settings_dashboard_password_home_assistant": "Se setează în fila Configuration a {appName} în Home Assistant ({passwordVariable}): schimb-o acolo, apoi repornește aplicația.",

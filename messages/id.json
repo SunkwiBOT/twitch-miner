@@ -368,7 +368,7 @@
   "settings_vault_current": "Kata sandi saat ini",
   "settings_vault_mismatch": "Kata sandi tidak cocok.",
   "settings_about": "Tentang",
-  "settings_about_text": "Sumber terbuka, lisensi MIT. Tidak berafiliasi dengan Twitch.",
+  "settings_about_text": "Sumber terbuka, lisensi AGPL-3.0. Tidak berafiliasi dengan Twitch.",
   "settings_about_repo": "Kode sumber",
   "settings_dashboard_password_hint": "Diatur dengan {passwordVariable} di server tempat dasbor ini berjalan: ubah di sana, lalu mulai ulang server itu.",
   "settings_dashboard_password_home_assistant": "Diatur di tab Konfigurasi milik {appName} di Home Assistant ({passwordVariable}): ubah di sana, lalu mulai ulang aplikasinya.",

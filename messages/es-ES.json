@@ -408,7 +408,7 @@
   "settings_vault_current": "Contraseña actual",
   "settings_vault_mismatch": "Las contraseñas no coinciden.",
   "settings_about": "Acerca de",
-  "settings_about_text": "Código abierto, licencia MIT. Sin afiliación con Twitch.",
+  "settings_about_text": "Código abierto, licencia AGPL-3.0. Sin afiliación con Twitch.",
   "settings_about_repo": "Código fuente",
   "settings_dashboard_password_hint": "Se define con {passwordVariable} en el servidor donde se ejecuta este panel: cámbiala allí y después reinicia ese servidor.",
   "settings_dashboard_password_home_assistant": "Se define en la pestaña Configuración de {appName} en Home Assistant ({passwordVariable}): cámbiala allí y después reinicia la app.",

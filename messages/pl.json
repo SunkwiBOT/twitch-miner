@@ -417,7 +417,7 @@
   "settings_vault_current": "Obecne hasło",
   "settings_vault_mismatch": "Hasła nie są zgodne.",
   "settings_about": "O programie",
-  "settings_about_text": "Open source, licencja MIT. Niezwiązany z Twitchem.",
+  "settings_about_text": "Open source, licencja AGPL-3.0. Niezwiązany z Twitchem.",
   "settings_about_repo": "Kod źródłowy",
   "settings_dashboard_password_hint": "Ustawiane w zmiennej {passwordVariable} na serwerze, na którym działa ten panel: zmień je tam, a potem uruchom ten serwer ponownie.",
   "settings_dashboard_password_home_assistant": "Ustawiane na karcie Konfiguracja aplikacji {appName} w Home Assistant ({passwordVariable}): zmień je tam, a potem uruchom aplikację ponownie.",

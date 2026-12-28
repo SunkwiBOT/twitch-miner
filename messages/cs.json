@@ -417,7 +417,7 @@
   "settings_vault_current": "Současné heslo",
   "settings_vault_mismatch": "Hesla se neshodují.",
   "settings_about": "O aplikaci",
-  "settings_about_text": "Open source, licence MIT. Není spojeno s Twitchem.",
+  "settings_about_text": "Open source, licence AGPL-3.0. Není spojeno s Twitchem.",
   "settings_about_repo": "Zdrojový kód",
   "settings_dashboard_password_hint": "Nastavuje se v {passwordVariable} na serveru, na kterém běží tento ovládací panel: změňte ho tam a pak tento server restartujte.",
   "settings_dashboard_password_home_assistant": "Nastavuje se na kartě Konfigurace aplikace {appName} v Home Assistantu ({passwordVariable}): změňte ho tam a pak aplikaci restartujte.",

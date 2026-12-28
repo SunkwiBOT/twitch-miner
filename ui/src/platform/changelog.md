@@ -2,6 +2,11 @@
 
 Every release of Twitch Miner, newest first, with the same notes as its GitHub release. After an update, the dashboard's “What's new” window lists the releases after the version the user had before.
 
+## Unreleased
+
+### Changes
+- Twitch Miner is now under the AGPL-3.0 licence. The version number at the bottom of the menu opens the source of the version you run.
+
 ## v2.2.0
 
 ### Features

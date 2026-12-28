@@ -409,7 +409,7 @@
   "settings_vault_current": "Τρέχων κωδικός",
   "settings_vault_mismatch": "Οι κωδικοί πρόσβασης δεν ταιριάζουν.",
   "settings_about": "Σχετικά",
-  "settings_about_text": "Ανοιχτού κώδικα, άδεια MIT. Δεν σχετίζεται με το Twitch.",
+  "settings_about_text": "Ανοιχτού κώδικα, άδεια AGPL-3.0. Δεν σχετίζεται με το Twitch.",
   "settings_about_repo": "Πηγαίος κώδικας",
   "settings_dashboard_password_hint": "Ορίζεται με το {passwordVariable} στον διακομιστή όπου τρέχει αυτός ο πίνακας: αλλάξτε το εκεί και μετά επανεκκινήστε αυτόν τον διακομιστή.",
   "settings_dashboard_password_home_assistant": "Ορίζεται στην καρτέλα «**Διαμόρφωση**» του {appName} στο Home Assistant ({passwordVariable}): αλλάξτε το εκεί και μετά επανεκκινήστε την εφαρμογή.",

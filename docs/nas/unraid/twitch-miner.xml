@@ -29,7 +29,7 @@
 
   <MinVer>6.9</MinVer>
 
-  <License>MIT</License>
+  <License>AGPL-3.0-only</License>
 
   <!-- Web interface port -->
   <Config Name="WebUI" Target="8080" Default="8080" Mode="tcp" Description="HTTP port for the dashboard." Type="Port" Display="always" Required="true" Mask="false"/>

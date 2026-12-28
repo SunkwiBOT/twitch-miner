@@ -396,7 +396,7 @@
   "settings_vault_current": "Nykyinen salasana",
   "settings_vault_mismatch": "Salasanat eivät täsmää.",
   "settings_about": "Tietoja",
-  "settings_about_text": "Avoin lähdekoodi, MIT-lisenssi. Ei yhteydessä Twitchiin.",
+  "settings_about_text": "Avoin lähdekoodi, AGPL-3.0-lisenssi. Ei yhteydessä Twitchiin.",
   "settings_about_repo": "Lähdekoodi",
   "settings_dashboard_password_hint": "Asetetaan {passwordVariable}-muuttujalla palvelimella, jolla tämä hallintapaneeli toimii: vaihda se siellä ja käynnistä se palvelin sitten uudelleen.",
   "settings_dashboard_password_home_assistant": "Asetetaan Home Assistantissa sovelluksen {appName} Configuration-välilehdellä ({passwordVariable}): vaihda se siellä ja käynnistä sovellus sitten uudelleen.",

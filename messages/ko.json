@@ -368,7 +368,7 @@
   "settings_vault_current": "현재 비밀번호",
   "settings_vault_mismatch": "비밀번호가 일치하지 않아요.",
   "settings_about": "정보",
-  "settings_about_text": "오픈 소스, MIT 라이선스. Twitch와 제휴 관계가 없어요.",
+  "settings_about_text": "오픈 소스, AGPL-3.0 라이선스. Twitch와 제휴 관계가 없어요.",
   "settings_about_repo": "소스 코드",
   "settings_dashboard_password_hint": "이 대시보드가 실행되는 서버의 {passwordVariable}에서 설정해요. 바꾸려면 거기서 수정한 뒤 그 서버를 다시 시작하세요.",
   "settings_dashboard_password_home_assistant": "Home Assistant에서 {appName}의 '구성' 탭에서 설정돼요({passwordVariable}). 바꾸려면 거기서 수정한 뒤 앱을 다시 시작하세요.",

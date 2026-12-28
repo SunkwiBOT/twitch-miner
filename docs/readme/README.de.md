@@ -15,7 +15,7 @@
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Plattformen: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="Docker-Image für amd64 und arm64"></a>
   <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home-Assistant-App"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="MIT-Lizenz"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-9146FF" alt="AGPL-3.0-Lizenz"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Aufrufe">
 </p>
 
@@ -230,6 +230,6 @@ Variablen, HTTPS hinter einem Reverse Proxy, Single Sign-on und Anleitungen für
 
 Vom Team hinter [**Twitch Alerts 🔔**](https://ttv-alerts.com) und
 [**Kick Alerts 🔔**](https://kick-alerts.com), den Discord-Bots, die Livestreams und
-Drops-Kampagnen ankündigen. [MIT](../../LICENSE). Inspiriert von [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner),
+Drops-Kampagnen ankündigen. [AGPL-3.0](../../LICENSE). Inspiriert von [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner),
 [Twitch-Channel-Points-Miner-v2](https://github.com/rdavydov/Twitch-Channel-Points-Miner-v2)
 und ihren Forks.

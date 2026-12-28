@@ -15,7 +15,7 @@
   <a href="#download"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-9146FF" alt="Platformok: Linux, Windows, macOS"></a>
   <a href="https://github.com/users/SunkwiBOT/packages/container/package/twitch-miner"><img src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-9146FF?logo=docker&logoColor=white" alt="Docker-image amd64 és arm64 architektúrára"></a>
   <a href="#home-assistant"><img src="https://img.shields.io/badge/Home%20Assistant-app-9146FF?logo=homeassistant&logoColor=white" alt="Home Assistant-alkalmazás"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-9146FF" alt="MIT licenc"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-9146FF" alt="AGPL-3.0 licenc"></a>
   <img src="https://komarev.com/ghpvc/?username=SunkwiBOT-twitch-miner&label=views&color=9146FF&style=flat" alt="Megtekintések">
 </p>
 
@@ -231,6 +231,6 @@ változó, HTTPS fordított proxy mögött, egyszeri bejelentkezés és NAS-útm
 
 A [**Twitch Alerts 🔔**](https://ttv-alerts.com) és a
 [**Kick Alerts 🔔**](https://kick-alerts.com) csapatától, amelyek élő adásokat és
-Dropkampányokat bejelentő Discord-botok. [MIT](../../LICENSE). Ihlette: [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner),
+Dropkampányokat bejelentő Discord-botok. [AGPL-3.0](../../LICENSE). Ihlette: [DevilXD's TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner),
 [Twitch-Channel-Points-Miner-v2](https://github.com/rdavydov/Twitch-Channel-Points-Miner-v2)
 és a forkjaik.
