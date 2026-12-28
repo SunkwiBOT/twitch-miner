@@ -850,7 +850,9 @@
   "ev_watch_points_streak_at_risk_short": "Ogląda, zbierając punkty kanału (seria zagrożona)",
   "ev_watch_points_subscribed": "Ogląda kanał {channel}, zbierając punkty kanału (subskrypcja)",
   "ev_watch_points_subscribed_short": "Ogląda, zbierając punkty kanału (subskrypcja)",
+  "ev_watch_points_balance": "Ogląda kanał {channel}, zbierając punkty kanału (saldo)",
   "ev_watch_points_list_order": "Ogląda kanał {channel}, zbierając punkty kanału (kolejność listy)",
+  "ev_watch_points_balance_short": "Ogląda, zbierając punkty kanału (saldo)",
   "ev_watch_points_list_order_short": "Ogląda, zbierając punkty kanału (kolejność listy)",
   "ev_watch_stopped": "Koniec oglądania kanału {channel}",
   "ev_watch_stopped_short": "Koniec oglądania",
@@ -1530,6 +1532,10 @@
   "tray_quit": "Zakończ",
   "tray_sign_in_required": "wymagane logowanie",
   "channel_points_subscriber_priority": "Najpierw subskrybowane kanały",
+  "channel_points_balance_priority": "Saldo punktów kanału",
+  "channel_points_balance_priority_hint": "Kanały z Twojej listy, które są na żywo, są ustawiane według salda punktów kanału. Salda są porównywane ponownie dopiero, gdy zwolni się miejsce lub zacznie transmisja. Kanał o nieznanym jeszcze saldzie jest za pozostałymi.",
+  "channel_points_balance_fewest": "Najpierw najmniej punktów kanału",
+  "channel_points_balance_most": "Najpierw najwięcej punktów kanału",
   "channel_points_subscriber_priority_hint": "Twitch daje więcej punktów kanału na minutę na kanałach, które to konto subskrybuje (×{multiplier}): mają one pierwszeństwo przed resztą Twojej listy.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch daje więcej punktów kanału na minutę na kanałach, które to konto subskrybuje (od ×{minMultiplier} do ×{maxMultiplier} zależnie od poziomu): mają one pierwszeństwo przed resztą Twojej listy.",
   "drops_streamers_first": "Oglądaj dropy & odznaki na moich kanałach dla punktów kanału",
@@ -1551,6 +1557,8 @@
   "channel_points_reason_streak_bonus_hint": "Oglądany, dopóki Twitch nie wypłaci bonusu za serię tej nowej transmisji, najwyżej kilka minut",
   "channel_points_reason_streak_at_risk_hint": "Oglądany najpierw, aby utrzymać serię oglądania",
   "channel_points_reason_subscribed_hint": "Oglądany najpierw: konto ma subskrypcję, a Twitch daje tu więcej punktów kanału",
+  "channel_points_reason_balance": "Saldo",
+  "channel_points_reason_balance_hint": "Oglądany ze względu na saldo punktów kanału, w porównaniu z innymi kanałami z Twojej listy",
   "channel_points_reason_list_order_hint": "Oglądany w kolejności listy kanałów",
   "channel_points_edit_none": "Najpierw zaznacz kanały do edycji.",
   "channel_points_selected_count": [
@@ -2691,7 +2699,9 @@
   ],
   "overview_now_no_campaign": "Na razie żadna kampania dropów ani żadna odznaka nie ma kanału na żywo.",
   "overview_now_no_channel": "Żadna kampania dropów ani żadna odznaka nie ma kanału na żywo i żaden kanał z Twojej listy nie nadaje.",
+  "overview_now_no_channel_paused": "Żadna kampania dropów ani żadna odznaka nie ma kanału na żywo i pozostałe nadające kanały z Twojej listy są wstrzymane.",
   "overview_next_empty_points": "Żaden inny kanał z Twojej listy nie nadaje.",
+  "overview_next_empty_paused": "Pozostałe nadające kanały z Twojej listy są wstrzymane.",
   "overview_next_empty_drops": "Dla tego konta nie ma kolejnej kampanii dropów ani odznaki.",
   "overview_off_points_title": "Punkty kanału wyłączone",
   "overview_off_points_text": "„{setting}” jest wyłączone: żadnego kanału dla punktów kanału.",
@@ -2815,6 +2825,17 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Jedno miejsce jest wolne, bo pozostałe nadające kanały z Twojej listy są wstrzymane. Dodaj więcej.",
+        "countPlural=few": "{formattedCount} miejsca są wolne, bo pozostałe nadające kanały z Twojej listy są wstrzymane. Dodaj więcej.",
+        "countPlural=*": "{formattedCount} miejsc jest wolnych, bo pozostałe nadające kanały z Twojej listy są wstrzymane. Dodaj więcej."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2837,12 +2858,26 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Jedno miejsce jest wolne, bo pozostałe nadające kanały z Twojej listy są wstrzymane. Dodaj więcej lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować Premium w botach Discorda: zajmuje tylko wolne miejsce.",
+        "countPlural=few": "{formattedCount} miejsca są wolne, bo pozostałe nadające kanały z Twojej listy są wstrzymane. Dodaj więcej lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować Premium w botach Discorda: zajmuje tylko wolne miejsce.",
+        "countPlural=*": "{formattedCount} miejsc jest wolnych, bo pozostałe nadające kanały z Twojej listy są wstrzymane. Dodaj więcej lub włącz DropsAlerts, aby wesprzeć projekt i za darmo odblokować Premium w botach Discorda: zajmuje tylko wolne miejsce."
+      }
+    }
+  ],
   "overview_idle_drops": "Na razie nic do oglądania. Żadna kampania dropów ani żadna odznaka nie ma kanału na żywo.",
   "overview_idle_list_empty": "Nic do oglądania. Twoja lista kanałów jest pusta.",
   "overview_idle_list_offline": "Na razie nic do oglądania. Żaden kanał z Twojej listy nie nadaje.",
+  "overview_idle_list_paused": "Na razie nic do oglądania. Pozostałe nadające kanały z Twojej listy są wstrzymane.",
   "overview_points_none_empty": "Brak kanału do punktów kanału: Twoja lista kanałów jest pusta.",
   "overview_points_none_offline": "Na razie brak kanału do punktów kanału: żaden kanał z Twojej listy nie nadaje.",
+  "overview_points_none_paused": "Na razie brak kanału do punktów kanału: pozostałe nadające kanały z Twojej listy są wstrzymane.",
   "overview_idle_all": "Na razie nic do oglądania. Żadna kampania dropów ani żadna odznaka nie ma kanału na żywo i żaden kanał z Twojej listy nie nadaje.",
+  "overview_idle_all_paused": "Na razie nic do oglądania. Żadna kampania dropów ani żadna odznaka nie ma kanału na żywo i pozostałe nadające kanały z Twojej listy są wstrzymane.",
   "overview_reading": "Trwa odczyt tego konta na Twitchu.",
   "overview_unread": "Nie udało się niczego odczytać na Twitchu.",
   "overview_idle_unread": "Nie udało się niczego odczytać na Twitchu. Kampanie i kanały na żywo tego konta pojawią się tutaj, gdy tylko Twitch odpowie.",

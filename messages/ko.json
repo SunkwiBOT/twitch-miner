@@ -723,7 +723,9 @@
   "ev_watch_points_streak_at_risk_short": "채널 포인트를 위해 시청 중 (연속 시청 끊길 위험)",
   "ev_watch_points_subscribed": "채널 포인트를 위해 {channel} 시청 중 (구독 중)",
   "ev_watch_points_subscribed_short": "채널 포인트를 위해 시청 중 (구독 중)",
+  "ev_watch_points_balance": "채널 포인트를 위해 {channel} 시청 중 (잔액)",
   "ev_watch_points_list_order": "채널 포인트를 위해 {channel} 시청 중 (목록 순서)",
+  "ev_watch_points_balance_short": "채널 포인트를 위해 시청 중 (잔액)",
   "ev_watch_points_list_order_short": "채널 포인트를 위해 시청 중 (목록 순서)",
   "ev_watch_stopped": "{channel} 시청 중지",
   "ev_watch_stopped_short": "시청 중지",
@@ -1299,6 +1301,10 @@
   "tray_quit": "종료",
   "tray_sign_in_required": "로그인 필요",
   "channel_points_subscriber_priority": "구독 채널 우선",
+  "channel_points_balance_priority": "채널 포인트 잔액",
+  "channel_points_balance_priority_hint": "목록에서 방송 중인 채널을 채널 포인트 잔액 순으로 정렬해요. 잔액은 자리가 비거나 방송이 시작될 때만 다시 비교해요. 아직 잔액을 모르는 채널은 다른 채널 뒤에 와요.",
+  "channel_points_balance_fewest": "채널 포인트가 적은 순",
+  "channel_points_balance_most": "채널 포인트가 많은 순",
   "channel_points_subscriber_priority_hint": "이 계정이 구독 중인 채널에서는 Twitch가 분당 채널 포인트를 더 많이 줘요(×{multiplier}): 목록의 나머지 채널보다 먼저 시청해요.",
   "channel_points_subscriber_priority_hint_multipliers": "이 계정이 구독 중인 채널에서는 Twitch가 분당 채널 포인트를 더 많이 줘요(티어에 따라 ×{minMultiplier}~×{maxMultiplier}): 목록의 나머지 채널보다 먼저 시청해요.",
   "drops_streamers_first": "내 채널 포인트용 채널에서 드롭스와 배지 시청",
@@ -1320,6 +1326,8 @@
   "channel_points_reason_streak_bonus_hint": "Twitch가 이 새 방송의 연속 시청 보너스를 지급할 때까지 시청(최대 몇 분)",
   "channel_points_reason_streak_at_risk_hint": "연속 시청을 유지하려고 먼저 시청",
   "channel_points_reason_subscribed_hint": "먼저 시청: 계정이 구독 중이라 Twitch가 채널 포인트를 더 줌",
+  "channel_points_reason_balance": "잔액",
+  "channel_points_reason_balance_hint": "목록의 다른 채널과 비교한 채널 포인트 잔액에 따라 시청",
   "channel_points_reason_list_order_hint": "채널 목록 순서대로 시청",
   "channel_points_edit_none": "먼저 편집할 채널을 선택하세요.",
   "channel_points_selected_count": "채널 {formattedCount}개 선택됨",
@@ -2269,7 +2277,9 @@
   ],
   "overview_now_no_campaign": "지금은 라이브 채널이 있는 드롭스 캠페인이나 배지가 없어요.",
   "overview_now_no_channel": "라이브 채널이 있는 드롭스 캠페인이나 배지가 없고, 목록의 채널도 라이브가 아니에요.",
+  "overview_now_no_channel_paused": "라이브 채널이 있는 드롭스 캠페인이나 배지가 없고, 목록에 남은 라이브 채널은 일시중지되었어요.",
   "overview_next_empty_points": "목록의 다른 채널은 라이브가 아니에요.",
+  "overview_next_empty_paused": "목록에 남은 라이브 채널이 일시중지되었어요.",
   "overview_next_empty_drops": "이 계정에 예정된 다른 드롭스 캠페인이나 배지가 없어요.",
   "overview_off_points_title": "채널 포인트 꺼짐",
   "overview_off_points_text": "\"{setting}\"이(가) 꺼져 있어요: 채널 포인트용 채널이 없어요.",
@@ -2373,6 +2383,15 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "목록에 남은 라이브 채널이 일시중지되어 자리 {formattedCount}개가 비어 있어요. 채널을 더 추가하세요."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2391,12 +2410,24 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "목록에 남은 라이브 채널이 일시중지되어 자리 {formattedCount}개가 비어 있어요. 채널을 더 추가하거나 DropsAlerts를 켜세요. 켜면 프로젝트를 응원하고 Discord 봇의 프리미엄도 무료로 열려요. 빈자리만 사용해요."
+      }
+    }
+  ],
   "overview_idle_drops": "지금은 볼 것이 없어요. 라이브 채널이 있는 드롭스 캠페인이나 배지가 없어요.",
   "overview_idle_list_empty": "볼 것이 없어요. 채널 목록이 비어 있어요.",
   "overview_idle_list_offline": "지금은 볼 것이 없어요. 목록의 채널이 라이브가 아니에요.",
+  "overview_idle_list_paused": "지금은 볼 것이 없어요. 목록에 남은 라이브 채널이 일시중지되었어요.",
   "overview_points_none_empty": "채널 포인트용 채널이 없어요. 채널 목록이 비어 있어요.",
   "overview_points_none_offline": "지금은 채널 포인트용 채널이 없어요. 목록의 채널이 라이브가 아니에요.",
+  "overview_points_none_paused": "지금은 채널 포인트용 채널이 없어요. 목록에 남은 라이브 채널이 일시중지되었어요.",
   "overview_idle_all": "지금은 볼 것이 없어요. 라이브 채널이 있는 드롭스 캠페인이나 배지가 없고, 목록의 채널도 라이브가 아니에요.",
+  "overview_idle_all_paused": "지금은 볼 것이 없어요. 라이브 채널이 있는 드롭스 캠페인이나 배지가 없고, 목록에 남은 라이브 채널은 일시중지되었어요.",
   "overview_reading": "Twitch에서 이 계정을 읽는 중이에요.",
   "overview_unread": "Twitch에서 아무것도 읽지 못했어요.",
   "overview_idle_unread": "Twitch에서 아무것도 읽지 못했어요. Twitch가 응답하는 대로 이 계정의 캠페인과 라이브 채널이 여기에 표시돼요.",

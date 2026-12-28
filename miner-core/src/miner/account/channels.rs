@@ -150,8 +150,12 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                 let state = self.streamer_points.entry(login.clone()).or_default();
 
-                if let Some(balance) = context.balance {
-                    state.balance = balance;
+                match context.balance {
+                    Some(balance) => {
+                        state.balance = balance;
+                        state.balance_unknown = false;
+                    }
+                    None => state.balance_unknown |= !state.enabled,
                 }
                 state.enabled = context.enabled;
                 state.subscribed = context.subscribed;

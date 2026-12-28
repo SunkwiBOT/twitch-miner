@@ -85,6 +85,7 @@ use miner_kit::account::site_events::{
     ActionEvent, ActionReason, BadgeEvent, CampaignEvent, PointsGainEvent, PointsGainReason,
     PredictionEvent as SitePrediction, SiteEventDetail,
 };
+use miner_kit::balances::KeptBalances;
 use miner_kit::predictions::{self, BetResult, BettingDesk, PredictionEvent, Skip, VirtualResult};
 use miner_kit::read_retry::{AccountRead, FailingRead};
 use miner_kit::ready_drops::ReadyDrops;
@@ -574,6 +575,8 @@ struct AccountMiner<T> {
     mentioned_at: HashMap<(String, String), tokio::time::Instant>,
     // ! In follow order, oldest first.
     followed: Vec<ChannelRef>,
+    // ! The balances the points channels are ranked by, as they were when a place was last filled.
+    balances: KeptBalances,
     followed_at: Option<tokio::time::Instant>,
     followed_live: Vec<Channel>,
     followed_live_at: Option<tokio::time::Instant>,
@@ -828,6 +831,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             chat: None,
             mentioned_at: HashMap::new(),
             followed: Vec::new(),
+            balances: KeptBalances::default(),
             followed_at: None,
             followed_live: Vec::new(),
             followed_live_at: None,

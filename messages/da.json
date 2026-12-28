@@ -833,7 +833,9 @@
   "ev_watch_points_streak_at_risk_short": "Ser for kanalpoint (stime i fare)",
   "ev_watch_points_subscribed": "Ser {channel} for kanalpoint (abonneret)",
   "ev_watch_points_subscribed_short": "Ser for kanalpoint (abonneret)",
+  "ev_watch_points_balance": "Ser {channel} for kanalpoint (saldo)",
   "ev_watch_points_list_order": "Ser {channel} for kanalpoint (listerækkefølge)",
+  "ev_watch_points_balance_short": "Ser for kanalpoint (saldo)",
   "ev_watch_points_list_order_short": "Ser for kanalpoint (listerækkefølge)",
   "ev_watch_stopped": "Stoppede med at se {channel}",
   "ev_watch_stopped_short": "Stoppede med at se",
@@ -1477,6 +1479,10 @@
   "tray_quit": "Afslut",
   "tray_sign_in_required": "login påkrævet",
   "channel_points_subscriber_priority": "Abonnerede kanaler først",
+  "channel_points_balance_priority": "Saldo af kanalpoint",
+  "channel_points_balance_priority_hint": "De kanaler på din liste, der er live, sorteres efter deres saldo af kanalpoint. Saldiene sammenlignes først igen, når en plads bliver ledig, eller en livestream starter. En kanal, hvis saldo endnu ikke kendes, kommer efter de andre.",
+  "channel_points_balance_fewest": "Færrest kanalpoint først",
+  "channel_points_balance_most": "Flest kanalpoint først",
   "channel_points_subscriber_priority_hint": "Twitch giver flere kanalpoint pr. minut på kanaler, som denne konto abonnerer på (×{multiplier}): de kommer før resten af din liste.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch giver flere kanalpoint pr. minut på kanaler, som denne konto abonnerer på (×{minMultiplier} til ×{maxMultiplier} afhængigt af niveauet): de kommer før resten af din liste.",
   "drops_streamers_first": "Se Drops & badges på mine kanaler til kanalpoint",
@@ -1498,6 +1504,8 @@
   "channel_points_reason_streak_bonus_hint": "Ses, indtil Twitch udbetaler stimebonussen for denne nye livestream, højst et par minutter",
   "channel_points_reason_streak_at_risk_hint": "Ses først for at bevare seerstimen",
   "channel_points_reason_subscribed_hint": "Ses først: kontoen abonnerer, og Twitch giver flere kanalpoint her",
+  "channel_points_reason_balance": "Saldo",
+  "channel_points_reason_balance_hint": "Ses på grund af sin saldo af kanalpoint, sammenlignet med de andre kanaler på din liste",
   "channel_points_reason_list_order_hint": "Ses i kanallistens rækkefølge",
   "channel_points_edit_none": "Markér først de kanaler, du vil redigere.",
   "channel_points_selected_count": [
@@ -2640,7 +2648,9 @@
   ],
   "overview_now_no_campaign": "Lige nu har ingen Drops-kampagne og intet badge en livekanal.",
   "overview_now_no_channel": "Ingen Drops-kampagne og intet badge har en livekanal, og ingen kanal på din liste er live.",
+  "overview_now_no_channel_paused": "Ingen Drops-kampagne og intet badge har en livekanal, og de resterende live-kanaler på din liste er sat på pause.",
   "overview_next_empty_points": "Ingen anden kanal på din liste er live.",
+  "overview_next_empty_paused": "De resterende live-kanaler på din liste er sat på pause.",
   "overview_next_empty_drops": "Ingen anden Drops-kampagne og intet badge på vej for denne konto.",
   "overview_off_points_title": "Kanalpoint slået fra",
   "overview_off_points_text": "»{setting}« er slået fra: ingen kanal til kanalpoint.",
@@ -2754,6 +2764,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "En plads er ledig, fordi de resterende live-kanaler på din liste er sat på pause. Tilføj flere.",
+        "countPlural=*": "{formattedCount} pladser er ledige, fordi de resterende live-kanaler på din liste er sat på pause. Tilføj flere."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2774,12 +2794,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "En plads er ledig, fordi de resterende live-kanaler på din liste er sat på pause. Tilføj flere eller slå DropsAlerts til for at støtte projektet og låse gratis Premium op i Discord-bottene: det optager kun en ledig plads.",
+        "countPlural=*": "{formattedCount} pladser er ledige, fordi de resterende live-kanaler på din liste er sat på pause. Tilføj flere eller slå DropsAlerts til for at støtte projektet og låse gratis Premium op i Discord-bottene: det optager kun en ledig plads."
+      }
+    }
+  ],
   "overview_idle_drops": "Intet at se lige nu. Ingen Drops-kampagne og intet badge har en livekanal.",
   "overview_idle_list_empty": "Intet at se. Din kanalliste er tom.",
   "overview_idle_list_offline": "Intet at se lige nu. Ingen kanal på din liste er live.",
+  "overview_idle_list_paused": "Intet at se lige nu. De resterende live-kanaler på din liste er sat på pause.",
   "overview_points_none_empty": "Ingen kanal til kanalpoint: din kanalliste er tom.",
   "overview_points_none_offline": "Ingen kanal til kanalpoint lige nu: ingen kanal på din liste er live.",
+  "overview_points_none_paused": "Ingen kanal til kanalpoint lige nu: de resterende live-kanaler på din liste er sat på pause.",
   "overview_idle_all": "Intet at se lige nu. Ingen Drops-kampagne og intet badge har en livekanal, og ingen kanal på din liste er live.",
+  "overview_idle_all_paused": "Intet at se lige nu. Ingen Drops-kampagne og intet badge har en livekanal, og de resterende live-kanaler på din liste er sat på pause.",
   "overview_reading": "Denne konto læses på Twitch lige nu.",
   "overview_unread": "Intet kunne læses på Twitch.",
   "overview_idle_unread": "Intet kunne læses på Twitch. Kontoens kampagner og livekanaler vises her, så snart Twitch svarer.",

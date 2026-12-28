@@ -723,7 +723,9 @@
   "ev_watch_points_streak_at_risk_short": "チャンネルポイントのため視聴中（連続視聴記録が途切れそう）",
   "ev_watch_points_subscribed": "チャンネルポイントのため {channel} を視聴中（サブスク中）",
   "ev_watch_points_subscribed_short": "チャンネルポイントのため視聴中（サブスク中）",
+  "ev_watch_points_balance": "チャンネルポイントのため {channel} を視聴中（残高）",
   "ev_watch_points_list_order": "チャンネルポイントのため {channel} を視聴中（リスト順）",
+  "ev_watch_points_balance_short": "チャンネルポイントのため視聴中（残高）",
   "ev_watch_points_list_order_short": "チャンネルポイントのため視聴中（リスト順）",
   "ev_watch_stopped": "{channel} の視聴を停止",
   "ev_watch_stopped_short": "視聴を停止",
@@ -1299,6 +1301,10 @@
   "tray_quit": "終了",
   "tray_sign_in_required": "サインインが必要です",
   "channel_points_subscriber_priority": "サブスク中のチャンネルを優先",
+  "channel_points_balance_priority": "チャンネルポイントの残高",
+  "channel_points_balance_priority_hint": "リストの配信中チャンネルを、チャンネルポイントの残高順に並べます。残高を比べ直すのは、枠が空いたときか配信が始まったときだけです。残高がまだわからないチャンネルは、ほかの後になります。",
+  "channel_points_balance_fewest": "チャンネルポイントが少ない順",
+  "channel_points_balance_most": "チャンネルポイントが多い順",
   "channel_points_subscriber_priority_hint": "このアカウントがサブスクしているチャンネルでは、Twitch が毎分のチャンネルポイントを多く付与します（×{multiplier}）：リストのほかのチャンネルより先に視聴します。",
   "channel_points_subscriber_priority_hint_multipliers": "このアカウントがサブスクしているチャンネルでは、Twitch が毎分のチャンネルポイントを多く付与します（ティアに応じて ×{minMultiplier}〜×{maxMultiplier}）：リストのほかのチャンネルより先に視聴します。",
   "drops_streamers_first": "チャンネルポイント用の自分のチャンネルで Drops とバッジを視聴",
@@ -1320,6 +1326,8 @@
   "channel_points_reason_streak_bonus_hint": "Twitch がこの新しい配信の連続視聴記録ボーナスを付与するまで視聴（最長で数分）",
   "channel_points_reason_streak_at_risk_hint": "連続視聴記録を維持するために優先して視聴",
   "channel_points_reason_subscribed_hint": "優先して視聴：アカウントがサブスク中で、Twitch がより多くのチャンネルポイントを付与",
+  "channel_points_reason_balance": "残高",
+  "channel_points_reason_balance_hint": "リストのほかのチャンネルと比べたチャンネルポイントの残高で視聴",
   "channel_points_reason_list_order_hint": "チャンネルリストの順に視聴",
   "channel_points_edit_none": "先に編集するチャンネルにチェックを入れてください。",
   "channel_points_selected_count": "{formattedCount} 件のチャンネルを選択中",
@@ -2269,7 +2277,9 @@
   ],
   "overview_now_no_campaign": "現在、配信中のチャンネルがある Drops キャンペーンやバッジはありません。",
   "overview_now_no_channel": "配信中のチャンネルがある Drops キャンペーンやバッジはなく、リストのチャンネルも配信していません。",
+  "overview_now_no_channel_paused": "配信中のチャンネルがある Drops キャンペーンやバッジはなく、リストに残る配信中のチャンネルは一時停止中です。",
   "overview_next_empty_points": "リストのほかのチャンネルは配信していません。",
+  "overview_next_empty_paused": "リストに残る配信中のチャンネルは一時停止中です。",
   "overview_next_empty_drops": "このアカウントで予定されているほかの Drops キャンペーンやバッジはありません。",
   "overview_off_points_title": "チャンネルポイントはオフ",
   "overview_off_points_text": "「{setting}」がオフです：チャンネルポイント用のチャンネルはありません。",
@@ -2373,6 +2383,15 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "リストに残る配信中のチャンネルが一時停止中のため、{formattedCount} つの枠が空いています。チャンネルを追加してください。"
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2391,12 +2410,24 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "リストに残る配信中のチャンネルが一時停止中のため、{formattedCount} つの枠が空いています。チャンネルを追加するか、DropsAlerts をオンにしてください。オンにするとプロジェクトを応援でき、Discord ボットのプレミアムも無料で解放されます。使うのは空き枠だけです。"
+      }
+    }
+  ],
   "overview_idle_drops": "現在視聴するものはありません。配信中のチャンネルがある Drops キャンペーンやバッジはありません。",
   "overview_idle_list_empty": "視聴するものはありません。チャンネルリストが空です。",
   "overview_idle_list_offline": "現在視聴するものはありません。リストのチャンネルは配信していません。",
+  "overview_idle_list_paused": "現在視聴するものはありません。リストに残る配信中のチャンネルは一時停止中です。",
   "overview_points_none_empty": "チャンネルポイント用のチャンネルはありません。チャンネルリストが空です。",
   "overview_points_none_offline": "現在チャンネルポイント用のチャンネルはありません。リストのチャンネルは配信していません。",
+  "overview_points_none_paused": "現在チャンネルポイント用のチャンネルはありません。リストに残る配信中のチャンネルは一時停止中です。",
   "overview_idle_all": "現在視聴するものはありません。配信中のチャンネルがある Drops キャンペーンやバッジはなく、リストのチャンネルも配信していません。",
+  "overview_idle_all_paused": "現在視聴するものはありません。配信中のチャンネルがある Drops キャンペーンやバッジはなく、リストに残る配信中のチャンネルは一時停止中です。",
   "overview_reading": "このアカウントを Twitch で読み取り中です。",
   "overview_unread": "Twitch から何も読み取れませんでした。",
   "overview_idle_unread": "Twitch から何も読み取れませんでした。Twitch が応答すると、このアカウントのキャンペーンと配信中のチャンネルがここに表示されます。",

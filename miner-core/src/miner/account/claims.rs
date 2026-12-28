@@ -812,6 +812,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 if let Some(state) = self.streamer_points.get_mut(&login) {
                     if let Some(balance) = balance {
                         state.balance = balance;
+                        state.balance_unknown = false;
                     }
 
                     state.last_bonus_at = Some(Timestamp::now());

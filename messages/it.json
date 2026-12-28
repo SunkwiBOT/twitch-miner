@@ -836,7 +836,9 @@
   "ev_watch_points_streak_at_risk_short": "Visione per i punti canale (serie a rischio)",
   "ev_watch_points_subscribed": "Visione di {channel} per i punti canale (abbonato)",
   "ev_watch_points_subscribed_short": "Visione per i punti canale (abbonato)",
+  "ev_watch_points_balance": "Visione di {channel} per i punti canale (saldo)",
   "ev_watch_points_list_order": "Visione di {channel} per i punti canale (ordine della lista)",
+  "ev_watch_points_balance_short": "Visione per i punti canale (saldo)",
   "ev_watch_points_list_order_short": "Visione per i punti canale (ordine della lista)",
   "ev_watch_stopped": "Non guarda più {channel}",
   "ev_watch_stopped_short": "Non guarda più",
@@ -1608,6 +1610,10 @@
   "tray_quit": "Esci",
   "tray_sign_in_required": "accesso richiesto",
   "channel_points_subscriber_priority": "Prima i canali abbonati",
+  "channel_points_balance_priority": "Saldo dei punti canale",
+  "channel_points_balance_priority_hint": "I canali della tua lista in diretta sono ordinati in base al loro saldo di punti canale. I saldi vengono confrontati di nuovo solo quando si libera un posto o inizia una diretta. Un canale di cui non si conosce ancora il saldo viene dopo gli altri.",
+  "channel_points_balance_fewest": "Prima chi ha meno punti canale",
+  "channel_points_balance_most": "Prima chi ha più punti canale",
   "channel_points_subscriber_priority_hint": "Twitch dà più punti canale al minuto sui canali a cui questo account è abbonato (×{multiplier}): vengono prima del resto della tua lista.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch dà più punti canale al minuto sui canali a cui questo account è abbonato (da ×{minMultiplier} a ×{maxMultiplier} secondo il livello): vengono prima del resto della tua lista.",
   "drops_streamers_first": "Guarda Drops & badge sui miei canali per i punti canale",
@@ -1629,6 +1635,8 @@
   "channel_points_reason_streak_bonus_hint": "Guardato finché Twitch non paga il bonus serie di questa nuova live, al massimo qualche minuto",
   "channel_points_reason_streak_at_risk_hint": "Guardato per primo per mantenere la sua serie di visione",
   "channel_points_reason_subscribed_hint": "Guardato per primo: l'account è abbonato e Twitch gli dà più punti canale",
+  "channel_points_reason_balance": "Saldo",
+  "channel_points_reason_balance_hint": "Guardato per il suo saldo di punti canale, confrontato con gli altri canali della tua lista",
   "channel_points_reason_list_order_hint": "Guardato nell'ordine della lista dei canali",
   "channel_points_edit_none": "Spunta prima i canali da modificare.",
   "channel_points_selected_count": [
@@ -2794,7 +2802,9 @@
   ],
   "overview_now_no_campaign": "Per ora nessuna campagna Drops e nessun badge ha un canale in diretta.",
   "overview_now_no_channel": "Nessuna campagna Drops e nessun badge ha un canale in diretta, e nessun canale della tua lista è in diretta.",
+  "overview_now_no_channel_paused": "Nessuna campagna Drops e nessun badge ha un canale in diretta, e i canali in diretta rimasti nella tua lista sono in pausa.",
   "overview_next_empty_points": "Nessun altro canale della tua lista è in diretta.",
+  "overview_next_empty_paused": "I canali in diretta rimasti nella tua lista sono in pausa.",
   "overview_next_empty_drops": "Nessun’altra campagna Drops e nessun badge in arrivo per questo account.",
   "overview_off_points_title": "Punti canale disattivati",
   "overview_off_points_text": "«{setting}» è disattivato: nessun canale per i punti canale.",
@@ -2908,6 +2918,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Uno slot è libero perché i canali in diretta rimasti nella tua lista sono in pausa. Aggiungine altri.",
+        "countPlural=*": "{formattedCount} slot sono liberi perché i canali in diretta rimasti nella tua lista sono in pausa. Aggiungine altri."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2928,12 +2948,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Uno slot è libero perché i canali in diretta rimasti nella tua lista sono in pausa. Aggiungine altri o attiva DropsAlerts per sostenere il progetto e sbloccare gratuitamente il Premium dei bot Discord: occupa solo un posto libero.",
+        "countPlural=*": "{formattedCount} slot sono liberi perché i canali in diretta rimasti nella tua lista sono in pausa. Aggiungine altri o attiva DropsAlerts per sostenere il progetto e sbloccare gratuitamente il Premium dei bot Discord: occupa solo un posto libero."
+      }
+    }
+  ],
   "overview_idle_drops": "Niente da guardare per ora. Nessuna campagna Drops e nessun badge ha un canale in diretta.",
   "overview_idle_list_empty": "Niente da guardare. La tua lista di canali è vuota.",
   "overview_idle_list_offline": "Niente da guardare per ora. Nessun canale della tua lista è in diretta.",
+  "overview_idle_list_paused": "Niente da guardare per ora. I canali in diretta rimasti nella tua lista sono in pausa.",
   "overview_points_none_empty": "Nessun canale per i punti canale: la tua lista di canali è vuota.",
   "overview_points_none_offline": "Nessun canale per i punti canale per ora: nessun canale della tua lista è in diretta.",
+  "overview_points_none_paused": "Nessun canale per i punti canale per ora: i canali in diretta rimasti nella tua lista sono in pausa.",
   "overview_idle_all": "Niente da guardare per ora. Nessuna campagna Drops e nessun badge ha un canale in diretta, e nessun canale della tua lista è in diretta.",
+  "overview_idle_all_paused": "Niente da guardare per ora. Nessuna campagna Drops e nessun badge ha un canale in diretta, e i canali in diretta rimasti nella tua lista sono in pausa.",
   "overview_reading": "La lettura di questo account su Twitch è in corso.",
   "overview_unread": "Non è stato possibile leggere nulla su Twitch.",
   "overview_idle_unread": "Non è stato possibile leggere nulla su Twitch. Le campagne e i canali in diretta di questo account appariranno qui appena Twitch risponderà.",

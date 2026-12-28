@@ -878,7 +878,9 @@
   "ev_watch_points_streak_at_risk_short": "Смотрит ради баллов канала (серия под угрозой)",
   "ev_watch_points_subscribed": "Смотрит {channel} ради баллов канала (подписка)",
   "ev_watch_points_subscribed_short": "Смотрит ради баллов канала (подписка)",
+  "ev_watch_points_balance": "Смотрит {channel} ради баллов канала (баланс)",
   "ev_watch_points_list_order": "Смотрит {channel} ради баллов канала (порядок списка)",
+  "ev_watch_points_balance_short": "Смотрит ради баллов канала (баланс)",
   "ev_watch_points_list_order_short": "Смотрит ради баллов канала (порядок списка)",
   "ev_watch_stopped": "Больше не смотрит {channel}",
   "ev_watch_stopped_short": "Больше не смотрит",
@@ -1574,6 +1576,10 @@
   "tray_quit": "Выйти",
   "tray_sign_in_required": "требуется вход",
   "channel_points_subscriber_priority": "Сначала каналы с подпиской",
+  "channel_points_balance_priority": "Баланс баллов канала",
+  "channel_points_balance_priority_hint": "Каналы вашего списка в эфире идут по балансу баллов канала. Балансы сравниваются заново, только когда освобождается место или начинается эфир. Канал, баланс которого ещё неизвестен, идёт после остальных.",
+  "channel_points_balance_fewest": "Сначала меньше всего баллов канала",
+  "channel_points_balance_most": "Сначала больше всего баллов канала",
   "channel_points_subscriber_priority_hint": "Twitch даёт больше баллов канала в минуту на каналах, на которые подписан этот аккаунт (×{multiplier}): они идут раньше остальной части вашего списка.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch даёт больше баллов канала в минуту на каналах, на которые подписан этот аккаунт (от ×{minMultiplier} до ×{maxMultiplier} в зависимости от уровня): они идут раньше остальной части вашего списка.",
   "drops_streamers_first": "Смотреть Drops & значки на моих каналах для баллов канала",
@@ -1595,6 +1601,8 @@
   "channel_points_reason_streak_bonus_hint": "Смотрится, пока Twitch не выплатит бонус за серию этого нового эфира, не более нескольких минут",
   "channel_points_reason_streak_at_risk_hint": "Смотрится первым, чтобы сохранить серию просмотров",
   "channel_points_reason_subscribed_hint": "Смотрится первым: аккаунт подписан, и Twitch даёт здесь больше баллов канала",
+  "channel_points_reason_balance": "Баланс",
+  "channel_points_reason_balance_hint": "Смотрится из-за баланса баллов канала, в сравнении с другими каналами вашего списка",
   "channel_points_reason_list_order_hint": "Смотрится в порядке списка каналов",
   "channel_points_edit_none": "Сначала отметьте каналы, которые хотите изменить.",
   "channel_points_selected_count": [
@@ -2754,7 +2762,9 @@
   ],
   "overview_now_no_campaign": "Пока ни у одной кампании Drops и ни у одного значка нет канала в эфире.",
   "overview_now_no_channel": "Ни у одной кампании Drops и ни у одного значка нет канала в эфире, и ни один канал из вашего списка не в эфире.",
+  "overview_now_no_channel_paused": "Ни у одной кампании Drops и ни у одного значка нет канала в эфире, и остальные каналы вашего списка в эфире приостановлены.",
   "overview_next_empty_points": "Ни один другой канал из вашего списка не в эфире.",
+  "overview_next_empty_paused": "Остальные каналы вашего списка в эфире приостановлены.",
   "overview_next_empty_drops": "Для этого аккаунта нет других кампаний Drops и значков впереди.",
   "overview_off_points_title": "Баллы канала выключены",
   "overview_off_points_text": "«{setting}» выключено: ни одного канала для баллов канала.",
@@ -2878,6 +2888,17 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Одно место свободно, потому что остальные каналы вашего списка в эфире приостановлены. Добавьте ещё.",
+        "countPlural=few": "{formattedCount} места свободны, потому что остальные каналы вашего списка в эфире приостановлены. Добавьте ещё.",
+        "countPlural=*": "{formattedCount} мест свободно, потому что остальные каналы вашего списка в эфире приостановлены. Добавьте ещё."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2900,12 +2921,26 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Одно место свободно, потому что остальные каналы вашего списка в эфире приостановлены. Добавьте ещё или включите DropsAlerts, чтобы поддержать проект и бесплатно открыть Premium для Discord-ботов: занимает только свободное место.",
+        "countPlural=few": "{formattedCount} места свободны, потому что остальные каналы вашего списка в эфире приостановлены. Добавьте ещё или включите DropsAlerts, чтобы поддержать проект и бесплатно открыть Premium для Discord-ботов: занимает только свободное место.",
+        "countPlural=*": "{formattedCount} мест свободно, потому что остальные каналы вашего списка в эфире приостановлены. Добавьте ещё или включите DropsAlerts, чтобы поддержать проект и бесплатно открыть Premium для Discord-ботов: занимает только свободное место."
+      }
+    }
+  ],
   "overview_idle_drops": "Пока смотреть нечего. Ни у одной кампании Drops и ни у одного значка нет канала в эфире.",
   "overview_idle_list_empty": "Смотреть нечего. Ваш список каналов пуст.",
   "overview_idle_list_offline": "Пока смотреть нечего. Ни один канал из вашего списка не в эфире.",
+  "overview_idle_list_paused": "Пока смотреть нечего. Остальные каналы вашего списка в эфире приостановлены.",
   "overview_points_none_empty": "Нет канала для баллов канала: ваш список каналов пуст.",
   "overview_points_none_offline": "Пока нет канала для баллов канала: ни один канал из вашего списка не в эфире.",
+  "overview_points_none_paused": "Пока нет канала для баллов канала: остальные каналы вашего списка в эфире приостановлены.",
   "overview_idle_all": "Пока смотреть нечего. Ни у одной кампании Drops и ни у одного значка нет канала в эфире, и ни один канал из вашего списка не в эфире.",
+  "overview_idle_all_paused": "Пока смотреть нечего. Ни у одной кампании Drops и ни у одного значка нет канала в эфире, и остальные каналы вашего списка в эфире приостановлены.",
   "overview_reading": "Идёт чтение этого аккаунта на Twitch.",
   "overview_unread": "На Twitch ничего не удалось прочитать.",
   "overview_idle_unread": "На Twitch ничего не удалось прочитать. Кампании и каналы в эфире этого аккаунта появятся здесь, как только Twitch ответит.",

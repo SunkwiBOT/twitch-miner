@@ -1602,10 +1602,12 @@ A Twitch category.
 |---|---|---|---|
 | `enabled` | `boolean` | `accounts:write`, + `points:write` to turn on while a bet or community goals are on, in `streamers` or for the channels to come (`follow_sync`) | Farm channel points: off, no channel is watched for its channel points and no bet is placed, virtual ones included, whatever `streamers` holds |
 | `streamers` | `Array<StreamerSettingsType>` | `accounts:write` | The channels watched for channel points, in priority order |
-| `rule_order` | `Array<PointsRule>` | `accounts:write` | The viewing order, each rule once: the live channels of the list compare rule by rule from the first, a rule deciding only between the channels every rule above it ties (`STREAK` while `streak_priority` is on, `GOAL` while `goal_priority` is on, `SUBSCRIBED` while `subscriber_priority` is on, `LIST_ORDER` by their place in the list, `MILESTONE_REACHED` for the channels a reached goal set to `LAST` lowers, which no other rule ranks); followed channels and DropsAlerts come after |
+| `rule_order` | `Array<PointsRule>` | `accounts:write` | The viewing order, each rule once: the live channels of the list compare rule by rule from the first, a rule deciding only between the channels every rule above it ties (`STREAK` while `streak_priority` is on, `GOAL` while `goal_priority` is on, `SUBSCRIBED` while `subscriber_priority` is on, `BALANCE` while `balance_priority` is on, `LIST_ORDER` by their place in the list, `MILESTONE_REACHED` for the channels a reached goal set to `LAST` lowers, which no other rule ranks); followed channels and DropsAlerts come after |
 | `streak_priority` | `boolean` | `accounts:write` | A channel whose watch streak is at risk, or whose live just started with its bonus, first |
 | `goal_priority` | `boolean` | `accounts:write` | A channel with a goal under way first (`goal_pending` in the snapshot): a community goal the account gives to and still can, or a channel points goal of its `milestones` not reached yet. DropsAlerts last of the list then ranks as any other channel |
 | `subscriber_priority` | `boolean` | `accounts:write` | Channels the account subscribes to (more channel points) first |
+| `balance_priority` | `boolean` | `accounts:write` | Channels ranked by their channel points balance (off by default), compared again only when a place frees up or a stream starts; a balance not known yet comes last |
+| `balance_order` | `BalanceOrder` | `accounts:write` | Which balance comes first with `balance_priority` on |
 | `prediction_history` | `boolean` | `accounts:write` | Keep every prediction seen, bet on or not, for `GET /api/predictions/export` |
 | `prediction_details` | `boolean` | `accounts:write` | With `prediction_history`: also keep, for each prediction, its numbers over time, the balances around the bet, the settings and the checks at decision time, the planned and real times and the category (`GET /api/predictions/export`) |
 | `prediction_retention` | `HistoryRetention \| null` | `accounts:write` | Optional: how long this account's predictions are kept. Without one, as long as the Journal (`history_retention`) |
@@ -1733,6 +1735,7 @@ changed on one of these channels stays.
 
 | Type | Values |
 |---|---|
+| `BalanceOrder` | `FEWEST_FIRST`, `MOST_FIRST` |
 | `CloseAction` | `ASK`, `QUIT`, `TRAY` |
 | `UpdateInterval` | `AT_START`, `MINUTES30`, `HOURS1`, `HOURS3`, `HOURS6`, `HOURS12`, `HOURS24` |
 | `AutoLock` | `NEVER`, `MINUTES1`, `MINUTES5`, `MINUTES10`, `MINUTES15`, `MINUTES30` |
@@ -1758,7 +1761,7 @@ changed on one of these channels stays.
 | `FilterOp` | `GT`, `LT`, `GTE`, `LTE` |
 | `MilestoneKind` | `POINTS`, `STREAK` |
 | `MilestoneAction` | `STOP`, `ALONE`, `LAST`, `KEEP` |
-| `PointsRule` | `STREAK`, `GOAL`, `SUBSCRIBED`, `LIST_ORDER`, `MILESTONE_REACHED` |
+| `PointsRule` | `STREAK`, `GOAL`, `SUBSCRIBED`, `BALANCE`, `LIST_ORDER`, `MILESTONE_REACHED` |
 | `FollowSyncInterval` | `MINUTES30`, `HOURS1`, `HOURS6`, `HOURS24` |
 | `LocalApiReach` | `THIS_COMPUTER`, `LOCAL_NETWORK` |
 

@@ -836,6 +836,10 @@ pub struct Channel {
 #[ts(rename = "PointsStateType")]
 pub struct PointsState {
     pub balance: i64,
+    // ! Twitch answered without a balance and none was known: `balance` says nothing yet.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub balance_unknown: bool,
     #[serde(default)]
     pub enabled: bool,
     #[serde(default)]

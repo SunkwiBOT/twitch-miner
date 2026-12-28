@@ -42,6 +42,10 @@ Each account's channel list, its watch order and goals, followed channels, Chann
   come first: a watch streak at risk or its bonus, a goal under way (a community goal the account
   gives to, or your own channel points goal), subscribed channels, then your list's order.
   Drag a rule, or switch it off; the change saves at once.
+  “Channel points balance”, off by default, ranks the live channels by their channel points
+  balance, fewest or most first. Balances are compared again only when a place frees up or a
+  stream starts, so two channels never keep taking each other's place. A channel whose balance
+  is not known yet comes after the others.
 
 - **Only for the watch streak.** In a channel's options, under “Protect the watch streak” and off by
   default. The channel is watched at the start of each stream, until its streak bonus is paid or can
@@ -136,7 +140,7 @@ campaign, one of the two serves it, unless “1 campaign + 2 channels for channe
 the Drop a third stream of its own, and “A single channel” watches one channel at a time; with “Farm channel points” off, no channel is watched
 for its channel points; a paused account
 watches nothing. The slots follow the **Watch order**, shown as a badge on each watched
-channel: a watch streak at risk or its bonus, “Goal under way”, “Subscribed”, “List order”, a channel whose
+channel: a watch streak at risk or its bonus, “Goal under way”, “Subscribed”, “Balance”, “List order”, a channel whose
 goal is reached when its goal says so, “Followed channel” when that option is on, then
 the “Support” badge of DropsAlerts. Move the channel up the list, or drag or switch off a rule of the
 watch order.

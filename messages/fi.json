@@ -807,7 +807,9 @@
   "ev_watch_points_streak_at_risk_short": "Katsotaan kanavapisteiden vuoksi (putki vaarassa)",
   "ev_watch_points_subscribed": "Katsotaan kanavaa {channel} kanavapisteiden vuoksi (tilattu)",
   "ev_watch_points_subscribed_short": "Katsotaan kanavapisteiden vuoksi (tilattu)",
+  "ev_watch_points_balance": "Katsotaan kanavaa {channel} kanavapisteiden vuoksi (saldo)",
   "ev_watch_points_list_order": "Katsotaan kanavaa {channel} kanavapisteiden vuoksi (listan järjestys)",
+  "ev_watch_points_balance_short": "Katsotaan kanavapisteiden vuoksi (saldo)",
   "ev_watch_points_list_order_short": "Katsotaan kanavapisteiden vuoksi (listan järjestys)",
   "ev_watch_stopped": "Kanavan {channel} katselu lopetettu",
   "ev_watch_stopped_short": "Katselu lopetettu",
@@ -1570,6 +1572,10 @@
   "tray_quit": "Lopeta",
   "tray_sign_in_required": "kirjautuminen vaaditaan",
   "channel_points_subscriber_priority": "Tilatut kanavat ensin",
+  "channel_points_balance_priority": "Kanavapisteiden saldo",
+  "channel_points_balance_priority_hint": "Listasi livenä olevat kanavat järjestetään kanavapisteiden saldon mukaan. Saldoja verrataan uudelleen vasta, kun paikka vapautuu tai lähetys alkaa. Kanava, jonka saldoa ei vielä tiedetä, tulee muiden jälkeen.",
+  "channel_points_balance_fewest": "Vähiten kanavapisteitä ensin",
+  "channel_points_balance_most": "Eniten kanavapisteitä ensin",
   "channel_points_subscriber_priority_hint": "Twitch antaa enemmän kanavapisteitä minuutissa kanavilla, jotka tämä tili on tilannut (×{multiplier}): ne tulevat ennen listasi muita kanavia.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch antaa enemmän kanavapisteitä minuutissa kanavilla, jotka tämä tili on tilannut (×{minMultiplier}–×{maxMultiplier} tason mukaan): ne tulevat ennen listasi muita kanavia.",
   "drops_streamers_first": "Katso Dropseja & merkkejä kanavilla, jotka lisäsin kanavapisteitä varten",
@@ -1591,6 +1597,8 @@
   "channel_points_reason_streak_bonus_hint": "Katsotaan, kunnes Twitch maksaa tämän uuden lähetyksen putkibonuksen, enintään muutama minuutti",
   "channel_points_reason_streak_at_risk_hint": "Katsotaan ensin katseluputken säilyttämiseksi",
   "channel_points_reason_subscribed_hint": "Katsotaan ensin: tili on tilannut kanavan ja Twitch antaa siellä enemmän kanavapisteitä",
+  "channel_points_reason_balance": "Saldo",
+  "channel_points_reason_balance_hint": "Katsotaan kanavapisteiden saldon vuoksi, verrattuna listasi muihin kanaviin",
   "channel_points_reason_list_order_hint": "Katsotaan kanavalistan järjestyksessä",
   "channel_points_edit_none": "Valitse ensin muokattavat kanavat.",
   "channel_points_selected_count": [
@@ -2765,7 +2773,9 @@
   ],
   "overview_now_no_campaign": "Juuri nyt millään Drops-kampanjalla tai merkillä ei ole livekanavaa.",
   "overview_now_no_channel": "Millään Drops-kampanjalla tai merkillä ei ole livekanavaa, eikä mikään listasi kanava ole livenä.",
+  "overview_now_no_channel_paused": "Millään Drops-kampanjalla tai merkillä ei ole livekanavaa, ja listasi jäljellä olevat livekanavat ovat tauolla.",
   "overview_next_empty_points": "Mikään muu listasi kanava ei ole livenä.",
+  "overview_next_empty_paused": "Listasi jäljellä olevat livekanavat ovat tauolla.",
   "overview_next_empty_drops": "Tälle tilille ei ole tulossa muita Drops-kampanjoita tai merkkejä.",
   "overview_off_points_title": "Kanavapisteet pois",
   "overview_off_points_text": "”{setting}” on pois: ei kanavaa kanavapisteille.",
@@ -2879,6 +2889,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Yksi paikka on vapaana, koska listasi jäljellä olevat livekanavat ovat tauolla. Lisää kanavia.",
+        "countPlural=*": "{formattedCount} paikkaa on vapaana, koska listasi jäljellä olevat livekanavat ovat tauolla. Lisää kanavia."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2899,12 +2919,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Yksi paikka on vapaana, koska listasi jäljellä olevat livekanavat ovat tauolla. Lisää kanavia tai ota käyttöön DropsAlerts tukeaksesi projektia ja avataksesi Discord-bottien Premiumin ilmaiseksi: se vie vain vapaan paikan.",
+        "countPlural=*": "{formattedCount} paikkaa on vapaana, koska listasi jäljellä olevat livekanavat ovat tauolla. Lisää kanavia tai ota käyttöön DropsAlerts tukeaksesi projektia ja avataksesi Discord-bottien Premiumin ilmaiseksi: se vie vain vapaan paikan."
+      }
+    }
+  ],
   "overview_idle_drops": "Ei katsottavaa juuri nyt. Millään Drops-kampanjalla tai merkillä ei ole livekanavaa.",
   "overview_idle_list_empty": "Ei katsottavaa. Kanavalistasi on tyhjä.",
   "overview_idle_list_offline": "Ei katsottavaa juuri nyt. Mikään listasi kanava ei ole livenä.",
+  "overview_idle_list_paused": "Ei katsottavaa juuri nyt. Listasi jäljellä olevat livekanavat ovat tauolla.",
   "overview_points_none_empty": "Ei kanavaa kanavapisteille: kanavalistasi on tyhjä.",
   "overview_points_none_offline": "Ei kanavaa kanavapisteille juuri nyt: mikään listasi kanava ei ole livenä.",
+  "overview_points_none_paused": "Ei kanavaa kanavapisteille juuri nyt: listasi jäljellä olevat livekanavat ovat tauolla.",
   "overview_idle_all": "Ei katsottavaa juuri nyt. Millään Drops-kampanjalla tai merkillä ei ole livekanavaa, eikä mikään listasi kanava ole livenä.",
+  "overview_idle_all_paused": "Ei katsottavaa juuri nyt. Millään Drops-kampanjalla tai merkillä ei ole livekanavaa, ja listasi jäljellä olevat livekanavat ovat tauolla.",
   "overview_reading": "Tätä tiliä luetaan parhaillaan Twitchistä.",
   "overview_unread": "Twitchistä ei saatu luettua mitään.",
   "overview_idle_unread": "Twitchistä ei saatu luettua mitään. Tämän tilin kampanjat ja livekanavat näkyvät täällä heti, kun Twitch vastaa.",

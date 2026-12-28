@@ -238,6 +238,8 @@ strict_input!(ChannelPointsSettingsInput => ChannelPointsSettings {
     streak_priority: bool,
     goal_priority: bool,
     subscriber_priority: bool,
+    balance_priority: bool,
+    balance_order: miner_kit::balances::BalanceOrder,
     prediction_history: bool,
     prediction_details: bool,
     prediction_retention: Option<HistoryRetention>,

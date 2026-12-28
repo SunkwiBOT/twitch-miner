@@ -361,6 +361,7 @@ fn watch_points_key(reason: PointsReason) -> &'static str {
         PointsReason::StreakAtRisk => "ev_watch_points_streak_at_risk",
         PointsReason::Goal => "ev_watch_points_goal",
         PointsReason::Subscribed => "ev_watch_points_subscribed",
+        PointsReason::Balance => "ev_watch_points_balance",
         PointsReason::ListOrder => "ev_watch_points_list_order",
         PointsReason::MilestoneReached => "ev_watch_points_milestone_reached",
         PointsReason::Followed => "ev_watch_points_followed",

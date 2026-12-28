@@ -278,7 +278,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             // count a spend of the miner's own: the earned points are added, and that
             // message settles the balance.
             match balance {
-                Some(balance) if waiting == 0 => points.balance = balance,
+                Some(balance) if waiting == 0 => {
+                    points.balance = balance;
+                    points.balance_unknown = false;
+                }
                 _ => points.balance += earned,
             }
 
@@ -332,6 +335,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
             spent = self.own_spends.settle(login, amount);
             points.balance = balance - self.own_spends.pending(login);
+            points.balance_unknown = false;
         }
 
         let login = listed

@@ -727,7 +727,9 @@
   "ev_watch_points_streak_at_risk_short": "Kanal Puanları için izleniyor (seri tehlikede)",
   "ev_watch_points_subscribed": "Kanal Puanları için {channel} izleniyor (abone)",
   "ev_watch_points_subscribed_short": "Kanal Puanları için izleniyor (abone)",
+  "ev_watch_points_balance": "Kanal Puanları için {channel} izleniyor (bakiye)",
   "ev_watch_points_list_order": "Kanal Puanları için {channel} izleniyor (liste sırası)",
+  "ev_watch_points_balance_short": "Kanal Puanları için izleniyor (bakiye)",
   "ev_watch_points_list_order_short": "Kanal Puanları için izleniyor (liste sırası)",
   "ev_watch_stopped": "{channel} artık izlenmiyor",
   "ev_watch_stopped_short": "Artık izlenmiyor",
@@ -1321,6 +1323,10 @@
   "tray_quit": "Çık",
   "tray_sign_in_required": "giriş gerekli",
   "channel_points_subscriber_priority": "Önce abone olunan kanallar",
+  "channel_points_balance_priority": "Kanal Puanı bakiyesi",
+  "channel_points_balance_priority_hint": "Listenizdeki canlı kanallar Kanal Puanı bakiyelerine göre sıralanır. Bakiyeler yalnızca bir yer boşaldığında ya da bir yayın başladığında yeniden karşılaştırılır. Bakiyesi henüz bilinmeyen kanal diğerlerinden sonra gelir.",
+  "channel_points_balance_fewest": "Önce en az Kanal Puanı",
+  "channel_points_balance_most": "Önce en çok Kanal Puanı",
   "channel_points_subscriber_priority_hint": "Twitch, bu hesabın abone olduğu kanallarda dakika başına daha fazla Kanal Puanı verir (×{multiplier}): bu kanallar listenizin geri kalanından önce gelir.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch, bu hesabın abone olduğu kanallarda dakika başına daha fazla Kanal Puanı verir (seviyeye göre ×{minMultiplier} ile ×{maxMultiplier} arası): bu kanallar listenizin geri kalanından önce gelir.",
   "drops_streamers_first": "Drops & rozetleri Kanal Puanı kanallarımda izle",
@@ -1342,6 +1348,8 @@
   "channel_points_reason_streak_bonus_hint": "Twitch bu yeni yayının seri bonusunu ödeyene kadar izlenir, en fazla birkaç dakika",
   "channel_points_reason_streak_at_risk_hint": "İzleme serisini korumak için önce izlenir",
   "channel_points_reason_subscribed_hint": "Önce izlenir: hesap abone ve Twitch burada daha fazla Kanal Puanı verir",
+  "channel_points_reason_balance": "Bakiye",
+  "channel_points_reason_balance_hint": "Kanal Puanı bakiyesi için izleniyor, listenizdeki diğer kanallarla karşılaştırılarak",
   "channel_points_reason_list_order_hint": "Kanal listesinin sırasıyla izlenir",
   "channel_points_edit_none": "Önce düzenlenecek kanalları işaretleyin.",
   "channel_points_selected_count": "{formattedCount} kanal seçildi",
@@ -2308,7 +2316,9 @@
   ],
   "overview_now_no_campaign": "Şu anda hiçbir Drops kampanyasının ve hiçbir rozetin canlı kanalı yok.",
   "overview_now_no_channel": "Hiçbir Drops kampanyasının ve hiçbir rozetin canlı kanalı yok ve listenizdeki hiçbir kanal canlı değil.",
+  "overview_now_no_channel_paused": "Hiçbir Drops kampanyasının ve hiçbir rozetin canlı kanalı yok ve listenizde kalan canlı kanallar duraklatıldı.",
   "overview_next_empty_points": "Listenizdeki başka hiçbir kanal canlı değil.",
+  "overview_next_empty_paused": "Listenizde kalan canlı kanallar duraklatıldı.",
   "overview_next_empty_drops": "Bu hesap için sırada başka Drops kampanyası veya rozet yok.",
   "overview_off_points_title": "Kanal Puanları kapalı",
   "overview_off_points_text": "“{setting}” kapalı: Kanal Puanları için hiçbir kanal yok.",
@@ -2422,6 +2432,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Listenizde kalan canlı kanallar duraklatıldığı için bir yer boş. Daha fazla ekleyin.",
+        "countPlural=*": "Listenizde kalan canlı kanallar duraklatıldığı için {formattedCount} yer boş. Daha fazla ekleyin."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2442,12 +2462,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Listenizde kalan canlı kanallar duraklatıldığı için bir yer boş. Daha fazla ekleyin veya DropsAlerts'ı açın; projeyi destekler ve Discord botlarında Premium'u ücretsiz açar: yalnızca boş bir yer kaplar.",
+        "countPlural=*": "Listenizde kalan canlı kanallar duraklatıldığı için {formattedCount} yer boş. Daha fazla ekleyin veya DropsAlerts'ı açın; projeyi destekler ve Discord botlarında Premium'u ücretsiz açar: yalnızca boş bir yer kaplar."
+      }
+    }
+  ],
   "overview_idle_drops": "Şimdilik izlenecek bir şey yok. Hiçbir Drops kampanyasının ve hiçbir rozetin canlı kanalı yok.",
   "overview_idle_list_empty": "İzlenecek bir şey yok. Kanal listeniz boş.",
   "overview_idle_list_offline": "Şimdilik izlenecek bir şey yok. Listenizdeki hiçbir kanal canlı değil.",
+  "overview_idle_list_paused": "Şimdilik izlenecek bir şey yok. Listenizde kalan canlı kanallar duraklatıldı.",
   "overview_points_none_empty": "Kanal Puanı için kanal yok: kanal listeniz boş.",
   "overview_points_none_offline": "Şimdilik Kanal Puanı için kanal yok: listenizdeki hiçbir kanal canlı değil.",
+  "overview_points_none_paused": "Şimdilik Kanal Puanı için kanal yok: listenizde kalan canlı kanallar duraklatıldı.",
   "overview_idle_all": "Şimdilik izlenecek bir şey yok. Hiçbir Drops kampanyasının ve hiçbir rozetin canlı kanalı yok ve listenizdeki hiçbir kanal canlı değil.",
+  "overview_idle_all_paused": "Şimdilik izlenecek bir şey yok. Hiçbir Drops kampanyasının ve hiçbir rozetin canlı kanalı yok ve listenizde kalan canlı kanallar duraklatıldı.",
   "overview_reading": "Bu hesap Twitch’te okunuyor.",
   "overview_unread": "Twitch’te hiçbir şey okunamadı.",
   "overview_idle_unread": "Twitch’te hiçbir şey okunamadı. Twitch yanıt verir vermez bu hesabın kampanyaları ve canlı kanalları burada görünecek.",

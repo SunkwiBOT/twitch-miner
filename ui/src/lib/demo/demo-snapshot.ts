@@ -352,7 +352,9 @@ const watchReason = (account: DemoAccountType, slot: PointsSlotType): PointsReas
   return account.settings.channel_points.goal_priority &&
     goalPending(account, login, pointsBalance(account, login))
     ? PointsReason.GOAL
-    : slot.reason;
+    : slot.reason === PointsReason.LIST_ORDER && account.settings.channel_points.balance_priority
+      ? PointsReason.BALANCE
+      : slot.reason;
 };
 
 const pointsSlotView = (account: DemoAccountType, slot: PointsSlotType): SlotViewType => ({

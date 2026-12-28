@@ -848,7 +848,9 @@
   "ev_watch_points_streak_at_risk_short": "Vizionează pentru puncte de canal (serie în pericol)",
   "ev_watch_points_subscribed": "Vizionează {channel} pentru puncte de canal (abonat)",
   "ev_watch_points_subscribed_short": "Vizionează pentru puncte de canal (abonat)",
+  "ev_watch_points_balance": "Vizionează {channel} pentru puncte de canal (sold)",
   "ev_watch_points_list_order": "Vizionează {channel} pentru puncte de canal (ordinea listei)",
+  "ev_watch_points_balance_short": "Vizionează pentru puncte de canal (sold)",
   "ev_watch_points_list_order_short": "Vizionează pentru puncte de canal (ordinea listei)",
   "ev_watch_stopped": "Nu mai vizionează {channel}",
   "ev_watch_stopped_short": "Nu mai vizionează",
@@ -1651,6 +1653,10 @@
   "tray_quit": "Ieși",
   "tray_sign_in_required": "autentificare necesară",
   "channel_points_subscriber_priority": "Canalele cu abonament mai întâi",
+  "channel_points_balance_priority": "Soldul punctelor de canal",
+  "channel_points_balance_priority_hint": "Canalele live din lista ta sunt ordonate după soldul lor de puncte de canal. Soldurile sunt comparate din nou doar când se eliberează un loc sau începe o transmisiune. Un canal al cărui sold nu este încă cunoscut vine după celelalte.",
+  "channel_points_balance_fewest": "Mai întâi cele mai puține puncte de canal",
+  "channel_points_balance_most": "Mai întâi cele mai multe puncte de canal",
   "channel_points_subscriber_priority_hint": "Twitch dă mai multe puncte de canal pe minut pe canalele la care acest cont e abonat (×{multiplier}): ele vin înaintea restului listei tale.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch dă mai multe puncte de canal pe minut pe canalele la care acest cont e abonat (între ×{minMultiplier} și ×{maxMultiplier}, în funcție de nivel): ele vin înaintea restului listei tale.",
   "drops_streamers_first": "Urmărește Dropuri & embleme pe canalele mele pentru puncte de canal",
@@ -1672,6 +1678,8 @@
   "channel_points_reason_streak_bonus_hint": "Vizionat până când Twitch plătește bonusul de serie al acestei transmisiuni noi, cel mult câteva minute",
   "channel_points_reason_streak_at_risk_hint": "Vizionat primul pentru a-și păstra seria de vizionare",
   "channel_points_reason_subscribed_hint": "Vizionat primul: contul e abonat și Twitch îi dă mai multe puncte de canal",
+  "channel_points_reason_balance": "Sold",
+  "channel_points_reason_balance_hint": "Vizionat pentru soldul său de puncte de canal, comparat cu celelalte canale din lista ta",
   "channel_points_reason_list_order_hint": "Vizionat în ordinea listei de canale",
   "channel_points_edit_none": "Bifează mai întâi canalele de editat.",
   "channel_points_selected_count": [
@@ -2865,7 +2873,9 @@
   ],
   "overview_now_no_campaign": "Deocamdată nicio campanie de Dropuri și nicio emblemă nu are un canal live.",
   "overview_now_no_channel": "Nicio campanie de Dropuri și nicio emblemă nu are un canal live, iar niciun canal din lista ta nu este live.",
+  "overview_now_no_channel_paused": "Nicio campanie de Dropuri și nicio emblemă nu are un canal live, iar canalele live rămase în lista ta sunt în pauză.",
   "overview_next_empty_points": "Niciun alt canal din lista ta nu este live.",
+  "overview_next_empty_paused": "Canalele live rămase în lista ta sunt în pauză.",
   "overview_next_empty_drops": "Nicio altă campanie de Dropuri și nicio emblemă nu urmează pentru acest cont.",
   "overview_off_points_title": "Puncte de canal dezactivate",
   "overview_off_points_text": "„{setting}” este dezactivat: niciun canal pentru puncte de canal.",
@@ -2989,6 +2999,17 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Un loc este liber pentru că canalele live rămase în lista ta sunt în pauză. Adaugă altele.",
+        "countPlural=few": "{formattedCount} locuri sunt libere pentru că canalele live rămase în lista ta sunt în pauză. Adaugă altele.",
+        "countPlural=*": "{formattedCount} de locuri sunt libere pentru că canalele live rămase în lista ta sunt în pauză. Adaugă altele."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -3011,12 +3032,26 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Un loc este liber pentru că canalele live rămase în lista ta sunt în pauză. Adaugă altele sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit Premium la boții de Discord: ocupă doar un loc liber.",
+        "countPlural=few": "{formattedCount} locuri sunt libere pentru că canalele live rămase în lista ta sunt în pauză. Adaugă altele sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit Premium la boții de Discord: ocupă doar un loc liber.",
+        "countPlural=*": "{formattedCount} de locuri sunt libere pentru că canalele live rămase în lista ta sunt în pauză. Adaugă altele sau activează DropsAlerts ca să susții proiectul și să deblochezi gratuit Premium la boții de Discord: ocupă doar un loc liber."
+      }
+    }
+  ],
   "overview_idle_drops": "Deocamdată nimic de vizionat. Nicio campanie de Dropuri și nicio emblemă nu are un canal live.",
   "overview_idle_list_empty": "Nimic de vizionat. Lista ta de canale este goală.",
   "overview_idle_list_offline": "Deocamdată nimic de vizionat. Niciun canal din lista ta nu este live.",
+  "overview_idle_list_paused": "Deocamdată nimic de vizionat. Canalele live rămase în lista ta sunt în pauză.",
   "overview_points_none_empty": "Niciun canal pentru punctele de canal: lista ta de canale este goală.",
   "overview_points_none_offline": "Deocamdată niciun canal pentru punctele de canal: niciun canal din lista ta nu este live.",
+  "overview_points_none_paused": "Deocamdată niciun canal pentru punctele de canal: canalele live rămase în lista ta sunt în pauză.",
   "overview_idle_all": "Deocamdată nimic de vizionat. Nicio campanie de Dropuri și nicio emblemă nu are un canal live, iar niciun canal din lista ta nu este live.",
+  "overview_idle_all_paused": "Deocamdată nimic de vizionat. Nicio campanie de Dropuri și nicio emblemă nu are un canal live, iar canalele live rămase în lista ta sunt în pauză.",
   "overview_reading": "Acest cont este citit acum pe Twitch.",
   "overview_unread": "Nu s-a putut citi nimic pe Twitch.",
   "overview_idle_unread": "Nu s-a putut citi nimic pe Twitch. Campaniile și canalele live ale acestui cont vor apărea aici de îndată ce Twitch răspunde.",

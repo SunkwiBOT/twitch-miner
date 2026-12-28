@@ -727,7 +727,9 @@
   "ev_watch_points_streak_at_risk_short": "Nézés csatornapontokért (sorozat veszélyben)",
   "ev_watch_points_subscribed": "{channel} nézése csatornapontokért (előfizetve)",
   "ev_watch_points_subscribed_short": "Nézés csatornapontokért (előfizetve)",
+  "ev_watch_points_balance": "{channel} nézése csatornapontokért (egyenleg)",
   "ev_watch_points_list_order": "{channel} nézése csatornapontokért (lista sorrendje)",
+  "ev_watch_points_balance_short": "Nézés csatornapontokért (egyenleg)",
   "ev_watch_points_list_order_short": "Nézés csatornapontokért (lista sorrendje)",
   "ev_watch_stopped": "{channel} nézése leállítva",
   "ev_watch_stopped_short": "Nézés leállítva",
@@ -1321,6 +1323,10 @@
   "tray_quit": "Kilépés",
   "tray_sign_in_required": "bejelentkezés szükséges",
   "channel_points_subscriber_priority": "Előfizetett csatornák előre",
+  "channel_points_balance_priority": "Csatornapont-egyenleg",
+  "channel_points_balance_priority_hint": "A listád élő csatornái a csatornapont-egyenlegük szerint kerülnek sorba. Az egyenlegeket csak akkor hasonlítja össze újra, ha felszabadul egy hely vagy elindul egy közvetítés. Az a csatorna, amelynek az egyenlege még nem ismert, a többi után jön.",
+  "channel_points_balance_fewest": "A legkevesebb csatornapont elöl",
+  "channel_points_balance_most": "A legtöbb csatornapont elöl",
   "channel_points_subscriber_priority_hint": "A Twitch percenként több csatornapontot ad azokon a csatornákon, amelyekre ez a fiók előfizet (×{multiplier}): ezek a listád többi része elé kerülnek.",
   "channel_points_subscriber_priority_hint_multipliers": "A Twitch percenként több csatornapontot ad azokon a csatornákon, amelyekre ez a fiók előfizet (×{minMultiplier}–×{maxMultiplier} a szinttől függően): ezek a listád többi része elé kerülnek.",
   "drops_streamers_first": "Dropok & jelvények nézése a csatornapontokhoz felvett csatornáimon",
@@ -1342,6 +1348,8 @@
   "channel_points_reason_streak_bonus_hint": "Addig nézi, amíg a Twitch ki nem fizeti ennek az új élő közvetítésnek a sorozatbónuszát, legfeljebb néhány percig",
   "channel_points_reason_streak_at_risk_hint": "Először nézi, hogy megmaradjon a nézési sorozata",
   "channel_points_reason_subscribed_hint": "Először nézi: a fiók előfizetett, és a Twitch itt több csatornapontot ad",
+  "channel_points_reason_balance": "Egyenleg",
+  "channel_points_reason_balance_hint": "A csatornapont-egyenlege miatt nézi, a listád többi csatornájával összevetve",
   "channel_points_reason_list_order_hint": "A csatornalista sorrendjében nézi",
   "channel_points_edit_none": "Előbb jelöld ki a szerkesztendő csatornákat.",
   "channel_points_selected_count": "{formattedCount} csatorna kijelölve",
@@ -2299,7 +2307,9 @@
   ],
   "overview_now_no_campaign": "Jelenleg egyik Drops-kampánynak és jelvénynek sincs élő csatornája.",
   "overview_now_no_channel": "Egyik Drops-kampánynak és jelvénynek sincs élő csatornája, és a listád egyik csatornája sem élő.",
+  "overview_now_no_channel_paused": "Egyik Drops-kampánynak és jelvénynek sincs élő csatornája, és a listád többi élő csatornája szünetel.",
   "overview_next_empty_points": "A listád egyetlen másik csatornája sem élő.",
+  "overview_next_empty_paused": "A listád többi élő csatornája szünetel.",
   "overview_next_empty_drops": "Ennél a fióknál nincs több várható Drops-kampány vagy jelvény.",
   "overview_off_points_title": "Csatornapontok kikapcsolva",
   "overview_off_points_text": "A(z) „{setting}” ki van kapcsolva: nincs csatorna a csatornapontokhoz.",
@@ -2413,6 +2423,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Egy hely szabad, mert a listád többi élő csatornája szünetel. Adj hozzá többet.",
+        "countPlural=*": "{formattedCount} hely szabad, mert a listád többi élő csatornája szünetel. Adj hozzá többet."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2433,12 +2453,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Egy hely szabad, mert a listád többi élő csatornája szünetel. Adj hozzá többet, vagy kapcsold be a DropsAlerts-et, hogy támogasd a projektet, és ingyen feloldd a Discord-botok Prémiumát: csak egy szabad helyet foglal.",
+        "countPlural=*": "{formattedCount} hely szabad, mert a listád többi élő csatornája szünetel. Adj hozzá többet, vagy kapcsold be a DropsAlerts-et, hogy támogasd a projektet, és ingyen feloldd a Discord-botok Prémiumát: csak egy szabad helyet foglal."
+      }
+    }
+  ],
   "overview_idle_drops": "Jelenleg nincs mit nézni. Egyik Drops-kampánynak és jelvénynek sincs élő csatornája.",
   "overview_idle_list_empty": "Nincs mit nézni. Üres a csatornalistád.",
   "overview_idle_list_offline": "Jelenleg nincs mit nézni. A listád egyik csatornája sem élő.",
+  "overview_idle_list_paused": "Jelenleg nincs mit nézni. A listád többi élő csatornája szünetel.",
   "overview_points_none_empty": "Nincs csatorna a csatornapontokhoz: üres a csatornalistád.",
   "overview_points_none_offline": "Jelenleg nincs csatorna a csatornapontokhoz: a listád egyik csatornája sem élő.",
+  "overview_points_none_paused": "Jelenleg nincs csatorna a csatornapontokhoz: a listád többi élő csatornája szünetel.",
   "overview_idle_all": "Jelenleg nincs mit nézni. Egyik Drops-kampánynak és jelvénynek sincs élő csatornája, és a listád egyik csatornája sem élő.",
+  "overview_idle_all_paused": "Jelenleg nincs mit nézni. Egyik Drops-kampánynak és jelvénynek sincs élő csatornája, és a listád többi élő csatornája szünetel.",
   "overview_reading": "A fiók beolvasása a Twitchen folyamatban van.",
   "overview_unread": "A Twitchen semmit sem sikerült beolvasni.",
   "overview_idle_unread": "A Twitchen semmit sem sikerült beolvasni. A fiók kampányai és élő csatornái itt jelennek meg, amint a Twitch válaszol.",

@@ -3,6 +3,7 @@ use super::*;
 use std::collections::BTreeSet;
 
 use jiff::Timestamp;
+use miner_kit::balances::BalanceOrder;
 use miner_kit::follow_sync::{FollowSyncInterval, Listed};
 use miner_kit::predictions::virtual_bets::{invalid_strategies, repeated_strategy};
 use serde::{Deserialize, Deserializer, Serialize};
@@ -392,25 +393,35 @@ pub enum PointsRule {
     // own for its channel points.
     Goal,
     Subscribed,
+    // ! The channel points balances, `balance_order` first.
+    Balance,
     ListOrder,
     MilestoneReached,
 }
 
 impl PointsRule {
     // ! A new account's order, and the one a 1.x account gets.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Streak,
         Self::Goal,
         Self::Subscribed,
+        Self::Balance,
         Self::ListOrder,
         Self::MilestoneReached,
     ];
 
     // ! An order from before `Goal` takes it right after `Streak`, wherever the user put that one.
+    // One from before `Balance` takes it right before the list's own.
     pub(super) fn complete(mut order: Vec<Self>) -> Vec<Self> {
         if !order.contains(&Self::Goal) {
             if let Some(streak) = order.iter().position(|rule| *rule == Self::Streak) {
                 order.insert(streak + 1, Self::Goal);
+            }
+        }
+
+        if !order.contains(&Self::Balance) {
+            if let Some(list) = order.iter().position(|rule| *rule == Self::ListOrder) {
+                order.insert(list, Self::Balance);
             }
         }
 
@@ -438,6 +449,8 @@ pub struct ChannelPointsSettings {
     pub streak_priority: bool,
     pub goal_priority: bool,
     pub subscriber_priority: bool,
+    pub balance_priority: bool,
+    pub balance_order: BalanceOrder,
     // ! Every prediction this account sees, bet on or not, kept for its export.
     pub prediction_history: bool,
     // ! With each prediction kept: its numbers over time, what the bet was decided on and the
@@ -603,6 +616,8 @@ impl Default for ChannelPointsSettings {
             streak_priority: true,
             goal_priority: true,
             subscriber_priority: true,
+            balance_priority: false,
+            balance_order: BalanceOrder::default(),
             prediction_history: false,
             prediction_details: false,
             prediction_retention: None,

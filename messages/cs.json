@@ -851,7 +851,9 @@
   "ev_watch_points_streak_at_risk_short": "Sleduje kvůli bodům kanálu (série ohrožena)",
   "ev_watch_points_subscribed": "Sleduje {channel} kvůli bodům kanálu (s předplatným)",
   "ev_watch_points_subscribed_short": "Sleduje kvůli bodům kanálu (s předplatným)",
+  "ev_watch_points_balance": "Sleduje {channel} kvůli bodům kanálu (zůstatek)",
   "ev_watch_points_list_order": "Sleduje {channel} kvůli bodům kanálu (pořadí seznamu)",
+  "ev_watch_points_balance_short": "Sleduje kvůli bodům kanálu (zůstatek)",
   "ev_watch_points_list_order_short": "Sleduje kvůli bodům kanálu (pořadí seznamu)",
   "ev_watch_stopped": "Sledování {channel} ukončeno",
   "ev_watch_stopped_short": "Sledování ukončeno",
@@ -1669,6 +1671,10 @@
   "tray_quit": "Ukončit",
   "tray_sign_in_required": "je nutné přihlášení",
   "channel_points_subscriber_priority": "Nejdřív kanály s předplatným",
+  "channel_points_balance_priority": "Zůstatek bodů kanálu",
+  "channel_points_balance_priority_hint": "Živé kanály z vašeho seznamu se řadí podle zůstatku bodů kanálu. Zůstatky se znovu porovnají, až když se uvolní místo nebo začne vysílání. Kanál, jehož zůstatek ještě není známý, je až za ostatními.",
+  "channel_points_balance_fewest": "Nejdřív nejméně bodů kanálu",
+  "channel_points_balance_most": "Nejdřív nejvíce bodů kanálu",
   "channel_points_subscriber_priority_hint": "Twitch dává více bodů kanálu za minutu na kanálech, které má tento účet předplacené (×{multiplier}): mají přednost před zbytkem vašeho seznamu.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch dává více bodů kanálu za minutu na kanálech, které má tento účet předplacené (×{minMultiplier} až ×{maxMultiplier} podle úrovně): mají přednost před zbytkem vašeho seznamu.",
   "drops_streamers_first": "Sledovat Drops & odznaky na mých kanálech pro body kanálu",
@@ -1690,6 +1696,8 @@
   "channel_points_reason_streak_bonus_hint": "Sledován, dokud Twitch nevyplatí bonus za sérii tohoto nového vysílání, nejvýše pár minut",
   "channel_points_reason_streak_at_risk_hint": "Sledován přednostně, aby si udržel sérii sledování",
   "channel_points_reason_subscribed_hint": "Sledován přednostně: účet má předplatné a Twitch zde dává více bodů kanálu",
+  "channel_points_reason_balance": "Zůstatek",
+  "channel_points_reason_balance_hint": "Sleduje se kvůli zůstatku bodů kanálu v porovnání s ostatními kanály vašeho seznamu",
   "channel_points_reason_list_order_hint": "Sledován v pořadí seznamu kanálů",
   "channel_points_edit_none": "Nejdřív zaškrtněte kanály, které chcete upravit.",
   "channel_points_selected_count": [
@@ -2874,7 +2882,9 @@
   ],
   "overview_now_no_campaign": "Momentálně žádná kampaň Drops ani žádný odznak nemá kanál naživo.",
   "overview_now_no_channel": "Žádná kampaň Drops ani žádný odznak nemá kanál naživo a žádný kanál z vašeho seznamu nevysílá.",
+  "overview_now_no_channel_paused": "Žádná kampaň Drops ani žádný odznak nemá kanál naživo a zbývající vysílající kanály z vašeho seznamu jsou pozastavené.",
   "overview_next_empty_points": "Žádný další kanál z vašeho seznamu nevysílá.",
+  "overview_next_empty_paused": "Zbývající vysílající kanály z vašeho seznamu jsou pozastavené.",
   "overview_next_empty_drops": "Pro tento účet nečeká žádná další kampaň Drops ani odznak.",
   "overview_off_points_title": "Body kanálu vypnuty",
   "overview_off_points_text": "„{setting}“ je vypnuté: žádný kanál pro body kanálu.",
@@ -2998,6 +3008,17 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Jedno místo je volné, protože zbývající vysílající kanály z vašeho seznamu jsou pozastavené. Přidejte další.",
+        "countPlural=few": "{formattedCount} místa jsou volná, protože zbývající vysílající kanály z vašeho seznamu jsou pozastavené. Přidejte další.",
+        "countPlural=*": "{formattedCount} míst je volných, protože zbývající vysílající kanály z vašeho seznamu jsou pozastavené. Přidejte další."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -3020,12 +3041,26 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Jedno místo je volné, protože zbývající vysílající kanály z vašeho seznamu jsou pozastavené. Přidejte další nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli Premium u discordových botů: zabere jen volné místo.",
+        "countPlural=few": "{formattedCount} místa jsou volná, protože zbývající vysílající kanály z vašeho seznamu jsou pozastavené. Přidejte další nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli Premium u discordových botů: zabere jen volné místo.",
+        "countPlural=*": "{formattedCount} míst je volných, protože zbývající vysílající kanály z vašeho seznamu jsou pozastavené. Přidejte další nebo zapněte DropsAlerts, abyste podpořili projekt a zdarma odemkli Premium u discordových botů: zabere jen volné místo."
+      }
+    }
+  ],
   "overview_idle_drops": "Zatím není co sledovat. Žádná kampaň Drops ani žádný odznak nemá kanál naživo.",
   "overview_idle_list_empty": "Není co sledovat. Váš seznam kanálů je prázdný.",
   "overview_idle_list_offline": "Zatím není co sledovat. Žádný kanál z vašeho seznamu nevysílá.",
+  "overview_idle_list_paused": "Zatím není co sledovat. Zbývající vysílající kanály z vašeho seznamu jsou pozastavené.",
   "overview_points_none_empty": "Žádný kanál pro body kanálu: váš seznam kanálů je prázdný.",
   "overview_points_none_offline": "Zatím žádný kanál pro body kanálu: žádný kanál z vašeho seznamu nevysílá.",
+  "overview_points_none_paused": "Zatím žádný kanál pro body kanálu: zbývající vysílající kanály z vašeho seznamu jsou pozastavené.",
   "overview_idle_all": "Zatím není co sledovat. Žádná kampaň Drops ani žádný odznak nemá kanál naživo a žádný kanál z vašeho seznamu nevysílá.",
+  "overview_idle_all_paused": "Zatím není co sledovat. Žádná kampaň Drops ani žádný odznak nemá kanál naživo a zbývající vysílající kanály z vašeho seznamu jsou pozastavené.",
   "overview_reading": "Tento účet se právě čte na Twitchi.",
   "overview_unread": "Na Twitchi se nepodařilo nic přečíst.",
   "overview_idle_unread": "Na Twitchi se nepodařilo nic přečíst. Kampaně a živé kanály tohoto účtu se tu zobrazí, jakmile Twitch odpoví.",

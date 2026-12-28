@@ -197,7 +197,7 @@ pub fn plan(
     // hand the slot back and forth on every plan.
     let points_channel = points_first
         .then(|| {
-            rank_streamers(settings, streamers, now)
+            rank_streamers(settings, streamers, input.balances, now)
                 .into_iter()
                 // ! DropsAlerts and followed channels are fillers only, tried once nothing on the
                 // account's own list is farmable: they never take the single channel from Drops.
@@ -511,7 +511,7 @@ pub fn plan(
                     }),
             );
 
-        for (channel, reason) in rank_streamers(settings, streamers, now) {
+        for (channel, reason) in rank_streamers(settings, streamers, input.balances, now) {
             let full = if beside {
                 points_channels >= SPADE_SESSIONS
             } else {

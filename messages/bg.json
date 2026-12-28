@@ -836,7 +836,9 @@
   "ev_watch_points_streak_at_risk_short": "Гледа за точки на канала (серията е застрашена)",
   "ev_watch_points_subscribed": "Гледа {channel} за точки на канала (абониран)",
   "ev_watch_points_subscribed_short": "Гледа за точки на канала (абониран)",
+  "ev_watch_points_balance": "Гледа {channel} за точки на канала (баланс)",
   "ev_watch_points_list_order": "Гледа {channel} за точки на канала (ред в списъка)",
+  "ev_watch_points_balance_short": "Гледа за точки на канала (баланс)",
   "ev_watch_points_list_order_short": "Гледа за точки на канала (ред в списъка)",
   "ev_watch_stopped": "Спря гледането на {channel}",
   "ev_watch_stopped_short": "Спря гледането",
@@ -1608,6 +1610,10 @@
   "tray_quit": "Изход",
   "tray_sign_in_required": "нужен е вход",
   "channel_points_subscriber_priority": "Първо абонираните канали",
+  "channel_points_balance_priority": "Баланс от точки на канала",
+  "channel_points_balance_priority_hint": "Каналите от списъка ви, които са на живо, се подреждат според баланса си от точки на канала. Балансите се сравняват отново само когато се освободи място или започне излъчване. Канал с още неизвестен баланс идва след останалите.",
+  "channel_points_balance_fewest": "Първо най-малко точки на канала",
+  "channel_points_balance_most": "Първо най-много точки на канала",
   "channel_points_subscriber_priority_hint": "Twitch дава повече точки на канала на минута в каналите, за които този акаунт е абониран (×{multiplier}): те са преди останалата част от списъка ви.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch дава повече точки на канала на минута в каналите, за които този акаунт е абониран (от ×{minMultiplier} до ×{maxMultiplier} според нивото): те са преди останалата част от списъка ви.",
   "drops_streamers_first": "Гледане на Drops & значки в моите канали за точки на канала",
@@ -1629,6 +1635,8 @@
   "channel_points_reason_streak_bonus_hint": "Гледан, докато Twitch изплати бонуса за серия на това ново излъчване, най-много няколко минути",
   "channel_points_reason_streak_at_risk_hint": "Гледан първи, за да запази серията си гледания",
   "channel_points_reason_subscribed_hint": "Гледан първи: акаунтът е абониран и Twitch дава тук повече точки на канала",
+  "channel_points_reason_balance": "Баланс",
+  "channel_points_reason_balance_hint": "Гледан заради баланса си от точки на канала, сравнен с другите канали от списъка ви",
   "channel_points_reason_list_order_hint": "Гледан по реда в списъка с канали",
   "channel_points_edit_none": "Първо отметнете каналите, които искате да промените.",
   "channel_points_selected_count": [
@@ -2803,7 +2811,9 @@
   ],
   "overview_now_no_campaign": "В момента никоя кампания с Drops и никоя значка няма канал на живо.",
   "overview_now_no_channel": "Никоя кампания с Drops и никоя значка няма канал на живо и нито един канал от списъка ви не е на живо.",
+  "overview_now_no_channel_paused": "Никоя кампания с Drops и никоя значка няма канал на живо и останалите канали на живо от списъка ви са на пауза.",
   "overview_next_empty_points": "Нито един друг канал от списъка ви не е на живо.",
+  "overview_next_empty_paused": "Останалите канали на живо от списъка ви са на пауза.",
   "overview_next_empty_drops": "За този акаунт не предстои друга кампания с Drops или значка.",
   "overview_off_points_title": "Точките на канала са изключени",
   "overview_off_points_text": "„{setting}“ е изключено: нито един канал за точки на канала.",
@@ -2917,6 +2927,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Едно място е свободно, защото останалите канали на живо от списъка ви са на пауза. Добавете още.",
+        "countPlural=*": "{formattedCount} места са свободни, защото останалите канали на живо от списъка ви са на пауза. Добавете още."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2937,12 +2957,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Едно място е свободно, защото останалите канали на живо от списъка ви са на пауза. Добавете още или включете DropsAlerts, за да подкрепите проекта и отключите безплатно Premium в Discord ботовете: отнема само свободно място.",
+        "countPlural=*": "{formattedCount} места са свободни, защото останалите канали на живо от списъка ви са на пауза. Добавете още или включете DropsAlerts, за да подкрепите проекта и отключите безплатно Premium в Discord ботовете: отнема само свободно място."
+      }
+    }
+  ],
   "overview_idle_drops": "Засега няма какво да се гледа. Никоя кампания с Drops и никоя значка няма канал на живо.",
   "overview_idle_list_empty": "Няма какво да се гледа. Списъкът ви с канали е празен.",
   "overview_idle_list_offline": "Засега няма какво да се гледа. Нито един канал от списъка ви не е на живо.",
+  "overview_idle_list_paused": "Засега няма какво да се гледа. Останалите канали на живо от списъка ви са на пауза.",
   "overview_points_none_empty": "Няма канал за точките на канала: списъкът ви с канали е празен.",
   "overview_points_none_offline": "Засега няма канал за точките на канала: нито един канал от списъка ви не е на живо.",
+  "overview_points_none_paused": "Засега няма канал за точките на канала: останалите канали на живо от списъка ви са на пауза.",
   "overview_idle_all": "Засега няма какво да се гледа. Никоя кампания с Drops и никоя значка няма канал на живо и нито един канал от списъка ви не е на живо.",
+  "overview_idle_all_paused": "Засега няма какво да се гледа. Никоя кампания с Drops и никоя значка няма канал на живо и останалите канали на живо от списъка ви са на пауза.",
   "overview_reading": "Този акаунт се чете от Twitch в момента.",
   "overview_unread": "Нищо не можа да бъде прочетено от Twitch.",
   "overview_idle_unread": "Нищо не можа да бъде прочетено от Twitch. Кампаниите и каналите на живо на този акаунт ще се покажат тук, щом Twitch отговори.",

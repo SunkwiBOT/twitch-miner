@@ -878,7 +878,9 @@
   "ev_watch_points_streak_at_risk_short": "Дивиться заради балів каналу (серія під загрозою)",
   "ev_watch_points_subscribed": "Дивиться {channel} заради балів каналу (підписка)",
   "ev_watch_points_subscribed_short": "Дивиться заради балів каналу (підписка)",
+  "ev_watch_points_balance": "Дивиться {channel} заради балів каналу (баланс)",
   "ev_watch_points_list_order": "Дивиться {channel} заради балів каналу (порядок списку)",
+  "ev_watch_points_balance_short": "Дивиться заради балів каналу (баланс)",
   "ev_watch_points_list_order_short": "Дивиться заради балів каналу (порядок списку)",
   "ev_watch_stopped": "Більше не дивиться {channel}",
   "ev_watch_stopped_short": "Більше не дивиться",
@@ -1574,6 +1576,10 @@
   "tray_quit": "Вийти",
   "tray_sign_in_required": "потрібен вхід",
   "channel_points_subscriber_priority": "Спочатку канали з підпискою",
+  "channel_points_balance_priority": "Баланс балів каналу",
+  "channel_points_balance_priority_hint": "Канали вашого списку в ефірі впорядковано за балансом балів каналу. Баланси порівнюються знову, лише коли звільняється місце або починається стрим. Канал, баланс якого ще невідомий, іде після інших.",
+  "channel_points_balance_fewest": "Спочатку найменше балів каналу",
+  "channel_points_balance_most": "Спочатку найбільше балів каналу",
   "channel_points_subscriber_priority_hint": "Twitch дає більше балів каналу за хвилину на каналах, на які підписаний цей акаунт (×{multiplier}): вони йдуть раніше за решту вашого списку.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch дає більше балів каналу за хвилину на каналах, на які підписаний цей акаунт (від ×{minMultiplier} до ×{maxMultiplier} залежно від рівня): вони йдуть раніше за решту вашого списку.",
   "drops_streamers_first": "Дивитися Drops & бейджі на моїх каналах для балів каналу",
@@ -1595,6 +1601,8 @@
   "channel_points_reason_streak_bonus_hint": "Переглядається, доки Twitch не виплатить бонус за серію цього нового стриму, щонайбільше кілька хвилин",
   "channel_points_reason_streak_at_risk_hint": "Переглядається першим, щоб зберегти серію переглядів",
   "channel_points_reason_subscribed_hint": "Переглядається першим: акаунт має підписку, і Twitch дає тут більше балів каналу",
+  "channel_points_reason_balance": "Баланс",
+  "channel_points_reason_balance_hint": "Переглядається через баланс балів каналу, порівняно з іншими каналами вашого списку",
   "channel_points_reason_list_order_hint": "Переглядається в порядку списку каналів",
   "channel_points_edit_none": "Спочатку позначте канали, які хочете змінити.",
   "channel_points_selected_count": [
@@ -2754,7 +2762,9 @@
   ],
   "overview_now_no_campaign": "Наразі жодна кампанія Drops і жоден бейдж не має каналу в ефірі.",
   "overview_now_no_channel": "Жодна кампанія Drops і жоден бейдж не має каналу в ефірі, і жоден канал із вашого списку не в ефірі.",
+  "overview_now_no_channel_paused": "Жодна кампанія Drops і жоден бейдж не має каналу в ефірі, і решта каналів вашого списку в ефірі призупинені.",
   "overview_next_empty_points": "Жоден інший канал із вашого списку не в ефірі.",
+  "overview_next_empty_paused": "Решта каналів вашого списку в ефірі призупинені.",
   "overview_next_empty_drops": "Для цього акаунта попереду немає інших кампаній Drops і бейджів.",
   "overview_off_points_title": "Бали каналу вимкнено",
   "overview_off_points_text": "«{setting}» вимкнено: жодного каналу для балів каналу.",
@@ -2878,6 +2888,17 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Одне місце вільне, бо решта каналів вашого списку в ефірі призупинені. Додайте ще.",
+        "countPlural=few": "{formattedCount} місця вільні, бо решта каналів вашого списку в ефірі призупинені. Додайте ще.",
+        "countPlural=*": "{formattedCount} місць вільно, бо решта каналів вашого списку в ефірі призупинені. Додайте ще."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2900,12 +2921,26 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Одне місце вільне, бо решта каналів вашого списку в ефірі призупинені. Додайте ще або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити Преміум для Discord-ботів: займає лише вільне місце.",
+        "countPlural=few": "{formattedCount} місця вільні, бо решта каналів вашого списку в ефірі призупинені. Додайте ще або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити Преміум для Discord-ботів: займає лише вільне місце.",
+        "countPlural=*": "{formattedCount} місць вільно, бо решта каналів вашого списку в ефірі призупинені. Додайте ще або увімкніть DropsAlerts, щоб підтримати проєкт і безкоштовно відкрити Преміум для Discord-ботів: займає лише вільне місце."
+      }
+    }
+  ],
   "overview_idle_drops": "Наразі нічого дивитися. Жодна кампанія Drops і жоден бейдж не має каналу в ефірі.",
   "overview_idle_list_empty": "Нічого дивитися. Ваш список каналів порожній.",
   "overview_idle_list_offline": "Наразі нічого дивитися. Жоден канал із вашого списку не в ефірі.",
+  "overview_idle_list_paused": "Наразі нічого дивитися. Решта каналів вашого списку в ефірі призупинені.",
   "overview_points_none_empty": "Немає каналу для балів каналу: ваш список каналів порожній.",
   "overview_points_none_offline": "Наразі немає каналу для балів каналу: жоден канал із вашого списку не в ефірі.",
+  "overview_points_none_paused": "Наразі немає каналу для балів каналу: решта каналів вашого списку в ефірі призупинені.",
   "overview_idle_all": "Наразі нічого дивитися. Жодна кампанія Drops і жоден бейдж не має каналу в ефірі, і жоден канал із вашого списку не в ефірі.",
+  "overview_idle_all_paused": "Наразі нічого дивитися. Жодна кампанія Drops і жоден бейдж не має каналу в ефірі, і решта каналів вашого списку в ефірі призупинені.",
   "overview_reading": "Триває читання цього акаунта на Twitch’і.",
   "overview_unread": "На Twitch’і нічого не вдалося прочитати.",
   "overview_idle_unread": "На Twitch’і нічого не вдалося прочитати. Кампанії та канали в ефірі цього акаунта з’являться тут, щойно Twitch відповість.",

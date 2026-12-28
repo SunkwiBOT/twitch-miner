@@ -260,8 +260,9 @@ impl<T: TwitchApi> AccountMiner<T> {
         let read = balance - self.own_spends.pending(login);
         let points = self.streamer_points.entry(login.to_owned()).or_default();
 
-        if points.balance != read {
+        if points.balance != read || points.balance_unknown {
             points.balance = read;
+            points.balance_unknown = false;
             self.push_snapshot();
         }
     }

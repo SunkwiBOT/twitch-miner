@@ -723,7 +723,9 @@
   "ev_watch_points_streak_at_risk_short": "Đang xem để nhận điểm kênh (chuỗi sắp đứt)",
   "ev_watch_points_subscribed": "Đang xem {channel} để nhận điểm kênh (đã đăng ký)",
   "ev_watch_points_subscribed_short": "Đang xem để nhận điểm kênh (đã đăng ký)",
+  "ev_watch_points_balance": "Đang xem {channel} để nhận điểm kênh (số dư)",
   "ev_watch_points_list_order": "Đang xem {channel} để nhận điểm kênh (thứ tự danh sách)",
+  "ev_watch_points_balance_short": "Đang xem để nhận điểm kênh (số dư)",
   "ev_watch_points_list_order_short": "Đang xem để nhận điểm kênh (thứ tự danh sách)",
   "ev_watch_stopped": "Đã dừng xem {channel}",
   "ev_watch_stopped_short": "Đã dừng xem",
@@ -1299,6 +1301,10 @@
   "tray_quit": "Thoát",
   "tray_sign_in_required": "cần đăng nhập",
   "channel_points_subscriber_priority": "Ưu tiên kênh đã đăng ký",
+  "channel_points_balance_priority": "Số dư điểm kênh",
+  "channel_points_balance_priority_hint": "Các kênh đang phát trong danh sách của bạn được xếp theo số dư điểm kênh. Số dư chỉ được so sánh lại khi có chỗ trống hoặc một buổi phát bắt đầu. Kênh chưa biết số dư đứng sau các kênh khác.",
+  "channel_points_balance_fewest": "Ít điểm kênh nhất trước",
+  "channel_points_balance_most": "Nhiều điểm kênh nhất trước",
   "channel_points_subscriber_priority_hint": "Twitch cho nhiều điểm kênh mỗi phút hơn trên các kênh mà tài khoản này đã đăng ký (×{multiplier}): các kênh này được xếp trước phần còn lại trong danh sách của bạn.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch cho nhiều điểm kênh mỗi phút hơn trên các kênh mà tài khoản này đã đăng ký (×{minMultiplier} đến ×{maxMultiplier} tùy theo cấp): các kênh này được xếp trước phần còn lại trong danh sách của bạn.",
   "drops_streamers_first": "Xem Quà tặng & huy hiệu trên các kênh lấy điểm kênh của tôi",
@@ -1320,6 +1326,8 @@
   "channel_points_reason_streak_bonus_hint": "Được xem cho đến khi Twitch trả thưởng chuỗi của buổi phát mới này, tối đa vài phút",
   "channel_points_reason_streak_at_risk_hint": "Được xem trước để giữ chuỗi xem",
   "channel_points_reason_subscribed_hint": "Được xem trước: tài khoản đã đăng ký và Twitch cho nhiều điểm kênh hơn ở đây",
+  "channel_points_reason_balance": "Số dư",
+  "channel_points_reason_balance_hint": "Được xem vì số dư điểm kênh, so với các kênh khác trong danh sách của bạn",
   "channel_points_reason_list_order_hint": "Được xem theo thứ tự danh sách kênh",
   "channel_points_edit_none": "Hãy đánh dấu các kênh cần sửa trước.",
   "channel_points_selected_count": "Đã chọn {formattedCount} kênh",
@@ -2269,7 +2277,9 @@
   ],
   "overview_now_no_campaign": "Hiện không có chiến dịch Quà tặng hay huy hiệu nào có kênh đang phát trực tiếp.",
   "overview_now_no_channel": "Không có chiến dịch Quà tặng hay huy hiệu nào có kênh đang phát trực tiếp, và không kênh nào trong danh sách của bạn đang phát.",
+  "overview_now_no_channel_paused": "Không có chiến dịch Quà tặng hay huy hiệu nào có kênh đang phát trực tiếp, và các kênh đang phát còn lại trong danh sách của bạn đang tạm dừng.",
   "overview_next_empty_points": "Không có kênh nào khác trong danh sách của bạn đang phát.",
+  "overview_next_empty_paused": "Các kênh đang phát còn lại trong danh sách của bạn đang tạm dừng.",
   "overview_next_empty_drops": "Không có chiến dịch Quà tặng hay huy hiệu nào khác sắp tới cho tài khoản này.",
   "overview_off_points_title": "Đã tắt điểm kênh",
   "overview_off_points_text": "\"{setting}\" đang tắt: không có kênh nào cho điểm kênh.",
@@ -2373,6 +2383,15 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "Có {formattedCount} chỗ trống vì các kênh đang phát còn lại trong danh sách của bạn đang tạm dừng. Thêm kênh."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2391,12 +2410,24 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "Có {formattedCount} chỗ trống vì các kênh đang phát còn lại trong danh sách của bạn đang tạm dừng. Thêm kênh hoặc bật DropsAlerts để ủng hộ dự án và mở khóa miễn phí gói Cao cấp của các bot Discord: nó chỉ dùng một chỗ trống."
+      }
+    }
+  ],
   "overview_idle_drops": "Hiện chưa có gì để xem. Không có chiến dịch Quà tặng hay huy hiệu nào có kênh đang phát trực tiếp.",
   "overview_idle_list_empty": "Không có gì để xem. Danh sách kênh của bạn đang trống.",
   "overview_idle_list_offline": "Hiện chưa có gì để xem. Không kênh nào trong danh sách của bạn đang phát.",
+  "overview_idle_list_paused": "Hiện chưa có gì để xem. Các kênh đang phát còn lại trong danh sách của bạn đang tạm dừng.",
   "overview_points_none_empty": "Không có kênh nào để nhận điểm kênh: danh sách kênh của bạn đang trống.",
   "overview_points_none_offline": "Hiện chưa có kênh nào để nhận điểm kênh: không kênh nào trong danh sách của bạn đang phát.",
+  "overview_points_none_paused": "Hiện chưa có kênh nào để nhận điểm kênh: các kênh đang phát còn lại trong danh sách của bạn đang tạm dừng.",
   "overview_idle_all": "Hiện chưa có gì để xem. Không có chiến dịch Quà tặng hay huy hiệu nào có kênh đang phát trực tiếp, và không kênh nào trong danh sách của bạn đang phát.",
+  "overview_idle_all_paused": "Hiện chưa có gì để xem. Không có chiến dịch Quà tặng hay huy hiệu nào có kênh đang phát trực tiếp, và các kênh đang phát còn lại trong danh sách của bạn đang tạm dừng.",
   "overview_reading": "Đang đọc tài khoản này trên Twitch.",
   "overview_unread": "Không đọc được gì trên Twitch.",
   "overview_idle_unread": "Không đọc được gì trên Twitch. Các chiến dịch và kênh đang phát trực tiếp của tài khoản này sẽ hiện ở đây ngay khi Twitch phản hồi.",

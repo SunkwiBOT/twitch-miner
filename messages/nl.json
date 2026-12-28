@@ -832,7 +832,9 @@
   "ev_watch_points_streak_at_risk_short": "Kijkt naar een kanaal voor kanaalpunten (reeks in gevaar)",
   "ev_watch_points_subscribed": "Kijkt naar {channel} voor kanaalpunten (geabonneerd)",
   "ev_watch_points_subscribed_short": "Kijkt naar een kanaal voor kanaalpunten (geabonneerd)",
+  "ev_watch_points_balance": "Kijkt naar {channel} voor kanaalpunten (saldo)",
   "ev_watch_points_list_order": "Kijkt naar {channel} voor kanaalpunten (lijstvolgorde)",
+  "ev_watch_points_balance_short": "Kijkt naar een kanaal voor kanaalpunten (saldo)",
   "ev_watch_points_list_order_short": "Kijkt naar een kanaal voor kanaalpunten (lijstvolgorde)",
   "ev_watch_stopped": "Kijkt niet meer naar {channel}",
   "ev_watch_stopped_short": "Kijkt niet meer",
@@ -1604,6 +1606,10 @@
   "tray_quit": "Afsluiten",
   "tray_sign_in_required": "inloggen vereist",
   "channel_points_subscriber_priority": "Geabonneerde kanalen eerst",
+  "channel_points_balance_priority": "Saldo kanaalpunten",
+  "channel_points_balance_priority_hint": "De live kanalen van je lijst worden gerangschikt op hun saldo kanaalpunten. De saldo's worden pas opnieuw vergeleken als er een plek vrijkomt of een stream begint. Een kanaal waarvan het saldo nog niet bekend is, komt na de andere.",
+  "channel_points_balance_fewest": "Minste kanaalpunten eerst",
+  "channel_points_balance_most": "Meeste kanaalpunten eerst",
   "channel_points_subscriber_priority_hint": "Twitch geeft meer kanaalpunten per minuut op kanalen waarop dit account geabonneerd is (×{multiplier}): die komen vóór de rest van je lijst.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch geeft meer kanaalpunten per minuut op kanalen waarop dit account geabonneerd is (×{minMultiplier} tot ×{maxMultiplier}, afhankelijk van het niveau): die komen vóór de rest van je lijst.",
   "drops_streamers_first": "Drops & badges bekijken op mijn kanalen voor kanaalpunten",
@@ -1625,6 +1631,8 @@
   "channel_points_reason_streak_bonus_hint": "Bekeken tot Twitch de reeksbonus van deze nieuwe livestream uitbetaalt, hooguit een paar minuten",
   "channel_points_reason_streak_at_risk_hint": "Eerst bekeken om de kijkreeks te behouden",
   "channel_points_reason_subscribed_hint": "Eerst bekeken: het account is geabonneerd en Twitch geeft hier meer kanaalpunten",
+  "channel_points_reason_balance": "Saldo",
+  "channel_points_reason_balance_hint": "Bekeken om het saldo kanaalpunten, vergeleken met de andere kanalen van je lijst",
   "channel_points_reason_list_order_hint": "Bekeken in de volgorde van de kanalenlijst",
   "channel_points_edit_none": "Vink eerst de kanalen aan die je wilt bewerken.",
   "channel_points_selected_count": [
@@ -2799,7 +2807,9 @@
   ],
   "overview_now_no_campaign": "Geen Drops-campagne en geen badge heeft nu een live kanaal.",
   "overview_now_no_channel": "Geen Drops-campagne en geen badge heeft een live kanaal, en geen kanaal uit je lijst is live.",
+  "overview_now_no_channel_paused": "Geen Drops-campagne en geen badge heeft een live kanaal, en de overige live kanalen uit je lijst zijn gepauzeerd.",
   "overview_next_empty_points": "Geen ander kanaal uit je lijst is live.",
+  "overview_next_empty_paused": "De overige live kanalen uit je lijst zijn gepauzeerd.",
   "overview_next_empty_drops": "Geen andere Drops-campagne en geen badge op komst voor dit account.",
   "overview_off_points_title": "Kanaalpunten uit",
   "overview_off_points_text": "\"{setting}\" staat uit: geen kanaal voor kanaalpunten.",
@@ -2913,6 +2923,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Er is een plek vrij omdat de overige live kanalen uit je lijst gepauzeerd zijn. Voeg er meer toe.",
+        "countPlural=*": "Er zijn {formattedCount} plekken vrij omdat de overige live kanalen uit je lijst gepauzeerd zijn. Voeg er meer toe."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2933,12 +2953,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Er is een plek vrij omdat de overige live kanalen uit je lijst gepauzeerd zijn. Voeg er meer toe of zet DropsAlerts aan om het project te steunen en gratis Premium bij de Discord-bots te ontgrendelen: het neemt alleen een vrije plek in.",
+        "countPlural=*": "Er zijn {formattedCount} plekken vrij omdat de overige live kanalen uit je lijst gepauzeerd zijn. Voeg er meer toe of zet DropsAlerts aan om het project te steunen en gratis Premium bij de Discord-bots te ontgrendelen: het neemt alleen een vrije plek in."
+      }
+    }
+  ],
   "overview_idle_drops": "Nu niets te kijken. Geen Drops-campagne en geen badge heeft een live kanaal.",
   "overview_idle_list_empty": "Niets te kijken. Je kanaallijst is leeg.",
   "overview_idle_list_offline": "Nu niets te kijken. Geen kanaal uit je lijst is live.",
+  "overview_idle_list_paused": "Nu niets te kijken. De overige live kanalen uit je lijst zijn gepauzeerd.",
   "overview_points_none_empty": "Geen kanaal voor kanaalpunten: je kanaallijst is leeg.",
   "overview_points_none_offline": "Nu geen kanaal voor kanaalpunten: geen kanaal uit je lijst is live.",
+  "overview_points_none_paused": "Nu geen kanaal voor kanaalpunten: de overige live kanalen uit je lijst zijn gepauzeerd.",
   "overview_idle_all": "Nu niets te kijken. Geen Drops-campagne en geen badge heeft een live kanaal, en geen kanaal uit je lijst is live.",
+  "overview_idle_all_paused": "Nu niets te kijken. Geen Drops-campagne en geen badge heeft een live kanaal, en de overige live kanalen uit je lijst zijn gepauzeerd.",
   "overview_reading": "Dit account wordt nu op Twitch gelezen.",
   "overview_unread": "Er kon niets op Twitch worden gelezen.",
   "overview_idle_unread": "Er kon niets op Twitch worden gelezen. De campagnes en livekanalen van dit account verschijnen hier zodra Twitch antwoordt.",

@@ -33,6 +33,7 @@ const enableSupport = (account: AccountSnapshotType, login: string): Promise<boo
 
 const FREE_WITH_SUPPORT: Record<FreeReason, (count: CountedType) => string> = {
   [FreeReason.EMPTY_LIST]: (count) => t.overview_free_empty_support(count),
+  [FreeReason.PAUSED]: (count) => t.overview_free_paused_support(count),
   [FreeReason.OFFLINE]: (count) => t.overview_free_offline_support(count),
 };
 

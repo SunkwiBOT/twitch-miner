@@ -833,7 +833,9 @@
   "ev_watch_points_streak_at_risk_short": "Ser for kanalpoeng (seerrekke i fare)",
   "ev_watch_points_subscribed": "Ser på {channel} for kanalpoeng (abonnert)",
   "ev_watch_points_subscribed_short": "Ser for kanalpoeng (abonnert)",
+  "ev_watch_points_balance": "Ser på {channel} for kanalpoeng (saldo)",
   "ev_watch_points_list_order": "Ser på {channel} for kanalpoeng (listerekkefølge)",
+  "ev_watch_points_balance_short": "Ser for kanalpoeng (saldo)",
   "ev_watch_points_list_order_short": "Ser for kanalpoeng (listerekkefølge)",
   "ev_watch_stopped": "Sluttet å se på {channel}",
   "ev_watch_stopped_short": "Sluttet å se",
@@ -1477,6 +1479,10 @@
   "tray_quit": "Avslutt",
   "tray_sign_in_required": "innlogging kreves",
   "channel_points_subscriber_priority": "Abonnerte kanaler først",
+  "channel_points_balance_priority": "Saldo av kanalpoeng",
+  "channel_points_balance_priority_hint": "Kanalene på listen din som er direkte, rangeres etter saldoen av kanalpoeng. Saldoene sammenlignes på nytt først når en plass blir ledig eller en strøm starter. En kanal med ukjent saldo kommer etter de andre.",
+  "channel_points_balance_fewest": "Færrest kanalpoeng først",
+  "channel_points_balance_most": "Flest kanalpoeng først",
   "channel_points_subscriber_priority_hint": "Twitch gir flere kanalpoeng per minutt på kanaler denne kontoen abonnerer på (×{multiplier}): de kommer før resten av listen din.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch gir flere kanalpoeng per minutt på kanaler denne kontoen abonnerer på (×{minMultiplier} til ×{maxMultiplier} avhengig av nivået): de kommer før resten av listen din.",
   "drops_streamers_first": "Se Drops & merker på kanalene mine for kanalpoeng",
@@ -1498,6 +1504,8 @@
   "channel_points_reason_streak_bonus_hint": "Ses til Twitch utbetaler rekkebonusen for denne nye live-sendingen, høyst noen minutter",
   "channel_points_reason_streak_at_risk_hint": "Ses først for å beholde seerrekken sin",
   "channel_points_reason_subscribed_hint": "Ses først: kontoen abonnerer, og Twitch gir flere kanalpoeng her",
+  "channel_points_reason_balance": "Saldo",
+  "channel_points_reason_balance_hint": "Ses på grunn av saldoen av kanalpoeng, sammenlignet med de andre kanalene på listen din",
   "channel_points_reason_list_order_hint": "Ses i rekkefølgen på kanallisten",
   "channel_points_edit_none": "Kryss først av kanalene du vil redigere.",
   "channel_points_selected_count": [
@@ -2640,7 +2648,9 @@
   ],
   "overview_now_no_campaign": "Akkurat nå har ingen Drops-kampanje og ingen merker en livekanal.",
   "overview_now_no_channel": "Ingen Drops-kampanje og ingen merker har en livekanal, og ingen kanal på listen din er live.",
+  "overview_now_no_channel_paused": "Ingen Drops-kampanje og ingen merker har en livekanal, og de gjenværende direktekanalene på listen din er satt på pause.",
   "overview_next_empty_points": "Ingen annen kanal på listen din er live.",
+  "overview_next_empty_paused": "De gjenværende direktekanalene på listen din er satt på pause.",
   "overview_next_empty_drops": "Ingen annen Drops-kampanje og ingen merker på vei for denne kontoen.",
   "overview_off_points_title": "Kanalpoeng av",
   "overview_off_points_text": "«{setting}» er av: ingen kanal for kanalpoeng.",
@@ -2754,6 +2764,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "En plass er ledig fordi de gjenværende direktekanalene på listen din er satt på pause. Legg til flere.",
+        "countPlural=*": "{formattedCount} plasser er ledige fordi de gjenværende direktekanalene på listen din er satt på pause. Legg til flere."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2774,12 +2794,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "En plass er ledig fordi de gjenværende direktekanalene på listen din er satt på pause. Legg til flere eller slå på DropsAlerts for å støtte prosjektet og låse opp Premium i Discord-botene gratis: den tar bare en ledig plass.",
+        "countPlural=*": "{formattedCount} plasser er ledige fordi de gjenværende direktekanalene på listen din er satt på pause. Legg til flere eller slå på DropsAlerts for å støtte prosjektet og låse opp Premium i Discord-botene gratis: den tar bare en ledig plass."
+      }
+    }
+  ],
   "overview_idle_drops": "Ingenting å se akkurat nå. Ingen Drops-kampanje og ingen merker har en livekanal.",
   "overview_idle_list_empty": "Ingenting å se. Kanallisten din er tom.",
   "overview_idle_list_offline": "Ingenting å se akkurat nå. Ingen kanal på listen din er live.",
+  "overview_idle_list_paused": "Ingenting å se akkurat nå. De gjenværende direktekanalene på listen din er satt på pause.",
   "overview_points_none_empty": "Ingen kanal for kanalpoeng: kanallisten din er tom.",
   "overview_points_none_offline": "Ingen kanal for kanalpoeng akkurat nå: ingen kanal på listen din er live.",
+  "overview_points_none_paused": "Ingen kanal for kanalpoeng akkurat nå: de gjenværende direktekanalene på listen din er satt på pause.",
   "overview_idle_all": "Ingenting å se akkurat nå. Ingen Drops-kampanje og ingen merker har en livekanal, og ingen kanal på listen din er live.",
+  "overview_idle_all_paused": "Ingenting å se akkurat nå. Ingen Drops-kampanje og ingen merker har en livekanal, og de gjenværende direktekanalene på listen din er satt på pause.",
   "overview_reading": "Denne kontoen leses på Twitch akkurat nå.",
   "overview_unread": "Ingenting kunne leses på Twitch.",
   "overview_idle_unread": "Ingenting kunne leses på Twitch. Kontoens kampanjer og direktesendte kanaler vises her så snart Twitch svarer.",

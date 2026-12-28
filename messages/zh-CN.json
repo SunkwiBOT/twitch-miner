@@ -726,7 +726,9 @@
   "ev_watch_points_streak_at_risk_short": "正在观看赚取频道点数（连续观看纪录即将中断）",
   "ev_watch_points_subscribed": "正在观看 {channel} 赚取频道点数（已订阅）",
   "ev_watch_points_subscribed_short": "正在观看赚取频道点数（已订阅）",
+  "ev_watch_points_balance": "正在观看 {channel} 赚取频道点数（余额）",
   "ev_watch_points_list_order": "正在观看 {channel} 赚取频道点数（列表顺序）",
+  "ev_watch_points_balance_short": "正在观看赚取频道点数（余额）",
   "ev_watch_points_list_order_short": "正在观看赚取频道点数（列表顺序）",
   "ev_watch_stopped": "已停止观看 {channel}",
   "ev_watch_stopped_short": "已停止观看",
@@ -1302,6 +1304,10 @@
   "tray_quit": "退出",
   "tray_sign_in_required": "需要登录",
   "channel_points_subscriber_priority": "已订阅频道优先",
+  "channel_points_balance_priority": "频道点数余额",
+  "channel_points_balance_priority_hint": "你列表中正在直播的频道按频道点数余额排序。只有在空出位置或有直播开始时，才会重新比较余额。余额尚不清楚的频道排在其他频道之后。",
+  "channel_points_balance_fewest": "频道点数最少的优先",
+  "channel_points_balance_most": "频道点数最多的优先",
   "channel_points_subscriber_priority_hint": "在此账号已订阅的频道上，Twitch 每分钟给的频道点数更多（×{multiplier}）：这些频道排在你列表中其余频道之前。",
   "channel_points_subscriber_priority_hint_multipliers": "在此账号已订阅的频道上，Twitch 每分钟给的频道点数更多（视订阅等级为 ×{minMultiplier} 至 ×{maxMultiplier}）：这些频道排在你列表中其余频道之前。",
   "drops_streamers_first": "在我的频道点数频道上观看掉宝和徽章",
@@ -1323,6 +1329,8 @@
   "channel_points_reason_streak_bonus_hint": "观看至 Twitch 发放这场新直播的连续观看奖励，最多几分钟",
   "channel_points_reason_streak_at_risk_hint": "优先观看以保持其连续观看纪录",
   "channel_points_reason_subscribed_hint": "优先观看：账号已订阅，Twitch 在此给更多频道点数",
+  "channel_points_reason_balance": "余额",
+  "channel_points_reason_balance_hint": "因频道点数余额而观看，与你列表中的其他频道相比较",
   "channel_points_reason_list_order_hint": "按频道列表顺序观看",
   "channel_points_edit_none": "请先勾选要编辑的频道。",
   "channel_points_selected_count": "已选择 {formattedCount} 个频道",
@@ -2269,7 +2277,9 @@
   ],
   "overview_now_no_campaign": "目前没有任何掉宝活动或徽章有直播中的频道。",
   "overview_now_no_channel": "没有任何掉宝活动或徽章有直播中的频道，你的列表中也没有频道在直播。",
+  "overview_now_no_channel_paused": "没有任何掉宝活动或徽章有直播中的频道，你的列表中其余正在直播的频道已暂停。",
   "overview_next_empty_points": "你的列表中没有其他频道在直播。",
+  "overview_next_empty_paused": "你的列表中其余正在直播的频道已暂停。",
   "overview_next_empty_drops": "此账号接下来没有其他掉宝活动或徽章。",
   "overview_off_points_title": "频道点数已关闭",
   "overview_off_points_text": "“{setting}”已关闭：没有用于频道点数的频道。",
@@ -2373,6 +2383,15 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "由于你的列表中其余正在直播的频道已暂停，有 {formattedCount} 个位置空闲。添加更多频道。"
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2391,12 +2410,24 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "由于你的列表中其余正在直播的频道已暂停，有 {formattedCount} 个位置空闲。添加更多频道，或开启 DropsAlerts 支持本项目，并免费解锁Discord 机器人的高级版：它只占用一个空位。"
+      }
+    }
+  ],
   "overview_idle_drops": "目前没有可观看的内容。没有任何掉宝活动或徽章有直播中的频道。",
   "overview_idle_list_empty": "没有可观看的内容。你的频道列表为空。",
   "overview_idle_list_offline": "目前没有可观看的内容。你的列表中没有频道在直播。",
+  "overview_idle_list_paused": "目前没有可观看的内容。你的列表中其余正在直播的频道已暂停。",
   "overview_points_none_empty": "没有用于频道点数的频道：你的频道列表为空。",
   "overview_points_none_offline": "目前没有用于频道点数的频道：你的列表中没有频道在直播。",
+  "overview_points_none_paused": "目前没有用于频道点数的频道：你的列表中其余正在直播的频道已暂停。",
   "overview_idle_all": "目前没有可观看的内容。没有任何掉宝活动或徽章有直播中的频道，你的列表中也没有频道在直播。",
+  "overview_idle_all_paused": "目前没有可观看的内容。没有任何掉宝活动或徽章有直播中的频道，你的列表中其余正在直播的频道已暂停。",
   "overview_reading": "正在从 Twitch 读取此账号。",
   "overview_unread": "无法从 Twitch 读取任何内容。",
   "overview_idle_unread": "无法从 Twitch 读取任何内容。Twitch 恢复响应后，此账号的活动和直播中的频道会显示在这里。",

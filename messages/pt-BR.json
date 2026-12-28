@@ -836,7 +836,9 @@
   "ev_watch_points_streak_at_risk_short": "Assistindo pelos pontos do canal (sequência em risco)",
   "ev_watch_points_subscribed": "Assistindo {channel} pelos pontos do canal (inscrito)",
   "ev_watch_points_subscribed_short": "Assistindo pelos pontos do canal (inscrito)",
+  "ev_watch_points_balance": "Assistindo {channel} pelos pontos do canal (saldo)",
   "ev_watch_points_list_order": "Assistindo {channel} pelos pontos do canal (ordem da lista)",
+  "ev_watch_points_balance_short": "Assistindo pelos pontos do canal (saldo)",
   "ev_watch_points_list_order_short": "Assistindo pelos pontos do canal (ordem da lista)",
   "ev_watch_stopped": "Parou de assistir a {channel}",
   "ev_watch_stopped_short": "Parou de assistir",
@@ -1608,6 +1610,10 @@
   "tray_quit": "Sair",
   "tray_sign_in_required": "login necessário",
   "channel_points_subscriber_priority": "Canais com inscrição primeiro",
+  "channel_points_balance_priority": "Saldo de pontos do canal",
+  "channel_points_balance_priority_hint": "Os canais da sua lista ao vivo são ordenados pelo saldo de pontos do canal. Os saldos só são comparados de novo quando uma vaga fica livre ou uma live começa. Um canal cujo saldo ainda não é conhecido vem depois dos outros.",
+  "channel_points_balance_fewest": "Menos pontos do canal primeiro",
+  "channel_points_balance_most": "Mais pontos do canal primeiro",
   "channel_points_subscriber_priority_hint": "A Twitch dá mais pontos do canal por minuto nos canais em que esta conta está inscrita (×{multiplier}): eles vêm antes do resto da sua lista.",
   "channel_points_subscriber_priority_hint_multipliers": "A Twitch dá mais pontos do canal por minuto nos canais em que esta conta está inscrita (de ×{minMultiplier} a ×{maxMultiplier} conforme o nível): eles vêm antes do resto da sua lista.",
   "drops_streamers_first": "Assistir aos Drops & insígnias nos meus canais de pontos do canal",
@@ -1629,6 +1635,8 @@
   "channel_points_reason_streak_bonus_hint": "Assistido até a Twitch pagar o bônus de sequência desta nova live, por alguns minutos no máximo",
   "channel_points_reason_streak_at_risk_hint": "Assistido primeiro para manter sua sequência",
   "channel_points_reason_subscribed_hint": "Assistido primeiro: a conta está inscrita e a Twitch dá mais pontos do canal a ela",
+  "channel_points_reason_balance": "Saldo",
+  "channel_points_reason_balance_hint": "Assistido pelo saldo de pontos do canal, comparado com os outros canais da sua lista",
   "channel_points_reason_list_order_hint": "Assistido na ordem da lista de canais",
   "channel_points_edit_none": "Marque primeiro os canais que quer editar.",
   "channel_points_selected_count": [
@@ -2803,7 +2811,9 @@
   ],
   "overview_now_no_campaign": "Por enquanto nenhuma campanha de Drops nem nenhuma insígnia tem um canal ao vivo.",
   "overview_now_no_channel": "Nenhuma campanha de Drops nem nenhuma insígnia tem um canal ao vivo, e nenhum canal da sua lista está ao vivo.",
+  "overview_now_no_channel_paused": "Nenhuma campanha de Drops nem nenhuma insígnia tem um canal ao vivo, e os canais ao vivo que restam na sua lista estão em pausa.",
   "overview_next_empty_points": "Nenhum outro canal da sua lista está ao vivo.",
+  "overview_next_empty_paused": "Os canais ao vivo que restam na sua lista estão em pausa.",
   "overview_next_empty_drops": "Nenhuma outra campanha de Drops nem nenhuma insígnia por vir para esta conta.",
   "overview_off_points_title": "Pontos do canal desativados",
   "overview_off_points_text": "“{setting}” está desativado: nenhum canal para pontos do canal.",
@@ -2917,6 +2927,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Uma vaga está livre porque os canais ao vivo que restam na sua lista estão em pausa. Adicione mais.",
+        "countPlural=*": "{formattedCount} vagas estão livres porque os canais ao vivo que restam na sua lista estão em pausa. Adicione mais."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2937,12 +2957,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Uma vaga está livre porque os canais ao vivo que restam na sua lista estão em pausa. Adicione mais ou ative o DropsAlerts para apoiar o projeto e liberar gratuitamente o Premium dos bots do Discord: só ocupa uma vaga livre.",
+        "countPlural=*": "{formattedCount} vagas estão livres porque os canais ao vivo que restam na sua lista estão em pausa. Adicione mais ou ative o DropsAlerts para apoiar o projeto e liberar gratuitamente o Premium dos bots do Discord: só ocupa uma vaga livre."
+      }
+    }
+  ],
   "overview_idle_drops": "Nada para assistir por enquanto. Nenhuma campanha de Drops nem nenhuma insígnia tem um canal ao vivo.",
   "overview_idle_list_empty": "Nada para assistir. Sua lista de canais está vazia.",
   "overview_idle_list_offline": "Nada para assistir por enquanto. Nenhum canal da sua lista está ao vivo.",
+  "overview_idle_list_paused": "Nada para assistir por enquanto. Os canais ao vivo que restam na sua lista estão em pausa.",
   "overview_points_none_empty": "Nenhum canal para os pontos do canal: sua lista de canais está vazia.",
   "overview_points_none_offline": "Nenhum canal para os pontos do canal por enquanto: nenhum canal da sua lista está ao vivo.",
+  "overview_points_none_paused": "Nenhum canal para os pontos do canal por enquanto: os canais ao vivo que restam na sua lista estão em pausa.",
   "overview_idle_all": "Nada para assistir por enquanto. Nenhuma campanha de Drops nem nenhuma insígnia tem um canal ao vivo, e nenhum canal da sua lista está ao vivo.",
+  "overview_idle_all_paused": "Nada para assistir por enquanto. Nenhuma campanha de Drops nem nenhuma insígnia tem um canal ao vivo, e os canais ao vivo que restam na sua lista estão em pausa.",
   "overview_reading": "Esta conta está sendo lida na Twitch.",
   "overview_unread": "Não foi possível ler nada na Twitch.",
   "overview_idle_unread": "Não foi possível ler nada na Twitch. As campanhas e os canais ao vivo desta conta vão aparecer aqui assim que a Twitch responder.",

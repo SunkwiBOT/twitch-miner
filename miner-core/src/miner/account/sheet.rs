@@ -232,7 +232,9 @@ fn points_reason(reason: PointsReason) -> SlotReason {
         PointsReason::StreakBonus => SlotReason::StreakBonus,
         PointsReason::Subscribed => SlotReason::Subscribed,
         // ! The site knows no reason of its own for a goal under way.
-        PointsReason::Goal | PointsReason::ListOrder => SlotReason::ListOrder,
+        PointsReason::Goal | PointsReason::Balance | PointsReason::ListOrder => {
+            SlotReason::ListOrder
+        }
         PointsReason::MilestoneReached => SlotReason::MilestoneReached,
         PointsReason::Followed => SlotReason::Followed,
         PointsReason::Support => SlotReason::Support,

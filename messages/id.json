@@ -723,7 +723,9 @@
   "ev_watch_points_streak_at_risk_short": "Menonton untuk poin channel (streak terancam)",
   "ev_watch_points_subscribed": "Menonton {channel} untuk poin channel (berlangganan)",
   "ev_watch_points_subscribed_short": "Menonton untuk poin channel (berlangganan)",
+  "ev_watch_points_balance": "Menonton {channel} untuk poin channel (saldo)",
   "ev_watch_points_list_order": "Menonton {channel} untuk poin channel (urutan daftar)",
+  "ev_watch_points_balance_short": "Menonton untuk poin channel (saldo)",
   "ev_watch_points_list_order_short": "Menonton untuk poin channel (urutan daftar)",
   "ev_watch_stopped": "Berhenti menonton {channel}",
   "ev_watch_stopped_short": "Berhenti menonton",
@@ -1299,6 +1301,10 @@
   "tray_quit": "Keluar",
   "tray_sign_in_required": "perlu masuk",
   "channel_points_subscriber_priority": "Channel langganan lebih dulu",
+  "channel_points_balance_priority": "Saldo poin channel",
+  "channel_points_balance_priority_hint": "Channel di daftar Anda yang sedang live diurutkan menurut saldo poin channel-nya. Saldo dibandingkan lagi hanya saat ada tempat kosong atau sebuah live dimulai. Channel yang saldonya belum diketahui berada setelah yang lain.",
+  "channel_points_balance_fewest": "Poin channel paling sedikit dulu",
+  "channel_points_balance_most": "Poin channel paling banyak dulu",
   "channel_points_subscriber_priority_hint": "Twitch memberi lebih banyak poin channel per menit di channel yang dilanggani akun ini (×{multiplier}): channel tersebut didahulukan dari sisa daftar Anda.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch memberi lebih banyak poin channel per menit di channel yang dilanggani akun ini (×{minMultiplier} hingga ×{maxMultiplier} tergantung tingkatnya): channel tersebut didahulukan dari sisa daftar Anda.",
   "drops_streamers_first": "Tonton Drops & lencana di channel saya untuk poin channel",
@@ -1320,6 +1326,8 @@
   "channel_points_reason_streak_bonus_hint": "Ditonton sampai Twitch membayar bonus streak live baru ini, paling lama beberapa menit",
   "channel_points_reason_streak_at_risk_hint": "Ditonton lebih dulu untuk menjaga watch streak-nya",
   "channel_points_reason_subscribed_hint": "Ditonton lebih dulu: akun berlangganan dan Twitch memberi lebih banyak poin channel di sini",
+  "channel_points_reason_balance": "Saldo",
+  "channel_points_reason_balance_hint": "Ditonton karena saldo poin channel-nya, dibandingkan dengan channel lain di daftar Anda",
   "channel_points_reason_list_order_hint": "Ditonton sesuai urutan daftar channel",
   "channel_points_edit_none": "Centang dulu channel yang ingin diubah.",
   "channel_points_selected_count": "{formattedCount} channel dipilih",
@@ -2269,7 +2277,9 @@
   ],
   "overview_now_no_campaign": "Saat ini tidak ada kampanye Drops atau lencana yang punya channel siaran langsung.",
   "overview_now_no_channel": "Tidak ada kampanye Drops atau lencana yang punya channel siaran langsung, dan tidak ada channel di daftar Anda yang siaran.",
+  "overview_now_no_channel_paused": "Tidak ada kampanye Drops atau lencana yang punya channel siaran langsung, dan channel live yang tersisa di daftar Anda sedang dijeda.",
   "overview_next_empty_points": "Tidak ada channel lain di daftar Anda yang siaran.",
+  "overview_next_empty_paused": "Channel live yang tersisa di daftar Anda sedang dijeda.",
   "overview_next_empty_drops": "Tidak ada kampanye Drops atau lencana lain yang akan datang untuk akun ini.",
   "overview_off_points_title": "Poin channel dimatikan",
   "overview_off_points_text": "\"{setting}\" dimatikan: tidak ada channel untuk poin channel.",
@@ -2373,6 +2383,15 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{formattedCount} slot kosong karena channel live yang tersisa di daftar Anda sedang dijeda. Tambahkan lagi."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2391,12 +2410,24 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{formattedCount} slot kosong karena channel live yang tersisa di daftar Anda sedang dijeda. Tambahkan lagi atau nyalakan DropsAlerts untuk mendukung proyek dan membuka Premium bot Discord secara gratis: hanya memakai tempat kosong."
+      }
+    }
+  ],
   "overview_idle_drops": "Belum ada yang bisa ditonton. Tidak ada kampanye Drops atau lencana yang punya channel siaran langsung.",
   "overview_idle_list_empty": "Tidak ada yang bisa ditonton. Daftar channel Anda kosong.",
   "overview_idle_list_offline": "Belum ada yang bisa ditonton. Tidak ada channel di daftar Anda yang siaran.",
+  "overview_idle_list_paused": "Belum ada yang bisa ditonton. Channel live yang tersisa di daftar Anda sedang dijeda.",
   "overview_points_none_empty": "Tidak ada channel untuk poin channel: daftar channel Anda kosong.",
   "overview_points_none_offline": "Belum ada channel untuk poin channel: tidak ada channel di daftar Anda yang siaran.",
+  "overview_points_none_paused": "Belum ada channel untuk poin channel: channel live yang tersisa di daftar Anda sedang dijeda.",
   "overview_idle_all": "Belum ada yang bisa ditonton. Tidak ada kampanye Drops atau lencana yang punya channel siaran langsung, dan tidak ada channel di daftar Anda yang siaran.",
+  "overview_idle_all_paused": "Belum ada yang bisa ditonton. Tidak ada kampanye Drops atau lencana yang punya channel siaran langsung, dan channel live yang tersisa di daftar Anda sedang dijeda.",
   "overview_reading": "Akun ini sedang dibaca di Twitch.",
   "overview_unread": "Tidak ada yang bisa dibaca di Twitch.",
   "overview_idle_unread": "Tidak ada yang bisa dibaca di Twitch. Kampanye dan channel live akun ini akan tampil di sini begitu Twitch menjawab.",

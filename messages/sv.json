@@ -833,7 +833,9 @@
   "ev_watch_points_streak_at_risk_short": "Tittar för kanalpoäng (svit i fara)",
   "ev_watch_points_subscribed": "Tittar på {channel} för kanalpoäng (prenumererad)",
   "ev_watch_points_subscribed_short": "Tittar för kanalpoäng (prenumererad)",
+  "ev_watch_points_balance": "Tittar på {channel} för kanalpoäng (saldo)",
   "ev_watch_points_list_order": "Tittar på {channel} för kanalpoäng (listordning)",
+  "ev_watch_points_balance_short": "Tittar för kanalpoäng (saldo)",
   "ev_watch_points_list_order_short": "Tittar för kanalpoäng (listordning)",
   "ev_watch_stopped": "Slutade titta på {channel}",
   "ev_watch_stopped_short": "Slutade titta",
@@ -1506,6 +1508,10 @@
   "tray_quit": "Avsluta",
   "tray_sign_in_required": "inloggning krävs",
   "channel_points_subscriber_priority": "Prenumererade kanaler först",
+  "channel_points_balance_priority": "Saldo av kanalpoäng",
+  "channel_points_balance_priority_hint": "Kanalerna på din lista som är live ordnas efter sitt saldo av kanalpoäng. Saldona jämförs på nytt först när en plats blir ledig eller en sändning startar. En kanal vars saldo inte är känt än kommer efter de andra.",
+  "channel_points_balance_fewest": "Minst kanalpoäng först",
+  "channel_points_balance_most": "Mest kanalpoäng först",
   "channel_points_subscriber_priority_hint": "Twitch ger fler kanalpoäng per minut på kanaler som det här kontot prenumererar på (×{multiplier}): de kommer före resten av din lista.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch ger fler kanalpoäng per minut på kanaler som det här kontot prenumererar på (×{minMultiplier} till ×{maxMultiplier} beroende på nivå): de kommer före resten av din lista.",
   "drops_streamers_first": "Titta på Drops & emblem på mina kanaler för kanalpoäng",
@@ -1527,6 +1533,8 @@
   "channel_points_reason_streak_bonus_hint": "Ses tills Twitch betalar ut svitbonusen för den här nya liven, högst några minuter",
   "channel_points_reason_streak_at_risk_hint": "Ses först för att behålla sin tittarsvit",
   "channel_points_reason_subscribed_hint": "Ses först: kontot prenumererar och Twitch ger fler kanalpoäng här",
+  "channel_points_reason_balance": "Saldo",
+  "channel_points_reason_balance_hint": "Ses för sitt saldo av kanalpoäng, jämfört med de andra kanalerna på din lista",
   "channel_points_reason_list_order_hint": "Ses i kanallistans ordning",
   "channel_points_edit_none": "Markera först kanalerna du vill redigera.",
   "channel_points_selected_count": [
@@ -2669,7 +2677,9 @@
   ],
   "overview_now_no_campaign": "Just nu har ingen Drops-kampanj och inget emblem en livekanal.",
   "overview_now_no_channel": "Ingen Drops-kampanj och inget emblem har en livekanal, och ingen kanal i din lista är live.",
+  "overview_now_no_channel_paused": "Ingen Drops-kampanj och inget emblem har en livekanal, och de livekanaler som är kvar i din lista är pausade.",
   "overview_next_empty_points": "Ingen annan kanal i din lista är live.",
+  "overview_next_empty_paused": "De livekanaler som är kvar i din lista är pausade.",
   "overview_next_empty_drops": "Ingen annan Drops-kampanj och inget emblem på väg för det här kontot.",
   "overview_off_points_title": "Kanalpoäng av",
   "overview_off_points_text": "”{setting}” är av: ingen kanal för kanalpoäng.",
@@ -2783,6 +2793,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "En plats är ledig eftersom de livekanaler som är kvar i din lista är pausade. Lägg till fler.",
+        "countPlural=*": "{formattedCount} platser är lediga eftersom de livekanaler som är kvar i din lista är pausade. Lägg till fler."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2803,12 +2823,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "En plats är ledig eftersom de livekanaler som är kvar i din lista är pausade. Lägg till fler eller slå på DropsAlerts för att stödja projektet och låsa upp Premium i Discord-bottarna gratis: den tar bara en ledig plats.",
+        "countPlural=*": "{formattedCount} platser är lediga eftersom de livekanaler som är kvar i din lista är pausade. Lägg till fler eller slå på DropsAlerts för att stödja projektet och låsa upp Premium i Discord-bottarna gratis: den tar bara en ledig plats."
+      }
+    }
+  ],
   "overview_idle_drops": "Inget att titta på just nu. Ingen Drops-kampanj och inget emblem har en livekanal.",
   "overview_idle_list_empty": "Inget att titta på. Din kanallista är tom.",
   "overview_idle_list_offline": "Inget att titta på just nu. Ingen kanal i din lista är live.",
+  "overview_idle_list_paused": "Inget att titta på just nu. De livekanaler som är kvar i din lista är pausade.",
   "overview_points_none_empty": "Ingen kanal för kanalpoäng: din kanallista är tom.",
   "overview_points_none_offline": "Ingen kanal för kanalpoäng just nu: ingen kanal i din lista är live.",
+  "overview_points_none_paused": "Ingen kanal för kanalpoäng just nu: de livekanaler som är kvar i din lista är pausade.",
   "overview_idle_all": "Inget att titta på just nu. Ingen Drops-kampanj och inget emblem har en livekanal, och ingen kanal i din lista är live.",
+  "overview_idle_all_paused": "Inget att titta på just nu. Ingen Drops-kampanj och inget emblem har en livekanal, och de livekanaler som är kvar i din lista är pausade.",
   "overview_reading": "Det här kontot läses på Twitch just nu.",
   "overview_unread": "Inget kunde läsas på Twitch.",
   "overview_idle_unread": "Inget kunde läsas på Twitch. Kontots kampanjer och livekanaler visas här så snart Twitch svarar.",

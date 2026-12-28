@@ -726,7 +726,9 @@
   "ev_watch_points_streak_at_risk_short": "正在觀看賺取忠誠點數（連續觀賞即將中斷）",
   "ev_watch_points_subscribed": "正在觀看 {channel} 賺取忠誠點數（已訂閱）",
   "ev_watch_points_subscribed_short": "正在觀看賺取忠誠點數（已訂閱）",
+  "ev_watch_points_balance": "正在觀看 {channel} 賺取忠誠點數（餘額）",
   "ev_watch_points_list_order": "正在觀看 {channel} 賺取忠誠點數（清單順序）",
+  "ev_watch_points_balance_short": "正在觀看賺取忠誠點數（餘額）",
   "ev_watch_points_list_order_short": "正在觀看賺取忠誠點數（清單順序）",
   "ev_watch_stopped": "已停止觀看 {channel}",
   "ev_watch_stopped_short": "已停止觀看",
@@ -1302,6 +1304,10 @@
   "tray_quit": "結束",
   "tray_sign_in_required": "需要登入",
   "channel_points_subscriber_priority": "已訂閱頻道優先",
+  "channel_points_balance_priority": "忠誠點數餘額",
+  "channel_points_balance_priority_hint": "你清單中正在直播的頻道會依忠誠點數餘額排序。只有在空出位置或有直播開始時，才會重新比較餘額。餘額尚不清楚的頻道排在其他頻道之後。",
+  "channel_points_balance_fewest": "忠誠點數最少的優先",
+  "channel_points_balance_most": "忠誠點數最多的優先",
   "channel_points_subscriber_priority_hint": "在此帳號已訂閱的頻道上，Twitch 每分鐘給的忠誠點數較多（×{multiplier}）：這些頻道排在你清單中其餘頻道之前。",
   "channel_points_subscriber_priority_hint_multipliers": "在此帳號已訂閱的頻道上，Twitch 每分鐘給的忠誠點數較多（依訂閱層級為 ×{minMultiplier} 至 ×{maxMultiplier}）：這些頻道排在你清單中其餘頻道之前。",
   "drops_streamers_first": "在我賺取忠誠點數的頻道上觀看掉寶與徽章",
@@ -1323,6 +1329,8 @@
   "channel_points_reason_streak_bonus_hint": "觀看至 Twitch 發放這場新實況的連續觀賞獎勵為止，最多幾分鐘",
   "channel_points_reason_streak_at_risk_hint": "優先觀看以維持連續觀賞紀錄",
   "channel_points_reason_subscribed_hint": "優先觀看：帳號已訂閱，Twitch 在此給較多忠誠點數",
+  "channel_points_reason_balance": "餘額",
+  "channel_points_reason_balance_hint": "因忠誠點數餘額而觀看，與你清單中的其他頻道相比較",
   "channel_points_reason_list_order_hint": "依頻道清單順序觀看",
   "channel_points_edit_none": "請先勾選要編輯的頻道。",
   "channel_points_selected_count": "已選取 {formattedCount} 個頻道",
@@ -2269,7 +2277,9 @@
   ],
   "overview_now_no_campaign": "目前沒有任何掉寶活動或徽章有直播中的頻道。",
   "overview_now_no_channel": "沒有任何掉寶活動或徽章有直播中的頻道，你的清單中也沒有頻道在直播。",
+  "overview_now_no_channel_paused": "沒有任何掉寶活動或徽章有直播中的頻道，你的清單中其餘正在直播的頻道已暫停。",
   "overview_next_empty_points": "你的清單中沒有其他頻道在直播。",
+  "overview_next_empty_paused": "你的清單中其餘正在直播的頻道已暫停。",
   "overview_next_empty_drops": "此帳號接下來沒有其他掉寶活動或徽章。",
   "overview_off_points_title": "忠誠點數已關閉",
   "overview_off_points_text": "「{setting}」已關閉：沒有用於忠誠點數的頻道。",
@@ -2373,6 +2383,15 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "由於你的清單中其餘正在直播的頻道已暫停，有 {formattedCount} 個位置空閒。新增更多頻道。"
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2391,12 +2410,24 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "由於你的清單中其餘正在直播的頻道已暫停，有 {formattedCount} 個位置空閒。新增更多頻道，或開啟 DropsAlerts 支持本專案，並免費解鎖Discord 機器人的高級版：它只佔用一個空位。"
+      }
+    }
+  ],
   "overview_idle_drops": "目前沒有可觀看的內容。沒有任何掉寶活動或徽章有直播中的頻道。",
   "overview_idle_list_empty": "沒有可觀看的內容。你的頻道清單是空的。",
   "overview_idle_list_offline": "目前沒有可觀看的內容。你的清單中沒有頻道在直播。",
+  "overview_idle_list_paused": "目前沒有可觀看的內容。你的清單中其餘正在直播的頻道已暫停。",
   "overview_points_none_empty": "沒有可賺取忠誠點數的頻道：你的頻道清單是空的。",
   "overview_points_none_offline": "目前沒有可賺取忠誠點數的頻道：你的清單中沒有頻道在直播。",
+  "overview_points_none_paused": "目前沒有可賺取忠誠點數的頻道：你的清單中其餘正在直播的頻道已暫停。",
   "overview_idle_all": "目前沒有可觀看的內容。沒有任何掉寶活動或徽章有直播中的頻道，你的清單中也沒有頻道在直播。",
+  "overview_idle_all_paused": "目前沒有可觀看的內容。沒有任何掉寶活動或徽章有直播中的頻道，你的清單中其餘正在直播的頻道已暫停。",
   "overview_reading": "正在從 Twitch 讀取此帳號。",
   "overview_unread": "無法從 Twitch 讀取任何內容。",
   "overview_idle_unread": "無法從 Twitch 讀取任何內容。Twitch 恢復回應後，此帳號的活動和直播中的頻道會顯示在這裡。",

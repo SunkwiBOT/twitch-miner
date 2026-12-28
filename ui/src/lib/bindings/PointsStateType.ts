@@ -4,6 +4,7 @@ import type { WatchStreakType } from "./WatchStreakType";
 
 export type PointsStateType = {
   balance: number;
+  balance_unknown?: boolean;
   enabled: boolean;
   earned_session: number;
   streak?: WatchStreakType;

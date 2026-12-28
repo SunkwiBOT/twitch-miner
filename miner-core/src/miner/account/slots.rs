@@ -20,6 +20,17 @@ impl<T: TwitchApi> AccountMiner<T> {
             .filter(move |login| !off.contains(login))
     }
 
+    // ! A listed channel would start being watched for its points: a place is free.
+    fn fills_a_place(&self, plan: &scheduler::Plan) -> bool {
+        plan.slots.iter().any(|wanted| {
+            matches!(wanted.purpose, SlotPurpose::Points { .. })
+                && !self
+                    .slots
+                    .iter()
+                    .any(|slot| slot.channel.id == wanted.channel.id)
+        })
+    }
+
     pub(super) async fn apply_plan(&mut self, now: Timestamp) {
         self.settle_streak_bonuses(now);
         self.check_milestones(now);
@@ -46,8 +57,9 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.forget_lapsed_bans(now);
         self.lift_beside_fallback();
 
+        let mut balances = std::mem::take(&mut self.balances);
         let mut plan = loop {
-            let plan = self.plan_for(&campaigns, &aside, now);
+            let plan = self.plan_for(&campaigns, &aside, &mut balances, now);
             let starting: Vec<Channel> = plan
                 .slots
                 .iter()
@@ -59,6 +71,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                 break plan;
             }
         };
+
+        self.balances = balances;
 
         for item in &mut plan.queue {
             if item.blocked == Some(scheduler::QueueBlock::SetAside) {
@@ -187,6 +201,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         &self,
         campaigns: &[Campaign],
         aside: &HashMap<String, Timestamp>,
+        balances: &mut KeptBalances,
         now: Timestamp,
     ) -> scheduler::Plan {
         let live: HashMap<String, Vec<Channel>> = self
@@ -277,17 +292,30 @@ impl<T: TwitchApi> AccountMiner<T> {
             drop: current,
             points: watched_points,
         };
-        let mut plan = scheduler::plan(
-            &scheduler::FarmInput::new(&settings, &owned, self.context.spread_rank)
-                .with_own_channel(&self.id)
-                .with_followed(self.followed_logins()),
-            campaigns,
-            &holds,
-            &live,
-            &states,
-            watching,
-            now,
-        );
+        let planned = |balances: Option<&KeptBalances>| {
+            scheduler::plan(
+                &scheduler::FarmInput::new(&settings, &owned, self.context.spread_rank)
+                    .with_balances(balances)
+                    .with_own_channel(&self.id)
+                    .with_followed(self.followed_logins()),
+                campaigns,
+                &holds,
+                &live,
+                &states,
+                watching,
+                now,
+            )
+        };
+        let mut plan = if self.settings.channel_points.balance_priority {
+            balances.plan(
+                scheduler::live_balances(&settings, &states),
+                |kept| planned(Some(kept)),
+                |plan| self.fills_a_place(plan),
+            )
+        } else {
+            *balances = KeptBalances::default();
+            planned(None)
+        };
 
         // ! A daily watch badge counts any stream: an account farming badges with nothing else to
         // watch still watches one channel of its list while today asks minutes, one kept for its

@@ -14,6 +14,7 @@ import { MilestoneKind } from "../lib/bindings/MilestoneKind";
 import { PointsPause } from "../lib/bindings/PointsPause";
 import { PointsReason } from "../lib/bindings/PointsReason";
 import { PointsRule } from "../lib/bindings/PointsRule";
+import { BALANCE_RULE } from "../lib/points/balance-rule";
 import { subscriberPriorityHint } from "../lib/points/points.utils";
 import type {
   PointsFallbackViewType,
@@ -113,6 +114,11 @@ export const PLATFORM_POINTS_RULES: Record<PointsRule, PointsRuleViewType> = {
       set: (settings, on) => (settings.channel_points.subscriber_priority = on),
     },
     takes: (account, login) => streamerView(account, login)?.points.subscribed === true,
+  },
+  [PointsRule.BALANCE]: {
+    ...BALANCE_RULE,
+    takes: (account, login) =>
+      BALANCE_RULE.takes(account, login) && !streamerView(account, login)?.points.balance_unknown,
   },
   [PointsRule.LIST_ORDER]: {
     reasons: [PointsReason.LIST_ORDER],

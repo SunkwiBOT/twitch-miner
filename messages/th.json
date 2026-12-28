@@ -750,7 +750,9 @@
   "ev_watch_points_streak_at_risk_short": "กำลังดูเพื่อรับแต้มช่อง (การรับชมต่อเนื่องใกล้ขาด)",
   "ev_watch_points_subscribed": "กำลังดู {channel} เพื่อรับแต้มช่อง (สมัครสมาชิกแล้ว)",
   "ev_watch_points_subscribed_short": "กำลังดูเพื่อรับแต้มช่อง (สมัครสมาชิกแล้ว)",
+  "ev_watch_points_balance": "กำลังดู {channel} เพื่อรับแต้มช่อง (ยอด)",
   "ev_watch_points_list_order": "กำลังดู {channel} เพื่อรับแต้มช่อง (ลำดับในรายการ)",
+  "ev_watch_points_balance_short": "กำลังดูเพื่อรับแต้มช่อง (ยอด)",
   "ev_watch_points_list_order_short": "กำลังดูเพื่อรับแต้มช่อง (ลำดับในรายการ)",
   "ev_watch_stopped": "หยุดดู {channel} แล้ว",
   "ev_watch_stopped_short": "หยุดดูแล้ว",
@@ -1326,6 +1328,10 @@
   "tray_quit": "ออก",
   "tray_sign_in_required": "ต้องเข้าสู่ระบบ",
   "channel_points_subscriber_priority": "ช่องที่สมัครสมาชิกก่อน",
+  "channel_points_balance_priority": "ยอดแต้มช่อง",
+  "channel_points_balance_priority_hint": "ช่องในรายการของคุณที่กำลังถ่ายทอดสดจะเรียงตามยอดแต้มช่อง ระบบจะเทียบยอดใหม่เฉพาะเมื่อมีที่ว่างหรือมีการถ่ายทอดสดเริ่มขึ้น ช่องที่ยังไม่ทราบยอดจะอยู่หลังช่องอื่น",
+  "channel_points_balance_fewest": "แต้มช่องน้อยที่สุดก่อน",
+  "channel_points_balance_most": "แต้มช่องมากที่สุดก่อน",
   "channel_points_subscriber_priority_hint": "Twitch ให้แต้มช่องต่อนาทีมากกว่าในช่องที่บัญชีนี้สมัครสมาชิกอยู่ (×{multiplier}): ช่องเหล่านี้จะมาก่อนส่วนที่เหลือในรายการของคุณ",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch ให้แต้มช่องต่อนาทีมากกว่าในช่องที่บัญชีนี้สมัครสมาชิกอยู่ (×{minMultiplier} ถึง ×{maxMultiplier} ตามระดับ): ช่องเหล่านี้จะมาก่อนส่วนที่เหลือในรายการของคุณ",
   "drops_streamers_first": "ดู Drops และยศบนช่องแต้มช่องของฉัน",
@@ -1347,6 +1353,8 @@
   "channel_points_reason_streak_bonus_hint": "ดูจนกว่า Twitch จะจ่ายโบนัสรับชมต่อเนื่องของการถ่ายทอดสดใหม่นี้ อย่างมากไม่กี่นาที",
   "channel_points_reason_streak_at_risk_hint": "ดูก่อนเพื่อรักษาการรับชมต่อเนื่อง",
   "channel_points_reason_subscribed_hint": "ดูก่อน: บัญชีสมัครสมาชิกไว้และ Twitch ให้แต้มช่องมากกว่าที่นี่",
+  "channel_points_reason_balance": "ยอด",
+  "channel_points_reason_balance_hint": "ดูเพราะยอดแต้มช่อง เมื่อเทียบกับช่องอื่นในรายการของคุณ",
   "channel_points_reason_list_order_hint": "ดูตามลำดับในรายการช่อง",
   "channel_points_edit_none": "เลือกช่องที่จะแก้ไขก่อน",
   "channel_points_selected_count": "เลือกแล้ว {formattedCount} ช่อง",
@@ -2296,7 +2304,9 @@
   ],
   "overview_now_no_campaign": "ตอนนี้ไม่มีแคมเปญ Drops หรือยศใดมีช่องที่ถ่ายทอดสดอยู่",
   "overview_now_no_channel": "ไม่มีแคมเปญ Drops หรือยศใดมีช่องที่ถ่ายทอดสดอยู่ และไม่มีช่องในรายการของคุณถ่ายทอดสด",
+  "overview_now_no_channel_paused": "ไม่มีแคมเปญ Drops หรือยศใดมีช่องที่ถ่ายทอดสดอยู่ และช่องที่ถ่ายทอดสดที่เหลือในรายการของคุณหยุดชั่วคราวอยู่",
   "overview_next_empty_points": "ไม่มีช่องอื่นในรายการของคุณถ่ายทอดสดอยู่",
+  "overview_next_empty_paused": "ช่องที่ถ่ายทอดสดที่เหลือในรายการของคุณหยุดชั่วคราวอยู่",
   "overview_next_empty_drops": "ไม่มีแคมเปญ Drops หรือยศอื่นที่จะมาถึงสำหรับบัญชีนี้",
   "overview_off_points_title": "ปิดแต้มช่องอยู่",
   "overview_off_points_text": "\"{setting}\" ปิดอยู่: ไม่มีช่องสำหรับแต้มช่อง",
@@ -2400,6 +2410,15 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "มี {formattedCount} ที่ว่างเพราะช่องที่ถ่ายทอดสดที่เหลือในรายการของคุณหยุดชั่วคราวอยู่ เพิ่มช่องอีก"
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2418,12 +2437,24 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "มี {formattedCount} ที่ว่างเพราะช่องที่ถ่ายทอดสดที่เหลือในรายการของคุณหยุดชั่วคราวอยู่ เพิ่มช่องอีก หรือเปิด DropsAlerts เพื่อสนับสนุนโปรเจกต์และปลดล็อกพรีเมียมของบอต Discord ได้ฟรี ใช้แค่ที่ว่างเท่านั้น"
+      }
+    }
+  ],
   "overview_idle_drops": "ตอนนี้ไม่มีอะไรให้ดู ไม่มีแคมเปญ Drops หรือยศใดมีช่องที่ถ่ายทอดสดอยู่",
   "overview_idle_list_empty": "ไม่มีอะไรให้ดู รายการช่องของคุณว่างเปล่า",
   "overview_idle_list_offline": "ตอนนี้ไม่มีอะไรให้ดู ไม่มีช่องในรายการของคุณถ่ายทอดสด",
+  "overview_idle_list_paused": "ตอนนี้ไม่มีอะไรให้ดู ช่องที่ถ่ายทอดสดที่เหลือในรายการของคุณหยุดชั่วคราวอยู่",
   "overview_points_none_empty": "ไม่มีช่องสำหรับแต้มช่อง: รายการช่องของคุณว่างเปล่า",
   "overview_points_none_offline": "ตอนนี้ไม่มีช่องสำหรับแต้มช่อง: ไม่มีช่องในรายการของคุณถ่ายทอดสด",
+  "overview_points_none_paused": "ตอนนี้ไม่มีช่องสำหรับแต้มช่อง: ช่องที่ถ่ายทอดสดที่เหลือในรายการของคุณหยุดชั่วคราวอยู่",
   "overview_idle_all": "ตอนนี้ไม่มีอะไรให้ดู ไม่มีแคมเปญ Drops หรือยศใดมีช่องที่ถ่ายทอดสดอยู่ และไม่มีช่องในรายการของคุณถ่ายทอดสด",
+  "overview_idle_all_paused": "ตอนนี้ไม่มีอะไรให้ดู ไม่มีแคมเปญ Drops หรือยศใดมีช่องที่ถ่ายทอดสดอยู่ และช่องที่ถ่ายทอดสดที่เหลือในรายการของคุณหยุดชั่วคราวอยู่",
   "overview_reading": "กำลังอ่านบัญชีนี้บน Twitch",
   "overview_unread": "อ่านข้อมูลบน Twitch ไม่ได้เลย",
   "overview_idle_unread": "อ่านข้อมูลบน Twitch ไม่ได้เลย แคมเปญและช่องที่กำลังไลฟ์ของบัญชีนี้จะแสดงที่นี่ทันทีที่ Twitch ตอบสนอง",

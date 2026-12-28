@@ -832,7 +832,9 @@
   "ev_watch_points_streak_at_risk_short": "Schaut für Kanalpunkte (Serie in Gefahr)",
   "ev_watch_points_subscribed": "Schaut {channel} für Kanalpunkte (abonniert)",
   "ev_watch_points_subscribed_short": "Schaut für Kanalpunkte (abonniert)",
+  "ev_watch_points_balance": "Schaut {channel} für Kanalpunkte (Guthaben)",
   "ev_watch_points_list_order": "Schaut {channel} für Kanalpunkte (Listenreihenfolge)",
+  "ev_watch_points_balance_short": "Schaut für Kanalpunkte (Guthaben)",
   "ev_watch_points_list_order_short": "Schaut für Kanalpunkte (Listenreihenfolge)",
   "ev_watch_stopped": "Schaut {channel} nicht mehr",
   "ev_watch_stopped_short": "Schaut nicht mehr",
@@ -1604,6 +1606,10 @@
   "tray_quit": "Beenden",
   "tray_sign_in_required": "Anmeldung erforderlich",
   "channel_points_subscriber_priority": "Abonnierte Kanäle zuerst",
+  "channel_points_balance_priority": "Kanalpunkte-Guthaben",
+  "channel_points_balance_priority_hint": "Die Live-Kanäle Ihrer Liste werden nach ihrem Kanalpunkte-Guthaben geordnet. Die Guthaben werden erst wieder verglichen, wenn ein Platz frei wird oder ein Stream beginnt. Ein Kanal, dessen Guthaben noch nicht bekannt ist, kommt nach den anderen.",
+  "channel_points_balance_fewest": "Wenigste Kanalpunkte zuerst",
+  "channel_points_balance_most": "Meiste Kanalpunkte zuerst",
   "channel_points_subscriber_priority_hint": "Twitch gibt auf Kanälen, die dieses Konto abonniert hat, mehr Kanalpunkte pro Minute (×{multiplier}): Diese kommen vor dem Rest Ihrer Liste.",
   "channel_points_subscriber_priority_hint_multipliers": "Twitch gibt auf Kanälen, die dieses Konto abonniert hat, mehr Kanalpunkte pro Minute (×{minMultiplier} bis ×{maxMultiplier} je nach Stufe): Diese kommen vor dem Rest Ihrer Liste.",
   "drops_streamers_first": "Drops & Abzeichen auf meinen Kanälen für Kanalpunkte schauen",
@@ -1625,6 +1631,8 @@
   "channel_points_reason_streak_bonus_hint": "Geschaut, bis Twitch den Serienbonus dieses neuen Streams auszahlt, höchstens ein paar Minuten",
   "channel_points_reason_streak_at_risk_hint": "Zuerst geschaut, um seine Zuschauerserie zu halten",
   "channel_points_reason_subscribed_hint": "Zuerst geschaut: Das Konto hat ihn abonniert und Twitch gibt ihm mehr Kanalpunkte",
+  "channel_points_reason_balance": "Guthaben",
+  "channel_points_reason_balance_hint": "Wegen seines Kanalpunkte-Guthabens geschaut, verglichen mit den anderen Kanälen Ihrer Liste",
   "channel_points_reason_list_order_hint": "In der Reihenfolge der Kanal-Liste geschaut",
   "channel_points_edit_none": "Haken Sie zuerst die Kanäle an, die Sie bearbeiten möchten.",
   "channel_points_selected_count": [
@@ -2799,7 +2807,9 @@
   ],
   "overview_now_no_campaign": "Derzeit hat keine Drops-Kampagne und kein Abzeichen einen Live-Kanal.",
   "overview_now_no_channel": "Keine Drops-Kampagne und kein Abzeichen hat einen Live-Kanal, und kein Kanal Ihrer Liste ist live.",
+  "overview_now_no_channel_paused": "Keine Drops-Kampagne und kein Abzeichen hat einen Live-Kanal, und die übrigen Live-Kanäle Ihrer Liste sind pausiert.",
   "overview_next_empty_points": "Kein anderer Kanal Ihrer Liste ist live.",
+  "overview_next_empty_paused": "Die übrigen Live-Kanäle Ihrer Liste sind pausiert.",
   "overview_next_empty_drops": "Für dieses Konto steht keine andere Drops-Kampagne und kein Abzeichen an.",
   "overview_off_points_title": "Kanalpunkte aus",
   "overview_off_points_text": "„{setting}“ ist aus: kein Kanal für Kanalpunkte.",
@@ -2913,6 +2923,16 @@
       }
     }
   ],
+  "overview_free_paused": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ein Platz ist frei, weil die übrigen Live-Kanäle Ihrer Liste pausiert sind. Fügen Sie weitere hinzu.",
+        "countPlural=*": "{formattedCount} Plätze sind frei, weil die übrigen Live-Kanäle Ihrer Liste pausiert sind. Fügen Sie weitere hinzu."
+      }
+    }
+  ],
   "overview_free_empty_support": [
     {
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
@@ -2933,12 +2953,25 @@
       }
     }
   ],
+  "overview_free_paused_support": [
+    {
+      "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ein Platz ist frei, weil die übrigen Live-Kanäle Ihrer Liste pausiert sind. Fügen Sie weitere hinzu oder schalten Sie DropsAlerts ein, um das Projekt zu unterstützen und kostenlos Premium bei den Discord-Bots freizuschalten: Es nimmt nur einen freien Platz ein.",
+        "countPlural=*": "{formattedCount} Plätze sind frei, weil die übrigen Live-Kanäle Ihrer Liste pausiert sind. Fügen Sie weitere hinzu oder schalten Sie DropsAlerts ein, um das Projekt zu unterstützen und kostenlos Premium bei den Discord-Bots freizuschalten: Es nimmt nur einen freien Platz ein."
+      }
+    }
+  ],
   "overview_idle_drops": "Derzeit nichts zu schauen. Keine Drops-Kampagne und kein Abzeichen hat einen Live-Kanal.",
   "overview_idle_list_empty": "Nichts zu schauen. Ihre Kanalliste ist leer.",
   "overview_idle_list_offline": "Derzeit nichts zu schauen. Kein Kanal Ihrer Liste ist live.",
+  "overview_idle_list_paused": "Derzeit nichts zu schauen. Die übrigen Live-Kanäle Ihrer Liste sind pausiert.",
   "overview_points_none_empty": "Kein Kanal für Kanalpunkte: Ihre Kanalliste ist leer.",
   "overview_points_none_offline": "Derzeit kein Kanal für Kanalpunkte: Kein Kanal Ihrer Liste ist live.",
+  "overview_points_none_paused": "Derzeit kein Kanal für Kanalpunkte: Die übrigen Live-Kanäle Ihrer Liste sind pausiert.",
   "overview_idle_all": "Derzeit nichts zu schauen. Keine Drops-Kampagne und kein Abzeichen hat einen Live-Kanal, und kein Kanal Ihrer Liste ist live.",
+  "overview_idle_all_paused": "Derzeit nichts zu schauen. Keine Drops-Kampagne und kein Abzeichen hat einen Live-Kanal, und die übrigen Live-Kanäle Ihrer Liste sind pausiert.",
   "overview_reading": "Dieses Konto wird gerade auf Twitch gelesen.",
   "overview_unread": "Auf Twitch konnte nichts gelesen werden.",
   "overview_idle_unread": "Auf Twitch konnte nichts gelesen werden. Die Kampagnen und die Livekanäle dieses Kontos erscheinen hier, sobald Twitch antwortet.",

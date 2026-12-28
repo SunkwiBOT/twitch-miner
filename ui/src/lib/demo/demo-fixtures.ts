@@ -1,3 +1,4 @@
+import { BalanceOrder } from "../bindings/BalanceOrder";
 // ! Sample data for the public demo (`npm run build:demo`): invented accounts, public channels, no
 // token. Shapes follow the generated bindings; `demo-backend.ts` ticks the numbers at runtime.
 import { DEMO_BET_OPTIONS } from "./demo-betting";
@@ -227,12 +228,15 @@ export const defaultAccountSettings = ({
       PointsRule.STREAK,
       PointsRule.GOAL,
       PointsRule.SUBSCRIBED,
+      PointsRule.BALANCE,
       PointsRule.LIST_ORDER,
       PointsRule.MILESTONE_REACHED,
     ],
     streak_priority: true,
     goal_priority: true,
     subscriber_priority: true,
+    balance_priority: false,
+    balance_order: BalanceOrder.FEWEST_FIRST,
     prediction_history: false,
     prediction_details: false,
     follow_sync: {
