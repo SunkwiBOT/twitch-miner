@@ -176,6 +176,10 @@ const PREDICTION_CLOSED: [&str; 6] = [
     "CANCEL",
 ];
 
+// ! A bet Twitch refuses for the account itself, not for the prediction: none goes for this long,
+// each would be refused the same.
+const BETS_REFUSED_WAIT: Duration = SUPPORT_REFUSED_WAIT;
+
 #[derive(Debug)]
 pub enum AccountCommand {
     // ! « Refresh the account now »: everything the account reads at start, read again.
@@ -487,6 +491,9 @@ struct AccountMiner<T> {
     campaign_channels: HashMap<String, String>,
     // ! A bet sent once is never sent again for its prediction: Twitch repeats the prediction at every update.
     bets_tried: HashSet<String>,
+    // ! Why Twitch refuses this account's bets, and when it last said so, with the category when the
+    // refusal is for it alone. Told once each, until a bet goes through.
+    bets_refused: HashMap<(Notice, Option<String>), tokio::time::Instant>,
     // ! The last no-bet reason the journal told for each open prediction: an
     // update bringing the same reason again is not told twice.
     no_bets_told: HashMap<String, predictions::Skip>,
@@ -775,6 +782,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             watched_logins: HashMap::new(),
             campaign_channels: HashMap::new(),
             bets_tried: HashSet::new(),
+            bets_refused: HashMap::new(),
             no_bets_told: HashMap::new(),
             claims: ClaimRegistry::default(),
             set_aside: HashMap::new(),
@@ -1130,6 +1138,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.profile_at = None;
                 self.inventory_at = None;
                 self.channels_at = None;
+                self.bets_refused.clear();
                 self.read_creators_by_hand();
                 self.tick().await;
             }

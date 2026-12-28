@@ -1015,6 +1015,8 @@
   "ev_claim_not_in_inventory": "Twitch accepted the claim for {drop}, but it is not in the account's inventory: link the publisher account",
   "ev_bet_failed": "The bet on {channel}'s prediction failed",
   "ev_bet_failed_short": "The bet on the prediction failed",
+  "ev_bet_terms_not_accepted": "Twitch refuses this account's bets until it accepts the prediction terms: make one prediction by hand on Twitch to accept them",
+  "ev_bet_region_locked": "Twitch refuses this bet: it is not allowed in the region this account connects from",
   "ev_revoke_unconfirmed": "{login} was removed here, but Twitch did not confirm its session ended: disconnect it in the account's Twitch settings, under Connections",
   "ev_drops_watched_elsewhere": "Twitch credits your Drops on {channel} that you are watching elsewhere",
   "ev_drops_watched_elsewhere_ended": "Twitch credits your Drops on the watched channel again",

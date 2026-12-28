@@ -875,16 +875,22 @@ fn parse_prediction(event: &Value, channel_id: &str) -> Option<PredictionEvent> 
         .as_array()?
         .iter()
         .filter_map(|o| {
+            let top_bets = || {
+                o["top_predictors"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|p| p["points"].as_i64())
+            };
+
             Some(PredictionOutcome {
                 id: text(&o["id"])?,
                 title: text(&o["title"]).unwrap_or_default(),
                 color: text(&o["color"]).unwrap_or_default(),
                 total_users: o["total_users"].as_i64().unwrap_or(0),
                 total_points: o["total_points"].as_i64().unwrap_or(0),
-                top_points: o["top_predictors"]
-                    .as_array()
-                    .and_then(|p| p.iter().filter_map(|p| p["points"].as_i64()).max())
-                    .unwrap_or(0),
+                top_points: top_bets().max().unwrap_or(0),
+                top_sum: top_bets().sum(),
                 percentage_users: 0.0,
                 odds: 0.0,
                 odds_percentage: 0.0,

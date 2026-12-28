@@ -783,6 +783,8 @@
   "ev_claim_not_in_inventory": "Twitch は {drop} の受け取りを承認しましたが、アカウントのインベントリにありません：ゲームアカウントを連携してください",
   "ev_bet_failed": "{channel} の予想へのベットに失敗しました",
   "ev_bet_failed_short": "予想へのベットに失敗しました",
+  "ev_bet_terms_not_accepted": "予想の利用規約に同意するまで、Twitch はこのアカウントのベットを拒否します：Twitch で一度手動で予想して同意してください",
+  "ev_bet_region_locked": "Twitch がこのベットを拒否しました：このアカウントの接続元の地域では許可されていません",
   "ev_revoke_unconfirmed": "{login} をここから削除しましたが、Twitch はセッションの終了を確認していません：アカウントの Twitch 設定の「**接続**」から切断してください",
   "ev_drops_watched_elsewhere": "Twitch はあなたが別の場所で視聴している {channel} で Drops を加算しています",
   "ev_drops_watched_elsewhere_ended": "Twitch が視聴中のチャンネルで Drops を再び加算するようになりました",

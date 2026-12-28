@@ -893,6 +893,8 @@
   "ev_claim_not_in_inventory": "Twitch godtok henting av {drop}, men det finnes ikke i kontoens beholdning: koble til spillkontoen",
   "ev_bet_failed": "Innsatsen på spådommen til {channel} mislyktes",
   "ev_bet_failed_short": "Innsatsen på spådommen mislyktes",
+  "ev_bet_terms_not_accepted": "Twitch avviser innsatsene til denne kontoen til den godtar vilkårene for spådommer: gjør én spådom manuelt på Twitch for å godta dem",
+  "ev_bet_region_locked": "Twitch avviser denne innsatsen: den er ikke tillatt i regionen denne kontoen kobler til fra",
   "ev_revoke_unconfirmed": "{login} ble fjernet her, men Twitch bekreftet ikke at økten ble avsluttet: koble den fra i kontoens Twitch-innstillinger, under Tilkoblinger",
   "ev_drops_watched_elsewhere": "Twitch krediterer Drops på {channel}, som du ser et annet sted",
   "ev_drops_watched_elsewhere_ended": "Twitch krediterer Drops på den overvåkede kanalen igjen",

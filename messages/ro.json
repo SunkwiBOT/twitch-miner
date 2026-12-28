@@ -1025,6 +1025,8 @@
   "ev_claim_not_in_inventory": "Twitch a acceptat revendicarea lui {drop}, dar nu se află în inventarul contului: conectează contul de editor",
   "ev_bet_failed": "Pariul pe predicția lui {channel} a eșuat",
   "ev_bet_failed_short": "Pariul pe predicție a eșuat",
+  "ev_bet_terms_not_accepted": "Twitch refuză pariurile acestui cont până când acceptă condițiile predicțiilor: fă o predicție manual pe Twitch ca să le accepți",
+  "ev_bet_region_locked": "Twitch refuză acest pariu: nu este permis în regiunea din care se conectează acest cont",
   "ev_revoke_unconfirmed": "{login} a fost eliminat aici, dar Twitch nu a confirmat încheierea sesiunii: deconectează-l din setările Twitch ale contului, la Conexiuni",
   "ev_drops_watched_elsewhere": "Twitch îți creditează Dropurile pe {channel}, pe care îl urmărești în altă parte",
   "ev_drops_watched_elsewhere_ended": "Twitch creditează din nou Dropurile pe canalul urmărit",

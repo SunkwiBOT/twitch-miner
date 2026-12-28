@@ -994,6 +994,8 @@
   "ev_claim_not_in_inventory": "Twitch aceptó la reclamación de {drop}, pero no está en el inventario de la cuenta: vincula la cuenta del editor",
   "ev_bet_failed": "La apuesta en la predicción de {channel} ha fallado",
   "ev_bet_failed_short": "La apuesta en la predicción ha fallado",
+  "ev_bet_terms_not_accepted": "Twitch rechaza las apuestas de esta cuenta hasta que acepte las condiciones de las predicciones: haz una predicción a mano en Twitch para aceptarlas",
+  "ev_bet_region_locked": "Twitch rechaza esta apuesta: no está permitida en la región desde la que se conecta esta cuenta",
   "ev_revoke_unconfirmed": "{login} se ha eliminado aquí, pero Twitch no ha confirmado el fin de su sesión: desconéctala en los ajustes de Twitch de la cuenta, en Conexiones",
   "ev_drops_watched_elsewhere": "Twitch acredita tus Drops en {channel}, que estás viendo en otro sitio",
   "ev_drops_watched_elsewhere_ended": "Twitch vuelve a acreditar los Drops en el canal visto",

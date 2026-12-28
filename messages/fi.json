@@ -966,6 +966,8 @@
   "ev_claim_not_in_inventory": "Twitch hyväksyi dropin {drop} lunastuksen, mutta se ei ole tilin inventaariossa: linkitä pelitili",
   "ev_bet_failed": "Veto kanavan {channel} ennusteeseen epäonnistui",
   "ev_bet_failed_short": "Veto ennusteeseen epäonnistui",
+  "ev_bet_terms_not_accepted": "Twitch hylkää tämän tilin vedot, kunnes se hyväksyy ennusteiden ehdot: tee yksi ennuste käsin Twitchissä hyväksyäksesi ne",
+  "ev_bet_region_locked": "Twitch hylkää tämän vedon: se ei ole sallittu alueella, jolta tämä tili yhdistää",
   "ev_revoke_unconfirmed": "{login} poistettiin täältä, mutta Twitch ei vahvistanut istunnon päättymistä: katkaise yhteys tilin Twitch-asetuksista kohdasta Yhteydet",
   "ev_drops_watched_elsewhere": "Twitch hyvittää Drops-minuuttisi kanavalla {channel}, jota katsot muualla",
   "ev_drops_watched_elsewhere_ended": "Twitch hyvittää taas Dropsit katsotulla kanavalla",

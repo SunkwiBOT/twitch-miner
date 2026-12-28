@@ -995,6 +995,8 @@
   "ev_claim_not_in_inventory": "A Twitch aceitou o resgate de {drop}, mas ele não está no inventário da conta: vincule a conta do jogo",
   "ev_bet_failed": "A aposta no palpite de {channel} falhou",
   "ev_bet_failed_short": "A aposta no palpite falhou",
+  "ev_bet_terms_not_accepted": "A Twitch recusa as apostas desta conta até que ela aceite os termos dos palpites: faça um palpite manualmente na Twitch para aceitá-los",
+  "ev_bet_region_locked": "A Twitch recusa esta aposta: ela não é permitida na região de onde esta conta se conecta",
   "ev_revoke_unconfirmed": "{login} foi removido aqui, mas a Twitch não confirmou o fim da sessão: desconecte-o nas configurações da Twitch da conta, em Conexões",
   "ev_drops_watched_elsewhere": "A Twitch está creditando seus Drops em {channel}, que você está assistindo em outro lugar",
   "ev_drops_watched_elsewhere_ended": "A Twitch volta a creditar os Drops no canal assistido",

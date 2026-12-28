@@ -320,7 +320,7 @@ pub enum LiveUpdate {
 }
 
 // ! A generic Info or Error line the reader's language can tell.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[ts(repr(enum = name))]
 pub enum Notice {
@@ -341,6 +341,9 @@ pub enum Notice {
     ClaimNeedsLink,
     ClaimNotInInventory,
     BetFailed,
+    // ! Twitch refuses every bet of the account, or those on a category, for one of these.
+    BetTermsNotAccepted,
+    BetRegionLocked,
     RevokeUnconfirmed,
     // ! `channel`: Twitch credits the watched Drop on a stream the account
     // itself watches elsewhere (browser, phone, TV), not through a slot.

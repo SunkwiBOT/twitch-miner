@@ -991,6 +991,8 @@
   "ev_claim_not_in_inventory": "Twitch hat das Abholen von {drop} akzeptiert, aber er ist nicht im Inventar des Kontos: Verknüpfen Sie das Herausgeberkonto",
   "ev_bet_failed": "Die Wette auf die Vorhersage von {channel} ist fehlgeschlagen",
   "ev_bet_failed_short": "Die Wette auf die Vorhersage ist fehlgeschlagen",
+  "ev_bet_terms_not_accepted": "Twitch lehnt die Wetten dieses Kontos ab, bis es die Bedingungen für Vorhersagen akzeptiert: Geben Sie einmal von Hand auf Twitch eine Vorhersage ab, um sie zu akzeptieren",
+  "ev_bet_region_locked": "Twitch lehnt diese Wette ab: Sie ist in der Region, aus der sich dieses Konto verbindet, nicht erlaubt",
   "ev_revoke_unconfirmed": "{login} wurde hier entfernt, aber Twitch hat das Ende der Sitzung nicht bestätigt: Trennen Sie die Verbindung in den Twitch-Einstellungen des Kontos unter Verbindungen",
   "ev_drops_watched_elsewhere": "Twitch rechnet Ihre Drops auf {channel} an, den Sie anderswo ansehen",
   "ev_drops_watched_elsewhere_ended": "Twitch rechnet Drops wieder auf dem beobachteten Kanal an",

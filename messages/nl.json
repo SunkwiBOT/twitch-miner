@@ -991,6 +991,8 @@
   "ev_claim_not_in_inventory": "Twitch accepteerde het claimen van {drop}, maar hij staat niet in de inventaris van het account: koppel het game-account",
   "ev_bet_failed": "De inzet op de voorspelling van {channel} is mislukt",
   "ev_bet_failed_short": "De inzet op de voorspelling is mislukt",
+  "ev_bet_terms_not_accepted": "Twitch weigert de inzetten van dit account totdat het de voorwaarden voor voorspellingen accepteert: doe één voorspelling met de hand op Twitch om ze te accepteren",
+  "ev_bet_region_locked": "Twitch weigert deze inzet: hij is niet toegestaan in de regio van waaruit dit account verbinding maakt",
   "ev_revoke_unconfirmed": "{login} is hier verwijderd, maar Twitch heeft niet bevestigd dat de sessie is beëindigd: verbreek de verbinding in de Twitch-instellingen van het account, onder Verbindingen",
   "ev_drops_watched_elsewhere": "Twitch rekent je Drops toe op {channel}, die je elders bekijkt",
   "ev_drops_watched_elsewhere_ended": "Twitch rekent Drops weer toe op het bekeken kanaal",

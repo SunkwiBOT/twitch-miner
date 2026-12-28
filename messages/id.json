@@ -783,6 +783,8 @@
   "ev_claim_not_in_inventory": "Twitch menerima klaim {drop}, tetapi tidak ada di inventaris akun: tautkan akun game",
   "ev_bet_failed": "Taruhan pada prediksi {channel} gagal",
   "ev_bet_failed_short": "Taruhan pada prediksi gagal",
+  "ev_bet_terms_not_accepted": "Twitch menolak taruhan akun ini sampai akun menyetujui ketentuan prediksi: buat satu prediksi secara manual di Twitch untuk menyetujuinya",
+  "ev_bet_region_locked": "Twitch menolak taruhan ini: taruhan ini tidak diizinkan di wilayah tempat akun ini terhubung",
   "ev_revoke_unconfirmed": "{login} telah dihapus di sini, tetapi Twitch tidak mengonfirmasi sesinya berakhir: putuskan di pengaturan Twitch akun tersebut, di bagian Koneksi",
   "ev_drops_watched_elsewhere": "Twitch mengkreditkan Drops-mu di {channel}, yang sedang kamu tonton di tempat lain",
   "ev_drops_watched_elsewhere_ended": "Twitch kembali mengkreditkan Drops di channel yang ditonton",

@@ -995,6 +995,8 @@
   "ev_claim_not_in_inventory": "Twitch a accepté la récupération de {drop}, mais il n’est pas dans l’inventaire du compte : liez le compte de l’éditeur",
   "ev_bet_failed": "Le pari sur la prédiction de {channel} a échoué",
   "ev_bet_failed_short": "Le pari sur la prédiction a échoué",
+  "ev_bet_terms_not_accepted": "Twitch refuse les paris de ce compte tant qu’il n’a pas accepté les conditions des prédictions : faites une prédiction à la main sur Twitch pour les accepter",
+  "ev_bet_region_locked": "Twitch refuse ce pari : il n’est pas autorisé dans la région depuis laquelle ce compte se connecte",
   "ev_revoke_unconfirmed": "{login} a été retiré ici, mais Twitch n’a pas confirmé la fin de sa session : déconnectez-le dans les paramètres Twitch du compte, sous Connexions",
   "ev_drops_watched_elsewhere": "Twitch crédite vos Drops sur {channel} que vous regardez ailleurs",
   "ev_drops_watched_elsewhere_ended": "Twitch crédite de nouveau les Drops sur la chaîne regardée",

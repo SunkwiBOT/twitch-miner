@@ -893,6 +893,8 @@
   "ev_claim_not_in_inventory": "Twitch godkendte hentningen af {drop}, men det er ikke i kontoens inventar: tilknyt spilkontoen",
   "ev_bet_failed": "Væddemålet på {channel}s forudsigelse mislykkedes",
   "ev_bet_failed_short": "Væddemålet på forudsigelsen mislykkedes",
+  "ev_bet_terms_not_accepted": "Twitch afviser denne kontos væddemål, indtil den accepterer vilkårene for forudsigelser: lav én forudsigelse manuelt på Twitch for at acceptere dem",
+  "ev_bet_region_locked": "Twitch afviser dette væddemål: det er ikke tilladt i den region, kontoen opretter forbindelse fra",
   "ev_revoke_unconfirmed": "{login} blev fjernet her, men Twitch bekræftede ikke, at sessionen blev afsluttet: afbryd forbindelsen i kontoens Twitch-indstillinger under Forbindelser",
   "ev_drops_watched_elsewhere": "Twitch krediterer dine Drops på {channel}, som du ser et andet sted",
   "ev_drops_watched_elsewhere_ended": "Twitch krediterer igen Drops på den overvågede kanal",

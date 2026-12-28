@@ -787,6 +787,8 @@
   "ev_claim_not_in_inventory": "A Twitch elfogadta a(z) {drop} begyűjtését, de nincs a fiók készletében: kapcsold össze a kiadói fiókot",
   "ev_bet_failed": "A fogadás a(z) {channel} csatorna predikciójára sikertelen volt",
   "ev_bet_failed_short": "A fogadás a predikcióra sikertelen volt",
+  "ev_bet_terms_not_accepted": "A Twitch elutasítja ennek a fióknak a fogadásait, amíg el nem fogadja a predikciók feltételeit: az elfogadásukhoz tegyél egy predikciót kézzel a Twitchen",
+  "ev_bet_region_locked": "A Twitch elutasítja ezt a fogadást: abban a régióban, ahonnan ez a fiók csatlakozik, nem engedélyezett",
   "ev_revoke_unconfirmed": "{login} el lett távolítva innen, de a Twitch nem erősítette meg a munkamenet befejezését: bontsd a kapcsolatot a fiók Twitch-beállításaiban, a Kapcsolatok résznél",
   "ev_drops_watched_elsewhere": "A Twitch a Dropjaidat a(z) {channel} csatornán írja jóvá, amit máshol nézel",
   "ev_drops_watched_elsewhere_ended": "A Twitch ismét a figyelt csatornán írja jóvá a Dropokat",

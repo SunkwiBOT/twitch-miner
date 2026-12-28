@@ -920,6 +920,8 @@
   "ev_claim_not_in_inventory": "Twitch przyjął odbiór dropu {drop}, ale nie ma go w ekwipunku konta: połącz konto wydawcy",
   "ev_bet_failed": "Zakład w prognozie na kanale {channel} nie powiódł się",
   "ev_bet_failed_short": "Zakład w prognozie nie powiódł się",
+  "ev_bet_terms_not_accepted": "Twitch odrzuca zakłady tego konta, dopóki nie zaakceptuje ono warunków prognoz: weź udział w jednej prognozie ręcznie na Twitchu, aby je zaakceptować",
+  "ev_bet_region_locked": "Twitch odrzuca ten zakład: nie jest dozwolony w regionie, z którego łączy się to konto",
   "ev_revoke_unconfirmed": "Konto {login} zostało tu usunięte, ale Twitch nie potwierdził zakończenia jego sesji: odłącz je w ustawieniach Twitcha tego konta, w sekcji Połączenia",
   "ev_drops_watched_elsewhere": "Twitch zalicza Twoje dropy na kanale {channel}, który oglądasz gdzie indziej",
   "ev_drops_watched_elsewhere_ended": "Twitch znów zalicza dropy na oglądanym kanale",

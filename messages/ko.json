@@ -783,6 +783,8 @@
   "ev_claim_not_in_inventory": "Twitch가 {drop} 받기를 수락했지만 계정 인벤토리에 없어요: 게임 계정을 연동하세요",
   "ev_bet_failed": "{channel} 예측 베팅 실패",
   "ev_bet_failed_short": "예측 베팅 실패",
+  "ev_bet_terms_not_accepted": "예측 약관에 동의할 때까지 Twitch가 이 계정의 베팅을 거부해요: Twitch에서 직접 예측을 한 번 해서 동의하세요",
+  "ev_bet_region_locked": "Twitch가 이 베팅을 거부했어요: 이 계정이 접속하는 지역에서는 허용되지 않아요",
   "ev_revoke_unconfirmed": "{login}을(를) 여기서 제거했지만 Twitch가 세션 종료를 확인하지 않았어요: 계정의 Twitch 설정 중 연결에서 연결을 해제하세요",
   "ev_drops_watched_elsewhere": "Twitch가 다른 곳에서 보고 있는 {channel}에 드롭스를 적립하고 있어요",
   "ev_drops_watched_elsewhere_ended": "Twitch가 시청 중인 채널에 드롭스를 다시 적립해요",

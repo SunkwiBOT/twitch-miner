@@ -893,6 +893,8 @@
   "ev_claim_not_in_inventory": "Twitch godkände hämtningen av {drop}, men den finns inte i kontots inventarie: länka utgivarkontot",
   "ev_bet_failed": "Satsningen på {channel}s förutsägelse misslyckades",
   "ev_bet_failed_short": "Satsningen på förutsägelsen misslyckades",
+  "ev_bet_terms_not_accepted": "Twitch nekar det här kontots satsningar tills det godkänner villkoren för förutsägelser: gör en förutsägelse för hand på Twitch för att godkänna dem",
+  "ev_bet_region_locked": "Twitch nekar den här satsningen: den är inte tillåten i regionen som det här kontot ansluter från",
   "ev_revoke_unconfirmed": "{login} togs bort här, men Twitch bekräftade inte att sessionen avslutades: koppla från den i kontots Twitch-inställningar under Anslutningar",
   "ev_drops_watched_elsewhere": "Twitch krediterar dina Drops på {channel}, som du tittar på någon annanstans",
   "ev_drops_watched_elsewhere_ended": "Twitch krediterar Drops på den tittade kanalen igen",

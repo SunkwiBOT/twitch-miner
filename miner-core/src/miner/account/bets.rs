@@ -284,6 +284,16 @@ impl<T: TwitchApi> AccountMiner<T> {
                 continue;
             }
 
+            if settings.enabled && self.bets_refused_on(&login) {
+                self.bets_tried.insert(event.id.clone());
+                self.keep_no_look(&login, &event, &settings, balance);
+                self.record_prediction(|store, account| {
+                    store.record_prediction_skip(account, &event.id, Skip::BetFailed)
+                });
+
+                continue;
+            }
+
             let room = if settings.enabled {
                 match self.bet_room(&event, &login, &settings) {
                     Ok(room) => room,
@@ -390,6 +400,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .await
             {
                 Ok(()) => {
+                    self.bets_accepted_on(&login);
                     self.spent_here(&login, decision.points);
                     self.predictions_placed.insert(
                         event.id.clone(),
@@ -455,6 +466,13 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                     self.publish(miner_event);
                 }
+                Err(Error::Gql { code, .. }) if refused_account(&code).is_some() => {
+                    self.stake_refused(&event.id);
+                    self.record_prediction(|store, account| {
+                        store.record_prediction_skip(account, &event.id, Skip::BetFailed)
+                    });
+                    self.bets_refused_here(&login, &code);
+                }
                 Err(Error::Gql { code, .. })
                     if PREDICTION_CLOSED.iter().any(|part| code.contains(part)) =>
                 {
@@ -487,5 +505,71 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
             }
         }
+    }
+    fn bets_category(&self, login: &str) -> Option<String> {
+        self.channel_by_login(login)
+            .and_then(|channel| channel.category.as_ref())
+            .map(|category| category.id.clone())
+    }
+
+    fn bets_refused_on(&self, login: &str) -> bool {
+        let category = self.bets_category(login);
+
+        self.bets_refused.iter().any(|((_, of), at)| {
+            (of.is_none() || *of == category) && at.elapsed() < BETS_REFUSED_WAIT
+        })
+    }
+
+    // ! What a bet that goes through proves: the account may bet, and in this category. Another
+    // category's refusal stands.
+    fn bets_accepted_on(&mut self, login: &str) {
+        let category = self.bets_category(login);
+
+        self.bets_refused
+            .retain(|(_, of), _| of.is_some() && *of != category);
+    }
+
+    fn bets_refused_here(&mut self, login: &str, code: &str) {
+        let Some(notice) = refused_account(code) else {
+            return;
+        };
+        let category = self
+            .bets_category(login)
+            .filter(|_| code == CATEGORY_REGION_LOCKED);
+        let told = self
+            .bets_refused
+            .insert((notice, category), tokio::time::Instant::now())
+            .is_some();
+
+        if told {
+            tracing::debug!(account = %self.login, channel = %login, %code, "bets still refused");
+
+            return;
+        }
+
+        let miner_event = self
+            .emit(
+                EventKind::Error,
+                format!("Twitch refuses this account's bets ({code})"),
+            )
+            .context(EventContext {
+                notice: Some(notice),
+                miner: Some(MinerKind::Points),
+                ..EventContext::channel(login)
+            })
+            .detail(code);
+
+        self.publish(miner_event);
+    }
+}
+
+const CATEGORY_REGION_LOCKED: &str = "CATEGORY_REGION_LOCKED";
+
+// ! Asked before `PREDICTION_CLOSED`, whose `LOCKED` these codes hold too.
+fn refused_account(code: &str) -> Option<Notice> {
+    match code {
+        "MUST_ACCEPT_TOS" => Some(Notice::BetTermsNotAccepted),
+        "REGION_LOCKED" | CATEGORY_REGION_LOCKED => Some(Notice::BetRegionLocked),
+        _ => None,
     }
 }

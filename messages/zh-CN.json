@@ -786,6 +786,8 @@
   "ev_claim_not_in_inventory": "Twitch 已接受 {drop} 的领取，但它不在该账号的库存中：请关联游戏账号",
   "ev_bet_failed": "在 {channel} 的预测下注失败",
   "ev_bet_failed_short": "预测下注失败",
+  "ev_bet_terms_not_accepted": "此账号接受预测条款之前，Twitch 会拒绝其下注：请在 Twitch 上手动预测一次以接受条款",
+  "ev_bet_region_locked": "Twitch 拒绝了此次下注：此账号连接所在的地区不允许下注",
   "ev_revoke_unconfirmed": "已在此处移除 {login}，但 Twitch 未确认其会话已结束：请在该账号的 Twitch 设置中的“**连接**”下断开它",
   "ev_drops_watched_elsewhere": "Twitch 正在把你的掉宝记在 {channel} 上，而你正在别处观看这个频道",
   "ev_drops_watched_elsewhere_ended": "Twitch 又在观看的频道上记掉宝了",

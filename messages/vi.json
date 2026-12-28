@@ -783,6 +783,8 @@
   "ev_claim_not_in_inventory": "Twitch đã chấp nhận việc nhận {drop}, nhưng nó không có trong kho đồ của tài khoản: hãy liên kết tài khoản game",
   "ev_bet_failed": "Đặt cược vào dự đoán của {channel} không thành công",
   "ev_bet_failed_short": "Đặt cược vào dự đoán không thành công",
+  "ev_bet_terms_not_accepted": "Twitch từ chối các lượt đặt cược của tài khoản này cho đến khi tài khoản chấp nhận điều khoản dự đoán: hãy tự dự đoán một lần trên Twitch để chấp nhận",
+  "ev_bet_region_locked": "Twitch từ chối lượt đặt cược này: khu vực mà tài khoản này kết nối không cho phép",
   "ev_revoke_unconfirmed": "Đã xóa {login} ở đây, nhưng Twitch chưa xác nhận phiên của nó đã kết thúc: hãy ngắt kết nối nó trong phần cài đặt Twitch của tài khoản, mục Kết nối",
   "ev_drops_watched_elsewhere": "Twitch đang ghi nhận Quà tặng của bạn trên {channel}, kênh mà bạn đang xem ở nơi khác",
   "ev_drops_watched_elsewhere_ended": "Twitch lại ghi nhận Quà tặng trên kênh đang xem",

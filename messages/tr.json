@@ -787,6 +787,8 @@
   "ev_claim_not_in_inventory": "Twitch {drop} ödülünün alınmasını kabul etti, ancak ödül hesabın envanterinde yok: yayımcı hesabınızı bağlayın",
   "ev_bet_failed": "{channel} kanalındaki tahmine yapılan bahis başarısız oldu",
   "ev_bet_failed_short": "Tahmine yapılan bahis başarısız oldu",
+  "ev_bet_terms_not_accepted": "Twitch, tahmin koşullarını kabul edene kadar bu hesabın bahislerini reddediyor: kabul etmek için Twitch'te elle bir tahmin yapın",
+  "ev_bet_region_locked": "Twitch bu bahsi reddediyor: bu hesabın bağlandığı bölgede izin verilmiyor",
   "ev_revoke_unconfirmed": "{login} buradan kaldırıldı, ancak Twitch oturumunun sona erdiğini onaylamadı: hesabın Twitch ayarlarında, Bağlantılar bölümünden bağlantısını kesin",
   "ev_drops_watched_elsewhere": "Twitch, başka bir yerden izlediğiniz {channel} üzerinde Drops'larınızı kredilendiriyor",
   "ev_drops_watched_elsewhere_ended": "Twitch, izlenen kanalda Drops'ları yeniden kredilendiriyor",

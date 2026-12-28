@@ -332,6 +332,10 @@ export const eventText = (
         return drop ? t.ev_claim_not_in_inventory({ drop }) : undefined;
       case Notice.BET_FAILED:
         return channelOnly([t.ev_bet_failed_short, t.ev_bet_failed]);
+      case Notice.BET_TERMS_NOT_ACCEPTED:
+        return t.ev_bet_terms_not_accepted();
+      case Notice.BET_REGION_LOCKED:
+        return t.ev_bet_region_locked();
       case Notice.REVOKE_UNCONFIRMED:
         return t.ev_revoke_unconfirmed({ login: strong(event.account_login) });
       case Notice.DROPS_WATCHED_ELSEWHERE:

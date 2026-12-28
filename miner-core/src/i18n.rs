@@ -1011,6 +1011,8 @@ fn notice_sentence(language: &str, notice: Notice, event: &MinerEvent) -> Option
         Notice::BetFailed => {
             channel.and_then(|channel| say("ev_bet_failed", &[("channel", channel)]))
         }
+        Notice::BetTermsNotAccepted => say("ev_bet_terms_not_accepted", &[]),
+        Notice::BetRegionLocked => say("ev_bet_region_locked", &[]),
         Notice::RevokeUnconfirmed => say(
             "ev_revoke_unconfirmed",
             &[("login", event.account_login.as_str())],

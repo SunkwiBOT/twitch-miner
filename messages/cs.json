@@ -1028,6 +1028,8 @@
   "ev_claim_not_in_inventory": "Twitch přijal vyzvednutí dropu {drop}, ale v inventáři účtu není: propojte účet vydavatele",
   "ev_bet_failed": "Sázka na predikci kanálu {channel} selhala",
   "ev_bet_failed_short": "Sázka na predikci selhala",
+  "ev_bet_terms_not_accepted": "Twitch odmítá sázky tohoto účtu, dokud nepřijme podmínky predikcí: vsaďte si jednou ručně na Twitchi a tím je přijměte",
+  "ev_bet_region_locked": "Twitch tuto sázku odmítá: v regionu, ze kterého se účet připojuje, není povolena",
   "ev_revoke_unconfirmed": "{login} byl zde odebrán, ale Twitch nepotvrdil ukončení jeho relace: odpojte ho v nastavení Twitche daného účtu v sekci Připojení",
   "ev_drops_watched_elsewhere": "Twitch připisuje vaše Drops na {channel}, který sledujete jinde",
   "ev_drops_watched_elsewhere_ended": "Twitch opět připisuje Drops na sledovaném kanálu",
