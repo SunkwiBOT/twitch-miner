@@ -8,6 +8,7 @@ import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import type { CampaignType } from "../bindings/CampaignType";
 import { ChannelBadgeKindName } from "../bindings/ChannelBadgeKindName";
 import type { ChannelBadgesResponseType } from "../bindings/ChannelBadgesResponseType";
+import type { ChannelBadgeType } from "../bindings/ChannelBadgeType";
 import { CreatorEventsRead } from "../bindings/CreatorEventsRead";
 import type { CreatorType } from "../bindings/CreatorType";
 import { LeadersPeriod } from "../bindings/LeadersPeriod";
@@ -249,8 +250,8 @@ const BITS_SENT = [100, 1_000, 5_000];
 // ! The same for every channel of the demo.
 export const demoChannelBadges = (): ChannelBadgesResponseType => ({
   badges: [
-    ...SUBSCRIBER_MONTHS.map((months, index) => ({
-      kind: `${ChannelBadgeKindName.SUBSCRIBER}` as const,
+    ...SUBSCRIBER_MONTHS.map((months, index): ChannelBadgeType => ({
+      kind: ChannelBadgeKindName.SUBSCRIBER,
       tier: 1,
       months,
       held: months === HELD_MONTHS,
@@ -261,8 +262,8 @@ export const demoChannelBadges = (): ChannelBadgesResponseType => ({
         image_url: drawn(200 + index * 25, HEART),
       },
     })),
-    ...BITS_SENT.map((bits, index) => ({
-      kind: `${ChannelBadgeKindName.BITS}` as const,
+    ...BITS_SENT.map((bits, index): ChannelBadgeType => ({
+      kind: ChannelBadgeKindName.BITS,
       bits,
       held: false,
       badge: {

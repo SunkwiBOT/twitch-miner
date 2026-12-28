@@ -2201,7 +2201,16 @@
   "channel_badges_none": "Bu kanalın etkinlikleri dışında kendine ait rozeti yok.",
   "channel_badges_subs": "Aboneler, {tier}. seviye",
   "channel_badges_bits": "Kanalda gönderilen Bits",
-  "channel_badges_bits_count": "{bits} Bits",
+  "channel_badges_bits_count": [
+    {
+      "declarations": ["input count", "input bits", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{bits} Bit",
+        "countPlural=*": "{bits} Bits"
+      }
+    }
+  ],
   "channel_badges_others": "Diğer rozetler",
   "channel_badges_rankings": "Kanalın sıralamaları",
   "channel_badges_gifters": "En çok abonelik hediye edenler",

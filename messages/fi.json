@@ -2658,7 +2658,16 @@
   "channel_badges_none": "Tällä kanavalla ei ole omia merkkejä tapahtumiensa ulkopuolella.",
   "channel_badges_subs": "Tilaajat, taso {tier}",
   "channel_badges_bits": "Kanavalla lähetetyt Bitit",
-  "channel_badges_bits_count": "{bits} Bittiä",
+  "channel_badges_bits_count": [
+    {
+      "declarations": ["input count", "input bits", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{bits} Bitti",
+        "countPlural=*": "{bits} Bittiä"
+      }
+    }
+  ],
   "channel_badges_others": "Muut merkit",
   "channel_badges_rankings": "Kanavan sijoitukset",
   "channel_badges_gifters": "Eniten lahjoitettuja tilauksia",

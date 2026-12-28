@@ -2695,7 +2695,16 @@
   "channel_badges_none": "Este canal não tem emblemas próprios fora dos seus eventos.",
   "channel_badges_subs": "Subscritores, nível {tier}",
   "channel_badges_bits": "Bits enviados no canal",
-  "channel_badges_bits_count": "{bits} Bits",
+  "channel_badges_bits_count": [
+    {
+      "declarations": ["input count", "input bits", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{bits} Bit",
+        "countPlural=*": "{bits} Bits"
+      }
+    }
+  ],
   "channel_badges_others": "Outros emblemas",
   "channel_badges_rankings": "Classificações do canal",
   "channel_badges_gifters": "Mais subscrições oferecidas",

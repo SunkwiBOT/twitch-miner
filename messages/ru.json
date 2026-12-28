@@ -2645,7 +2645,16 @@
   "channel_badges_none": "У этого канала нет своих значков вне его событий.",
   "channel_badges_subs": "Подписчики, уровень {tier}",
   "channel_badges_bits": "Bits, отправленные на канале",
-  "channel_badges_bits_count": "{bits} Bits",
+  "channel_badges_bits_count": [
+    {
+      "declarations": ["input count", "input bits", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{bits} Bit",
+        "countPlural=*": "{bits} Bits"
+      }
+    }
+  ],
   "channel_badges_others": "Другие значки",
   "channel_badges_rankings": "Рейтинги канала",
   "channel_badges_gifters": "Больше всего подаренных подписок",

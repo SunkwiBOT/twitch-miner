@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { accountUnread } from "../../../lib/accounts/places.utils";
   import type { OwnedBadgeType } from "../../../lib/badges/badges.utils";
   import type { AccountSnapshotType } from "../../../lib/bindings/AccountSnapshotType";
   import type { GlobalBadgeType } from "../../../lib/bindings/GlobalBadgeType";
@@ -7,6 +8,7 @@
   import { openSearch, showSearch } from "../../../lib/state/router";
   import { strong } from "../../../lib/text.utils";
   import { formatDate } from "../../../lib/time/time.utils";
+  import { PLATFORM_PLACES } from "../../../platform/page-views";
   import BadgeTile from "../../ui/BadgeTile.svelte";
   import EmptyState from "../../ui/EmptyState.svelte";
   import Panel from "../../ui/Panel.svelte";
@@ -45,7 +47,7 @@
 
 <Panel title={t.account_badges_owned()} count={shown.length}>
   {#if owned.length === 0}
-    <EmptyState text={t.account_badges_empty_owned()} />
+    <EmptyState text={accountUnread(account, PLATFORM_PLACES) ?? t.account_badges_empty_owned()} />
   {:else}
     <Filter search={true}>
       <SearchField

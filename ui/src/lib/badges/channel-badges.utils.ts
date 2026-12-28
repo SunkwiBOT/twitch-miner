@@ -75,7 +75,7 @@ const progressOf = (
       return badge.tier === tier ? counted(given.months, badge.months, monthsReached) : null;
     case ChannelBadgeKindName.BITS:
       return counted(given.bits, badge.bits, (current, required) =>
-        t.channel_badges_bits_count({ bits: reached(current, required) }),
+        t.channel_badges_bits_count({ count: required, bits: reached(current, required) }),
       );
     default:
       return null;
@@ -93,7 +93,7 @@ const labels = (badge: ChannelBadgeType): { section: string; title: string } => 
     case ChannelBadgeKindName.BITS:
       return {
         section: t.channel_badges_bits(),
-        title: t.channel_badges_bits_count({ bits: number(badge.bits) }),
+        title: t.channel_badges_bits_count({ count: badge.bits, bits: number(badge.bits) }),
       };
     default:
       return { section: t.channel_badges_others(), title: badge.badge.title };

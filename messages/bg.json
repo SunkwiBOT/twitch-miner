@@ -2696,7 +2696,16 @@
   "channel_badges_none": "Този канал няма собствени значки извън събитията си.",
   "channel_badges_subs": "Абонати, ниво {tier}",
   "channel_badges_bits": "Bits, изпратени в канала",
-  "channel_badges_bits_count": "{bits} Bits",
+  "channel_badges_bits_count": [
+    {
+      "declarations": ["input count", "input bits", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{bits} Bit",
+        "countPlural=*": "{bits} Bits"
+      }
+    }
+  ],
   "channel_badges_others": "Други значки",
   "channel_badges_rankings": "Класации на канала",
   "channel_badges_gifters": "Най-много подарени абонаменти",

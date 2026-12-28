@@ -2562,7 +2562,16 @@
   "channel_badges_none": "Den här kanalen har inga egna emblem utanför sina event.",
   "channel_badges_subs": "Prenumeranter, nivå {tier}",
   "channel_badges_bits": "Bits skickade på kanalen",
-  "channel_badges_bits_count": "{bits} Bits",
+  "channel_badges_bits_count": [
+    {
+      "declarations": ["input count", "input bits", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{bits} Bit",
+        "countPlural=*": "{bits} Bits"
+      }
+    }
+  ],
   "channel_badges_others": "Andra emblem",
   "channel_badges_rankings": "Kanalens topplistor",
   "channel_badges_gifters": "Flest bortskänkta prenumerationer",

@@ -23,11 +23,10 @@ import { app } from "../lib/state/app.svelte";
 import { navigateTab } from "../lib/state/router";
 import { AccountDropsTab, ACCOUNT_DROPS_TAB_PARAM } from "../lib/state/routes.constants";
 import { Page } from "../lib/state/state.constants";
-import { openChannelList } from "../lib/accounts/farm-switches";
+import { openChannelList, openFarmRow } from "../lib/accounts/farm-switches";
 import { showSpotlight } from "../lib/spotlight.svelte";
 import { noSteamAccount, steamLinksOf, steamOwnedGames } from "../lib/steam.utils";
 import { linkMarker, strong, type TextLinkType } from "../lib/text.utils";
-import { FOLLOWED_CHANNELS_URL } from "./links";
 import { maxWatchedChannelsParams } from "../lib/accounts/slots.utils";
 
 // ! The games of the account's linked Steam accounts, a priority category among them marked owned.
@@ -65,10 +64,14 @@ export const copyFarmSettings = (
 };
 
 // ! The two lists of channels whose creator badges are farmed, by the names of their rows: the
-// account's own, and what it follows, which only Twitch lists.
+// account's own opens that list; what it follows opens its row, as Twitch lists the channels of
+// whoever is signed in there, not this account's.
 export const creatorListLinks = (accountId: string): TextLinkType[] => [
   { label: t.farm_row_my_channels(), open: () => openChannelList(accountId) },
-  { label: t.farm_row_followed_channels(), url: FOLLOWED_CHANNELS_URL },
+  {
+    label: t.farm_row_followed_channels(),
+    open: () => openFarmRow(accountId, FarmRowKind.FOLLOWED_CHANNELS),
+  },
 ];
 
 const ofGame = (campaign: CampaignType): boolean => campaign.creator === undefined;

@@ -2533,7 +2533,16 @@
   "channel_badges_none": "Denne kanalen har ingen egne merker utenom arrangementene sine.",
   "channel_badges_subs": "Abonnenter, nivå {tier}",
   "channel_badges_bits": "Bits sendt på kanalen",
-  "channel_badges_bits_count": "{bits} Bits",
+  "channel_badges_bits_count": [
+    {
+      "declarations": ["input count", "input bits", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{bits} Bit",
+        "countPlural=*": "{bits} Bits"
+      }
+    }
+  ],
   "channel_badges_others": "Andre merker",
   "channel_badges_rankings": "Kanalens rangeringer",
   "channel_badges_gifters": "Flest abonnementer gitt",

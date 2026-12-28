@@ -2645,7 +2645,16 @@
   "channel_badges_none": "Цей канал не має власних бейджів поза своїми подіями.",
   "channel_badges_subs": "Підписники, рівень {tier}",
   "channel_badges_bits": "Bits, надіслані на каналі",
-  "channel_badges_bits_count": "{bits} Bits",
+  "channel_badges_bits_count": [
+    {
+      "declarations": ["input count", "input bits", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{bits} Bit",
+        "countPlural=*": "{bits} Bits"
+      }
+    }
+  ],
   "channel_badges_others": "Інші бейджі",
   "channel_badges_rankings": "Рейтинги каналу",
   "channel_badges_gifters": "Найбільше подарованих підписок",

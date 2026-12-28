@@ -2692,7 +2692,16 @@
   "channel_badges_none": "Dieser Kanal hat außerhalb seiner Events keine eigenen Abzeichen.",
   "channel_badges_subs": "Abonnenten, Stufe {tier}",
   "channel_badges_bits": "Auf dem Kanal gesendete Bits",
-  "channel_badges_bits_count": "{bits} Bits",
+  "channel_badges_bits_count": [
+    {
+      "declarations": ["input count", "input bits", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{bits} Bit",
+        "countPlural=*": "{bits} Bits"
+      }
+    }
+  ],
   "channel_badges_others": "Weitere Abzeichen",
   "channel_badges_rankings": "Ranglisten des Kanals",
   "channel_badges_gifters": "Meiste verschenkte Abos",

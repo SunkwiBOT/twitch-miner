@@ -2696,7 +2696,16 @@
   "channel_badges_none": "Αυτό το κανάλι δεν έχει δικά του σήματα εκτός των εκδηλώσεών του.",
   "channel_badges_subs": "Συνδρομητές, επίπεδο {tier}",
   "channel_badges_bits": "Bits που στάλθηκαν στο κανάλι",
-  "channel_badges_bits_count": "{bits} Bits",
+  "channel_badges_bits_count": [
+    {
+      "declarations": ["input count", "input bits", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{bits} Bit",
+        "countPlural=*": "{bits} Bits"
+      }
+    }
+  ],
   "channel_badges_others": "Άλλα σήματα",
   "channel_badges_rankings": "Κατατάξεις του καναλιού",
   "channel_badges_gifters": "Περισσότερες συνδρομές ως δώρο",
