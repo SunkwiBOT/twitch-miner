@@ -156,6 +156,36 @@ impl TwitchHttp {
             .await
     }
 
+    // ! Twitch refuses a hash it retired, or every one of them for hours while it is down: the hash
+    // goes first each time, and the refused request never ran.
+    pub async fn post_operation(
+        &self,
+        account_id: Option<&str>,
+        identity: &AccountIdentity,
+        operation: Operation,
+        token: Option<&str>,
+        body: &Value,
+        leaving: impl FnOnce() -> bool,
+    ) -> Result<GqlAnswer> {
+        let name = operation.name();
+        let answer = self
+            .post_gql_leaving(account_id, identity, name, token, body, leaving)
+            .await?;
+
+        match answer.as_text(operation, body) {
+            Some(text) => {
+                tracing::debug!(
+                    operation = name,
+                    "Twitch refused the query's hash: sent as text"
+                );
+
+                self.post_gql(account_id, identity, name, token, &text)
+                    .await
+            }
+            None => Ok(answer),
+        }
+    }
+
     // ! `leaving` runs once the request has its slot and the egress is clear:
     // from there it may reach Twitch, before that it never left. `false`
     // keeps it from leaving at all.
@@ -328,10 +358,10 @@ impl TwitchClient {
         let token = self.token.read().await.clone();
         let sent = self
             .http
-            .post_gql_leaving(
+            .post_operation(
                 Some(&self.user_id),
                 &self.identity,
-                operation.name(),
+                operation,
                 Some(&token),
                 &operation.request(variables),
                 leaving,
@@ -368,12 +398,13 @@ impl TwitchClient {
         // ! One permit per attempt, given back before the pause: an account
         // backing off must not sit on the slots the others share.
         gql_retried(operation, &self.http.limiter, || {
-            self.http.post_gql(
+            self.http.post_operation(
                 Some(&self.user_id),
                 &self.identity,
-                operation.name(),
+                operation,
                 Some(&token),
                 body,
+                || true,
             )
         })
         .await
@@ -436,6 +467,7 @@ fn status_outcome(status: StatusCode) -> StatusOutcome {
     StatusOutcome::Fail(Error::Status(status))
 }
 
+const OUTDATED_QUERY: &str = "persisted query outdated";
 const SERVICE_ERRORS: [&str; 2] = ["service error", "service timeout"];
 
 // ! GraphQL errors arrive with status 200. Persisted-query misses mean a
@@ -465,7 +497,7 @@ fn item_refusal(item: &Value) -> Option<&'static str> {
         let message = error["message"].as_str().unwrap_or("");
 
         if message.contains("PersistedQueryNotFound") {
-            return Some("persisted query outdated");
+            return Some(OUTDATED_QUERY);
         }
 
         if message.contains("integrity") {
@@ -509,6 +541,14 @@ impl GqlAnswer {
         let refusal = gql_refusal(&body);
 
         Self { body, refusal }
+    }
+
+    fn as_text(&self, operation: Operation, body: &Value) -> Option<Value> {
+        if self.refusal != Some(OUTDATED_QUERY) {
+            return None;
+        }
+
+        operation.as_text(body)
     }
 
     // ! Twitch may add an error next to the data when it could not read one

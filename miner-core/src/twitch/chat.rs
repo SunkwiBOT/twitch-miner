@@ -168,6 +168,7 @@ async fn connection(
     .await?;
     send(socket, &format!("NICK {}", client.login)).await?;
     signed_in(socket).await?;
+    send(socket, CAPABILITIES).await?;
 
     let mut joined: BTreeSet<String> = BTreeSet::new();
     let mut wanted = desired.borrow_and_update().clone();
@@ -249,6 +250,10 @@ async fn connection(
     }
 }
 
+// ! Twitch sends the messages shared with a subscription or an announcement (`USERNOTICE`) only with
+// `commands`, and names who wrote them only in the tags.
+const CAPABILITIES: &str = "CAP REQ :twitch.tv/tags twitch.tv/commands";
+
 #[derive(Debug, PartialEq, Eq)]
 enum Reply<'a> {
     Ping(&'a str),
@@ -299,8 +304,8 @@ fn reply(line: &str) -> Reply<'_> {
         return Reply::Ping(server);
     }
 
-    let rest = line.strip_prefix('@').map_or(line, |tagged| {
-        tagged.split_once(' ').map_or("", |(_, rest)| rest)
+    let (tags, rest) = line.strip_prefix('@').map_or(("", line), |tagged| {
+        tagged.split_once(' ').unwrap_or((tagged, ""))
     });
     let (prefix, rest) = match rest.strip_prefix(':') {
         Some(prefixed) => prefixed.split_once(' ').unwrap_or(("", "")),
@@ -311,18 +316,27 @@ fn reply(line: &str) -> Reply<'_> {
     match command {
         "PONG" => Reply::Pong,
         "RECONNECT" => Reply::Reconnect,
-        "PRIVMSG" => {
-            let chatter = prefix.split_once('!').map_or(prefix, |(nick, _)| nick);
+        "PRIVMSG" => written(
+            prefix.split_once('!').map_or(prefix, |(nick, _)| nick),
+            params,
+        ),
+        "USERNOTICE" => written(
+            tags.split(';')
+                .find_map(|tag| tag.strip_prefix("login="))
+                .unwrap_or_default(),
+            params,
+        ),
+        _ => Reply::Other,
+    }
+}
 
-            match params.split_once(" :") {
-                Some((target, text)) if !chatter.is_empty() => Reply::Message {
-                    channel: target.trim_start_matches('#'),
-                    chatter,
-                    text,
-                },
-                _ => Reply::Other,
-            }
-        }
+fn written<'a>(chatter: &'a str, params: &'a str) -> Reply<'a> {
+    match params.split_once(" :") {
+        Some((target, text)) if !chatter.is_empty() => Reply::Message {
+            channel: target.trim_start_matches('#'),
+            chatter,
+            text,
+        },
         _ => Reply::Other,
     }
 }

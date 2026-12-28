@@ -10,16 +10,17 @@ pub async fn suggestions(
     fragment: &str,
 ) -> Result<(Vec<SearchCategory>, Vec<SearchChannel>)> {
     let answer = http
-        .post_gql(
+        .post_operation(
             None,
             &super::identity::AccountIdentity::default(),
-            Operation::SearchSuggestions.name(),
+            Operation::SearchSuggestions,
             None,
             &Operation::SearchSuggestions.request(json!({
                 "requestID": miner_kit::ids::random_hex(16),
                 "queryFragment": fragment,
                 "withOfflineChannelContent": true,
             })),
+            || true,
         )
         .await?;
 

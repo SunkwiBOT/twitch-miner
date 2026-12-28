@@ -296,12 +296,13 @@ pub async fn lookup_public(
     login: &str,
 ) -> Result<Option<Channel>> {
     let body = http
-        .post_gql(
+        .post_operation(
             None,
             identity,
-            Operation::StreamInfo.name(),
+            Operation::StreamInfo,
             None,
             &Operation::StreamInfo.request(json!({"channel": login})),
+            || true,
         )
         .await?
         .body;
@@ -402,12 +403,13 @@ pub async fn lookup_public_many(http: &TwitchHttp, logins: &[String]) -> Result<
             .map(|login| Operation::StreamInfo.request(json!({"channel": login})))
             .collect();
         let body = http
-            .post_gql(
+            .post_operation(
                 None,
                 &super::identity::AccountIdentity::default(),
-                Operation::StreamInfo.name(),
+                Operation::StreamInfo,
                 None,
                 &Value::Array(batch),
+                || true,
             )
             .await?
             .body;
