@@ -770,6 +770,10 @@ export const eventText = (
           return pick([t.ev_points_paused_off_short, t.ev_points_paused_off], {});
         }
 
+        if (context.points_pause === PointsPause.STREAK_ONLY) {
+          return pick([t.ev_points_paused_streak_short, t.ev_points_paused_streak], {});
+        }
+
         if (context.beside_fallback === BesideFallback.POINTS_FLAT && channel) {
           return t.beside_fallback_points({ channel });
         }

@@ -1,6 +1,7 @@
 import { demoBettingView } from "./demo-betting";
 import { MilestoneKind } from "../bindings/MilestoneKind";
 import { DEMO_FOLLOWED_CHANNELS, demoFollowSync } from "./demo-follow-sync";
+import { PointsPause } from "../bindings/PointsPause";
 import { PointsReason } from "../bindings/PointsReason";
 import type { AccountSettingsPatchType } from "../bindings/AccountSettingsPatchType";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
@@ -491,14 +492,25 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     live_updates: true,
   }));
 
-  return [...watching, ...last, ...synced, support].map((view) => ({
-    ...view,
-    goal_pending: goalPending(account, view.login, view.points.balance),
-    ...demoBettingView(
-      account.id,
-      account.settings.channel_points.streamers.find((streamer) => streamer.login === view.login),
-    ),
-  }));
+  return [...watching, ...last, ...synced, support].map((view) => {
+    const listed = account.settings.channel_points.streamers.find(
+      (streamer) => streamer.login === view.login,
+    );
+    // ! In the demo, a live channel not watched had its streak's turn on this stream already.
+    const settled =
+      listed?.enabled === true &&
+      listed.watch_streak &&
+      listed.streak_only &&
+      view.channel?.live === true &&
+      !view.watching;
+
+    return {
+      ...view,
+      paused: view.paused ?? (settled ? PointsPause.STREAK_ONLY : undefined),
+      goal_pending: goalPending(account, view.login, view.points.balance),
+      ...demoBettingView(account.id, listed),
+    };
+  });
 };
 
 // ! Like the core: beside a Drop, the points channels Twitch credits come on top of the Drop's; the

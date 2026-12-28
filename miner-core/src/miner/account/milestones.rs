@@ -52,6 +52,15 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
+    // ! A streak goal reached there acts on the channel: its streak is no longer watched for.
+    pub(super) fn streak_goal_acts(&self, streamer: &StreamerSettings) -> bool {
+        streamer.milestones.iter().any(|milestone| {
+            milestone.kind == MilestoneKind::Streak
+                && milestone.action != MilestoneAction::Keep
+                && self.reached(&streamer.login, milestone).is_some()
+        })
+    }
+
     // ! A goal under way on the channel: a community goal this account gives to and still can, as
     // last read while the channel is live, or a channel points milestone of the user's not reached
     // yet. A watch streak milestone never counts: watching longer does not bring it closer.

@@ -54,6 +54,8 @@ pub enum PointsPause {
     OwnChannel,
     // ! The channel turned its channel points off: watching it earns nothing.
     PointsOff,
+    // ! Watched for its watch streak only, whose bonus is settled on this stream.
+    StreakOnly,
 }
 
 impl PointsPause {
@@ -62,6 +64,7 @@ impl PointsPause {
             Self::Excluded => "an exclusion covers it on the channel points side",
             Self::OwnChannel => "it is the account's own channel",
             Self::PointsOff => "the channel turned its channel points off",
+            Self::StreakOnly => "it is watched for its watch streak only, settled on this stream",
         }
     }
 }
@@ -82,7 +85,7 @@ pub struct PausedStreamer {
 
 // ! Twitch pays the watch streak bonus a few minutes into the watch of a new
 // broadcast.
-pub const STREAK_BONUS_WINDOW: jiff::SignedDuration = jiff::SignedDuration::from_mins(10);
+pub const STREAK_BONUS_MINUTES: u32 = 10;
 
 // ! For the watch streak, Twitch takes a stream cut for less than this as the same stream, though
 // its broadcast is another.
@@ -97,6 +100,8 @@ pub struct StreakBonus {
     pub started_at: Option<Timestamp>,
     pub seen_live_at: Option<Timestamp>,
     pub watched_since: Option<Timestamp>,
+    // ! The minutes Twitch took there since: a watch cut short goes on where it stopped.
+    pub minutes: u32,
     pub paid_at: Option<Timestamp>,
     pub given_up: bool,
 }
@@ -108,6 +113,7 @@ impl StreakBonus {
             started_at: None,
             seen_live_at: None,
             watched_since: None,
+            minutes: 0,
             paid_at: None,
             given_up: false,
         }
@@ -151,34 +157,29 @@ impl StreakBonus {
 
         if over {
             self.watched_since = None;
+            self.minutes = 0;
             self.paid_at = None;
             self.given_up = false;
         }
     }
 
-    pub fn window_passed(&self, now: Timestamp) -> bool {
-        self.watched_since
-            .is_some_and(|since| now.duration_since(since) >= STREAK_BONUS_WINDOW)
+    pub fn minute_counted(&mut self, now: Timestamp) {
+        self.watched_since.get_or_insert(now);
+        self.minutes = self.minutes.saturating_add(1);
     }
 
-    pub fn pending(&self, now: Timestamp) -> bool {
-        self.paid_at.is_none() && !self.window_passed(now)
+    pub fn window_passed(&self) -> bool {
+        self.minutes >= STREAK_BONUS_MINUTES
+    }
+
+    pub fn pending(&self) -> bool {
+        self.paid_at.is_none() && !self.window_passed()
     }
 
     // ! `None` once the bonus is paid or its window passed: nothing pending left to show a wait for.
-    pub fn remaining_minutes(&self, now: Timestamp) -> Option<u32> {
-        if !self.pending(now) {
-            return None;
-        }
-
-        let watched_since = self.watched_since?;
-        let elapsed = now
-            .duration_since(watched_since)
-            .max(jiff::SignedDuration::ZERO);
-        let left = (STREAK_BONUS_WINDOW - elapsed).max(jiff::SignedDuration::ZERO);
-
-        // ! Rounded up: a bonus still pending in its last minute never reads as 0 left.
-        Some(left.as_secs().unsigned_abs().div_ceil(60) as u32)
+    pub fn remaining_minutes(&self) -> Option<u32> {
+        (self.pending() && self.watched_since.is_some())
+            .then(|| STREAK_BONUS_MINUTES - self.minutes)
     }
 }
 
@@ -196,6 +197,8 @@ pub enum WatchTier {
     Stopped,
     // ! Its channel points are read as turned off: not watched for them.
     PointsOff,
+    // ! « Only for the watch streak »: its bonus is settled on this stream.
+    StreakSettled,
     Followed,
     Support,
 }
@@ -463,6 +466,39 @@ pub(super) fn channel_switch(
     }
 }
 
+// ! The bonus of the stream on air, while it can still be paid.
+fn pending_bonus<'a>(streamer: &StreamerState<'a>, channel: &Channel) -> Option<&'a StreakBonus> {
+    streamer.streak_bonus.filter(|bonus| {
+        channel.broadcast_id.as_deref() == Some(bonus.broadcast_id.as_str()) && bonus.pending()
+    })
+}
+
+// ! The tier of a live channel, its watch streak counted: while its bonus can still be paid, a
+// reached goal waits (never one of its streak's own, which leaves no bonus here); once it no longer
+// can, a channel watched for its streak only is left.
+pub(super) fn tier_on_air(
+    settings: &AccountSettings,
+    streamer: &StreamerState<'_>,
+    channel: &Channel,
+) -> WatchTier {
+    let protected = streamer.settings.watch_streak;
+    let pending = protected && pending_bonus(streamer, channel).is_some();
+
+    match streamer.tier {
+        WatchTier::Stopped | WatchTier::Alone | WatchTier::Lowered
+            if pending && settings.channel_points.streak_priority =>
+        {
+            WatchTier::Listed
+        }
+        WatchTier::Listed | WatchTier::Lowered | WatchTier::Alone | WatchTier::Support
+            if protected && streamer.settings.streak_only && !pending =>
+        {
+            WatchTier::StreakSettled
+        }
+        tier => tier,
+    }
+}
+
 // ! Where a rule of the viewing order puts a channel of the list, lower first, and the reason it
 // is watched for when the rule takes it. A channel its reached goal lowers is the
 // `MilestoneReached` rule's alone: every other rule puts it last.
@@ -470,12 +506,13 @@ fn rule_rank(
     rule: PointsRule,
     settings: &AccountSettings,
     streamer: &StreamerState<'_>,
+    tier: WatchTier,
     place: usize,
     bonus: Option<&StreakBonus>,
     now: Timestamp,
 ) -> (usize, Option<PointsReason>) {
     let points = &settings.channel_points;
-    let lowered = streamer.tier == WatchTier::Lowered;
+    let lowered = tier == WatchTier::Lowered;
 
     match rule {
         PointsRule::Streak
@@ -528,32 +565,35 @@ pub fn rank_streamers<'a>(
     now: Timestamp,
 ) -> Vec<(&'a Channel, PointsReason)> {
     let order = &settings.channel_points.rule_order;
-    let live_channel = |s: &StreamerState<'a>| s.channel.filter(|c| c.live && s.settings.enabled);
-    let others_live = streamers.iter().any(|s| {
-        matches!(s.tier, WatchTier::Listed | WatchTier::Lowered) && live_channel(s).is_some()
-    });
-    let mut live: Vec<(StreamerKey, (&'a Channel, PointsReason))> = streamers
+    let on_air: Vec<(usize, &StreamerState<'a>, &'a Channel, WatchTier)> = streamers
         .iter()
         .enumerate()
-        .filter(|(_, s)| match s.tier {
-            WatchTier::Stopped | WatchTier::PointsOff => false,
+        .filter_map(|(index, s)| {
+            let channel = s.channel.filter(|c| c.live && s.settings.enabled)?;
+
+            Some((index, s, channel, tier_on_air(settings, s, channel)))
+        })
+        .collect();
+    let others_live = on_air
+        .iter()
+        .any(|(_, _, _, tier)| matches!(tier, WatchTier::Listed | WatchTier::Lowered));
+    let mut live: Vec<(StreamerKey, (&'a Channel, PointsReason))> = on_air
+        .into_iter()
+        .filter(|(_, _, _, tier)| match tier {
+            WatchTier::Stopped | WatchTier::PointsOff | WatchTier::StreakSettled => false,
             WatchTier::Alone => !others_live,
             _ => true,
         })
-        .filter_map(|(index, s)| {
-            let channel = live_channel(s)?;
-            let bonus = s.streak_bonus.filter(|bonus| {
-                channel.broadcast_id.as_deref() == Some(bonus.broadcast_id.as_str())
-                    && bonus.pending(now)
-            });
+        .map(|(index, s, channel, tier)| {
+            let bonus = pending_bonus(s, channel);
 
             let mut ranks = [0; RULES];
-            let (group, reason) = match s.tier {
+            let (group, reason) = match tier {
                 WatchTier::Listed | WatchTier::Lowered => {
                     let mut reason = None;
 
                     for (rank, rule) in ranks.iter_mut().zip(order) {
-                        let (at, takes) = rule_rank(*rule, settings, s, index, bonus, now);
+                        let (at, takes) = rule_rank(*rule, settings, s, tier, index, bonus, now);
 
                         *rank = at;
                         reason = reason.or(takes);
@@ -561,14 +601,15 @@ pub fn rank_streamers<'a>(
 
                     (0, reason.unwrap_or(PointsReason::ListOrder))
                 }
-                WatchTier::Alone | WatchTier::Stopped | WatchTier::PointsOff => {
-                    (1, PointsReason::MilestoneReached)
-                }
+                WatchTier::Alone
+                | WatchTier::Stopped
+                | WatchTier::PointsOff
+                | WatchTier::StreakSettled => (1, PointsReason::MilestoneReached),
                 WatchTier::Followed => (2, PointsReason::Followed),
                 WatchTier::Support => (3, PointsReason::Support),
             };
 
-            Some(((group, ranks, index), (channel, reason)))
+            ((group, ranks, index), (channel, reason))
         })
         .collect();
 

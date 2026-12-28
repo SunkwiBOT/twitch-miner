@@ -137,7 +137,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                 self.streak_bonuses
                     .get(login)
-                    .is_some_and(|bonus| bonus.pending(now))
+                    .is_some_and(|bonus| bonus.pending())
                     .then_some((login, at))
             })
             .collect();
@@ -174,7 +174,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     // ! Twitch pays the streak bonus to a Drops watch too, but never to a video alone: its window
-    // counts from the first minute any slot reports on this broadcast.
+    // is the minutes any slot reports on this broadcast.
     pub(super) fn streak_watch_counted(&mut self, index: usize) {
         let channel = &self.slots[index].channel;
 
@@ -183,7 +183,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             .get_mut(&channel.login)
             .filter(|bonus| channel.broadcast_id.as_ref() == Some(&bonus.broadcast_id))
         {
-            bonus.watched_since.get_or_insert_with(Timestamp::now);
+            bonus.minute_counted(Timestamp::now());
         }
     }
 
@@ -191,14 +191,14 @@ impl<T: TwitchApi> AccountMiner<T> {
         for (login, bonus) in &mut self.streak_bonuses {
             bonus.renew(now);
 
-            if bonus.paid_at.is_none() && !bonus.given_up && bonus.window_passed(now) {
+            if bonus.paid_at.is_none() && !bonus.given_up && bonus.window_passed() {
                 bonus.given_up = true;
 
                 tracing::debug!(
                     account = %self.login,
                     channel = %login,
                     "no watch streak bonus on this broadcast within {} minutes",
-                    scheduler::STREAK_BONUS_WINDOW.as_mins()
+                    scheduler::STREAK_BONUS_MINUTES
                 );
             }
         }

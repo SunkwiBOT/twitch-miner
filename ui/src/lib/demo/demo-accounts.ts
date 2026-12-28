@@ -84,6 +84,9 @@ const pointsSlot = (
   reason,
 });
 
+// ! Watched for their watch streak only, as a long list is best used.
+const STREAK_ONLY_LOGINS: ReadonlySet<string> = new Set(["kaicenat"]);
+
 // ! `betsOn`: the channels whose predictions it plays. Like the core, DropsAlerts closes every
 // list, off unless the account `supports` it.
 const configuredStreamers = (
@@ -104,6 +107,7 @@ const configuredStreamers = (
     follow_raids: false,
     claim_moments: true,
     watch_streak: true,
+    streak_only: STREAK_ONLY_LOGINS.has(login_),
     community_goals: true,
     chat: ChatPresence.NEVER,
     ...(betsOn.includes(login_)

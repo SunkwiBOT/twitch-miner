@@ -227,7 +227,7 @@ pub fn plan(
                         && s.tier != WatchTier::PointsOff
                 })
                 .and_then(|s| s.streak_bonus)
-                .and_then(|bonus| bonus.remaining_minutes(now))
+                .and_then(|bonus| bonus.remaining_minutes())
         })
     })
     .flatten();
@@ -486,20 +486,30 @@ pub fn plan(
             plan.own_channel_skipped = Some(own.login.clone());
         }
 
-        plan.points_paused.extend(
-            streamers
-                .iter()
-                .filter(|s| s.tier == WatchTier::PointsOff && s.settings.enabled)
-                .filter_map(|s| s.channel)
-                .filter(|channel| channel.live && !is_own(channel))
-                .map(|channel| PausedStreamer {
-                    login: channel.login.clone(),
-                    campaign_id: None,
-                    pause: PointsPause::PointsOff,
-                    excluded_by: None,
-                    matched: None,
-                }),
-        );
+        plan.points_paused
+            .extend(
+                streamers
+                    .iter()
+                    .filter(|s| s.settings.enabled)
+                    .filter_map(|s| {
+                        let channel = s.channel.filter(|channel| {
+                            channel.live && !is_own(channel) && !used.contains(&channel.id)
+                        })?;
+                        let pause = match tier_on_air(settings, s, channel) {
+                            WatchTier::PointsOff => PointsPause::PointsOff,
+                            WatchTier::StreakSettled => PointsPause::StreakOnly,
+                            _ => return None,
+                        };
+
+                        Some(PausedStreamer {
+                            login: channel.login.clone(),
+                            campaign_id: None,
+                            pause,
+                            excluded_by: None,
+                            matched: None,
+                        })
+                    }),
+            );
 
         for (channel, reason) in rank_streamers(settings, streamers, now) {
             let full = if beside {

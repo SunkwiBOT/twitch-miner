@@ -238,7 +238,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                     .get(&s.login)
                     .filter(|channel| !self.banned_from(&channel.id)),
                 points: self.streamer_points.get(&s.login).unwrap_or(&empty),
-                streak_bonus: self.streak_bonuses.get(&s.login),
+                streak_bonus: self
+                    .streak_bonuses
+                    .get(&s.login)
+                    .filter(|_| !self.streak_goal_acts(s)),
                 goal_pending: self.goal_pending(s),
             })
             .chain(followed.iter().map(|(channel, settings)| StreamerState {
@@ -274,7 +277,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             drop: current,
             points: watched_points,
         };
-        let plan = scheduler::plan(
+        let mut plan = scheduler::plan(
             &scheduler::FarmInput::new(&settings, &owned, self.context.spread_rank)
                 .with_own_channel(&self.id)
                 .with_followed(self.followed_logins()),
@@ -286,10 +289,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             now,
         );
 
-        // ! A daily watch badge counts any stream: an account farming badges, with channel points
-        // off and nothing to farm, still watches one channel of its list while today asks minutes.
+        // ! A daily watch badge counts any stream: an account farming badges with nothing else to
+        // watch still watches one channel of its list while today asks minutes, one kept for its
+        // streak only or without channel points too.
         if !plan.slots.is_empty()
-            || settings.farms_points()
             || !settings.farm.masters.badges
             || !daily_watch::due(&self.daily_goals, self.settings.badges.evolutions)
         {
@@ -305,7 +308,17 @@ impl<T: TwitchApi> AccountMiner<T> {
         };
         points.channel_points.enabled = true;
 
-        for state in &mut states {
+        let any_minute: Vec<StreamerSettings> = states
+            .iter()
+            .map(|state| StreamerSettings {
+                streak_only: false,
+                ..state.settings.clone()
+            })
+            .collect();
+
+        for (state, settings) in states.iter_mut().zip(&any_minute) {
+            state.settings = settings;
+
             if state.tier == WatchTier::PointsOff {
                 state.tier = WatchTier::Listed;
             }
@@ -323,6 +336,12 @@ impl<T: TwitchApi> AccountMiner<T> {
         );
 
         fallback.slots.truncate(1);
+        plan.points_paused.retain(|paused| {
+            !fallback
+                .slots
+                .iter()
+                .any(|slot| slot.channel.login == paused.login)
+        });
 
         scheduler::Plan {
             slots: fallback.slots,
@@ -509,6 +528,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             ),
             (PointsPause::PointsOff, _) => format!(
                 "Channel points paused on {login}: the channel turned them off, it is watched again once they are back"
+            ),
+            (PointsPause::StreakOnly, _) => format!(
+                "{login} is left for another channel: it is watched for its watch streak only, settled on this stream"
             ),
             (PointsPause::OwnChannel, _) => format!(
                 "{login} is never farmed: it is this account's own channel, where Twitch credits neither channel points nor Drops"

@@ -1223,7 +1223,8 @@ it, built from its `farm` settings (below):
   whole word of its live title (`WORD`, the title is `channel.title`) or a
   campaign it streams ignored there (`IGNORED`); `OWN_CHANNEL` when it is the
   account's own channel, where Twitch credits neither channel points nor
-  Drops; `POINTS_OFF` when the channel turned its channel points off. The
+  Drops; `POINTS_OFF` when the channel turned its channel points off;
+  `STREAK_ONLY` when it is watched for its watch streak only (`streak_only`), settled on this stream. The
   channel keeps its place and comes back once its stream or its channel points
   change.
   The `INFO` journal line telling it carries the same `context.points_pause`
@@ -1621,7 +1622,8 @@ A Twitch category.
 | `claim_bonus` | `boolean` | `accounts:write` | Claim the points bonus |
 | `follow_raids` | `boolean` | `accounts:write` | Follow its raids |
 | `claim_moments` | `boolean` | `accounts:write` | Claim its moments |
-| `watch_streak` | `boolean` | `accounts:write` | Keep its watch streak |
+| `watch_streak` | `boolean` | `accounts:write` | Keep its watch streak: a reached channel points goal does not end it |
+| `streak_only` | `boolean` | `accounts:write` | Watch it for its channel points only until the streak bonus of its stream is paid, or can no longer come (off by default). Not read while `watch_streak` is off |
 | `community_goals` | `boolean` | `accounts:write`, + `points:write` to turn on | Give points to its community goals |
 | `chat` | `ChatPresence` | `accounts:write` | When the account joins its chat |
 | `predictions` | `PredictionSettingsType` | `accounts:write`, + `points:write` to turn on or change while on | Betting on its predictions |
@@ -1722,6 +1724,7 @@ changed on one of these channels stays.
 | `follow_raids` | `boolean` | `accounts:write` | Follow their raids |
 | `claim_moments` | `boolean` | `accounts:write` | Claim their moments |
 | `watch_streak` | `boolean` | `accounts:write` | Keep their watch streak |
+| `streak_only` | `boolean` | `accounts:write` | Watch them for their watch streak only |
 | `community_goals` | `boolean` | `accounts:write`, + `points:write` to turn on | Give points to their community goals |
 | `chat` | `ChatPresence` | `accounts:write` | When the account joins their chat |
 | `predictions` | `PredictionSettingsType` | `accounts:write`, + `points:write` to turn on or change while on | Betting on their predictions |

@@ -43,9 +43,16 @@ Each account's channel list, its watch order and goals, followed channels, Chann
   gives to, or your own channel points goal), subscribed channels, then your list's order.
   Drag a rule, or switch it off; the change saves at once.
 
+- **Only for the watch streak.** In a channel's options, under “Protect the watch streak” and off by
+  default. The channel is watched at the start of each stream, until its streak bonus is paid or can
+  no longer come. Its place then goes to another channel: a long list keeps its streaks and leaves
+  the places to your favourites. Its row says why it is no longer watched.
+
 - **Goals.** Give a channel a channel points goal or a watch streak length, and choose what
   reaching it does: stop watching it, watch it only when no other channel is live, watch it
-  after the others, or change nothing; “Notify me” sends one notification. The goal stays
+  after the others, or change nothing; “Notify me” sends one notification. A reached channel
+  points goal does not end a protected watch streak: the channel is still watched for the bonus at the
+  start of each stream, as long as “Watch streaks first” is on. The goal stays
   listed, marked “Reached”, and the channel is farmed again on its own once its balance drops
   back under the goal.
 

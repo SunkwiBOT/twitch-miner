@@ -897,6 +897,9 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
             (None, None, None) if context.points_pause == Some(PointsPause::PointsOff) => {
                 channel.and_then(|channel| say("ev_points_paused_off", &[("channel", channel)]))
             }
+            (None, None, None) if context.points_pause == Some(PointsPause::StreakOnly) => {
+                channel.and_then(|channel| say("ev_points_paused_streak", &[("channel", channel)]))
+            }
             _ => None,
         },
         EventKind::RewardRedeemed => None,

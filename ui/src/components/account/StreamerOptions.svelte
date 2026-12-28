@@ -9,6 +9,7 @@
   import FormField from "../ui/FormField.svelte";
   import Select from "../ui/Select.svelte";
   import Setting from "../ui/Setting.svelte";
+  import SwitchedPart from "../ui/SwitchedPart.svelte";
   import { MenuAlign } from "../ui/menu.constants";
   import PredictionOptions from "./points/PredictionOptions.svelte";
 
@@ -71,6 +72,20 @@
         onchange={(value) =>
           change(StreamerOption.WATCH_STREAK, () => (options.watch_streak = value))}
       />
+      <SwitchedPart
+        on={isMixed(StreamerOption.WATCH_STREAK) || options.watch_streak}
+        class="border-y"
+      >
+        <Setting
+          title={t.streamer_streak_only()}
+          description={t.streamer_streak_only_hint()}
+          checked={shown(StreamerOption.STREAK_ONLY, options.streak_only) ?? false}
+          disabled={false}
+          mark={markOf(StreamerOption.STREAK_ONLY)}
+          onchange={(value) =>
+            change(StreamerOption.STREAK_ONLY, () => (options.streak_only = value))}
+        />
+      </SwitchedPart>
       <Setting
         title={t.streamer_follow_raids()}
         description={t.streamer_follow_raids_hint()}
