@@ -243,12 +243,14 @@
   <!-- ! -top-6 / max-md:-top-3 undo PageBody's padding: stuck, the header sits on the very top edge. -->
   <header
     class="sticky -top-6 z-10 isolate flex flex-wrap items-center gap-x-4 gap-y-3 overflow-hidden rounded-t-xl border-b bg-card px-5 py-4 max-md:-top-3 max-md:px-3.5"
+    data-picture-ground
   >
     {#if knownBanners[channel.login]}
       <span
         class="absolute inset-0 -z-10 bg-cover bg-center opacity-20 [mask-image:linear-gradient(to_right,black,transparent_75%)] dark:opacity-30"
         style:background-image="url({knownBanners[channel.login]})"
         aria-hidden="true"
+        data-picture-layer
       ></span>
     {/if}
     <LinkPair>

@@ -1,4 +1,4 @@
-import { demoBetting } from "./demo-betting";
+import { demoBetting, demoTrying } from "./demo-betting";
 import { AccountSource } from "../bindings/AccountSource";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import { AccountStatus } from "../bindings/AccountStatus";
@@ -87,11 +87,12 @@ const pointsSlot = (
 // ! Watched for their watch streak only, as a long list is best used.
 const STREAK_ONLY_LOGINS: ReadonlySet<string> = new Set(["kaicenat"]);
 
-// ! `betsOn`: the channels whose predictions it plays. Like the core, DropsAlerts closes every
+// ! `betsOn`: the channels whose predictions it plays; `triesOn`: those it tries virtual strategies on. Like the core, DropsAlerts closes every
 // list, off unless the account `supports` it.
 const configuredStreamers = (
   watchingLogins: readonly string[],
   betsOn: readonly string[] = [],
+  triesOn: readonly string[] = [],
   supports = false,
 ): StreamerSettingsType[] =>
   [
@@ -113,6 +114,7 @@ const configuredStreamers = (
     ...(betsOn.includes(login_)
       ? demoBetting(demoNewStreamer.predictions)
       : { predictions: demoNewStreamer.predictions, virtual_strategies: [] }),
+    ...(triesOn.includes(login_) ? demoTrying(demoNewStreamer.predictions) : {}),
     milestones: [],
   }));
 
@@ -137,6 +139,7 @@ type DemoAccountOptionsType = {
   predictionHistory?: boolean;
   // ! Channels it bets on; none by default.
   betsOn?: readonly string[];
+  triesOn?: readonly string[];
   // ! DropsAlerts turned on in its list; off by default, as the core offers it.
   supports?: boolean;
   dailyWatches?: AccountSnapshotType["daily_watches"];
@@ -236,7 +239,7 @@ export const newAccount = (
     points: options.points ?? true,
     autoClaim: options.autoClaim ?? true,
     priorityCategories,
-    streamers: configuredStreamers(pointsLogins, options.betsOn, options.supports),
+    streamers: configuredStreamers(pointsLogins, options.betsOn, options.triesOn, options.supports),
   });
 
   return {
@@ -395,6 +398,7 @@ demo.accounts = [
     dropsHeld: 2,
     pointsLogins: ["laerezh"],
     betsOn: ["laerezh"],
+    triesOn: ["encoore"],
     journalRich: true,
   }),
 ];

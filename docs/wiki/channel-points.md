@@ -133,6 +133,11 @@ odds it would have been paid, and it follows the rules of a real bet: none on a 
 excluded live or with “Farm channel points” off.
 No real channel point is ever spent, even with “Bet on predictions” off.
 
+The account's **Virtual strategies** tab, on its Channel points page, lists those of every channel, the
+best first: by net profit, or by ROI, win rate, bets or smallest drop. A strategy with no bet won
+or lost yet goes last. Each one is turned on or off, started again or edited there, and “Add a virtual strategy”
+asks for its channel first. In the channel list, a channel that has some shows a button to them.
+
 ## A channel is not being watched
 
 Only channels that are turned on and live are watched, and only in a free slot: during a

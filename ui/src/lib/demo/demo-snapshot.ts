@@ -24,6 +24,7 @@ import { SlotPurposeKind } from "../bindings/SlotPurposeKind";
 import { SlotsMode } from "../bindings/SlotsMode";
 import type { SlotViewType } from "../bindings/SlotViewType";
 import type { SnapshotType } from "../bindings/SnapshotType";
+import type { StreamerSettingsType } from "../bindings/StreamerSettingsType";
 import type { StreamerViewType } from "../bindings/StreamerViewType";
 import { VaultMode } from "../bindings/VaultMode";
 import {
@@ -43,6 +44,7 @@ import { gameExcludedIn } from "../accounts/game-exclusion.utils";
 import { campaignIgnored, excludedWords } from "../accounts/exclusions.utils";
 import { CAMPAIGN_PAGE_SIDES } from "../../platform/exclusions";
 import { REAL_BALANCE } from "./demo-accounts";
+import { DEMO_REAL_CHANNELS, realChannelType } from "./demo-fixtures";
 import { demoSteamView } from "./demo-steam";
 import { demoCreatorCampaigns, demoCreatorQueue, demoCreatorReads } from "./demo-creators";
 import { addJournalEvent } from "./demo-journal";
@@ -95,19 +97,23 @@ const buildAccountProgress = (account: DemoAccountType): CampaignProgressType[] 
       drops: campaign.drops.map((drop, dropIndex): DropStateType => {
         const state = progressFor(account, drop.id);
 
-        // ! Seeded once (`instanceId`/`claimed` stay put once set): a claimable drop (the publisher
-        // link one included), an in-progress one, and an already-claimed one, every reload.
+        // ! Seeded once (`instanceId`/`claimed` stay put once set): a claimed drop when there are
+        // enough of them, then a claimable one (the publisher link one included) and one in progress.
         if (isFirst && (account.richInventory || account.waitingForLink)) {
-          if (dropIndex === 0 && !state.claimed && !state.instanceId) {
-            state.instanceId = `demo-instance-${account.id}-${drop.id}`;
-            state.minutes = drop.required_minutes;
-          } else if (account.richInventory && dropIndex === 1 && state.minutes === 0) {
-            state.minutes = Math.max(1, Math.floor(drop.required_minutes / 2));
-          } else if (account.richInventory && dropIndex === 2 && !state.claimed) {
+          const step =
+            account.richInventory && campaign.drops.length > 2 ? dropIndex : dropIndex + 1;
+
+          if (step === 0 && !state.claimed) {
             state.claimed = true;
+            state.minutes = drop.required_minutes;
             state.claimedAt = now() - 2 * HOUR_MS;
             state.periodsDone = drop.repeat ? drop.repeat.times : 1;
             account.stats.drops_claimed += 1;
+          } else if (step === 1 && !state.claimed && !state.instanceId) {
+            state.instanceId = `demo-instance-${account.id}-${drop.id}`;
+            state.minutes = drop.required_minutes;
+          } else if (account.richInventory && step === 2 && state.minutes === 0) {
+            state.minutes = Math.max(1, Math.floor(drop.required_minutes / 2));
           }
         } else if (claimedEarlier && !state.claimed) {
           state.claimed = true;
@@ -357,6 +363,16 @@ const watchReason = (account: DemoAccountType, slot: PointsSlotType): PointsReas
       : slot.reason;
 };
 
+const listedStreamer = (
+  account: DemoAccountType,
+  login: string,
+): StreamerSettingsType | undefined =>
+  account.settings.channel_points.streamers.find((streamer) => streamer.login === login);
+
+// ! In the demo, a live channel not watched had its streak's turn on this stream already.
+const streakSettled = (streamer: StreamerSettingsType | undefined): boolean =>
+  streamer?.enabled === true && streamer.watch_streak && streamer.streak_only;
+
 const pointsSlotView = (account: DemoAccountType, slot: PointsSlotType): SlotViewType => ({
   channel: slot.channel,
   purpose: { kind: "POINTS", reason: watchReason(account, slot) },
@@ -478,14 +494,24 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
   };
 
   const known = new Set([...watchingLogins, ...last.map((view) => view.login), support.login]);
-  const synced = DEMO_FOLLOWED_CHANNELS.filter(
-    (channel) =>
-      !known.has(channel.login) &&
-      account.settings.channel_points.streamers.some((s) => s.login === channel.login),
-  ).map((channel): StreamerViewType => ({
+  // ! The rest of the list: like the core, every channel of it has its own view.
+  const others = [
+    ...DEMO_FOLLOWED_CHANNELS.map((channel) => ({ ...channel, drops_enabled: false })),
+    ...DEMO_REAL_CHANNELS.map((channel) => realChannelType(channel, { live: false })),
+  ].filter(
+    ({ login }) =>
+      !known.has(login) &&
+      account.settings.channel_points.streamers.some((streamer) => streamer.login === login),
+  );
+  const unwatched = others.map((channel): StreamerViewType => ({
     login: channel.login,
-    channel: { ...channel, drops_enabled: false },
-    points: { balance: 0, enabled: true, earned_session: 0, subscribed: false },
+    channel,
+    points: {
+      balance: REAL_BALANCE[channel.login] ?? 0,
+      enabled: true,
+      earned_session: 0,
+      subscribed: false,
+    },
     watching: false,
     streak_at_risk: false,
     goal_pending: false,
@@ -494,17 +520,9 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     live_updates: true,
   }));
 
-  return [...watching, ...last, ...synced, support].map((view) => {
-    const listed = account.settings.channel_points.streamers.find(
-      (streamer) => streamer.login === view.login,
-    );
-    // ! In the demo, a live channel not watched had its streak's turn on this stream already.
-    const settled =
-      listed?.enabled === true &&
-      listed.watch_streak &&
-      listed.streak_only &&
-      view.channel?.live === true &&
-      !view.watching;
+  return [...watching, ...last, ...unwatched, support].map((view) => {
+    const listed = listedStreamer(account, view.login);
+    const settled = streakSettled(listed) && view.channel?.live === true && !view.watching;
 
     return {
       ...view,
