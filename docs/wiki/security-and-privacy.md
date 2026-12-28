@@ -23,6 +23,13 @@ How sessions, passwords and settings are protected, and what Twitch Miner sends 
   `miner.db` does not reveal them; a copy of the whole folder does.
 - The data folder and the log folder are private (`0700`): only the user that runs the
   miner can open them.
+- The dashboard password chosen at the first visit is kept as an Argon2id hash, in
+  `dashboard-password` in the data folder. Until it is chosen, only the page that asks for it
+  answers. Whoever opens that page first chooses it: open it before exposing the server to the
+  Internet, or set `MINER_PASSWORD`. The log says it at each start without a password, and from
+  which address it was chosen. A data folder already in use never opens that page by itself: without
+  its password, the server refuses to start. A file named `choose-password`, created there, asks for
+  a new one, and choosing it revokes every local API token.
 - The HTTP dashboard checks the password in constant time and uses HttpOnly,
   SameSite=Strict cookies (`Secure`, with the `__Host-` prefix, behind HTTPS). The
   server keeps only a SHA-256 of each session. It ends a session after 30 days or at

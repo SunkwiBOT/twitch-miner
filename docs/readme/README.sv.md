@@ -199,8 +199,6 @@ services:
     pull_policy: always
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      MINER_PASSWORD: "change-me"   # obligatoriskt: ditt eget, 12 tecken eller fler
     volumes:
       - miner-data:/data
 
@@ -208,8 +206,8 @@ volumes:
   miner-data:
 ```
 
-`docker compose up -d`, öppna sedan <http://localhost:8080> och skriv in lösenordet. Alla
-variabler, HTTPS bakom en omvänd proxy, enkel inloggning och guider för NAS:
+`docker compose up -d`, öppna sedan <http://localhost:8080> direkt: den som öppnar det först väljer lösenordet.
+Alla variabler, HTTPS bakom en omvänd proxy, enkel inloggning och guider för NAS:
 [Docker](../wiki/docker.md).
 
 </details>

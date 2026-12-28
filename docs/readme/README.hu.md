@@ -200,8 +200,6 @@ services:
     pull_policy: always
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      MINER_PASSWORD: "change-me"   # kötelező: a saját jelszavad, legalább 12 karakter
     volumes:
       - miner-data:/data
 
@@ -209,8 +207,8 @@ volumes:
   miner-data:
 ```
 
-`docker compose up -d`, majd nyisd meg a <http://localhost:8080> címet, és írd be a jelszót. Az összes
-változó, HTTPS fordított proxy mögött, egyszeri bejelentkezés és NAS-útmutatók:
+`docker compose up -d`, majd azonnal nyisd meg a <http://localhost:8080> címet: a jelszót az választja ki, aki először megnyitja.
+Az összes változó, HTTPS fordított proxy mögött, egyszeri bejelentkezés és NAS-útmutatók:
 [Docker](../wiki/docker.md).
 
 </details>

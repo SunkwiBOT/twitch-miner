@@ -199,8 +199,6 @@ services:
     pull_policy: always
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      MINER_PASSWORD: "change-me"   # υποχρεωτικός: δικός σας, 12 χαρακτήρες ή περισσότεροι
     volumes:
       - miner-data:/data
 
@@ -208,8 +206,8 @@ volumes:
   miner-data:
 ```
 
-`docker compose up -d`, μετά ανοίξτε το <http://localhost:8080> και εισαγάγετε τον κωδικό. Όλες οι
-μεταβλητές, HTTPS πίσω από reverse proxy, ενιαία σύνδεση (SSO) και οδηγοί για NAS:
+`docker compose up -d`, μετά ανοίξτε το <http://localhost:8080> αμέσως: ο πρώτος που το ανοίγει επιλέγει τον κωδικό.
+Όλες οι μεταβλητές, HTTPS πίσω από reverse proxy, ενιαία σύνδεση (SSO) και οδηγοί για NAS:
 [Docker](../wiki/docker.md).
 
 </details>

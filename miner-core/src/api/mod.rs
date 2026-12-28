@@ -24,14 +24,15 @@ pub use miner_kit::notifications::{
 pub use miner_kit::predictions::journal::JournalPredictionsPage;
 pub use miner_kit::remote_access::{RemoteAccessMethod, RemoteAccessProblem, RemoteAccessStatus};
 pub use miner_kit::server::access::ForwardedHeader;
+pub use miner_kit::server::password::{PasswordOrigin, PasswordStatus};
 pub use miner_kit::server::sessions::SocketClose;
 pub use push::{DesktopEvent, ServerMessage, ServerMessageKind};
 pub use queries::{
-    ChannelBadgesQuery, ChannelBannersRequest, ChannelQuery, ChannelsLookupRequest,
-    CheckPastedTokenRequest, DashboardLoginRequest, FollowsQuery, HistoryCurveQuery,
-    HistoryExportQuery, HistoryPredictionsQuery, HistoryQuery, HistoryStatsQuery,
-    ImportTokensRequest, LogFileQuery, LogsQuery, PredictionExportQuery, ProxyTestRequest,
-    ProxyTestTarget, RedeemRequest, RequestsQuery, SearchQuery, SpamChannelQuery,
+    ChangePasswordRequest, ChannelBadgesQuery, ChannelBannersRequest, ChannelQuery,
+    ChannelsLookupRequest, CheckPastedTokenRequest, DashboardLoginRequest, FollowsQuery,
+    HistoryCurveQuery, HistoryExportQuery, HistoryPredictionsQuery, HistoryQuery,
+    HistoryStatsQuery, ImportTokensRequest, LogFileQuery, LogsQuery, PredictionExportQuery,
+    ProxyTestRequest, ProxyTestTarget, RedeemRequest, RequestsQuery, SearchQuery, SpamChannelQuery,
     SupportRedeemRequest, SupportRewardQuery,
 };
 pub use responses::{
@@ -170,7 +171,7 @@ macro_rules! api_routes {
         impl ApiRoute {
             pub const ALL: &[Self] = &[$(Self::$route,)*];
 
-            pub fn path(self) -> &'static str {
+            pub const fn path(self) -> &'static str {
                 match self {
                     $(Self::$route => $path,)*
                 }
@@ -195,6 +196,8 @@ macro_rules! api_routes {
 api_routes! {
     Health => "/api/health" [Get],
     Auth => "/api/auth" [Get Post Delete],
+    ChoosePassword => "/api/auth/choose-password" [Post],
+    ChangePassword => "/api/auth/change-password" [Post],
     Activity => "/api/activity" [Post],
     App => "/api/app" [Get],
     Snapshot => "/api/snapshot" [Get],

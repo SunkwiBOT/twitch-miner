@@ -24,6 +24,7 @@ your channels, or 2 of them beside its video with “1 campaign + 2 channels for
 ## I forgot the app password
 
 It cannot be recovered: it is what encrypts your Twitch sessions. Quit the app, delete the
-data folder, then add your accounts again; their settings have to be set up again. With
-Docker, the dashboard password is changed in `MINER_PASSWORD`, then
-`docker compose up -d`.
+data folder, then add your accounts again; their settings have to be set up again.
+
+On a server, the dashboard password locks nothing away: see
+[The password](docker.md#the-password) to choose a new one.

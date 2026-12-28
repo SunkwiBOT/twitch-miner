@@ -18,9 +18,9 @@ and is not covered here.
 2. **Application Name**: `twitch-miner`.
 3. **Image Configuration** → **Repository**: `ghcr.io/sunkwibot/twitch-miner`, **Tag**:
    `latest`.
-4. **Container Configuration** → **Environment Variables** → **Add**: **Name**
-   `MINER_PASSWORD`, **Value** your password (12 characters or more, never the example
-   `change-me`).
+4. **Container Configuration** → **Environment Variables**: nothing to add. To set the
+   password before the first start, **Add** the **Name** `MINER_PASSWORD` with your own
+   password as **Value**, 12 characters or more.
 5. **Security Context Configuration** → check **Custom User**, and set **User ID** and
    **Group ID** to `65532` (the image's own fixed non-root user; TrueNAS's own default,
    `568`/apps, is not this image's user: see [the overview](README.md) for why this
@@ -44,8 +44,8 @@ and is not covered here.
 ## First sign-in
 
 **Apps** → **Installed** → `twitch-miner` shows its status; its portal button (if you
-added one) opens it directly, or go to `http://<nas-address>:<host-port>` yourself and
-enter the password.
+added one) opens it directly, or go to `http://<nas-address>:<host-port>` yourself. Do
+it at once and choose the password: the first person who opens it chooses it.
 
 ## Updates
 

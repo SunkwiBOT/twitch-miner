@@ -198,8 +198,6 @@ services:
     pull_policy: always
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      MINER_PASSWORD: "change-me"   # обов’язково: ваш власний, 12 символів або більше
     volumes:
       - miner-data:/data
 
@@ -207,8 +205,8 @@ volumes:
   miner-data:
 ```
 
-`docker compose up -d`, потім відкрийте <http://localhost:8080> і введіть пароль. Усі
-змінні, HTTPS за зворотним проксі, єдиний вхід і посібники для NAS:
+`docker compose up -d`, потім одразу відкрийте <http://localhost:8080>: пароль вибирає той, хто відкриє його першим.
+Усі змінні, HTTPS за зворотним проксі, єдиний вхід і посібники для NAS:
 [Docker](../wiki/docker.md).
 
 </details>

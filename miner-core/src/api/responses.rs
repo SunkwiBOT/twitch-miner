@@ -13,6 +13,7 @@ use crate::events::MinerEvent;
 use crate::requests::RequestEntry;
 use crate::spam::{SpamBalance, SpamChannelView};
 use miner_kit::logs::LogLine;
+use miner_kit::server::password::PasswordStatus;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(rename = "SnapshotResponseType")]
@@ -322,6 +323,7 @@ pub struct AuthStatus {
     // ! What this credential may do: `ADMIN` for the dashboard's own
     // sign-in, a `mkt_…` token's own list, nothing when not authorized.
     pub permissions: Vec<LocalApiPermission>,
+    pub password: PasswordStatus,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

@@ -198,8 +198,6 @@ services:
     pull_policy: always
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      MINER_PASSWORD: "change-me"   # obligatorie: a ta, de 12 caractere sau mai mult
     volumes:
       - miner-data:/data
 
@@ -207,8 +205,8 @@ volumes:
   miner-data:
 ```
 
-`docker compose up -d`, apoi deschide <http://localhost:8080> și introdu parola. Toate
-variabilele, HTTPS în spatele unui reverse proxy, autentificare unică și ghiduri pentru NAS:
+`docker compose up -d`, apoi deschide <http://localhost:8080> imediat: prima persoană care îl deschide alege parola.
+Toate variabilele, HTTPS în spatele unui reverse proxy, autentificare unică și ghiduri pentru NAS:
 [Docker](../wiki/docker.md).
 
 </details>

@@ -23,7 +23,8 @@ and Unraid's own Docker page conventions.
    manually instead: **Docker** tab → **Add Container** → toggle to the XML view, or use
    **Apps** → **Template Repositories** and add this repository's raw URL for
    [`unraid/twitch-miner.xml`](unraid/twitch-miner.xml).
-2. Set **MINER_PASSWORD** in the template's variables, 12 characters or more.
+2. Leave **MINER_PASSWORD** empty to choose the password on the dashboard's first page, or set
+   it there, 12 characters or more.
 3. Before clicking **Apply**, create and fix the ownership of the data folder from the
    Unraid terminal (**Tools** → **Terminal**, or SSH), so the image's non-root user
    (`65532:65532`, see [the overview](README.md)) can write to it. The template's
@@ -54,8 +55,6 @@ and Unraid's own Docker page conventions.
        restart: unless-stopped
        ports:
          - "8080:8080"
-       environment:
-         MINER_PASSWORD: "change-me-to-something-at-least-12-characters"
        volumes:
          - /mnt/user/appdata/twitch-miner:/data
 
@@ -78,7 +77,8 @@ and Unraid's own Docker page conventions.
 
 ## First sign-in
 
-Open `http://<unraid-address>:8080` and enter the password you set.
+Open `http://<unraid-address>:8080` at once and choose the password: the first person who opens
+it chooses it. With **MINER_PASSWORD** set, enter that one.
 
 ## Updates
 

@@ -24,8 +24,6 @@ Verified against QNAP's own [Container Station 3 tutorial](https://www.qnap.com/
        restart: unless-stopped
        ports:
          - "8080:8080"
-       environment:
-         MINER_PASSWORD: "change-me-to-something-at-least-12-characters"
        volumes:
          - miner-data:/data
 
@@ -33,7 +31,7 @@ Verified against QNAP's own [Container Station 3 tutorial](https://www.qnap.com/
      miner-data:
    ```
 
-   Change `MINER_PASSWORD` to a real one. The named volume `miner-data` is deliberate:
+   The named volume `miner-data` is deliberate:
    see [the `/data` folder's ownership](README.md) in the overview. Container Station
    creates and owns it correctly with no extra step, the way any named Docker volume
    does.
@@ -43,7 +41,8 @@ Verified against QNAP's own [Container Station 3 tutorial](https://www.qnap.com/
 ## First sign-in
 
 **Container Station** → **Containers** shows `twitch-miner` running, with its mapped
-port. Open `http://<nas-address>:8080` and enter the password from step 3.
+port. Open `http://<nas-address>:8080` at once and choose the password: the first person who
+opens it chooses it.
 
 ## Updates
 

@@ -75,7 +75,7 @@ Data lives in the user data folder:
 
 The desktop app farms while your PC is on, with its tray icon, an optional password and
 one-click updates. Docker farms day and night on a machine that is always on (VPS, NAS,
-Raspberry Pi); you open it in a browser, protected by `MINER_PASSWORD`. The interface is the
+Raspberry Pi); you open it in a browser, protected by a password you choose. The interface is the
 same.
 
 ## Your data
@@ -86,9 +86,10 @@ In the data folder: `~/.local/share/twitch-miner` on Linux,
 with Docker. On the desktop, **App settings › General** opens it in one click. It holds
 `miner.db` (accounts, settings, journal), `master.key` (the session key, when no app
 password is set), `settings.key` (seals proxies and notification credentials),
-`local-api.key` (hashes the local API tokens: without it, every token is signed out), the
-logs, and `backups/`, the copies kept before a major update. Back up the whole folder, not
-only `miner.db`: without its key files, the
-sealed values in it can never be read again, by this app or any other copy of it.
+`local-api.key` (hashes the local API tokens: without it, every token is signed out),
+`dashboard-password` (on a server, the password chosen on the dashboard, hashed: without it, the
+server refuses to start), the logs, and `backups/`, the copies kept before a major update. Back up
+the whole folder, not only `miner.db`: without its key files, the sealed values in it can never be
+read again, by this app or any other copy of it.
 On Windows, uninstalling the app keeps this folder: tick **Delete the application data** in
 the uninstaller to delete it as well, `backups/` included.

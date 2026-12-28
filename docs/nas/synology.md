@@ -28,8 +28,6 @@ feature, following [Synology's own documentation](https://kb.synology.com/en-us/
        restart: unless-stopped
        ports:
          - "8080:8080"
-       environment:
-         MINER_PASSWORD: "change-me-to-something-at-least-12-characters"
        volumes:
          - miner-data:/data
 
@@ -37,7 +35,7 @@ feature, following [Synology's own documentation](https://kb.synology.com/en-us/
      miner-data:
    ```
 
-   Change `MINER_PASSWORD` before you continue. A **named volume** (`miner-data`) is
+   A **named volume** (`miner-data`) is
    used on purpose, not a mapped shared folder: see
    [the `/data` folder's ownership](README.md) in the overview. Container Manager's own
    volume management creates and owns it correctly, with no extra step.
@@ -47,7 +45,8 @@ feature, following [Synology's own documentation](https://kb.synology.com/en-us/
 ## First sign-in
 
 **Container Manager** → **Container** → `twitch-miner` shows its status. Open
-`http://<nas-address>:8080` and enter the password from step 4.
+`http://<nas-address>:8080` at once and choose the password: the first person who opens it
+chooses it.
 
 ## Updates
 

@@ -199,8 +199,6 @@ services:
     pull_policy: always
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      MINER_PASSWORD: "change-me"   # povinné: vlastní heslo, 12 nebo více znaků
     volumes:
       - miner-data:/data
 
@@ -208,8 +206,8 @@ volumes:
   miner-data:
 ```
 
-`docker compose up -d`, pak otevřete <http://localhost:8080> a zadejte heslo. Všechny
-proměnné, HTTPS za reverzní proxy, jednotné přihlášení a návody pro NAS:
+`docker compose up -d`, pak otevřete <http://localhost:8080> hned: heslo volí ten, kdo ho otevře jako první.
+Všechny proměnné, HTTPS za reverzní proxy, jednotné přihlášení a návody pro NAS:
 [Docker](../wiki/docker.md).
 
 </details>

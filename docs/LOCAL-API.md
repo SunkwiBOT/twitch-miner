@@ -34,7 +34,7 @@ Every request needs one of:
 
 - **The dashboard's own sign-in**, which always counts as **admin** (every
   permission below):
-  - its password (`MINER_PASSWORD`), as the session cookie the sign-in form
+  - its password (chosen at the first visit, or `MINER_PASSWORD`), as the session cookie the sign-in form
     sets (`POST /api/auth`) or as `Authorization: Bearer <password>`;
   - the trusted proxy header (`MINER_AUTH_HEADER`, single sign-on behind a
     reverse proxy) or the Home Assistant app's ingress sign-in: both keep
@@ -217,11 +217,16 @@ routes through its own commands, listed for developers in
 - **Permission:** none: it tells whether this request is signed in
 - **Takes:** nothing
 - **Answers:** `200` `AuthResponseType`: how the request signed in and what it may do
-  (`permissions`: `ADMIN` for the dashboard's own sign-in, a token's own list)
+  - `permissions`: `ADMIN` for the dashboard's own sign-in, a token's own list
+  - `password.origin`: where the password comes from: `TO_CHOOSE` until the first visitor chooses it,
+    `CHOSEN`, `GIVEN` by `MINER_PASSWORD`, `GIVEN_OVER_CHOSEN` when that replaces a chosen one
+  - `password.min_chars`: the shortest password it takes
+  - `password.file`: the file that asks for a new password, once created in the data folder
+  - `password.resets`: whether that file is there; choosing a password then revokes every token
 - **Errors:** `404 NOT_FOUND` for a token while the local API is off
 
 ```json
-{ "auth": { "authorized": true, "public": false, "via_header": false, "header_user": null, "header_name": null, "ingress_trust": false, "permissions": ["ACCOUNTS_READ", "DROPS_READ"] } }
+{ "auth": { "authorized": true, "public": false, "via_header": false, "header_user": null, "header_name": null, "ingress_trust": false, "permissions": ["ACCOUNTS_READ", "DROPS_READ"], "password": { "origin": "CHOSEN", "min_chars": 12, "file": "choose-password", "resets": false } } }
 ```
 
 #### `POST /api/auth`
@@ -231,6 +236,25 @@ routes through its own commands, listed for developers in
 - **Answers:** `204`, with the session cookie
 - **Errors:** `401 WRONG_PASSWORD`; a token's server (the desktop app's own port) answers
   `401 UNAUTHORIZED`
+
+#### `POST /api/auth/choose-password`
+
+- **Permission:** none: the page a server without a password opens on. Until it is chosen, every
+  other route but `GET /api/health` and `GET /api/auth` answers `403 PASSWORD_NOT_CHOSEN`,
+  whatever the credential
+- **Body:** `DashboardLoginRequestType`: `{ "password": "…" }`
+- **Answers:** `204`, with the session cookie, to the first one only. Asked for by the file
+  `choose-password`, the choice also revokes every token
+- **Errors:** `409 PASSWORD_ALREADY_CHOSEN`, also when `MINER_PASSWORD` sets it;
+  `422 PASSWORD_TOO_WEAK` under 12 characters or for an example value
+
+#### `POST /api/auth/change-password`
+
+- **Permission:** the dashboard's own sign-in only (`403 APP_ONLY` for a token)
+- **Body:** `ChangePasswordRequestType`: `{ "current": "…", "next": "…" }`
+- **Answers:** `204`: every other dashboard session ends, the tokens stay
+- **Errors:** `401 WRONG_PASSWORD`, `422 PASSWORD_TOO_WEAK`, `501 NOT_SUPPORTED` when
+  `MINER_PASSWORD` sets it
 
 #### `DELETE /api/auth`
 

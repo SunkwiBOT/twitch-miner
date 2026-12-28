@@ -2,6 +2,7 @@
 // `api/client.ts`, and ticks minutes/points on its own so the interface feels alive. Dynamically
 // imported only when `DEMO_MODE` is true (`demo.constants.ts`): never bundled in the real app.
 import { LocalApiPermission } from "../bindings/LocalApiPermission";
+import { PasswordOrigin } from "../bindings/PasswordOrigin";
 import { AccountStatus } from "../bindings/AccountStatus";
 import type { AuthStatusType } from "../bindings/AuthStatusType";
 import type { BadgesResponseType } from "../bindings/BadgesResponseType";
@@ -91,6 +92,7 @@ import { loadLiveData, tick } from "./demo-ticks";
 import {
   scenarioCatalogue,
   scenarioConnected,
+  scenarioPassword,
   scenarioStartupProblem,
   startScenario,
 } from "./demo-scenarios";
@@ -836,14 +838,20 @@ export const demoTransport = async (
   }
 };
 
+// ! The first visit is over: the demo goes on as usual.
+export const demoChoosePassword = (): void => {
+  demo.scenario = null;
+};
+
 export const demoAuthStatus = (): AuthStatusType => ({
-  authorized: true,
+  authorized: scenarioPassword() !== PasswordOrigin.TO_CHOOSE,
   public: true,
   via_header: false,
   header_user: null,
   header_name: null,
   ingress_trust: false,
   permissions: [LocalApiPermission.ADMIN],
+  password: { origin: scenarioPassword(), min_chars: 12, file: "choose-password", resets: false },
 });
 
 demo.journal = seedJournal();

@@ -13,7 +13,7 @@
   <!-- NOTE: The port in the entry ALWAYS refers to the container port, not the host port -->
   <WebUI>http://[IP]:[PORT:8080]</WebUI>
 
-  <Overview>Farm Twitch Drops, badges and channel points on as many accounts as you want, with no browser and no Twitch tab open. Each account uses about 3 MB of memory and almost no CPU. Set a dashboard password (12 characters or more, never the example "change-me") before you start it, and point the data path at a folder you have already given to UID/GID 65532 (the image's own fixed non-root user). This repository's docs/nas/unraid.md gives the exact command.</Overview>
+  <Overview>Farm Twitch Drops, badges and channel points on as many accounts as you want, with no browser and no Twitch tab open. Each account uses about 3 MB of memory and almost no CPU. Open the dashboard as soon as it runs: the first person who opens it chooses its password. Point the data path at a folder you have already given to UID/GID 65532 (the image's own fixed non-root user). This repository's docs/nas/unraid.md gives the exact command.</Overview>
 
   <Support>https://github.com/SunkwiBOT/twitch-miner/issues/new</Support>
   <Project>https://github.com/SunkwiBOT/twitch-miner</Project>
@@ -39,7 +39,7 @@
        this image has a fixed non-root user, never PUID/PGID. -->
   <Config Name="Data" Target="/data" Default="/mnt/user/appdata/twitch-miner" Mode="rw" Description="Persistent data (accounts, settings, history, logs). Create this folder and run `chown -R 65532:65532` on it before the first start." Type="Path" Display="always" Required="true" Mask="false"/>
 
-  <!-- Dashboard password, required, 12 characters or more. -->
-  <Config Name="MINER_PASSWORD" Target="MINER_PASSWORD" Default="" Description="Dashboard password, 12 characters or more. Required: the server refuses to start without one, and refuses the example value &quot;change-me&quot;." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <!-- Dashboard password, optional: left empty, the first person who opens the dashboard chooses it. -->
+  <Config Name="MINER_PASSWORD" Target="MINER_PASSWORD" Default="" Description="Dashboard password, 12 characters or more. Left empty, the first person who opens the dashboard chooses it: open it at once." Type="Variable" Display="always" Required="false" Mask="true"/>
 
 </Container>

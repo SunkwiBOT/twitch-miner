@@ -199,8 +199,6 @@ services:
     pull_policy: always
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      MINER_PASSWORD: "change-me"   # pakollinen: oma salasanasi, vähintään 12 merkkiä
     volumes:
       - miner-data:/data
 
@@ -208,8 +206,8 @@ volumes:
   miner-data:
 ```
 
-`docker compose up -d`, avaa sitten <http://localhost:8080> ja syötä salasana. Kaikki
-muuttujat, HTTPS käänteisen välityspalvelimen takana, kertakirjautuminen ja NAS-oppaat:
+`docker compose up -d`, avaa sitten <http://localhost:8080> heti: salasanan valitsee se, joka avaa sen ensimmäisenä.
+Kaikki muuttujat, HTTPS käänteisen välityspalvelimen takana, kertakirjautuminen ja NAS-oppaat:
 [Docker](../wiki/docker.md).
 
 </details>

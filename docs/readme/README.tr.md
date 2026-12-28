@@ -199,8 +199,6 @@ services:
     pull_policy: always
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      MINER_PASSWORD: "change-me"   # zorunlu: kendi şifreniz, 12 karakter veya daha uzun
     volumes:
       - miner-data:/data
 
@@ -208,8 +206,8 @@ volumes:
   miner-data:
 ```
 
-`docker compose up -d`, ardından <http://localhost:8080> adresini açın ve şifreyi girin. Tüm
-değişkenler, ters proxy arkasında HTTPS, tek oturum açma ve NAS kılavuzları:
+`docker compose up -d`, ardından <http://localhost:8080> adresini hemen açın: şifreyi ilk açan kişi seçer.
+Tüm değişkenler, ters proxy arkasında HTTPS, tek oturum açma ve NAS kılavuzları:
 [Docker](../wiki/docker.md).
 
 </details>

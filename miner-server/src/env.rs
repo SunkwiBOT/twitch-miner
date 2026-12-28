@@ -6,10 +6,14 @@ use axum::http::HeaderName;
 use ipnet::IpNet;
 use miner_core::account;
 use miner_core::api::{InstallKind, Installation};
+use miner_core::Manager;
 use url::Url;
 
 use miner_kit::server::access::{Access, HTTPS, PASSWORD_MIN_CHARS};
 use miner_kit::server::framing::FrameAncestors;
+use miner_kit::server::password::{
+    is_example, ChosenPassword, DashboardPassword, PasswordOrigin, PASSWORD_EXAMPLE,
+};
 use miner_kit::server::supervisor::SupervisorAccess;
 
 const DEFAULT_DATA_DIR: &str = "data";
@@ -17,8 +21,6 @@ const DEFAULT_HOST: &str = "0.0.0.0";
 const DEFAULT_PORT: u16 = 8080;
 const FILE_SUFFIX: &str = "_FILE";
 const PASSWORD: &str = "MINER_PASSWORD";
-// ! The value docker-compose.yml and the README show: anyone who read them knows it.
-const PASSWORD_EXAMPLE: &str = "change-me";
 const CHOOSE_PASSWORD: &str = "Set MINER_PASSWORD (or MINER_PASSWORD_FILE, a file holding it) to a password of your own, 12 characters or more, not an example value.";
 const PUBLIC_URL: &str = "MINER_PUBLIC_URL";
 const VAULT_PASSPHRASE: &str = "MINER_VAULT_PASSPHRASE";
@@ -95,6 +97,25 @@ pub struct ServerEnv {
 }
 
 impl ServerEnv {
+    // ! Once the data folder is open and before anything listens: whether a server without a
+    // password may ask its first visitor for one.
+    pub fn settle_password(&self, manager: &Manager) -> anyhow::Result<()> {
+        let password = self.access.password();
+
+        password.settle(&self.data_dir, manager.in_use()?)?;
+
+        if matches!(
+            password.origin(),
+            PasswordOrigin::Chosen | PasswordOrigin::GivenOverChosen
+        ) {
+            manager.note_password_kept()?;
+        }
+
+        password.log_state(manager.account_count()?);
+
+        Ok(())
+    }
+
     pub fn from_env() -> anyhow::Result<Self> {
         Self::from_lookup(
             |name| std::env::var(name).ok(),
@@ -194,16 +215,26 @@ impl ServerEnv {
             );
         }
 
-        let Some(password) = password else {
-            bail!("{PASSWORD} is missing, and the dashboard never runs without a password. {CHOOSE_PASSWORD}");
-        };
+        let (installation, home_assistant_hostname, installation_warning) =
+            installation(set(CONTAINER).as_deref(), set(HOSTNAME).as_deref());
 
-        // ! Refuses every placeholder of the docs, not only the exact example.
-        if password.trim().starts_with(PASSWORD_EXAMPLE) {
-            bail!(
+        warnings.extend(installation_warning);
+
+        // ! Behind a reverse proxy's sign-in or in Home Assistant, the password stays set at start.
+        let chosen_by_the_first_visitor =
+            auth_header.is_none() && installation.kind != InstallKind::HomeAssistant;
+
+        let password = match password {
+            // ! Refuses every placeholder of the docs, not only the exact example.
+            Some(password) if is_example(&password) => bail!(
                 "{PASSWORD} is still an example value (it starts with \"{PASSWORD_EXAMPLE}\"), which anyone who read the documentation knows. {CHOOSE_PASSWORD}"
-            );
-        }
+            ),
+            Some(password) => DashboardPassword::given_to_server(password, &data_dir),
+            None if chosen_by_the_first_visitor => {
+                DashboardPassword::Chosen(ChosenPassword::open(&data_dir)?)
+            }
+            None => bail!("{PASSWORD} is missing, and the dashboard never runs without a password. {CHOOSE_PASSWORD}"),
+        };
 
         // ! Read as a value, not merely set: the Home Assistant app passes every
         // boolean option through as this exact variable regardless of its state
@@ -230,11 +261,6 @@ impl ServerEnv {
         // re-minting a token for a user who revoked it on purpose.
         let supervisor_discovery = !set(SUPERVISOR_DISCOVERY)
             .is_some_and(|value| matches!(value.trim(), "0" | "false" | "False" | "FALSE"));
-
-        let (installation, home_assistant_hostname, installation_warning) =
-            installation(set(CONTAINER).as_deref(), set(HOSTNAME).as_deref());
-
-        warnings.extend(installation_warning);
 
         let access = match public_url {
             // ! Without MINER_PUBLIC_URL the header is read from the
@@ -326,7 +352,10 @@ impl ServerEnv {
     }
 
     pub fn short_password(&self) -> bool {
-        self.access.password().chars().count() < PASSWORD_MIN_CHARS
+        self.access
+            .password()
+            .given()
+            .is_some_and(|password| password.chars().count() < PASSWORD_MIN_CHARS)
     }
 }
 

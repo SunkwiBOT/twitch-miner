@@ -199,8 +199,6 @@ services:
     pull_policy: always
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      MINER_PASSWORD: "change-me"   # wajib: milik Anda sendiri, 12 karakter atau lebih
     volumes:
       - miner-data:/data
 
@@ -208,8 +206,8 @@ volumes:
   miner-data:
 ```
 
-`docker compose up -d`, lalu buka <http://localhost:8080> dan masukkan kata sandi. Semua
-variabel, HTTPS di belakang reverse proxy, sistem masuk tunggal, dan panduan NAS:
+`docker compose up -d`, lalu buka <http://localhost:8080> segera: orang pertama yang membukanya memilih kata sandi.
+Semua variabel, HTTPS di belakang reverse proxy, sistem masuk tunggal, dan panduan NAS:
 [Docker](../wiki/docker.md).
 
 </details>

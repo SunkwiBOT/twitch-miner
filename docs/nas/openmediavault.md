@@ -27,8 +27,6 @@ and Docker already installed, which OMV-Extras' own
        restart: unless-stopped
        ports:
          - "8080:8080"
-       environment:
-         MINER_PASSWORD: "change-me-to-something-at-least-12-characters"
        volumes:
          - miner-data:/data
 
@@ -36,7 +34,7 @@ and Docker already installed, which OMV-Extras' own
      miner-data:
    ```
 
-   Change `MINER_PASSWORD` to a real one, 12 characters or more. The named volume
+   The named volume
    `miner-data` is deliberate, not a shared-folder bind mount: see
    [the `/data` folder's ownership](README.md) in the overview. A named Docker volume is
    created and owned correctly by Docker itself, with no extra `chown` step, which a
@@ -48,7 +46,8 @@ and Docker already installed, which OMV-Extras' own
 
 ## First sign-in
 
-Open `http://<nas-address>:8080` and enter the password from step 3. The container also
+Open `http://<nas-address>:8080` at once and choose the password: the first person who opens
+it chooses it. The container also
 shows up under **Services** → **Compose** → **Containers**, with its status.
 
 ## Updates

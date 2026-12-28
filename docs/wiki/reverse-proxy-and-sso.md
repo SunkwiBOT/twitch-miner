@@ -67,7 +67,7 @@ services:
         ipv4_address: 10.10.0.3   # static too: an address picked at random could collide
     # no "ports": this network only reaches Traefik, from 10.10.0.2
     environment:
-      MINER_PASSWORD: "change-me"
+      MINER_PASSWORD: "${MINER_PASSWORD:?set your own in a .env file, 12 characters or more}"
       MINER_PUBLIC_URL: "https://miner.example.com"
       MINER_PROXY_NETWORKS: "10.10.0.2"
       MINER_AUTH_HEADER: "Remote-User"

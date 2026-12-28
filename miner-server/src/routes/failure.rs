@@ -12,6 +12,7 @@ pub(super) fn status_of(code: ErrorCode) -> StatusCode {
         | ErrorCode::UpdateSignatureRefused
         | ErrorCode::OpenUrlRefused
         | ErrorCode::MissingPermission
+        | ErrorCode::PasswordNotChosen
         | ErrorCode::AppOnly => StatusCode::FORBIDDEN,
         ErrorCode::InvalidRequest => StatusCode::BAD_REQUEST,
         ErrorCode::NotFound
@@ -20,6 +21,7 @@ pub(super) fn status_of(code: ErrorCode) -> StatusCode {
         | ErrorCode::UnknownReward => StatusCode::NOT_FOUND,
         ErrorCode::VaultLocked => StatusCode::LOCKED,
         ErrorCode::PassphraseRequired
+        | ErrorCode::PasswordAlreadyChosen
         | ErrorCode::RewardNotRedeemable
         | ErrorCode::RewardPriceRaised
         | ErrorCode::ProxyUnreadable
@@ -27,6 +29,7 @@ pub(super) fn status_of(code: ErrorCode) -> StatusCode {
         | ErrorCode::DeviceCodeExpired
         | ErrorCode::AccountSignedOut => StatusCode::CONFLICT,
         ErrorCode::InvalidProxy
+        | ErrorCode::PasswordTooWeak
         | ErrorCode::InvalidStreamerLogin
         | ErrorCode::OwnChannel
         | ErrorCode::InvalidToken

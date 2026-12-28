@@ -199,8 +199,6 @@ services:
     pull_policy: always
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      MINER_PASSWORD: "change-me"   # bắt buộc: mật khẩu của riêng bạn, từ 12 ký tự trở lên
     volumes:
       - miner-data:/data
 
@@ -208,8 +206,8 @@ volumes:
   miner-data:
 ```
 
-`docker compose up -d`, rồi mở <http://localhost:8080> và nhập mật khẩu. Mọi
-biến, HTTPS sau reverse proxy, đăng nhập một lần và hướng dẫn cho NAS:
+`docker compose up -d`, rồi mở <http://localhost:8080> ngay: người đầu tiên mở sẽ chọn mật khẩu.
+Mọi biến, HTTPS sau reverse proxy, đăng nhập một lần và hướng dẫn cho NAS:
 [Docker](../wiki/docker.md).
 
 </details>

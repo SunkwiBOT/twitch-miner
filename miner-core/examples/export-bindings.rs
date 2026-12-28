@@ -2,10 +2,10 @@ use std::path::{Path, PathBuf};
 
 use miner_core::api::{
     AccountSignInResponse, ApiRoute, AppInfoResponse, AuthResponse, AutostartResponse,
-    BadgesResponse, BeaconHost, CatalogResponse, ChannelBadge, ChannelBadgeKind,
-    ChannelBadgeKindName, ChannelBadgesQuery, ChannelBadgesResponse, ChannelBannersRequest,
-    ChannelBannersResponse, ChannelGiven, ChannelLeaders, ChannelQuery, ChannelResponse,
-    ChannelsLookupRequest, ChannelsLookupResponse, CheckPastedTokenRequest,
+    BadgesResponse, BeaconHost, CatalogResponse, ChangePasswordRequest, ChannelBadge,
+    ChannelBadgeKind, ChannelBadgeKindName, ChannelBadgesQuery, ChannelBadgesResponse,
+    ChannelBannersRequest, ChannelBannersResponse, ChannelGiven, ChannelLeaders, ChannelQuery,
+    ChannelResponse, ChannelsLookupRequest, ChannelsLookupResponse, CheckPastedTokenRequest,
     CheckPastedTokenResponse, Command, CommandName, CreateLocalApiTokenRequest,
     CreateLocalApiTokenResponse, CreateWebhookRequest, CreateWebhookResponse,
     DashboardLoginRequest, DataHost, DesktopEvent, FollowsQuery, FollowsResponse, ForwardedHeader,
@@ -153,6 +153,7 @@ fn main() {
     export::<SearchResponse>(&cfg);
     export::<ProxyTestRequest>(&cfg);
     export::<DashboardLoginRequest>(&cfg);
+    export::<ChangePasswordRequest>(&cfg);
     export::<SpamChannelQuery>(&cfg);
     export::<SpamChannelResponse>(&cfg);
     export::<SpamBalanceResponse>(&cfg);

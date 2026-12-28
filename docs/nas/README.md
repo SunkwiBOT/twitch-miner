@@ -7,10 +7,11 @@ NAS's CPU architecture before you start).
 
 All five guides share the same two things the image itself needs, explained once here:
 
-- **`MINER_PASSWORD`**, 12 characters or more, never an example value (anything starting
-  with `change-me`): the server refuses to start without a real one, and the first lines
-  of the container's log, in your NAS's container manager, say what to set. See the
-  [Variables table](../wiki/docker.md#variables) of the Docker page for every other
+- **A password**, chosen the first time you open the dashboard. The first person who opens
+  it chooses it, so open it as soon as the container runs, before exposing it to the
+  Internet. `MINER_PASSWORD`, 12 characters or more, sets it before the first start instead.
+  See [The password](../wiki/docker.md#the-password) to change it or when it is forgotten,
+  and the [Variables table](../wiki/docker.md#variables) of the Docker page for every
   variable (a reverse proxy, forward-auth/SSO, a vault passphrase for data copied from
   the desktop app, log level, and more).
 - **The `/data` folder's ownership.** The image runs as a fixed, non-root user,
@@ -38,8 +39,8 @@ and points at the compose/CLI form instead, which always works as a fallback.
 
 ### First sign-in
 
-Open `http://<nas-address>:8080` (or whatever port you mapped) in a browser, and enter
-the password you set.
+Open `http://<nas-address>:8080` (or whatever port you mapped) in a browser as soon
+as the container runs, and choose the password.
 
 ### Updates
 

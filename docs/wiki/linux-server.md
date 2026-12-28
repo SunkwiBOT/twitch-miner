@@ -14,12 +14,8 @@ sudo install -m 755 twitch-miner-server_linux_x64 /usr/local/bin/twitch-miner
 sudo install -m 600 /dev/null /etc/twitch-miner.env
 ```
 
-Write your own password, 12 characters or more, in `/etc/twitch-miner.env`, which only
-root can read:
-
-```ini
-MINER_PASSWORD=change-me
-```
+`/etc/twitch-miner.env`, which only root can read, holds the server's
+[variables](docker.md#variables), one `NAME=value` a line. It can stay empty.
 
 Then the service, in `/etc/systemd/system/twitch-miner.service`:
 
@@ -47,7 +43,10 @@ sudo systemctl enable --now twitch-miner
 ```
 
 systemd creates `/var/lib/twitch-miner` for the data and runs the server under its own
-user, never as root. Open `http://<the server's address>:8080`; the logs are in
+user, never as root. Open `http://<the server's address>:8080` at once: the first person
+who opens it [chooses the password](docker.md#the-password). Forgotten:
+`sudo touch /var/lib/twitch-miner/choose-password`, `sudo systemctl restart twitch-miner`, then choose a
+[new one](docker.md#choose-again) at once. The logs are in
 `journalctl -u twitch-miner`.
 
 This file does not update itself. When the dashboard shows a new version, it gives the
