@@ -10,6 +10,13 @@ Download and install Twitch Miner on Windows, macOS and Linux, or as a server, a
 - **Interface size.** The desktop app's **Interface size** setting makes the whole window larger
   or smaller, from 80 % to 150 %; Ctrl with + or - changes it a step at a time and Ctrl with 0
   puts it back to 100 %. In a browser, the dashboard follows the browser's own zoom.
+- **Awake while it farms.** The desktop app keeps the computer from going to sleep on its own while
+  an account farms. The screen can still turn off, and you can still put the computer to sleep
+  yourself. Where keeping it awake would block one of these, as on XFCE, or on GNOME 49 and older
+  with a recent system, the app does not do it and tells you. It lets go when every account is
+  paused, when nothing is left to watch for 5 minutes and when the app closes. On battery the
+  computer sleeps as usual, unless you turn **Not on battery** off. **Keep the computer awake**, in
+  **App settings › General**, turns it all off.
 
 ## Download
 

@@ -231,6 +231,7 @@ const WEBHOOK_CHANGES_CAPACITY: usize = 64;
 const TOKEN_REVOCATIONS_CAPACITY: usize = 64;
 const UPDATE_ANNOUNCED_KEY: &str = "update_announced";
 const UPDATE_FAILED_KEY: &str = "update_failed";
+const KEEP_AWAKE_REFUSED_KEY: &str = "keep_awake_refused";
 const FIRST_STARTED_KEY: &str = "first_started_at";
 pub const LAST_RUN_VERSION_KEY: &str = "last_run_version";
 const STAR_PROMPT_DONE_KEY: &str = "star_prompt_done";

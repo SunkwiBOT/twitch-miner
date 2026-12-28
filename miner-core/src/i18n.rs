@@ -1044,6 +1044,7 @@ fn notice_sentence(language: &str, notice: Notice, event: &MinerEvent) -> Option
         Notice::ClockSkew => context
             .required
             .and_then(|minutes| say("ev_clock_skew", &[("minutes", &count(i64::from(minutes)))])),
+        Notice::KeepAwakeRefused => say("ev_keep_awake_refused", &[]),
         Notice::CreatorEventUnsettled => {
             let badge = named(language, event, context.badge.as_deref());
 
@@ -1257,6 +1258,10 @@ pub fn notice_text(language: &str, event: &MinerEvent, channel: Option<&str>) ->
         EventKind::SessionExpired => say("ev_notice_session_expired", &[]),
         EventKind::LoginCompleted => say("ev_notice_login", &[]),
         EventKind::LoginRefreshed => say("ev_notice_login_refreshed", &[]),
+        // ! About the computer, no account.
+        EventKind::Error if context.notice == Some(Notice::KeepAwakeRefused) => {
+            say("ev_keep_awake_refused", &[])
+        }
         EventKind::Error => {
             let message = event_text(language, event);
 

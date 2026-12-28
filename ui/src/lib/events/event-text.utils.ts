@@ -355,6 +355,8 @@ export const eventText = (
         return context.required === undefined
           ? undefined
           : t.ev_clock_skew({ minutes: bold(context.required) ?? "" });
+      case Notice.KEEP_AWAKE_REFUSED:
+        return t.ev_keep_awake_refused();
     }
   };
 

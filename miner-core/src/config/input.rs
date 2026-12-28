@@ -372,6 +372,11 @@ strict_input!(LocalApiSettingsInput => LocalApiSettings {
     reach: LocalApiReach,
 });
 
+strict_input!(KeepAwakeSettingsInput => KeepAwakeSettings {
+    enabled: bool,
+    not_on_battery: bool,
+});
+
 strict_input!(GlobalSettingsInput => GlobalSettings {
     language: String,
     default_proxy: String,
@@ -379,6 +384,7 @@ strict_input!(GlobalSettingsInput => GlobalSettings {
     notifications: NotificationSettingsInput,
     close_action: CloseAction,
     start_minimized: bool,
+    keep_awake: KeepAwakeSettingsInput,
     interface_scale: u16,
     update_interval: UpdateInterval,
     auto_lock: AutoLock,

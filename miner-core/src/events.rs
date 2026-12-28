@@ -355,6 +355,8 @@ pub enum Notice {
     DropsWatchedElsewhereEnded,
     // ! `required`: by how many minutes this device's clock is off.
     ClockSkew,
+    // ! The system refuses to stay awake while accounts farm.
+    KeepAwakeRefused,
     // ! `badge`: its event is over, and Twitch never said whether the account obtained it.
     CreatorEventUnsettled,
 }
