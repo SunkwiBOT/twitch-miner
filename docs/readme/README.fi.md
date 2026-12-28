@@ -107,15 +107,15 @@ Ne toimivat yhdessä: sovellus ajaa ohjelmaa Twitch Miner, ja integraatio tuo se
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Twitch-varasto ja ”Lunasta kaikki”"></a></td>
 </tr>
 <tr>
-<td><strong>Poissulkemiset puolittain</strong><br>Ohita kampanja, Drop tai merkki, sulje pois kategoria tai sana erikseen Dropseille, merkeille tai kanavapisteille; pois jätetty kampanja kertoo syyn.</td>
+<td><strong>Poissulkemiset puolittain</strong><br>Ohita kampanja, Drop tai merkki, sulje pois kategoria tai sana erikseen Dropseille, merkeille tai kanavapisteille; pois jätetty kampanja kertoo syyn. Kanavan voi jättää pois kaikkialta.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Kategoria ja sana poissuljettuina, sitten puoli kytketty pois"></a></td>
 </tr>
 <tr>
-<td><strong>Kanavasi</strong><br>Lisää niitä Twitch-haulla, muokkaa useita kerralla, tuo lista, toisen tilin lista tai seuratut kanavat; katselujärjestys ja tavoite kanavaa kohden.</td>
+<td><strong>Kanavasi</strong><br>Lisää niitä Twitch-haulla, muokkaa useita kerralla, tuo lista, toisen tilin lista tai seuratut kanavat; katselujärjestys ja tavoite kanavaa kohden. ”Vaihda” jättää katsotun kanavan hetkeksi tai lopullisesti.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Kanava lisätty Twitch-haulla"></a></td>
 </tr>
 <tr>
-<td><strong>Kanavapisteet</strong><br>Bonusarkut, raidit, hetket, katseluputket, läsnäolo chatissa; 3 lähetystä kerralla, kun Dropia kerätään.</td>
+<td><strong>Kanavapisteet</strong><br>Bonusarkut, raidit, hetket, katseluputket, läsnäolo chatissa; 3 lähetystä kerralla, kun Dropia kerätään. Katseluputki pelastetaan väliin jääneen lähetyksen jälkeen.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Listan kanava, jota katsotaan Dropin ja sen kanavapisteiden vuoksi"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@ Ne toimivat yhdessä: sovellus ajaa ohjelmaa Twitch Miner, ja integraatio tuo se
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="ttv-alerts.com-tili sovelluksen asetuksissa, sitten tilin ”Synkronoi Twitch Alertsiin”"></a></td>
 </tr>
 <tr>
-<td><strong>Ilmoitukset</strong><br>Discord, Telegram, ntfy ja webhookit: normaalit, tiiviit tai omat viestisi reaaliaikaisella esikatselulla ja Discord-roolin tai -jäsenen maininnalla, tilikohtaisesti ja omalla kielellään.</td>
+<td><strong>Ilmoitukset</strong><br>Discord, Telegram, ntfy ja webhookit: normaalit, tiiviit tai omat viestisi reaaliaikaisella esikatselulla ja Discord-roolin tai -jäsenen maininnalla, tilikohtaisesti ja omalla kielellään. Päivän yhteenveto tulee kuvana tai tekstinä.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Viestimuodot: normaali, tiivis tai mukautettu"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@ Ne toimivat yhdessä: sovellus ajaa ohjelmaa Twitch Miner, ja integraatio tuo se
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Etäkäyttö avattuna Cloudflare Quick Tunnelin kautta, osoitteineen ja QR-koodeineen"></a></td>
 </tr>
 <tr>
-<td><strong>Työpöydällä tai palvelimella</strong><br>Linux, Windows ja macOS tai Docker, NAS, Raspberry Pi tai systemd: sama hallintapaneeli, noin 3 Mt muistia tiliä kohden.</td>
+<td><strong>Työpöydällä tai palvelimella</strong><br>Linux, Windows ja macOS tai Docker, NAS, Raspberry Pi tai systemd: sama hallintapaneeli, noin 3 Mt muistia tiliä kohden. Tietokone pysyy hereillä, kun tili kerää; palvelimella valitset salasanan selaimessasi.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Työpöytäsovellus ja Docker-hallintapaneeli, kumpikin tarjoamassa päivitystään"></a></td>
 </tr>
 <tr>
@@ -216,7 +216,7 @@ Kaikki muuttujat, HTTPS käänteisen välityspalvelimen takana, kertakirjautumin
 
 | | |
 |---|---|
-| **Aloitus** | [Asennus](../wiki/install.md) · [Lisää tili](../wiki/add-an-account.md) · [Päivitys](../wiki/update.md) |
+| **Aloitus** | [Asennus](../wiki/install.md) · [Lisää tili](../wiki/add-an-account.md) · [Puhelimessa](../wiki/phone.md) · [Päivitys](../wiki/update.md) |
 | **Kerääminen** | [Dropsit & merkit](../wiki/drops-and-badges.md) · [Kanavapisteet](../wiki/channel-points.md) · [Päiväkirja & tilastot](../wiki/journal-and-statistics.md) · [Ilmoitukset](../wiki/notifications.md) · [Twitch Alerts -tili](../wiki/twitch-alerts-account.md) |
 | **Ajo palvelimella** | [Docker](../wiki/docker.md) · [Käänteinen välityspalvelin & SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux-palvelin](../wiki/linux-server.md) |
 | **Skriptit** | [Paikallinen API & etäkäyttö](../wiki/local-api-and-remote-access.md) · [Kääntäminen lähdekoodista](../wiki/build-from-source.md) |

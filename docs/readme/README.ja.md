@@ -107,15 +107,15 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Twitch のインベントリと「すべて受け取る」"></a></td>
 </tr>
 <tr>
-<td><strong>除外を項目ごとに</strong><br>キャンペーン、Drop、バッジを無視したり、カテゴリーや語句を除外したりでき、Drops、バッジ、チャンネルポイントで別々に設定できます。外されたキャンペーンにはその理由が表示されます。</td>
+<td><strong>除外を項目ごとに</strong><br>キャンペーン、Drop、バッジを無視したり、カテゴリーや語句を除外したりでき、Drops、バッジ、チャンネルポイントで別々に設定できます。外されたキャンペーンにはその理由が表示されます。チャンネルをすべてから除外することもできます。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="除外したカテゴリーと語句、そしてオフにした項目"></a></td>
 </tr>
 <tr>
-<td><strong>自分のチャンネル</strong><br>Twitch の検索で追加し、まとめて編集し、リスト、別のアカウントのリスト、フォロー中のチャンネルをインポートできます。視聴の順番と、チャンネルごとの目標も設定できます。</td>
+<td><strong>自分のチャンネル</strong><br>Twitch の検索で追加し、まとめて編集し、リスト、別のアカウントのリスト、フォロー中のチャンネルをインポートできます。視聴の順番と、チャンネルごとの目標も設定できます。「変更」で、視聴中のチャンネルをしばらくの間、またはずっと離れられます。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Twitch の検索で追加したチャンネル"></a></td>
 </tr>
 <tr>
-<td><strong>チャンネルポイント</strong><br>ボーナスチェスト、Raid、モーメント、連続視聴記録、チャット参加。Drop の獲得中も 3 配信を同時に視聴します。</td>
+<td><strong>チャンネルポイント</strong><br>ボーナスチェスト、Raid、モーメント、連続視聴記録、チャット参加。Drop の獲得中も 3 配信を同時に視聴します。見逃した配信のあとも、連続視聴記録を救えます。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="リストのチャンネルを、Drop とそのチャンネルのチャンネルポイントのために視聴している様子"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="アプリの設定の ttv-alerts.com アカウント、そしてアカウントの「Twitch Alerts と同期」"></a></td>
 </tr>
 <tr>
-<td><strong>通知</strong><br>Discord、Telegram、ntfy、Webhook：完全版、コンパクト版、または独自のメッセージをライブプレビュー付きで、Discord のロールやメンバーへのメンションも入れて、アカウントごとに、通知専用の言語で送れます。</td>
+<td><strong>通知</strong><br>Discord、Telegram、ntfy、Webhook：完全版、コンパクト版、または独自のメッセージをライブプレビュー付きで、Discord のロールやメンバーへのメンションも入れて、アカウントごとに、通知専用の言語で送れます。今日のまとめが画像またはテキストで届きます。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="通常、コンパクト、またはカスタムのメッセージ形式"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel 経由で開いたリモートアクセスと、そのアドレスと QR コード"></a></td>
 </tr>
 <tr>
-<td><strong>デスクトップでもサーバーでも</strong><br>Linux、Windows、macOS、または Docker、NAS、Raspberry Pi、systemd：同じダッシュボードで、メモリはアカウントごとに約 3 MB。</td>
+<td><strong>デスクトップでもサーバーでも</strong><br>Linux、Windows、macOS、または Docker、NAS、Raspberry Pi、systemd：同じダッシュボードで、メモリはアカウントごとに約 3 MB。アカウントの獲得中はコンピューターがスリープしません。サーバーでは、パスワードをブラウザで決めます。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="デスクトップアプリと Docker のダッシュボードが、それぞれアップデートを知らせる様子"></a></td>
 </tr>
 <tr>
@@ -215,7 +215,7 @@ volumes:
 
 | | |
 |---|---|
-| **はじめに** | [インストール](../wiki/install.md) · [アカウントを追加](../wiki/add-an-account.md) · [アップデート](../wiki/update.md) |
+| **はじめに** | [インストール](../wiki/install.md) · [アカウントを追加](../wiki/add-an-account.md) · [スマートフォンで開く](../wiki/phone.md) · [アップデート](../wiki/update.md) |
 | **獲得** | [Drops とバッジ](../wiki/drops-and-badges.md) · [チャンネルポイント](../wiki/channel-points.md) · [履歴と統計](../wiki/journal-and-statistics.md) · [通知](../wiki/notifications.md) · [Twitch Alerts アカウント](../wiki/twitch-alerts-account.md) |
 | **サーバーで動かす** | [Docker](../wiki/docker.md) · [リバースプロキシと SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux サーバー](../wiki/linux-server.md) |
 | **スクリプト** | [ローカル API とリモートアクセス](../wiki/local-api-and-remote-access.md) · [ソースからビルド](../wiki/build-from-source.md) |

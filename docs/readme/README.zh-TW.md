@@ -107,15 +107,15 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Twitch 庫存和「全部領取」"></a></td>
 </tr>
 <tr>
-<td><strong>排除，分方設定</strong><br>忽略某個活動、某個掉寶或某個徽章，排除某個分類或關鍵字，可分別針對掉寶、徽章或忠誠點數；被排除的活動會說明原因。</td>
+<td><strong>排除，分方設定</strong><br>忽略某個活動、某個掉寶或某個徽章，排除某個分類或關鍵字，可分別針對掉寶、徽章或忠誠點數；被排除的活動會說明原因。可以把某個頻道完全排除。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="排除一個分類和一個關鍵字，接著關閉其中一方"></a></td>
 </tr>
 <tr>
-<td><strong>你的頻道</strong><br>透過 Twitch 搜尋新增頻道，一次編輯多個，匯入一份清單、另一個帳號的清單或追隨的頻道；每個頻道都有觀看順序和目標。</td>
+<td><strong>你的頻道</strong><br>透過 Twitch 搜尋新增頻道，一次編輯多個，匯入一份清單、另一個帳號的清單或追隨的頻道；每個頻道都有觀看順序和目標。「更換」可暫時或永久離開正在觀看的頻道。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="透過 Twitch 搜尋新增一個頻道"></a></td>
 </tr>
 <tr>
-<td><strong>忠誠點數</strong><br>獎勵寶箱、揪團、重要時刻、連續觀賞、聊天室在線；領取掉寶時同時觀看 3 個直播。</td>
+<td><strong>忠誠點數</strong><br>獎勵寶箱、揪團、重要時刻、連續觀賞、聊天室在線；領取掉寶時同時觀看 3 個直播。錯過實況後也能保住連續觀賞。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="清單上的一個頻道，同時為了掉寶和它的忠誠點數而觀看"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="應用程式設定中的 ttv-alerts.com 帳號，接著是某個帳號的「與 Twitch Alerts 同步」"></a></td>
 </tr>
 <tr>
-<td><strong>通知</strong><br>Discord、Telegram、ntfy 和 Webhook：完整、精簡或自訂訊息，附即時預覽，可提及 Discord 身分組或成員，可依帳號設定並使用各自的語言。</td>
+<td><strong>通知</strong><br>Discord、Telegram、ntfy 和 Webhook：完整、精簡或自訂訊息，附即時預覽，可提及 Discord 身分組或成員，可依帳號設定並使用各自的語言。今日摘要以圖片或文字傳送。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="訊息格式：標準、精簡或自訂"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="透過 Cloudflare Quick Tunnel 開啟遠端存取，附位址和 QR 碼"></a></td>
 </tr>
 <tr>
-<td><strong>桌面或伺服器</strong><br>Linux、Windows 和 macOS，或 Docker、NAS、Raspberry Pi 或 systemd：同一個儀表板，每個帳號約使用 3 MB 記憶體。</td>
+<td><strong>桌面或伺服器</strong><br>Linux、Windows 和 macOS，或 Docker、NAS、Raspberry Pi 或 systemd：同一個儀表板，每個帳號約使用 3 MB 記憶體。帳號掛機時電腦保持喚醒；在伺服器上，你在瀏覽器中設定密碼。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="桌面應用程式和 Docker 儀表板，各自提供更新"></a></td>
 </tr>
 <tr>
@@ -215,7 +215,7 @@ volumes:
 
 | | |
 |---|---|
-| **開始使用** | [安裝](../wiki/install.md) · [新增帳號](../wiki/add-an-account.md) · [更新](../wiki/update.md) |
+| **開始使用** | [安裝](../wiki/install.md) · [新增帳號](../wiki/add-an-account.md) · [在手機上開啟](../wiki/phone.md) · [更新](../wiki/update.md) |
 | **領取** | [掉寶與徽章](../wiki/drops-and-badges.md) · [忠誠點數](../wiki/channel-points.md) · [紀錄與統計](../wiki/journal-and-statistics.md) · [通知](../wiki/notifications.md) · [Twitch Alerts 帳號](../wiki/twitch-alerts-account.md) |
 | **在伺服器上執行** | [Docker](../wiki/docker.md) · [反向代理與 SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux 伺服器](../wiki/linux-server.md) |
 | **指令碼** | [本機 API 與遠端存取](../wiki/local-api-and-remote-access.md) · [從原始碼建置](../wiki/build-from-source.md) |

@@ -107,15 +107,15 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Twitch 인벤토리와 ‘모두 받기’"></a></td>
 </tr>
 <tr>
-<td><strong>항목별로 나눠 정하는 제외</strong><br>캠페인, 드롭스, 배지를 무시하거나 카테고리나 단어를 제외해요. 드롭스, 배지, 채널 포인트별로 따로 정하고, 빠진 캠페인은 그 이유를 알려 줘요.</td>
+<td><strong>항목별로 나눠 정하는 제외</strong><br>캠페인, 드롭스, 배지를 무시하거나 카테고리나 단어를 제외해요. 드롭스, 배지, 채널 포인트별로 따로 정하고, 빠진 캠페인은 그 이유를 알려 줘요. 채널을 모든 곳에서 제외할 수 있어요.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="카테고리와 단어를 제외하고, 그다음 한쪽을 끄는 모습"></a></td>
 </tr>
 <tr>
-<td><strong>내 채널</strong><br>Twitch 검색으로 추가하고, 여러 개를 한 번에 편집하고, 목록, 다른 계정의 목록, 팔로우한 채널을 가져와요. 시청 순서와 채널별 목표도 있어요.</td>
+<td><strong>내 채널</strong><br>Twitch 검색으로 추가하고, 여러 개를 한 번에 편집하고, 목록, 다른 계정의 목록, 팔로우한 채널을 가져와요. 시청 순서와 채널별 목표도 있어요. "변경"으로 시청 중인 채널을 잠시 또는 계속 떠날 수 있어요.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Twitch 검색으로 채널을 추가하는 모습"></a></td>
 </tr>
 <tr>
-<td><strong>채널 포인트</strong><br>보너스 상자, 레이드, 추억의 순간, 연속 시청, 채팅 접속. 드롭스를 파밍하는 동안 방송 3개를 동시에 시청해요.</td>
+<td><strong>채널 포인트</strong><br>보너스 상자, 레이드, 추억의 순간, 연속 시청, 채팅 접속. 드롭스를 파밍하는 동안 방송 3개를 동시에 시청해요. 방송을 놓친 뒤에도 연속 시청을 지켜요.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="목록의 채널을 드롭스와 그 채널의 채널 포인트를 위해 시청하는 모습"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="앱 설정의 ttv-alerts.com 계정, 그다음 계정의 ‘Twitch Alerts와 동기화’"></a></td>
 </tr>
 <tr>
-<td><strong>알림</strong><br>Discord, Telegram, ntfy, 웹훅: 전체, 간단 또는 직접 작성한 메시지를 실시간 미리보기와 Discord 역할이나 멤버 멘션과 함께, 계정별로, 알림만의 언어로 보내요.</td>
+<td><strong>알림</strong><br>Discord, Telegram, ntfy, 웹훅: 전체, 간단 또는 직접 작성한 메시지를 실시간 미리보기와 Discord 역할이나 멤버 멘션과 함께, 계정별로, 알림만의 언어로 보내요. 오늘의 요약이 이미지나 텍스트로 와요.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="메시지 형식: 일반, 간결 또는 사용자 지정"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel로 연 원격 접속과 그 주소, QR 코드"></a></td>
 </tr>
 <tr>
-<td><strong>데스크톱이든 서버든</strong><br>Linux, Windows, macOS, 또는 Docker, NAS, Raspberry Pi, systemd: 같은 대시보드에 계정당 메모리 약 3 MB.</td>
+<td><strong>데스크톱이든 서버든</strong><br>Linux, Windows, macOS, 또는 Docker, NAS, Raspberry Pi, systemd: 같은 대시보드에 계정당 메모리 약 3 MB. 계정이 파밍하는 동안 컴퓨터가 잠들지 않아요. 서버에서는 브라우저에서 비밀번호를 정해요.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="업데이트를 알려 주는 데스크톱 앱과 Docker 대시보드"></a></td>
 </tr>
 <tr>
@@ -216,7 +216,7 @@ volumes:
 
 | | |
 |---|---|
-| **시작하기** | [설치](../wiki/install.md) · [계정 추가](../wiki/add-an-account.md) · [업데이트](../wiki/update.md) |
+| **시작하기** | [설치](../wiki/install.md) · [계정 추가](../wiki/add-an-account.md) · [휴대폰에서 열기](../wiki/phone.md) · [업데이트](../wiki/update.md) |
 | **파밍** | [드롭스와 배지](../wiki/drops-and-badges.md) · [채널 포인트](../wiki/channel-points.md) · [일지와 통계](../wiki/journal-and-statistics.md) · [알림](../wiki/notifications.md) · [Twitch Alerts 계정](../wiki/twitch-alerts-account.md) |
 | **서버에서 실행** | [Docker](../wiki/docker.md) · [리버스 프록시와 SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux 서버](../wiki/linux-server.md) |
 | **스크립트** | [로컬 API와 원격 접속](../wiki/local-api-and-remote-access.md) · [소스에서 빌드](../wiki/build-from-source.md) |

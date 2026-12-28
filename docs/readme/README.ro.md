@@ -107,15 +107,15 @@ Funcționează împreună: aplicația rulează Twitch Miner, iar integrarea aduc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Inventarul Twitch și „Revendică tot”"></a></td>
 </tr>
 <tr>
-<td><strong>Excluderi, una lângă alta</strong><br>Ignoră o campanie, un Drop sau o emblemă, exclude o categorie sau un cuvânt, separat pentru Dropuri, embleme sau puncte de canal; o campanie lăsată deoparte spune de ce.</td>
+<td><strong>Excluderi, una lângă alta</strong><br>Ignoră o campanie, un Drop sau o emblemă, exclude o categorie sau un cuvânt, separat pentru Dropuri, embleme sau puncte de canal; o campanie lăsată deoparte spune de ce. Un canal poate fi exclus de peste tot.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="O categorie și un cuvânt excluse, apoi o parte dezactivată"></a></td>
 </tr>
 <tr>
-<td><strong>Canalele tale</strong><br>Adaugă-le prin căutarea Twitch, editează mai multe deodată, importă o listă, lista altui cont sau canalele urmărite; o ordine de vizionare și un obiectiv pentru fiecare canal.</td>
+<td><strong>Canalele tale</strong><br>Adaugă-le prin căutarea Twitch, editează mai multe deodată, importă o listă, lista altui cont sau canalele urmărite; o ordine de vizionare și un obiectiv pentru fiecare canal. „Schimbă” părăsește canalul vizionat, pentru o vreme sau definitiv.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Un canal adăugat prin căutarea Twitch"></a></td>
 </tr>
 <tr>
-<td><strong>Puncte de canal</strong><br>Cufere bonus, raiduri, momente, serii de vizionare, prezență în chat; 3 streamuri simultan cât timp se colectează un Drop.</td>
+<td><strong>Puncte de canal</strong><br>Cufere bonus, raiduri, momente, serii de vizionare, prezență în chat; 3 streamuri simultan cât timp se colectează un Drop. O serie de vizionare este salvată după o transmisiune ratată.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Un canal din listă, vizionat pentru un Drop și pentru punctele lui de canal"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@ Funcționează împreună: aplicația rulează Twitch Miner, iar integrarea aduc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Contul ttv-alerts.com în setările aplicației, apoi „Sincronizează cu Twitch Alerts” al unui cont"></a></td>
 </tr>
 <tr>
-<td><strong>Notificări</strong><br>Discord, Telegram, ntfy și webhookuri: mesaje normale, compacte sau proprii cu previzualizare live și menționarea unui rol sau membru Discord, pentru fiecare cont și în propria lor limbă.</td>
+<td><strong>Notificări</strong><br>Discord, Telegram, ntfy și webhookuri: mesaje normale, compacte sau proprii cu previzualizare live și menționarea unui rol sau membru Discord, pentru fiecare cont și în propria lor limbă. Un rezumat al zilei vine ca imagine sau ca text.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Formatele de mesaj: normal, compact sau personalizat"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@ Funcționează împreună: aplicația rulează Twitch Miner, iar integrarea aduc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Acces de la distanță deschis printr-un Cloudflare Quick Tunnel, cu adresa și codul QR"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop sau server</strong><br>Linux, Windows și macOS sau Docker, un NAS, un Raspberry Pi ori systemd: același panou, în jur de 3 MB de memorie pe cont.</td>
+<td><strong>Desktop sau server</strong><br>Linux, Windows și macOS sau Docker, un NAS, un Raspberry Pi ori systemd: același panou, în jur de 3 MB de memorie pe cont. Computerul rămâne treaz cât timp un cont colectează; pe un server, alegi parola în browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Aplicația desktop și panoul Docker, fiecare oferind actualizarea sa"></a></td>
 </tr>
 <tr>
@@ -215,7 +215,7 @@ Toate variabilele, HTTPS în spatele unui reverse proxy, autentificare unică ș
 
 | | |
 |---|---|
-| **Primii pași** | [Instalare](../wiki/install.md) · [Adaugă un cont](../wiki/add-an-account.md) · [Actualizare](../wiki/update.md) |
+| **Primii pași** | [Instalare](../wiki/install.md) · [Adaugă un cont](../wiki/add-an-account.md) · [Pe telefon](../wiki/phone.md) · [Actualizare](../wiki/update.md) |
 | **Colectare** | [Dropuri & embleme](../wiki/drops-and-badges.md) · [Puncte de canal](../wiki/channel-points.md) · [Jurnal & statistici](../wiki/journal-and-statistics.md) · [Notificări](../wiki/notifications.md) · [Cont Twitch Alerts](../wiki/twitch-alerts-account.md) |
 | **Rulare pe un server** | [Docker](../wiki/docker.md) · [Reverse proxy & SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Server Linux](../wiki/linux-server.md) |
 | **Scripturi** | [API local & acces de la distanță](../wiki/local-api-and-remote-access.md) · [Compilare din sursă](../wiki/build-from-source.md) |

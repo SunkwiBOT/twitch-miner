@@ -9,6 +9,8 @@ detail, running it on a server, and the answers to common questions.
   the data lives.
 - [Add an account](add-an-account.md): signing in with a code, the setup of each new account,
   importing a list of tokens, and applying, copying or exporting settings.
+- [Open the dashboard on your phone](phone.md): with Tailscale, a Cloudflare Quick Tunnel, or from a
+  server.
 - [Update](update.md): signed updates, updating Docker or the server, and going back to an older
   version.
 

@@ -107,15 +107,15 @@ De fungerer sammen: appen kjører Twitch Miner, og integrasjonen henter kontoene
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Twitch-inventaret og «Hent alle»"></a></td>
 </tr>
 <tr>
-<td><strong>Ekskluderinger, side for side</strong><br>Ignorer en kampanje, en Drop eller et merke, ekskluder en kategori eller et ord, for Drops, merker eller kanalpoeng hver for seg; en kampanje som er utelatt, sier hvorfor.</td>
+<td><strong>Ekskluderinger, side for side</strong><br>Ignorer en kampanje, en Drop eller et merke, ekskluder en kategori eller et ord, for Drops, merker eller kanalpoeng hver for seg; en kampanje som er utelatt, sier hvorfor. En kanal kan utelates overalt.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="En kategori og et ord ekskludert, deretter en side slått av"></a></td>
 </tr>
 <tr>
-<td><strong>Kanalene dine</strong><br>Legg dem til via Twitch-søket, rediger flere samtidig, importer en liste, listen til en annen konto eller de fulgte kanalene; en rekkefølge for seing og et mål per kanal.</td>
+<td><strong>Kanalene dine</strong><br>Legg dem til via Twitch-søket, rediger flere samtidig, importer en liste, listen til en annen konto eller de fulgte kanalene; en rekkefølge for seing og et mål per kanal. «Bytt» forlater kanalen som ses, for en stund eller for godt.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="En kanal lagt til via Twitch-søket"></a></td>
 </tr>
 <tr>
-<td><strong>Kanalpoeng</strong><br>Bonuskister, raids, øyeblikk, seerrekker, tilstedeværelse i chatten; 3 sendinger samtidig mens en Drop samles.</td>
+<td><strong>Kanalpoeng</strong><br>Bonuskister, raids, øyeblikk, seerrekker, tilstedeværelse i chatten; 3 sendinger samtidig mens en Drop samles. En seerrekke reddes etter en tapt sending.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="En kanal fra listen, sett på for en Drop og for kanalpoengene sine"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@ De fungerer sammen: appen kjører Twitch Miner, og integrasjonen henter kontoene
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="ttv-alerts.com-kontoen i appinnstillingene, deretter «Synkroniser med Twitch Alerts» for en konto"></a></td>
 </tr>
 <tr>
-<td><strong>Varsler</strong><br>Discord, Telegram, ntfy og webhooks: normale, kompakte eller dine egne meldinger med live forhåndsvisning og omtale av en Discord-rolle eller et medlem, per konto og på eget språk.</td>
+<td><strong>Varsler</strong><br>Discord, Telegram, ntfy og webhooks: normale, kompakte eller dine egne meldinger med live forhåndsvisning og omtale av en Discord-rolle eller et medlem, per konto og på eget språk. Et sammendrag av dagen kommer som bilde eller som tekst.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Meldingsformatene: normal, kompakt eller tilpasset"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@ De fungerer sammen: appen kjører Twitch Miner, og integrasjonen henter kontoene
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Fjerntilgang åpnet via en Cloudflare Quick Tunnel, med adressen og QR-koden"></a></td>
 </tr>
 <tr>
-<td><strong>Skrivebord eller server</strong><br>Linux, Windows og macOS, eller Docker, en NAS, en Raspberry Pi eller systemd: det samme dashbordet, rundt 3 MB minne per konto.</td>
+<td><strong>Skrivebord eller server</strong><br>Linux, Windows og macOS, eller Docker, en NAS, en Raspberry Pi eller systemd: det samme dashbordet, rundt 3 MB minne per konto. Datamaskinen holdes våken mens en konto farmer; på en server velger du passordet i nettleseren.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Skrivebordsappen og Docker-dashbordet, som begge tilbyr oppdateringen sin"></a></td>
 </tr>
 <tr>
@@ -216,7 +216,7 @@ Alle variabler, HTTPS bak en omvendt proxy, enkel pålogging og NAS-veiledninger
 
 | | |
 |---|---|
-| **Kom i gang** | [Installer](../wiki/install.md) · [Legg til en konto](../wiki/add-an-account.md) · [Oppdater](../wiki/update.md) |
+| **Kom i gang** | [Installer](../wiki/install.md) · [Legg til en konto](../wiki/add-an-account.md) · [På telefonen](../wiki/phone.md) · [Oppdater](../wiki/update.md) |
 | **Samle** | [Drops & merker](../wiki/drops-and-badges.md) · [Kanalpoeng](../wiki/channel-points.md) · [Journal og statistikk](../wiki/journal-and-statistics.md) · [Varsler](../wiki/notifications.md) · [Twitch Alerts-konto](../wiki/twitch-alerts-account.md) |
 | **Kjør på en server** | [Docker](../wiki/docker.md) · [Omvendt proxy og SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux-server](../wiki/linux-server.md) |
 | **Skript** | [Lokalt API og fjerntilgang](../wiki/local-api-and-remote-access.md) · [Bygg fra kildekode](../wiki/build-from-source.md) |

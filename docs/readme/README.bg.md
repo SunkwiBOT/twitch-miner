@@ -107,15 +107,15 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Инвентарът в Twitch и „Вземи всички“"></a></td>
 </tr>
 <tr>
-<td><strong>Изключения, страна по страна</strong><br>Пренебрегнете кампания, Drop или значка, изключете категория или дума, поотделно за Drops, значки или точки на канала; пропусната кампания казва защо.</td>
+<td><strong>Изключения, страна по страна</strong><br>Пренебрегнете кампания, Drop или значка, изключете категория или дума, поотделно за Drops, значки или точки на канала; пропусната кампания казва защо. Един канал може да се изключи навсякъде.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Изключени категория и дума, после изключена страна"></a></td>
 </tr>
 <tr>
-<td><strong>Вашите канали</strong><br>Добавяйте ги чрез търсенето в Twitch, редактирайте няколко наведнъж, импортирайте списък, този на друг акаунт или следваните канали; ред на гледане и цел за всеки канал.</td>
+<td><strong>Вашите канали</strong><br>Добавяйте ги чрез търсенето в Twitch, редактирайте няколко наведнъж, импортирайте списък, този на друг акаунт или следваните канали; ред на гледане и цел за всеки канал. „Смяна“ напуска гледания канал, временно или завинаги.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Канал, добавен чрез търсенето в Twitch"></a></td>
 </tr>
 <tr>
-<td><strong>Точки на канала</strong><br>Бонус сандъци, рейдове, моменти, серии гледания, присъствие в чата; 3 стрийма едновременно, докато се събира Drop.</td>
+<td><strong>Точки на канала</strong><br>Бонус сандъци, рейдове, моменти, серии гледания, присъствие в чата; 3 стрийма едновременно, докато се събира Drop. Серията гледания се спасява след пропуснато излъчване.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Канал от списъка, гледан заради Drop и заради точките на канала си"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Акаунтът в ttv-alerts.com в настройките на приложението, после „Синхронизиране с Twitch Alerts“ на акаунт"></a></td>
 </tr>
 <tr>
-<td><strong>Известия</strong><br>Discord, Telegram, ntfy и уебхукове: пълни, кратки или ваши собствени съобщения с преглед на живо и споменаване на роля или член в Discord, за всеки акаунт и на собствен език.</td>
+<td><strong>Известия</strong><br>Discord, Telegram, ntfy и уебхукове: пълни, кратки или ваши собствени съобщения с преглед на живо и споменаване на роля или член в Discord, за всеки акаунт и на собствен език. Обобщение на деня идва като изображение или като текст.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Форматите на съобщенията: обикновен, компактен или персонализиран"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Отдалечен достъп, отворен чрез Cloudflare Quick Tunnel, с адреса и QR кода му"></a></td>
 </tr>
 <tr>
-<td><strong>На компютъра или на сървър</strong><br>Linux, Windows и macOS или Docker, NAS, Raspberry Pi или systemd: едно и също табло, около 3 МБ памет на акаунт.</td>
+<td><strong>На компютъра или на сървър</strong><br>Linux, Windows и macOS или Docker, NAS, Raspberry Pi или systemd: едно и също табло, около 3 МБ памет на акаунт. Компютърът остава буден, докато акаунт фарми; на сървър избирате паролата в браузъра си.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Настолното приложение и таблото на Docker, всяко предлагащо своето обновление"></a></td>
 </tr>
 <tr>
@@ -215,7 +215,7 @@ volumes:
 
 | | |
 |---|---|
-| **Първи стъпки** | [Инсталиране](../wiki/install.md) · [Добавяне на акаунт](../wiki/add-an-account.md) · [Обновяване](../wiki/update.md) |
+| **Първи стъпки** | [Инсталиране](../wiki/install.md) · [Добавяне на акаунт](../wiki/add-an-account.md) · [На телефона](../wiki/phone.md) · [Обновяване](../wiki/update.md) |
 | **Събиране** | [Drops & значки](../wiki/drops-and-badges.md) · [Точки на канала](../wiki/channel-points.md) · [Дневник и статистика](../wiki/journal-and-statistics.md) · [Известия](../wiki/notifications.md) · [Акаунт в Twitch Alerts](../wiki/twitch-alerts-account.md) |
 | **На сървър** | [Docker](../wiki/docker.md) · [Обратен прокси и SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux сървър](../wiki/linux-server.md) |
 | **Скриптове** | [Локален API и отдалечен достъп](../wiki/local-api-and-remote-access.md) · [Компилиране от изходния код](../wiki/build-from-source.md) |

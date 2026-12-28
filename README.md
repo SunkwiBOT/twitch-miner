@@ -107,15 +107,15 @@ They work together: the app runs Twitch Miner, and the integration brings its ac
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="docs/media/en/drops-inventory.avif" width="320" alt="The Twitch inventory and “Claim all”"></a></td>
 </tr>
 <tr>
-<td><strong>Exclusions, side by side</strong><br>Ignore a campaign, a Drop or a badge, exclude a category or a word, for Drops, badges or channel points apart; a campaign left out says why.</td>
+<td><strong>Exclusions, side by side</strong><br>Ignore a campaign, a Drop or a badge, exclude a category or a word, for Drops, badges or channel points apart; a campaign left out says why. A channel can be left out everywhere.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="docs/media/en/exclusions.avif" width="320" alt="A category and a word excluded, then a side switched off"></a></td>
 </tr>
 <tr>
-<td><strong>Your channels</strong><br>Add them through the Twitch search, edit several at once, import a list, another account's or the followed channels; a watch order and a goal per channel.</td>
+<td><strong>Your channels</strong><br>Add them through the Twitch search, edit several at once, import a list, another account's or the followed channels; a watch order and a goal per channel. “Change” leaves the watched channel, for a while or for good.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="docs/media/en/streamer-add.avif" width="320" alt="A channel added through the Twitch search"></a></td>
 </tr>
 <tr>
-<td><strong>Channel points</strong><br>Bonus chests, raids, moments, watch streaks, chat presence; 3 streams at once while a Drop is farmed.</td>
+<td><strong>Channel points</strong><br>Bonus chests, raids, moments, watch streaks, chat presence; 3 streams at once while a Drop is farmed. A watch streak is saved after a missed stream.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="docs/media/en/drops-streamers-first.avif" width="320" alt="A channel of the list watched for a Drop and for its channel points"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@ They work together: the app runs Twitch Miner, and the integration brings its ac
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="docs/media/en/site-stats.avif" width="320" alt="The ttv-alerts.com account in the app settings, then an account's “Sync with Twitch Alerts”"></a></td>
 </tr>
 <tr>
-<td><strong>Notifications</strong><br>Discord, Telegram, ntfy and webhooks: normal, compact or your own messages with a live preview and mentions of a Discord role or member, per account and in their own language.</td>
+<td><strong>Notifications</strong><br>Discord, Telegram, ntfy and webhooks: normal, compact or your own messages with a live preview and mentions of a Discord role or member, per account and in their own language. A summary of the day comes as a picture or as text.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="docs/media/en/notifications.avif" width="320" alt="The message formats: normal, compact or custom"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@ They work together: the app runs Twitch Miner, and the integration brings its ac
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="docs/media/en/remote-access.avif" width="320" alt="Remote access opened through a Cloudflare Quick Tunnel, with its address and QR code"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop or server</strong><br>Linux, Windows and macOS, or Docker, a NAS, a Raspberry Pi or systemd: the same dashboard, about 3 MB of memory per account.</td>
+<td><strong>Desktop or server</strong><br>Linux, Windows and macOS, or Docker, a NAS, a Raspberry Pi or systemd: the same dashboard, about 3 MB of memory per account. The computer stays awake while an account farms; on a server, you choose the password in your browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="docs/media/en/updates.avif" width="320" alt="The desktop app and the Docker dashboard, each offering its update"></a></td>
 </tr>
 <tr>
@@ -215,7 +215,7 @@ Every variable, HTTPS behind a reverse proxy, single sign-on and NAS guides:
 
 | | |
 |---|---|
-| **Get started** | [Install](docs/wiki/install.md) · <a name="accounts-and-channels"></a>[Add an account](docs/wiki/add-an-account.md) · [Update](docs/wiki/update.md) |
+| **Get started** | [Install](docs/wiki/install.md) · <a name="accounts-and-channels"></a>[Add an account](docs/wiki/add-an-account.md) · [On your phone](docs/wiki/phone.md) · [Update](docs/wiki/update.md) |
 | **Farm** | [Drops & badges](docs/wiki/drops-and-badges.md) · [Channel points](docs/wiki/channel-points.md) · [Journal & statistics](docs/wiki/journal-and-statistics.md) · [Notifications](docs/wiki/notifications.md) · [Twitch Alerts account](docs/wiki/twitch-alerts-account.md) |
 | **Run on a server** | [Docker](docs/wiki/docker.md) · <a name="signing-in-from-a-trusted-proxy-forward-auth--sso"></a>[Reverse proxy & SSO](docs/wiki/reverse-proxy-and-sso.md) · [NAS](docs/wiki/nas.md) · <a name="home-assistant-integration"></a><a name="home-assistant-webpage-card"></a>[Home Assistant](docs/wiki/home-assistant.md) · <a name="systemd"></a>[Linux server](docs/wiki/linux-server.md) |
 | **Scripts** | [Local API & remote access](docs/wiki/local-api-and-remote-access.md) · <a name="build"></a>[Build from source](docs/wiki/build-from-source.md) |

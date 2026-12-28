@@ -107,15 +107,15 @@ Fungují společně: aplikace spouští Twitch Miner a integrace přidává jeho
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Inventář na Twitchi a „Vyzvednout vše“"></a></td>
 </tr>
 <tr>
-<td><strong>Vyloučení, strana po straně</strong><br>Ignorujte kampaň, Drop nebo odznak, vylučte kategorii nebo slovo, zvlášť pro Drops, odznaky nebo body kanálu; vynechaná kampaň uvádí proč.</td>
+<td><strong>Vyloučení, strana po straně</strong><br>Ignorujte kampaň, Drop nebo odznak, vylučte kategorii nebo slovo, zvlášť pro Drops, odznaky nebo body kanálu; vynechaná kampaň uvádí proč. Kanál lze vynechat všude.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Vyloučená kategorie a slovo, pak vypnutá strana"></a></td>
 </tr>
 <tr>
-<td><strong>Vaše kanály</strong><br>Přidávejte je přes vyhledávání na Twitchi, upravujte několik najednou, importujte seznam, seznam jiného účtu nebo sledované kanály; pořadí sledování a cíl pro každý kanál.</td>
+<td><strong>Vaše kanály</strong><br>Přidávejte je přes vyhledávání na Twitchi, upravujte několik najednou, importujte seznam, seznam jiného účtu nebo sledované kanály; pořadí sledování a cíl pro každý kanál. „Změnit“ opustí sledovaný kanál, na chvíli nebo natrvalo.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Kanál přidaný přes vyhledávání na Twitchi"></a></td>
 </tr>
 <tr>
-<td><strong>Body kanálu</strong><br>Bonusové truhly, raidy, momenty, série sledování, přítomnost v chatu; 3 streamy najednou, zatímco se farmí Drop.</td>
+<td><strong>Body kanálu</strong><br>Bonusové truhly, raidy, momenty, série sledování, přítomnost v chatu; 3 streamy najednou, zatímco se farmí Drop. Série sledování se zachrání i po zmeškaném vysílání.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Kanál ze seznamu sledovaný kvůli Drop i kvůli svým bodům kanálu"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@ Fungují společně: aplikace spouští Twitch Miner a integrace přidává jeho
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Účet ttv-alerts.com v nastavení aplikace, pak „Synchronizovat s Twitch Alerts“ u účtu"></a></td>
 </tr>
 <tr>
-<td><strong>Oznámení</strong><br>Discord, Telegram, ntfy a webhooky: normální, kompaktní nebo vlastní zprávy s živým náhledem a zmínkou role nebo člena na Discordu, pro každý účet a ve vlastním jazyce.</td>
+<td><strong>Oznámení</strong><br>Discord, Telegram, ntfy a webhooky: normální, kompaktní nebo vlastní zprávy s živým náhledem a zmínkou role nebo člena na Discordu, pro každý účet a ve vlastním jazyce. Souhrn dne přijde jako obrázek nebo jako text.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Formáty zpráv: normální, kompaktní nebo vlastní"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@ Fungují společně: aplikace spouští Twitch Miner a integrace přidává jeho
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Vzdálený přístup otevřený přes Cloudflare Quick Tunnel, s adresou a QR kódem"></a></td>
 </tr>
 <tr>
-<td><strong>Počítač nebo server</strong><br>Linux, Windows a macOS, nebo Docker, NAS, Raspberry Pi či systemd: stejný ovládací panel, asi 3&nbsp;MB paměti na účet.</td>
+<td><strong>Počítač nebo server</strong><br>Linux, Windows a macOS, nebo Docker, NAS, Raspberry Pi či systemd: stejný ovládací panel, asi 3&nbsp;MB paměti na účet. Počítač zůstane vzhůru, dokud nějaký účet farmí; na serveru si heslo zvolíte v prohlížeči.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Desktopová aplikace a ovládací panel Dockeru, každý nabízí svou aktualizaci"></a></td>
 </tr>
 <tr>
@@ -216,7 +216,7 @@ Všechny proměnné, HTTPS za reverzní proxy, jednotné přihlášení a návod
 
 | | |
 |---|---|
-| **Začínáme** | [Instalace](../wiki/install.md) · [Přidání účtu](../wiki/add-an-account.md) · [Aktualizace](../wiki/update.md) |
+| **Začínáme** | [Instalace](../wiki/install.md) · [Přidání účtu](../wiki/add-an-account.md) · [V telefonu](../wiki/phone.md) · [Aktualizace](../wiki/update.md) |
 | **Farmení** | [Drops & odznaky](../wiki/drops-and-badges.md) · [Body kanálu](../wiki/channel-points.md) · [Deník a statistiky](../wiki/journal-and-statistics.md) · [Oznámení](../wiki/notifications.md) · [Účet Twitch Alerts](../wiki/twitch-alerts-account.md) |
 | **Provoz na serveru** | [Docker](../wiki/docker.md) · [Reverzní proxy a SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux server](../wiki/linux-server.md) |
 | **Skripty** | [Lokální API a vzdálený přístup](../wiki/local-api-and-remote-access.md) · [Sestavení ze zdrojového kódu](../wiki/build-from-source.md) |

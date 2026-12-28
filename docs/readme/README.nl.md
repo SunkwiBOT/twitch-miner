@@ -107,15 +107,15 @@ Ze werken samen: de app draait Twitch Miner en de integratie brengt de accounts 
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="De Twitch-inventaris en „Alles claimen”"></a></td>
 </tr>
 <tr>
-<td><strong>Uitsluitingen, naast elkaar</strong><br>Negeer een campagne, een Drop of een badge, sluit een categorie of een woord uit, apart voor Drops, badges of kanaalpunten; een weggelaten campagne zegt waarom.</td>
+<td><strong>Uitsluitingen, naast elkaar</strong><br>Negeer een campagne, een Drop of een badge, sluit een categorie of een woord uit, apart voor Drops, badges of kanaalpunten; een weggelaten campagne zegt waarom. Een kanaal kan overal worden weggelaten.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Een categorie en een woord uitgesloten, daarna een kant uitgezet"></a></td>
 </tr>
 <tr>
-<td><strong>Je kanalen</strong><br>Voeg ze toe via de Twitch-zoekfunctie, bewerk er meerdere tegelijk, importeer een lijst, die van een ander account of de gevolgde kanalen; een kijkvolgorde en een doel per kanaal.</td>
+<td><strong>Je kanalen</strong><br>Voeg ze toe via de Twitch-zoekfunctie, bewerk er meerdere tegelijk, importeer een lijst, die van een ander account of de gevolgde kanalen; een kijkvolgorde en een doel per kanaal. "Wisselen" verlaat het bekeken kanaal, voor even of voorgoed.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Een kanaal toegevoegd via de Twitch-zoekfunctie"></a></td>
 </tr>
 <tr>
-<td><strong>Kanaalpunten</strong><br>Bonuskisten, raids, momenten, kijkreeksen, aanwezigheid in de chat; 3 streams tegelijk terwijl een Drop wordt gefarmd.</td>
+<td><strong>Kanaalpunten</strong><br>Bonuskisten, raids, momenten, kijkreeksen, aanwezigheid in de chat; 3 streams tegelijk terwijl een Drop wordt gefarmd. Een kijkreeks wordt gered na een gemiste stream.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Een kanaal uit de lijst, bekeken voor een Drop en voor zijn kanaalpunten"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@ Ze werken samen: de app draait Twitch Miner en de integratie brengt de accounts 
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Het ttv-alerts.com-account in de app-instellingen, daarna „Synchroniseren met Twitch Alerts” van een account"></a></td>
 </tr>
 <tr>
-<td><strong>Meldingen</strong><br>Discord, Telegram, ntfy en webhooks: normale, compacte of je eigen berichten met een livevoorbeeld en een vermelding van een Discord-rol of -lid, per account en in een eigen taal.</td>
+<td><strong>Meldingen</strong><br>Discord, Telegram, ntfy en webhooks: normale, compacte of je eigen berichten met een livevoorbeeld en een vermelding van een Discord-rol of -lid, per account en in een eigen taal. Een samenvatting van de dag komt als afbeelding of als tekst.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="De berichtformaten: normaal, compact of aangepast"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@ Ze werken samen: de app draait Twitch Miner en de integratie brengt de accounts 
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Externe toegang geopend via een Cloudflare Quick Tunnel, met het adres en de QR-code"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop of server</strong><br>Linux, Windows en macOS, of Docker, een NAS, een Raspberry Pi of systemd: hetzelfde dashboard, ongeveer 3 MB geheugen per account.</td>
+<td><strong>Desktop of server</strong><br>Linux, Windows en macOS, of Docker, een NAS, een Raspberry Pi of systemd: hetzelfde dashboard, ongeveer 3 MB geheugen per account. De computer blijft wakker zolang een account farmt; op een server kies je het wachtwoord in je browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="De desktop-app en het Docker-dashboard, die elk hun update aanbieden"></a></td>
 </tr>
 <tr>
@@ -216,7 +216,7 @@ Alle variabelen, HTTPS achter een reverse proxy, single sign-on en handleidingen
 
 | | |
 |---|---|
-| **Aan de slag** | [Installeren](../wiki/install.md) · [Een account toevoegen](../wiki/add-an-account.md) · [Bijwerken](../wiki/update.md) |
+| **Aan de slag** | [Installeren](../wiki/install.md) · [Een account toevoegen](../wiki/add-an-account.md) · [Op je telefoon](../wiki/phone.md) · [Bijwerken](../wiki/update.md) |
 | **Farmen** | [Drops & badges](../wiki/drops-and-badges.md) · [Kanaalpunten](../wiki/channel-points.md) · [Journaal & statistieken](../wiki/journal-and-statistics.md) · [Meldingen](../wiki/notifications.md) · [Twitch Alerts-account](../wiki/twitch-alerts-account.md) |
 | **Op een server draaien** | [Docker](../wiki/docker.md) · [Reverse proxy & SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux-server](../wiki/linux-server.md) |
 | **Scripts** | [Lokale API & externe toegang](../wiki/local-api-and-remote-access.md) · [Bouwen vanuit de broncode](../wiki/build-from-source.md) |

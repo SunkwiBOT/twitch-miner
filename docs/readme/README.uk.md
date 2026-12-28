@@ -107,15 +107,15 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Інвентар Twitch і «Отримати все»"></a></td>
 </tr>
 <tr>
-<td><strong>Виключення, пліч-о-пліч</strong><br>Ігноруйте кампанію, Drop чи бейдж, виключайте категорію або слово окремо для Drops, бейджів чи балів каналу; відкинута кампанія пояснює чому.</td>
+<td><strong>Виключення, пліч-о-пліч</strong><br>Ігноруйте кампанію, Drop чи бейдж, виключайте категорію або слово окремо для Drops, бейджів чи балів каналу; відкинута кампанія пояснює чому. Канал можна виключити звідусіль.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Виключені категорія і слово, потім вимкнений бік"></a></td>
 </tr>
 <tr>
-<td><strong>Ваші канали</strong><br>Додавайте їх через пошук Twitch, редагуйте кілька одразу, імпортуйте список, канали іншого акаунта або ті, за якими стежить акаунт; порядок перегляду і ціль для кожного каналу.</td>
+<td><strong>Ваші канали</strong><br>Додавайте їх через пошук Twitch, редагуйте кілька одразу, імпортуйте список, канали іншого акаунта або ті, за якими стежить акаунт; порядок перегляду і ціль для кожного каналу. «Змінити» залишає канал, який переглядається, на час або назавжди.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Канал, доданий через пошук Twitch"></a></td>
 </tr>
 <tr>
-<td><strong>Бали каналу</strong><br>Бонусні скрині, рейди, моменти, серії переглядів, присутність у чаті; 3 стрими одночасно, поки фармиться Drop.</td>
+<td><strong>Бали каналу</strong><br>Бонусні скрині, рейди, моменти, серії переглядів, присутність у чаті; 3 стрими одночасно, поки фармиться Drop. Серію переглядів рятують після пропущеного стриму.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Канал зі списку, який дивляться заради Drop і заради його балів каналу"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Акаунт ttv-alerts.com у налаштуваннях застосунку, потім «Синхронізація з Twitch Alerts» акаунта"></a></td>
 </tr>
 <tr>
-<td><strong>Сповіщення</strong><br>Discord, Telegram, ntfy і вебхуки: звичайні, компактні або власні повідомлення з попереднім переглядом наживо та згадкою ролі чи учасника Discord, для кожного акаунта й власною мовою.</td>
+<td><strong>Сповіщення</strong><br>Discord, Telegram, ntfy і вебхуки: звичайні, компактні або власні повідомлення з попереднім переглядом наживо та згадкою ролі чи учасника Discord, для кожного акаунта й власною мовою. Підсумок дня надходить зображенням або текстом.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Формати повідомлень: звичайний, компактний або власний"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Віддалений доступ, відкритий через Cloudflare Quick Tunnel, з адресою та QR-кодом"></a></td>
 </tr>
 <tr>
-<td><strong>Комп’ютер чи сервер</strong><br>Linux, Windows і macOS або Docker, NAS, Raspberry Pi чи systemd: та сама панель, близько 3 МБ пам’яті на акаунт.</td>
+<td><strong>Комп’ютер чи сервер</strong><br>Linux, Windows і macOS або Docker, NAS, Raspberry Pi чи systemd: та сама панель, близько 3 МБ пам’яті на акаунт. Комп’ютер не засинає, поки акаунт фармить; на сервері пароль ви обираєте в браузері.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Десктопний застосунок і панель Docker, кожен пропонує своє оновлення"></a></td>
 </tr>
 <tr>
@@ -215,7 +215,7 @@ volumes:
 
 | | |
 |---|---|
-| **Початок роботи** | [Встановлення](../wiki/install.md) · [Додати акаунт](../wiki/add-an-account.md) · [Оновлення](../wiki/update.md) |
+| **Початок роботи** | [Встановлення](../wiki/install.md) · [Додати акаунт](../wiki/add-an-account.md) · [На телефоні](../wiki/phone.md) · [Оновлення](../wiki/update.md) |
 | **Фарм** | [Drops & бейджі](../wiki/drops-and-badges.md) · [Бали каналу](../wiki/channel-points.md) · [Журнал і статистика](../wiki/journal-and-statistics.md) · [Сповіщення](../wiki/notifications.md) · [Акаунт Twitch Alerts](../wiki/twitch-alerts-account.md) |
 | **Запуск на сервері** | [Docker](../wiki/docker.md) · [Зворотний проксі й SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux-сервер](../wiki/linux-server.md) |
 | **Скрипти** | [Локальний API та віддалений доступ](../wiki/local-api-and-remote-access.md) · [Збирання з вихідного коду](../wiki/build-from-source.md) |

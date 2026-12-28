@@ -107,15 +107,15 @@ Keduanya bekerja bersama: aplikasi menjalankan Twitch Miner, dan integrasi memba
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Inventaris Twitch dan “Klaim semua”"></a></td>
 </tr>
 <tr>
-<td><strong>Pengecualian, berdampingan</strong><br>Abaikan satu kampanye, satu Drop, atau satu lencana, kecualikan kategori atau kata, terpisah untuk Drops, lencana, atau poin channel; kampanye yang tidak diikutkan menyebutkan alasannya.</td>
+<td><strong>Pengecualian, berdampingan</strong><br>Abaikan satu kampanye, satu Drop, atau satu lencana, kecualikan kategori atau kata, terpisah untuk Drops, lencana, atau poin channel; kampanye yang tidak diikutkan menyebutkan alasannya. Sebuah channel bisa dikecualikan dari semuanya.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Sebuah kategori dan sebuah kata dikecualikan, lalu satu sisi dimatikan"></a></td>
 </tr>
 <tr>
-<td><strong>Channel Anda</strong><br>Tambahkan lewat pencarian Twitch, edit beberapa sekaligus, impor daftar, daftar akun lain, atau channel yang diikuti; urutan menonton dan target per channel.</td>
+<td><strong>Channel Anda</strong><br>Tambahkan lewat pencarian Twitch, edit beberapa sekaligus, impor daftar, daftar akun lain, atau channel yang diikuti; urutan menonton dan target per channel. "Ganti" meninggalkan channel yang ditonton, untuk sementara atau selamanya.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Sebuah channel ditambahkan lewat pencarian Twitch"></a></td>
 </tr>
 <tr>
-<td><strong>Poin channel</strong><br>Peti bonus, raid, momen, watch streak, kehadiran di chat; 3 stream sekaligus saat sebuah Drop di-farm.</td>
+<td><strong>Poin channel</strong><br>Peti bonus, raid, momen, watch streak, kehadiran di chat; 3 stream sekaligus saat sebuah Drop di-farm. Watch streak diselamatkan setelah siaran terlewat.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Sebuah channel dari daftar ditonton untuk sebuah Drop dan untuk poin channel-nya"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@ Keduanya bekerja bersama: aplikasi menjalankan Twitch Miner, dan integrasi memba
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Akun ttv-alerts.com di pengaturan aplikasi, lalu “Sinkronkan dengan Twitch Alerts” sebuah akun"></a></td>
 </tr>
 <tr>
-<td><strong>Notifikasi</strong><br>Discord, Telegram, ntfy, dan webhook: pesan normal, ringkas, atau buatan Anda sendiri dengan pratinjau langsung dan penyebutan peran atau anggota Discord, per akun dan dalam bahasanya masing-masing.</td>
+<td><strong>Notifikasi</strong><br>Discord, Telegram, ntfy, dan webhook: pesan normal, ringkas, atau buatan Anda sendiri dengan pratinjau langsung dan penyebutan peran atau anggota Discord, per akun dan dalam bahasanya masing-masing. Ringkasan hari ini datang sebagai gambar atau teks.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Format pesan: normal, ringkas, atau kustom"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@ Keduanya bekerja bersama: aplikasi menjalankan Twitch Miner, dan integrasi memba
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Akses jarak jauh dibuka lewat Cloudflare Quick Tunnel, dengan alamat dan kode QR-nya"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop atau server</strong><br>Linux, Windows, dan macOS, atau Docker, NAS, Raspberry Pi, atau systemd: dasbor yang sama, sekitar 3 MB memori per akun.</td>
+<td><strong>Desktop atau server</strong><br>Linux, Windows, dan macOS, atau Docker, NAS, Raspberry Pi, atau systemd: dasbor yang sama, sekitar 3 MB memori per akun. Komputer tetap menyala selama akun melakukan farm; di server, kamu memilih kata sandi di browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Aplikasi desktop dan dasbor Docker, masing-masing menawarkan pembaruannya"></a></td>
 </tr>
 <tr>
@@ -216,7 +216,7 @@ Semua variabel, HTTPS di belakang reverse proxy, sistem masuk tunggal, dan pandu
 
 | | |
 |---|---|
-| **Memulai** | [Instalasi](../wiki/install.md) · [Tambah akun](../wiki/add-an-account.md) · [Pembaruan](../wiki/update.md) |
+| **Memulai** | [Instalasi](../wiki/install.md) · [Tambah akun](../wiki/add-an-account.md) · [Di ponsel](../wiki/phone.md) · [Pembaruan](../wiki/update.md) |
 | **Farming** | [Drops & lencana](../wiki/drops-and-badges.md) · [Poin channel](../wiki/channel-points.md) · [Jurnal & statistik](../wiki/journal-and-statistics.md) · [Notifikasi](../wiki/notifications.md) · [Akun Twitch Alerts](../wiki/twitch-alerts-account.md) |
 | **Jalankan di server** | [Docker](../wiki/docker.md) · [Reverse proxy & SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Server Linux](../wiki/linux-server.md) |
 | **Skrip** | [API lokal & akses jarak jauh](../wiki/local-api-and-remote-access.md) · [Build dari kode sumber](../wiki/build-from-source.md) |

@@ -107,15 +107,15 @@ Birlikte çalışırlar: uygulama Twitch Miner programını çalıştırır, ent
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Twitch Envanteri ve “Tümünü al”"></a></td>
 </tr>
 <tr>
-<td><strong>Hariç tutmalar, yan yana</strong><br>Bir kampanyayı, bir Drop'u ya da bir rozeti yok sayın, bir kategoriyi veya bir kelimeyi Drops, rozetler ya da Kanal Puanları için ayrı ayrı hariç tutun; dışarıda bırakılan bir kampanya nedenini söyler.</td>
+<td><strong>Hariç tutmalar, yan yana</strong><br>Bir kampanyayı, bir Drop'u ya da bir rozeti yok sayın, bir kategoriyi veya bir kelimeyi Drops, rozetler ya da Kanal Puanları için ayrı ayrı hariç tutun; dışarıda bırakılan bir kampanya nedenini söyler. Bir kanal her yerden çıkarılabilir.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Hariç tutulan bir kategori ve bir kelime, ardından kapatılan bir taraf"></a></td>
 </tr>
 <tr>
-<td><strong>Kanallarınız</strong><br>Onları Twitch aramasıyla ekleyin, birkaçını aynı anda düzenleyin, bir liste, başka bir hesabın listesini ya da takip edilen kanalları içe aktarın; kanal başına bir izleme sırası ve bir hedef.</td>
+<td><strong>Kanallarınız</strong><br>Onları Twitch aramasıyla ekleyin, birkaçını aynı anda düzenleyin, bir liste, başka bir hesabın listesini ya da takip edilen kanalları içe aktarın; kanal başına bir izleme sırası ve bir hedef. “Değiştir”, izlenen kanaldan bir süreliğine ya da tamamen ayrılır.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Twitch aramasıyla eklenen bir kanal"></a></td>
 </tr>
 <tr>
-<td><strong>Kanal Puanları</strong><br>Bonus sandıkları, baskınlar, anlar, izleme serileri, sohbette bulunma; bir Drop toplanırken aynı anda 3 yayın.</td>
+<td><strong>Kanal Puanları</strong><br>Bonus sandıkları, baskınlar, anlar, izleme serileri, sohbette bulunma; bir Drop toplanırken aynı anda 3 yayın. İzleme serisi, kaçırılan bir yayından sonra kurtarılır.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Listeden bir kanal, hem bir Drop hem de Kanal Puanları için izleniyor"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@ Birlikte çalışırlar: uygulama Twitch Miner programını çalıştırır, ent
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Uygulama ayarlarındaki ttv-alerts.com hesabı, ardından bir hesabın “Twitch Alerts ile eşitle” seçeneği"></a></td>
 </tr>
 <tr>
-<td><strong>Bildirimler</strong><br>Discord, Telegram, ntfy ve webhook'lar: tam, kısa ya da kendi mesajlarınız, canlı önizleme ve bir Discord rolünden ya da üyesinden bahsetme seçeneğiyle, hesap başına ve kendi dillerinde.</td>
+<td><strong>Bildirimler</strong><br>Discord, Telegram, ntfy ve webhook'lar: tam, kısa ya da kendi mesajlarınız, canlı önizleme ve bir Discord rolünden ya da üyesinden bahsetme seçeneğiyle, hesap başına ve kendi dillerinde. Günün özeti resim ya da metin olarak gelir.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Mesaj biçimleri: normal, kompakt veya özel"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@ Birlikte çalışırlar: uygulama Twitch Miner programını çalıştırır, ent
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel üzerinden açılan uzaktan erişim, adresi ve QR koduyla"></a></td>
 </tr>
 <tr>
-<td><strong>Masaüstü veya sunucu</strong><br>Linux, Windows ve macOS ya da Docker, NAS, Raspberry Pi veya systemd: aynı panel, hesap başına yaklaşık 3 MB bellek.</td>
+<td><strong>Masaüstü veya sunucu</strong><br>Linux, Windows ve macOS ya da Docker, NAS, Raspberry Pi veya systemd: aynı panel, hesap başına yaklaşık 3 MB bellek. Bir hesap toplarken bilgisayar uyanık kalır; sunucuda parolayı tarayıcında seçersin.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Masaüstü uygulaması ve Docker paneli, her biri güncellemesini sunuyor"></a></td>
 </tr>
 <tr>
@@ -216,7 +216,7 @@ Tüm değişkenler, ters proxy arkasında HTTPS, tek oturum açma ve NAS kılavu
 
 | | |
 |---|---|
-| **Başlarken** | [Kurulum](../wiki/install.md) · [Hesap ekleme](../wiki/add-an-account.md) · [Güncelleme](../wiki/update.md) |
+| **Başlarken** | [Kurulum](../wiki/install.md) · [Hesap ekleme](../wiki/add-an-account.md) · [Telefonda](../wiki/phone.md) · [Güncelleme](../wiki/update.md) |
 | **Toplama** | [Drops & rozetler](../wiki/drops-and-badges.md) · [Kanal Puanları](../wiki/channel-points.md) · [Günlük ve istatistikler](../wiki/journal-and-statistics.md) · [Bildirimler](../wiki/notifications.md) · [Twitch Alerts hesabı](../wiki/twitch-alerts-account.md) |
 | **Sunucuda çalıştırma** | [Docker](../wiki/docker.md) · [Ters proxy ve SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux sunucusu](../wiki/linux-server.md) |
 | **Betikler** | [Yerel API ve uzaktan erişim](../wiki/local-api-and-remote-access.md) · [Kaynaktan derleme](../wiki/build-from-source.md) |

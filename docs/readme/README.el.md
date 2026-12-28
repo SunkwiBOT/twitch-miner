@@ -107,15 +107,15 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Η Συλλογή Drop στο Twitch και το «Παραλαβή όλων»"></a></td>
 </tr>
 <tr>
-<td><strong>Εξαιρέσεις, ανά πλευρά</strong><br>Αγνοήστε μια καμπάνια, ένα Drop ή ένα σήμα, εξαιρέστε μια κατηγορία ή μια λέξη, χωριστά για Drops, σήματα ή πόντους καναλιού· μια καμπάνια που μένει εκτός λέει γιατί.</td>
+<td><strong>Εξαιρέσεις, ανά πλευρά</strong><br>Αγνοήστε μια καμπάνια, ένα Drop ή ένα σήμα, εξαιρέστε μια κατηγορία ή μια λέξη, χωριστά για Drops, σήματα ή πόντους καναλιού· μια καμπάνια που μένει εκτός λέει γιατί. Ένα κανάλι μπορεί να εξαιρεθεί παντού.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Μια κατηγορία και μια λέξη εξαιρεμένες και μετά μια πλευρά απενεργοποιημένη"></a></td>
 </tr>
 <tr>
-<td><strong>Τα κανάλια σας</strong><br>Προσθέστε τα μέσω της αναζήτησης του Twitch, επεξεργαστείτε πολλά μαζί, εισαγάγετε μια λίστα, τη λίστα ενός άλλου λογαριασμού ή τα ακολουθούμενα κανάλια· μια σειρά παρακολούθησης και ένας στόχος ανά κανάλι.</td>
+<td><strong>Τα κανάλια σας</strong><br>Προσθέστε τα μέσω της αναζήτησης του Twitch, επεξεργαστείτε πολλά μαζί, εισαγάγετε μια λίστα, τη λίστα ενός άλλου λογαριασμού ή τα ακολουθούμενα κανάλια· μια σειρά παρακολούθησης και ένας στόχος ανά κανάλι. «Αλλαγή» αφήνει το κανάλι που παρακολουθείται, για λίγο ή για πάντα.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Ένα κανάλι που προστέθηκε μέσω της αναζήτησης του Twitch"></a></td>
 </tr>
 <tr>
-<td><strong>Πόντοι καναλιού</strong><br>Μπόνους σεντούκια, raid, στιγμές, σερί παρακολούθησης, παρουσία στη συνομιλία· 3 streams ταυτόχρονα όσο μαζεύεται ένα Drop.</td>
+<td><strong>Πόντοι καναλιού</strong><br>Μπόνους σεντούκια, raid, στιγμές, σερί παρακολούθησης, παρουσία στη συνομιλία· 3 streams ταυτόχρονα όσο μαζεύεται ένα Drop. Ένα σερί παρακολούθησης σώζεται μετά από μια χαμένη μετάδοση.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Ένα κανάλι της λίστας, που παρακολουθείται για ένα Drop και για τους πόντους καναλιού του"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Ο λογαριασμός ttv-alerts.com στις ρυθμίσεις εφαρμογής και μετά το «Συγχρονισμός με Twitch Alerts» ενός λογαριασμού"></a></td>
 </tr>
 <tr>
-<td><strong>Ειδοποιήσεις</strong><br>Discord, Telegram, ntfy και webhook: πλήρη, σύντομα ή δικά σας μηνύματα με ζωντανή προεπισκόπηση και αναφορά ενός ρόλου ή μέλους του Discord, ανά λογαριασμό και στη δική τους γλώσσα.</td>
+<td><strong>Ειδοποιήσεις</strong><br>Discord, Telegram, ntfy και webhook: πλήρη, σύντομα ή δικά σας μηνύματα με ζωντανή προεπισκόπηση και αναφορά ενός ρόλου ή μέλους του Discord, ανά λογαριασμό και στη δική τους γλώσσα. Μια σύνοψη της ημέρας έρχεται ως εικόνα ή ως κείμενο.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Οι μορφές μηνυμάτων: κανονική, συμπαγής ή προσαρμοσμένη"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Απομακρυσμένη πρόσβαση ανοιγμένη μέσω Cloudflare Quick Tunnel, με τη διεύθυνση και τον κωδικό QR της"></a></td>
 </tr>
 <tr>
-<td><strong>Επιφάνεια εργασίας ή server</strong><br>Linux, Windows και macOS ή Docker, NAS, Raspberry Pi ή systemd: ο ίδιος πίνακας ελέγχου, περίπου 3 MB μνήμης ανά λογαριασμό.</td>
+<td><strong>Επιφάνεια εργασίας ή server</strong><br>Linux, Windows και macOS ή Docker, NAS, Raspberry Pi ή systemd: ο ίδιος πίνακας ελέγχου, περίπου 3 MB μνήμης ανά λογαριασμό. Ο υπολογιστής μένει ξύπνιος όσο ένας λογαριασμός κάνει farm· σε διακομιστή, επιλέγετε τον κωδικό στο πρόγραμμα περιήγησής σας.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Η εφαρμογή επιφάνειας εργασίας και ο πίνακας ελέγχου του Docker, καθένας προτείνει την ενημέρωσή του"></a></td>
 </tr>
 <tr>
@@ -216,7 +216,7 @@ volumes:
 
 | | |
 |---|---|
-| **Ξεκινώντας** | [Εγκατάσταση](../wiki/install.md) · [Προσθήκη λογαριασμού](../wiki/add-an-account.md) · [Ενημέρωση](../wiki/update.md) |
+| **Ξεκινώντας** | [Εγκατάσταση](../wiki/install.md) · [Προσθήκη λογαριασμού](../wiki/add-an-account.md) · [Στο κινητό](../wiki/phone.md) · [Ενημέρωση](../wiki/update.md) |
 | **Μάζεμα** | [Drop & σήματα](../wiki/drops-and-badges.md) · [Πόντοι καναλιού](../wiki/channel-points.md) · [Χρονικό & στατιστικά](../wiki/journal-and-statistics.md) · [Ειδοποιήσεις](../wiki/notifications.md) · [Λογαριασμός Twitch Alerts](../wiki/twitch-alerts-account.md) |
 | **Εκτέλεση σε server** | [Docker](../wiki/docker.md) · [Reverse proxy & SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux server](../wiki/linux-server.md) |
 | **Script** | [Τοπικό API & απομακρυσμένη πρόσβαση](../wiki/local-api-and-remote-access.md) · [Μεταγλώττιση από τον πηγαίο κώδικα](../wiki/build-from-source.md) |

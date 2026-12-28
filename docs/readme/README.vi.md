@@ -107,15 +107,15 @@ Hai thứ hoạt động cùng nhau: ứng dụng chạy Twitch Miner, còn tíc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="Kho Twitch và “Nhận tất cả”"></a></td>
 </tr>
 <tr>
-<td><strong>Loại trừ, theo từng phía</strong><br>Bỏ qua một chiến dịch, một Drop hoặc một huy hiệu, loại trừ một danh mục hoặc một từ khóa, riêng cho Drops, huy hiệu hoặc điểm kênh; chiến dịch bị bỏ ra đều cho biết lý do.</td>
+<td><strong>Loại trừ, theo từng phía</strong><br>Bỏ qua một chiến dịch, một Drop hoặc một huy hiệu, loại trừ một danh mục hoặc một từ khóa, riêng cho Drops, huy hiệu hoặc điểm kênh; chiến dịch bị bỏ ra đều cho biết lý do. Có thể loại một kênh khỏi mọi thứ.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Một danh mục và một từ khóa bị loại trừ, rồi một phía bị tắt"></a></td>
 </tr>
 <tr>
-<td><strong>Kênh của bạn</strong><br>Thêm qua tìm kiếm Twitch, sửa nhiều kênh cùng lúc, nhập một danh sách, danh sách của tài khoản khác hoặc các kênh đang theo dõi; thứ tự xem và mục tiêu cho mỗi kênh.</td>
+<td><strong>Kênh của bạn</strong><br>Thêm qua tìm kiếm Twitch, sửa nhiều kênh cùng lúc, nhập một danh sách, danh sách của tài khoản khác hoặc các kênh đang theo dõi; thứ tự xem và mục tiêu cho mỗi kênh. "Đổi" rời kênh đang xem, tạm thời hoặc hẳn.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="Một kênh được thêm qua tìm kiếm Twitch"></a></td>
 </tr>
 <tr>
-<td><strong>Điểm kênh</strong><br>Rương thưởng, chuyển luồng người xem, khoảnh khắc, chuỗi xem, hiện diện trong chat; 3 buổi phát cùng lúc khi một Drop đang được farm.</td>
+<td><strong>Điểm kênh</strong><br>Rương thưởng, chuyển luồng người xem, khoảnh khắc, chuỗi xem, hiện diện trong chat; 3 buổi phát cùng lúc khi một Drop đang được farm. Chuỗi xem được cứu sau một buổi phát bị lỡ.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="Một kênh trong danh sách được xem để lấy Drop và điểm kênh của nó"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@ Hai thứ hoạt động cùng nhau: ứng dụng chạy Twitch Miner, còn tíc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Tài khoản ttv-alerts.com trong cài đặt ứng dụng, rồi “Đồng bộ với Twitch Alerts” của một tài khoản"></a></td>
 </tr>
 <tr>
-<td><strong>Thông báo</strong><br>Discord, Telegram, ntfy và webhook: tin nhắn đầy đủ, rút gọn hoặc của riêng bạn với bản xem trước trực tiếp và nhắc đến một vai trò hoặc thành viên Discord, theo từng tài khoản và bằng ngôn ngữ riêng của chúng.</td>
+<td><strong>Thông báo</strong><br>Discord, Telegram, ntfy và webhook: tin nhắn đầy đủ, rút gọn hoặc của riêng bạn với bản xem trước trực tiếp và nhắc đến một vai trò hoặc thành viên Discord, theo từng tài khoản và bằng ngôn ngữ riêng của chúng. Tóm tắt trong ngày đến dưới dạng hình ảnh hoặc văn bản.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Các định dạng tin nhắn: bình thường, gọn hoặc tùy chỉnh"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@ Hai thứ hoạt động cùng nhau: ứng dụng chạy Twitch Miner, còn tíc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Truy cập từ xa được mở qua Cloudflare Quick Tunnel, kèm địa chỉ và mã QR"></a></td>
 </tr>
 <tr>
-<td><strong>Máy tính hoặc máy chủ</strong><br>Linux, Windows và macOS, hoặc Docker, NAS, Raspberry Pi hay systemd: cùng một bảng điều khiển, khoảng 3 MB bộ nhớ mỗi tài khoản.</td>
+<td><strong>Máy tính hoặc máy chủ</strong><br>Linux, Windows và macOS, hoặc Docker, NAS, Raspberry Pi hay systemd: cùng một bảng điều khiển, khoảng 3 MB bộ nhớ mỗi tài khoản. Máy tính không ngủ khi một tài khoản đang farm; trên máy chủ, bạn chọn mật khẩu trong trình duyệt.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Ứng dụng máy tính và bảng điều khiển Docker, mỗi bên đề xuất bản cập nhật của mình"></a></td>
 </tr>
 <tr>
@@ -216,7 +216,7 @@ Mọi biến, HTTPS sau reverse proxy, đăng nhập một lần và hướng d�
 
 | | |
 |---|---|
-| **Bắt đầu** | [Cài đặt](../wiki/install.md) · [Thêm tài khoản](../wiki/add-an-account.md) · [Cập nhật](../wiki/update.md) |
+| **Bắt đầu** | [Cài đặt](../wiki/install.md) · [Thêm tài khoản](../wiki/add-an-account.md) · [Trên điện thoại](../wiki/phone.md) · [Cập nhật](../wiki/update.md) |
 | **Farm** | [Drops & huy hiệu](../wiki/drops-and-badges.md) · [Điểm kênh](../wiki/channel-points.md) · [Nhật ký & thống kê](../wiki/journal-and-statistics.md) · [Thông báo](../wiki/notifications.md) · [Tài khoản Twitch Alerts](../wiki/twitch-alerts-account.md) |
 | **Chạy trên máy chủ** | [Docker](../wiki/docker.md) · [Reverse proxy & SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Máy chủ Linux](../wiki/linux-server.md) |
 | **Script** | [API cục bộ & truy cập từ xa](../wiki/local-api-and-remote-access.md) · [Biên dịch từ mã nguồn](../wiki/build-from-source.md) |

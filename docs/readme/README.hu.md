@@ -107,15 +107,15 @@ Együtt működnek: az alkalmazás futtatja a Twitch Miner programot, az integr�
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="A Twitch-Dropraktár és az „Összes begyűjtése”"></a></td>
 </tr>
 <tr>
-<td><strong>Kizárások, oldalanként</strong><br>Hagyj figyelmen kívül egy kampányt, egy Dropot vagy egy jelvényt, zárj ki egy kategóriát vagy egy szót, külön a Dropokra, a jelvényekre vagy a csatornapontokra; a kihagyott kampány megmondja, miért.</td>
+<td><strong>Kizárások, oldalanként</strong><br>Hagyj figyelmen kívül egy kampányt, egy Dropot vagy egy jelvényt, zárj ki egy kategóriát vagy egy szót, külön a Dropokra, a jelvényekre vagy a csatornapontokra; a kihagyott kampány megmondja, miért. Egy csatorna mindenhonnan kihagyható.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="Egy kizárt kategória és egy kizárt szó, majd egy kikapcsolt oldal"></a></td>
 </tr>
 <tr>
-<td><strong>A csatornáid</strong><br>Add hozzá őket a Twitch-keresővel, szerkessz többet egyszerre, importálj egy listát, egy másik fiók listáját vagy a követett csatornákat; nézési sorrend és csatornánként egy cél.</td>
+<td><strong>A csatornáid</strong><br>Add hozzá őket a Twitch-keresővel, szerkessz többet egyszerre, importálj egy listát, egy másik fiók listáját vagy a követett csatornákat; nézési sorrend és csatornánként egy cél. A „Váltás” elhagyja a nézett csatornát, egy időre vagy végleg.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="A Twitch-keresővel hozzáadott csatorna"></a></td>
 </tr>
 <tr>
-<td><strong>Csatornapontok</strong><br>Bónuszládák, raidek, pillanatok, nézési sorozatok, jelenlét a chatben; 3 adás egyszerre, miközben egy Dropot gyűjt.</td>
+<td><strong>Csatornapontok</strong><br>Bónuszládák, raidek, pillanatok, nézési sorozatok, jelenlét a chatben; 3 adás egyszerre, miközben egy Dropot gyűjt. A nézési sorozat egy kihagyott közvetítés után is megmenthető.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="A listán szereplő csatorna, amelyet egy Dropért és a csatornapontjaiért is néz"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@ Együtt működnek: az alkalmazás futtatja a Twitch Miner programot, az integr�
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="A ttv-alerts.com-fiók az alkalmazásbeállításokban, majd egy fiók „Szinkronizálás a Twitch Alerts szolgáltatással” kapcsolója"></a></td>
 </tr>
 <tr>
-<td><strong>Értesítések</strong><br>Discord, Telegram, ntfy és webhookok: teljes, tömör vagy saját üzenetek élő előnézettel és egy Discord-rang vagy -tag megemlítésével, fiókonként és a saját nyelvükön.</td>
+<td><strong>Értesítések</strong><br>Discord, Telegram, ntfy és webhookok: teljes, tömör vagy saját üzenetek élő előnézettel és egy Discord-rang vagy -tag megemlítésével, fiókonként és a saját nyelvükön. A nap összefoglalója képként vagy szövegként érkezik.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Az üzenetformátumok: normál, tömörített vagy egyéni"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@ Együtt működnek: az alkalmazás futtatja a Twitch Miner programot, az integr�
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnelen keresztül megnyitott távoli hozzáférés a címével és QR-kódjával"></a></td>
 </tr>
 <tr>
-<td><strong>Asztalon vagy szerveren</strong><br>Linux, Windows és macOS, vagy Docker, NAS, Raspberry Pi vagy systemd: ugyanaz az irányítópult, fiókonként nagyjából 3 MB memória.</td>
+<td><strong>Asztalon vagy szerveren</strong><br>Linux, Windows és macOS, vagy Docker, NAS, Raspberry Pi vagy systemd: ugyanaz az irányítópult, fiókonként nagyjából 3 MB memória. A számítógép ébren marad, amíg egy fiók gyűjt; szerveren a jelszót a böngésződben választod ki.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Az asztali alkalmazás és a Docker-irányítópult, mindkettő felajánlja a frissítését"></a></td>
 </tr>
 <tr>
@@ -217,7 +217,7 @@ Az összes változó, HTTPS fordított proxy mögött, egyszeri bejelentkezés �
 
 | | |
 |---|---|
-| **Első lépések** | [Telepítés](../wiki/install.md) · [Fiók hozzáadása](../wiki/add-an-account.md) · [Frissítés](../wiki/update.md) |
+| **Első lépések** | [Telepítés](../wiki/install.md) · [Fiók hozzáadása](../wiki/add-an-account.md) · [Telefonon](../wiki/phone.md) · [Frissítés](../wiki/update.md) |
 | **Gyűjtés** | [Dropok & jelvények](../wiki/drops-and-badges.md) · [Csatornapontok](../wiki/channel-points.md) · [Napló & statisztika](../wiki/journal-and-statistics.md) · [Értesítések](../wiki/notifications.md) · [Twitch Alerts-fiók](../wiki/twitch-alerts-account.md) |
 | **Futtatás szerveren** | [Docker](../wiki/docker.md) · [Fordított proxy & SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [Linux-szerver](../wiki/linux-server.md) |
 | **Szkriptek** | [Helyi API & távoli hozzáférés](../wiki/local-api-and-remote-access.md) · [Fordítás forráskódból](../wiki/build-from-source.md) |

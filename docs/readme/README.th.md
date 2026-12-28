@@ -107,15 +107,15 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="คลัง Twitch และ “เคลมทั้งหมด”"></a></td>
 </tr>
 <tr>
-<td><strong>การยกเว้น แยกตามฝั่ง</strong><br>ละเว้นแคมเปญ Drop หรือยศ ยกเว้นหมวดหมู่หรือคำ แยกกันสำหรับ Drops ยศ หรือแต้มช่อง แคมเปญที่ถูกตัดออกจะบอกเหตุผล</td>
+<td><strong>การยกเว้น แยกตามฝั่ง</strong><br>ละเว้นแคมเปญ Drop หรือยศ ยกเว้นหมวดหมู่หรือคำ แยกกันสำหรับ Drops ยศ หรือแต้มช่อง แคมเปญที่ถูกตัดออกจะบอกเหตุผล ตัดช่องออกจากทุกอย่างได้</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" width="320" alt="ยกเว้นหมวดหมู่และคำ แล้วปิดฝั่งหนึ่ง"></a></td>
 </tr>
 <tr>
-<td><strong>ช่องของคุณ</strong><br>เพิ่มผ่านการค้นหาของ Twitch แก้ไขหลายช่องพร้อมกัน นำเข้ารายการ รายการของบัญชีอื่น หรือช่องที่ติดตาม พร้อมลำดับการรับชมและเป้าหมายของแต่ละช่อง</td>
+<td><strong>ช่องของคุณ</strong><br>เพิ่มผ่านการค้นหาของ Twitch แก้ไขหลายช่องพร้อมกัน นำเข้ารายการ รายการของบัญชีอื่น หรือช่องที่ติดตาม พร้อมลำดับการรับชมและเป้าหมายของแต่ละช่อง "เปลี่ยน" ใช้ออกจากช่องที่กำลังดู ชั่วคราวหรือถาวร</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" width="320" alt="เพิ่มช่องผ่านการค้นหาของ Twitch"></a></td>
 </tr>
 <tr>
-<td><strong>แต้มช่อง</strong><br>หีบโบนัส บุกช่อง ช่วงเวลา รับชมต่อเนื่อง การอยู่ในแชท ดู 3 สตรีมพร้อมกันระหว่างฟาร์ม Drop</td>
+<td><strong>แต้มช่อง</strong><br>หีบโบนัส บุกช่อง ช่วงเวลา รับชมต่อเนื่อง การอยู่ในแชท ดู 3 สตรีมพร้อมกันระหว่างฟาร์ม Drop รักษาการรับชมต่อเนื่องไว้ได้หลังพลาดสตรีม</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" width="320" alt="ช่องจากรายการที่ถูกดูทั้งเพื่อ Drop และเพื่อแต้มช่อง"></a></td>
 </tr>
 <tr>
@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="บัญชี ttv-alerts.com ในการตั้งค่าแอป แล้ว “ซิงค์กับ Twitch Alerts” ของบัญชีหนึ่ง"></a></td>
 </tr>
 <tr>
-<td><strong>การแจ้งเตือน</strong><br>Discord, Telegram, ntfy และ webhook: ข้อความแบบปกติ แบบกะทัดรัด หรือข้อความของคุณเองพร้อมตัวอย่างแบบสดและการกล่าวถึงบทบาทหรือสมาชิก Discord แยกตามบัญชีและในภาษาของแต่ละช่องทาง</td>
+<td><strong>การแจ้งเตือน</strong><br>Discord, Telegram, ntfy และ webhook: ข้อความแบบปกติ แบบกะทัดรัด หรือข้อความของคุณเองพร้อมตัวอย่างแบบสดและการกล่าวถึงบทบาทหรือสมาชิก Discord แยกตามบัญชีและในภาษาของแต่ละช่องทาง สรุปประจำวันส่งมาเป็นรูปภาพหรือข้อความ</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="รูปแบบข้อความ ปกติ กะทัดรัด หรือกำหนดเอง"></a></td>
 </tr>
 <tr>
@@ -155,7 +155,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="การเข้าถึงระยะไกลที่เปิดผ่าน Cloudflare Quick Tunnel พร้อมที่อยู่และคิวอาร์โค้ด"></a></td>
 </tr>
 <tr>
-<td><strong>เดสก์ท็อปหรือเซิร์ฟเวอร์</strong><br>Linux, Windows และ macOS หรือ Docker, NAS, Raspberry Pi หรือ systemd: แดชบอร์ดเดียวกัน ใช้หน่วยความจำราว 3 MB ต่อบัญชี</td>
+<td><strong>เดสก์ท็อปหรือเซิร์ฟเวอร์</strong><br>Linux, Windows และ macOS หรือ Docker, NAS, Raspberry Pi หรือ systemd: แดชบอร์ดเดียวกัน ใช้หน่วยความจำราว 3 MB ต่อบัญชี คอมพิวเตอร์ไม่เข้าสู่โหมดสลีปขณะที่บัญชีกำลังฟาร์ม บนเซิร์ฟเวอร์ คุณเลือกรหัสผ่านในเบราว์เซอร์</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="แอปเดสก์ท็อปและแดชบอร์ด Docker ซึ่งต่างก็เสนออัปเดตของตัวเอง"></a></td>
 </tr>
 <tr>
@@ -215,7 +215,7 @@ volumes:
 
 | | |
 |---|---|
-| **เริ่มต้นใช้งาน** | [การติดตั้ง](../wiki/install.md) · [เพิ่มบัญชี](../wiki/add-an-account.md) · [อัปเดต](../wiki/update.md) |
+| **เริ่มต้นใช้งาน** | [การติดตั้ง](../wiki/install.md) · [เพิ่มบัญชี](../wiki/add-an-account.md) · [บนโทรศัพท์](../wiki/phone.md) · [อัปเดต](../wiki/update.md) |
 | **ฟาร์ม** | [Drops และยศ](../wiki/drops-and-badges.md) · [แต้มช่อง](../wiki/channel-points.md) · [บันทึกกิจกรรมและสถิติ](../wiki/journal-and-statistics.md) · [การแจ้งเตือน](../wiki/notifications.md) · [บัญชี Twitch Alerts](../wiki/twitch-alerts-account.md) |
 | **รันบนเซิร์ฟเวอร์** | [Docker](../wiki/docker.md) · [Reverse proxy และ SSO](../wiki/reverse-proxy-and-sso.md) · [NAS](../wiki/nas.md) · [Home Assistant](../wiki/home-assistant.md) · [เซิร์ฟเวอร์ Linux](../wiki/linux-server.md) |
 | **สคริปต์** | [API ภายในเครื่องและการเข้าถึงจากระยะไกล](../wiki/local-api-and-remote-access.md) · [บิลด์จากซอร์สโค้ด](../wiki/build-from-source.md) |
