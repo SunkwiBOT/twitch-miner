@@ -45,7 +45,8 @@ The catalogue of every campaign and badge, each account's farm list, exclusions,
   word, and choose for each one the sides it stops: Drops, badges, channel points. Excluded
   from channel points, a category or a word in a live title makes the account skip that
   channel for the next one of your list. Each campaign left out says why, and by which
-  exclusion.
+  exclusion. A channel in **Excluded channels** is never watched, for anything (see
+  [Leave a channel](channel-points.md#leave-a-channel)).
 
   <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/exclusions.avif"><img src="../media/en/exclusions.avif" alt="A category and a word excluded, then a side switched off"></a>
 

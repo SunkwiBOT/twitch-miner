@@ -598,11 +598,12 @@ type StreamerKey = (usize, [usize; RULES], usize);
 // each is watched for the first rule that takes it. Followed channels, then DropsAlerts, come
 // after every listed one.
 pub fn rank_streamers<'a>(
-    settings: &AccountSettings,
+    input: &FarmInput<'_>,
+    campaigns: &[Campaign],
     streamers: &[StreamerState<'a>],
-    balances: Option<&KeptBalances>,
     now: Timestamp,
 ) -> Vec<(&'a Channel, PointsReason)> {
+    let settings = input.settings;
     let order = &settings.channel_points.rule_order;
     let on_air: Vec<(usize, &StreamerState<'a>, &'a Channel, WatchTier)> = streamers
         .iter()
@@ -613,9 +614,16 @@ pub fn rank_streamers<'a>(
             Some((index, s, channel, tier_on_air(settings, s, channel)))
         })
         .collect();
-    let others_live = on_air
+    let alone = on_air
         .iter()
-        .any(|(_, _, _, tier)| matches!(tier, WatchTier::Listed | WatchTier::Lowered));
+        .any(|(_, _, _, tier)| *tier == WatchTier::Alone);
+    // ! One the account cannot watch leaves the place to a channel kept for when it is alone.
+    let others_live = alone
+        && on_air.iter().any(|(_, _, channel, tier)| {
+            matches!(tier, WatchTier::Listed | WatchTier::Lowered)
+                && input.own_channel != Some(channel.id.as_str())
+                && points_pause(settings, campaigns, channel, now).is_none()
+        });
     let mut live: Vec<(StreamerKey, (&'a Channel, PointsReason))> = on_air
         .into_iter()
         .filter(|(_, _, _, tier)| match tier {
@@ -633,7 +641,7 @@ pub fn rank_streamers<'a>(
 
                     for (rank, rule) in ranks.iter_mut().zip(order) {
                         let (at, takes) =
-                            rule_rank(*rule, settings, s, tier, index, balances, streak);
+                            rule_rank(*rule, settings, s, tier, index, input.balances, streak);
 
                         *rank = at;
                         reason = reason.or(takes);

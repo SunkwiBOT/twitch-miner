@@ -5,6 +5,7 @@ Every release of Twitch Miner, newest first, with the same notes as its GitHub r
 ## Unreleased
 
 ### Features
+- Leave the channel an account watches with “Change”, on its overview: for 30 minutes, or for good with “Never watch this channel”.
 - A “Summary of the day”: one message at the hour you choose, with what your accounts earned and what needs you, as a picture or as text.
 - Notifications on your phone through ntfy, an app that needs no account.
 - The desktop app keeps the computer awake while an account farms. The screen can still turn off.
@@ -19,7 +20,10 @@ Every release of Twitch Miner, newest first, with the same notes as its GitHub r
 ### Fixes
 - When two campaigns give the same reward, both are farmed. A claim that Twitch shows late is no longer announced as failed.
 - A watch streak already paid is no longer watched for again, after a restart for instance.
+- A channel whose channel points are off no longer keeps a place, and a renamed channel keeps its place and its options. A channel kept for when no other is live is watched again when the others cannot be.
 - Buttons and names are no longer cut on phones, and the top bar stays on one line on a laptop.
+
+If you wrote your own script for the local API: `SET_ACCOUNT_SETTINGS` and `SET_GLOBAL_SETTINGS` have new required fields (`rescue_ending`, `followed_first`, `balance_priority`, `balance_order`, `exclusions.channels`, `save_streak`, `streak_only`, `keep_awake`, `notifications.ntfy`, `notifications.summary`), and `CLAIM_DROP` can answer `202` while Twitch has not delivered the reward yet. Nobody else has anything to do.
 
 ## v2.2.0
 

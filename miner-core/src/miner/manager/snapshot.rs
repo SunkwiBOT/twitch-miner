@@ -304,6 +304,10 @@ impl Manager {
                 account_id,
                 enabled,
             } => self.set_account_enabled(&account_id, enabled).await?,
+            Command::ChangeChannel {
+                account_id,
+                channel_id,
+            } => self.change_channel(&account_id, &channel_id).await?,
             Command::ResumeBetting { account_id, login } => {
                 self.resume_betting(&account_id, &login).await?
             }

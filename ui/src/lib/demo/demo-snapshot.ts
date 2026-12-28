@@ -42,6 +42,7 @@ import type { LeftOutCampaignType } from "../bindings/LeftOutCampaignType";
 import { LeftOutReason } from "../bindings/LeftOutReason";
 import { gameExcludedIn } from "../accounts/game-exclusion.utils";
 import { campaignIgnored, excludedWords } from "../accounts/exclusions.utils";
+import { demoOnlyExcluded, demoWatchable } from "./demo-channel-breaks";
 import { CAMPAIGN_PAGE_SIDES } from "../../platform/exclusions";
 import { REAL_BALANCE } from "./demo-accounts";
 import { DEMO_REAL_CHANNELS, realChannelType } from "./demo-fixtures";
@@ -55,6 +56,7 @@ import {
   type DemoAccountType,
   type DropProgressState,
   type PointsSlotType,
+  type StaticStreamerType,
   demo,
   iso,
   minesDrop,
@@ -138,7 +140,7 @@ const buildAccountProgress = (account: DemoAccountType): CampaignProgressType[] 
   });
 
 // ! The exclusion of the account's that leaves a campaign of the catalogue out, looked for in the
-// core's order: the campaign ignored, its game, a word of its names.
+// core's order: the campaign ignored, its game, a word of its names, then its channels.
 const exclusionsOf = (
   account: DemoAccountType,
 ): ((campaign: CampaignType) => ExclusionList | null) => {
@@ -158,8 +160,15 @@ const exclusionsOf = (
       name.toLowerCase(),
     );
 
-    return words.some((word) => names.some((name) => name.includes(word)))
-      ? ExclusionList.WORD
+    if (words.some((word) => names.some((name) => name.includes(word)))) {
+      return ExclusionList.WORD;
+    }
+
+    return demoOnlyExcluded(
+      account,
+      campaign.allowed_channels.map(({ login }) => login),
+    )
+      ? ExclusionList.CHANNEL
       : null;
   };
 };
@@ -244,6 +253,10 @@ const queueFor = (account: DemoAccountType): QueueItemType[] => {
 
   const items = ordered.map((campaign): QueueItemType => {
     const noLiveChannel = campaign.sitewide && campaign.live_channels.length === 0;
+    const onlyExcluded = demoOnlyExcluded(
+      account,
+      campaign.live_channels.map(({ login }) => login),
+    );
     const first = campaign.id === mining?.id;
 
     return {
@@ -264,7 +277,9 @@ const queueFor = (account: DemoAccountType): QueueItemType[] => {
           : QueueBlock.SINGLE_POINTS_PRIORITY
         : noLiveChannel
           ? QueueBlock.NO_LIVE_CHANNEL
-          : QueueBlock.ONE_CAMPAIGN_AT_A_TIME,
+          : onlyExcluded
+            ? QueueBlock.EXCLUDED_CHANNELS
+            : QueueBlock.ONE_CAMPAIGN_AT_A_TIME,
       streak_bonus_finish_in: first ? streakBonus : undefined,
     };
   });
@@ -277,9 +292,15 @@ const queueFor = (account: DemoAccountType): QueueItemType[] => {
 
 // ! The channel the demo watches a campaign on: its Drops slot shows it, and every event told
 // about the campaign names it, as the core does once the slot moved on.
+const campaignChannels = (account: DemoAccountType, campaign: CampaignType) =>
+  [
+    ...(campaign.allowed_channels.length > 0
+      ? campaign.allowed_channels
+      : (demo.liveChannelsByCampaignId.get(campaign.id) ?? [])),
+  ].filter((channel) => demoWatchable(account, channel));
+
 const campaignChannel = (account: DemoAccountType, campaign: CampaignType) =>
-  campaign.allowed_channels.at(0) ??
-  demo.liveChannelsByCampaignId.get(campaign.id)?.at(0) ??
+  campaignChannels(account, campaign).at(0) ??
   demoChannel(`demo-${account.id}-channel`, `${account.login}stream`);
 
 export const dropSlot = (account: DemoAccountType): SlotViewType | null => {
@@ -336,6 +357,7 @@ export const dropSlot = (account: DemoAccountType): SlotViewType | null => {
       earned_session: account.stats.points_earned,
       subscribed: false,
     },
+    replaceable: campaignChannels(account, active.campaign).length > 1,
   };
 };
 
@@ -373,6 +395,47 @@ const listedStreamer = (
 const streakSettled = (streamer: StreamerSettingsType | undefined): boolean =>
   streamer?.enabled === true && streamer.watch_streak && streamer.streak_only;
 
+// ! The channels the account can watch for points now, the ones it watches first.
+const pointsChannels = (account: DemoAccountType): PointsSlotType[] =>
+  [
+    ...account.pointsSlots,
+    ...account.staticStreamers
+      .filter(
+        ({ channel, paused }) =>
+          channel.live &&
+          paused === undefined &&
+          !streakSettled(listedStreamer(account, channel.login)),
+      )
+      .map(({ channel }) => ({ channel, reason: PointsReason.LIST_ORDER })),
+  ].filter(({ channel }) => demoWatchable(account, channel));
+
+// ! Like the core's `AccountSettings::slots`/`beside_drop`: a single channel never splits, two
+// does only with `TWO_POINTS_CHANNELS`.
+const slotsModeCapacity = (account: DemoAccountType): { count: number; beside: boolean } =>
+  account.settings.slots_mode === SlotsMode.SINGLE_CHANNEL
+    ? { count: 1, beside: false }
+    : { count: 2, beside: account.settings.slots_mode === SlotsMode.TWO_POINTS_CHANNELS };
+
+// ! As the miner does: beside a Drop, points channels get the beacon alone; with 2 of them,
+// the Drop gets its video alone.
+const splitsDrop = (account: DemoAccountType): boolean => {
+  const { count, beside } = slotsModeCapacity(account);
+
+  return beside && count > 1 && pointsChannels(account).length >= count;
+};
+
+// ! A free place goes to the next live channel of the list, as in the core.
+const watchedForPoints = (account: DemoAccountType): PointsSlotType[] => {
+  if (!farmsPoints(account.settings)) {
+    return [];
+  }
+
+  const { count } = slotsModeCapacity(account);
+  const places = !dropSlot(account) || splitsDrop(account) ? count : count - 1;
+
+  return pointsChannels(account).slice(0, places);
+};
+
 const pointsSlotView = (account: DemoAccountType, slot: PointsSlotType): SlotViewType => ({
   channel: slot.channel,
   purpose: { kind: "POINTS", reason: watchReason(account, slot) },
@@ -387,14 +450,8 @@ const pointsSlotView = (account: DemoAccountType, slot: PointsSlotType): SlotVie
     subscribed: slot.channel.login === "kaicenat",
     look: DEMO_POINTS_LOOKS[slot.channel.login],
   },
+  replaceable: pointsChannels(account).length > watchedForPoints(account).length,
 });
-
-// ! Like the core's `AccountSettings::slots`/`beside_drop`: a single channel never splits, two
-// does only with `TWO_POINTS_CHANNELS`.
-const slotsModeCapacity = (account: DemoAccountType): { count: number; beside: boolean } =>
-  account.settings.slots_mode === SlotsMode.SINGLE_CHANNEL
-    ? { count: 1, beside: false }
-    : { count: 2, beside: account.settings.slots_mode === SlotsMode.TWO_POINTS_CHANNELS };
 
 const slotsFor = (account: DemoAccountType): SlotViewType[] => {
   if (!account.mining) {
@@ -402,23 +459,16 @@ const slotsFor = (account: DemoAccountType): SlotViewType[] => {
   }
 
   const drop = dropSlot(account);
-  const pointsViews = farmsPoints(account.settings)
-    ? account.pointsSlots.map((slot) => pointsSlotView(account, slot))
-    : [];
-  const { count: capacity, beside: besideOn } = slotsModeCapacity(account);
+  const points = watchedForPoints(account).map((slot) => pointsSlotView(account, slot));
 
   if (!drop) {
-    return pointsViews.slice(0, capacity);
+    return points;
   }
 
-  // ! As the miner does: beside a Drop, points channels get the beacon alone; with 2 of them,
-  // the Drop gets its video alone.
-  const split = besideOn && pointsViews.length >= capacity && capacity > 1;
-  const beside = pointsViews
-    .slice(0, split ? capacity : capacity - 1)
-    .map((view) => ({ ...view, signals: WatchSignals.BEACON_ONLY }));
-
-  return [{ ...drop, signals: split ? WatchSignals.VIDEO_ONLY : WatchSignals.FULL }, ...beside];
+  return [
+    { ...drop, signals: splitsDrop(account) ? WatchSignals.VIDEO_ONLY : WatchSignals.FULL },
+    ...points.map((view) => ({ ...view, signals: WatchSignals.BEACON_ONLY })),
+  ];
 };
 
 const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
@@ -426,7 +476,7 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     return [];
   }
 
-  const watching = account.pointsSlots.map((slot): StreamerViewType => ({
+  const watching = watchedForPoints(account).map((slot): StreamerViewType => ({
     login: slot.channel.login,
     channel: slot.channel,
     points: {
@@ -448,7 +498,11 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
   // ! A paused channel streams the category of another campaign than the mined one.
   const mined = firstUnclaimedDrop(account)?.campaign.id;
   const otherCategory = demo.catalogCampaigns.find((campaign) => campaign.id !== mined)?.category;
-  const last = account.staticStreamers
+  const left = account.pointsSlots.map(({ channel }): StaticStreamerType => ({
+    channel,
+    balance: pointsBalance(account, channel.login),
+  }));
+  const last = [...left, ...account.staticStreamers]
     .filter((entry) => !watchingLogins.has(entry.channel.login))
     .map((entry): StreamerViewType => ({
       login: entry.channel.login,

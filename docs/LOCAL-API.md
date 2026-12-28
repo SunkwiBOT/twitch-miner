@@ -801,7 +801,8 @@ time, Planned closing, Balance before, Balance after, Largest bet.
 - **Answers:** `200` `SupportRewardResponseType`: DropsAlerts' Premium reward read from Twitch now,
   its `cost`, the account's `balance` there, and `blocked` with Twitch's own code when it cannot be
   redeemed now (`NOT_ENOUGH_POINTS`, `PAUSED`, `OUT_OF_STOCK`, `GLOBAL_COOLDOWN`, `DISABLED`; ours,
-  `NO_REWARD`, when the channel no longer lists it)
+  `NO_REWARD`, when the channel no longer lists it, and `CHANNEL_EXCLUDED`, when the account
+  excludes DropsAlerts)
 - **Errors:** `404 UNKNOWN_ACCOUNT`
 
 ```json
@@ -977,6 +978,7 @@ the bindings.
 | `SET_ACCOUNT_MINING_ENABLED` | `account_id`, `enabled` (boolean) | `accounts:write` | Turn the account's farming on or off, nothing else of its settings |
 | `DISMISS_NOTICE` | `account_id`, `notice` (`NoticeKey`) | `accounts:write` | Close one of the dashboard's tips for that account for good: it joins its `dismissed_notices` |
 | `RESUME_BETTING` | `account_id`, `login` | `points:write` | Bet again on a channel its loss limit stopped: what it lost counts from 0 |
+| `CHANGE_CHANNEL` | `account_id`, `channel_id` | `accounts:write` | Leave a channel being watched for `limits.channel_break_minutes` (30): another one takes its place. Answers `409 NO_OTHER_CHANNEL` when none can (`slots[].replaceable` is `false`). Asked again for a channel already left, it changes nothing |
 | `RESTART_VIRTUAL_STRATEGY` | `account_id`, `login`, `strategy_id` | `accounts:write` | Bring a virtual strategy back to its starting balance and forget its virtual bets |
 | `CANCEL_ACCOUNT_SIGN_IN` | — | `settings:write` | Cancel the pending ttv-alerts.com sign-in |
 | `SIGN_OUT_ACCOUNT` | — | `settings:write` | Sign out of ttv-alerts.com, revoking the sign-in there too |
@@ -1233,6 +1235,11 @@ it, built from its `farm` settings (below):
   on, no exclusion).
   `followed_channel`, present and `true` only on the campaign farmed, says its
   channel was taken for being one the account follows (`drops.followed_first`).
+  `blocked` says why a queued campaign is not watched now (`QueueBlock`): among
+  them `NO_LIVE_CHANNEL`, and `EXCLUDED_CHANNELS` when its only live channels
+  are excluded.
+- `slots[].replaceable`: `CHANGE_CHANNEL` can leave this channel, its place would
+  not stay empty: another one takes it, for a Drop or for channel points.
 - `other_campaigns`: the campaigns this account sees that the catalogue does
   not list. A channel's badge event (`kind` `CREATOR_BADGE`) is one of them
   while `farm.masters.creator_badges` is on, with no category and with
@@ -1259,7 +1266,8 @@ it, built from its `farm` settings (below):
   row that keeps out a `NOT_PINNED`, `NOT_LINKED` or `ROW_OFF` one (`FarmRowKind`), when a row
   is meant for it. An excluded one names the list and
   the side that left it out in `excluded_by` (`ExcludedByType`:
-  `list` = `IGNORED`, `CATEGORY` or `WORD`; `side` = `DROPS`, `BADGES` or
+  `list` = `IGNORED`, `CATEGORY`, `WORD` or `CHANNEL`, when every channel the
+  campaign allows is excluded; `side` = `DROPS`, `BADGES` or
   `CHANNEL_POINTS`). A Drops campaign whose publisher account is not linked,
   and not placed by hand, is `NOT_LINKED` while the `UNLINKED` row is off, and
   `NOT_PINNED` while that row takes only the pinned campaigns and it is not
@@ -1271,8 +1279,9 @@ it, built from its `farm` settings (below):
 - `streamers[].paused`: a live channel left unwatched for now, `EXCLUDED` when
   an exclusion's channel points side covers its stream, named in
   `streamers[].paused_by` (`ExcludedByType`): its category (`CATEGORY`), a
-  whole word of its live title (`WORD`, the title is `channel.title`) or a
-  campaign it streams ignored there (`IGNORED`); `OWN_CHANNEL` when it is the
+  whole word of its live title (`WORD`, the title is `channel.title`), a
+  campaign it streams ignored there (`IGNORED`) or the channel itself, live or
+  not (`CHANNEL`); `OWN_CHANNEL` when it is the
   account's own channel, where Twitch credits neither channel points nor
   Drops; `POINTS_OFF` when the channel turned its channel points off;
   `STREAK_ONLY` when it is watched for its watch streak only (`streak_only`), settled on this stream. The
@@ -1617,15 +1626,16 @@ refused (`INVALID_REQUEST`).
 
 #### `ExclusionsType`
 
-What is never farmed. Each entry names its sides (`ExclusionSidesType`): at
-least one on, the same category, word (without case) or ignored id never
-twice, up to 1,000 entries per list.
+What is never farmed. Each entry but a channel names its sides
+(`ExclusionSidesType`): at least one on. The same category, word (without
+case), ignored id or channel id never twice, up to 1,000 entries per list.
 
 | Field | Type | Permission | Meaning |
 |---|---|---|---|
 | `ignored` | `Array<IgnoredEntryType>` | `accounts:write` | Single campaigns, Drops and badges |
 | `categories` | `Array<ExcludedCategoryType>` | `accounts:write` | Whole categories: their campaigns, and a channel streaming one for channel points |
 | `words` | `Array<ExcludedWordType>` | `accounts:write` | Words matched in a campaign's or reward's name, and as a whole word in a live title for channel points |
+| `channels` | `Array<ExcludedChannelType>` | `accounts:write` | The channels never watched, for anything, even while they are in the channel list |
 
 #### `IgnoredEntryType`
 
@@ -1656,6 +1666,18 @@ side on.
 |---|---|---|---|
 | `word` | `string` | `accounts:write` | The word, not empty |
 | `sides` | `ExclusionSidesType` | `accounts:write` | Where it applies |
+
+#### `ExcludedChannelType`
+
+A channel left out on every side: Drops, badges, quests, channel points, watch
+streaks, raids, followed channels. It is kept by its id, so a renamed channel
+stays out.
+
+| Field | Type | Permission | Meaning |
+|---|---|---|---|
+| `id` | `string` | `accounts:write` | Its Twitch id |
+| `login` | `string` | `accounts:write` | Its name in its address, brought up to date when it is renamed |
+| `display_name` | `string` | `accounts:write` | Its name as shown, or an empty text |
 
 #### `ExclusionSidesType`
 

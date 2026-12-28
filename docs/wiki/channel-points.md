@@ -60,6 +60,16 @@ Each account's channel list, its watch order and goals, followed channels, Chann
   listed, marked “Reached”, and the channel is farmed again on its own once its balance drops
   back under the goal.
 
+- <a id="leave-a-channel"></a>**Leave a channel.** On an account's **Overview**, “Change” is
+  beside each channel being watched. “Change channel” leaves it for 30 minutes: another one takes
+  its place, for the same Drop when one streams it, else for another Drop or for channel points.
+  The channel comes back sooner when nothing else is live, and the choice holds after a restart. It is greyed out, with
+  the reason, when no other channel can take over. “Never watch this channel” adds it to
+  **Excluded channels**, in the **Exclusions** tab of the Drops and Channel points pages: it is
+  then never watched, for Drops, badges, quests, channel points or a watch streak, not even
+  after a raid, and it stays out once renamed. In your channel list, it shows as excluded. With
+  DropsAlerts excluded, the app no longer takes its Premium reward either.
+
 - **Support DropsAlerts.** DropsAlerts, the 24/7 Drops news channel from the team behind the
   Twitch Alerts, Kick Alerts and Tickets bots, sits at the end of your channel list, off until
   you turn it on. On, it only takes a channel points slot nothing else uses, after your

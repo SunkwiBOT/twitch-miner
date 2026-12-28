@@ -369,6 +369,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         let login = watch.map(|watch| watch.login);
 
         if !allowed
+            || self.excluded_by_name(target_login)
             || !self
                 .raid_joins
                 .due(channel_id, raid_id, tokio::time::Instant::now())
@@ -601,29 +602,39 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.publish(event);
     }
 
-    pub(super) fn sync_chat(&mut self) {
-        let wanted: BTreeSet<String> = if !self.settings.farms_points() {
-            BTreeSet::new()
-        } else {
-            self.settings
-                .channel_points
-                .streamers
-                .iter()
-                .filter(|s| s.enabled && s.chat != ChatPresence::Never)
-                .filter(|s| {
-                    let live = self.streamer_channels.get(&s.login).map(|c| c.live);
+    pub(super) fn chats_wanted(&self) -> BTreeSet<String> {
+        if !self.settings.farms_points() {
+            return BTreeSet::new();
+        }
 
-                    match s.chat {
-                        ChatPresence::Always => true,
-                        ChatPresence::Online => live == Some(true),
-                        ChatPresence::Offline => live == Some(false),
-                        ChatPresence::Never => false,
-                    }
-                })
-                .map(|s| s.login.clone())
-                .take(chat::MAX_CHANNELS)
-                .collect()
-        };
+        self.settings
+            .channel_points
+            .streamers
+            .iter()
+            .filter(|s| s.enabled && s.chat != ChatPresence::Never)
+            .filter(|s| {
+                let channel = self.streamer_channels.get(&s.login);
+                let live = channel.map(|c| c.live);
+                let present = match s.chat {
+                    ChatPresence::Always => true,
+                    ChatPresence::Online => live == Some(true),
+                    ChatPresence::Offline => live == Some(false),
+                    ChatPresence::Never => false,
+                };
+
+                present
+                    && !self
+                        .settings
+                        .exclusions
+                        .excludes(channel.map(|c| c.id.as_str()), &s.login)
+            })
+            .map(|s| s.login.clone())
+            .take(chat::MAX_CHANNELS)
+            .collect()
+    }
+
+    pub(super) fn sync_chat(&mut self) {
+        let wanted = self.chats_wanted();
 
         if wanted.is_empty() && self.chat.is_none() {
             return;

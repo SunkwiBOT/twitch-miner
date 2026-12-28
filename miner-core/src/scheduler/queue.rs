@@ -69,6 +69,8 @@ pub enum FarmedFor {
 #[ts(repr(enum = name))]
 pub enum QueueBlock {
     NoLiveChannel,
+    // ! Every live channel that streams it is one of the account's excluded channels.
+    ExcludedChannels,
     OneCampaignAtATime,
     SetAside,
     // ! Forced out while the account is held for Drops (`DropsHold`): every

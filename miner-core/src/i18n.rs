@@ -921,6 +921,7 @@ fn passed_over_line(
     let key = match (block, own_channel) {
         (QueueBlock::NoLiveChannel, Some(_)) => "ev_creator_event_offline",
         (QueueBlock::NoLiveChannel, None) => "ev_campaign_no_live_channel",
+        (QueueBlock::ExcludedChannels, _) => "ev_campaign_channels_excluded",
         (QueueBlock::OneCampaignAtATime, _) => "ev_campaign_waiting",
         (QueueBlock::DropsHeld, _) => "ev_campaign_drops_held",
         (QueueBlock::SetAside | QueueBlock::SinglePointsPriority, _) => return None,

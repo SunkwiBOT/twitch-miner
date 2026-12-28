@@ -1,6 +1,6 @@
 use super::*;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
 use jiff::Timestamp;
 use miner_kit::balances::BalanceOrder;
@@ -744,6 +744,35 @@ impl AccountSettings {
     // ! The Drops and badges never followed nor claimed.
     pub fn ignored_drop_ids(&self) -> Vec<String> {
         self.exclusions.ignored_drop_ids()
+    }
+
+    // ! An excluded channel of the list is farmed as one turned off, told by the id `id_of` knows it
+    // by, never by its name: another channel may have taken it. Gives the ones it turned off with
+    // that id, for `turn_on` to give the user's own list back.
+    pub fn turn_off_excluded<'a>(
+        &mut self,
+        id_of: impl Fn(&str) -> Option<&'a str>,
+    ) -> HashMap<String, String> {
+        let exclusions = &self.exclusions;
+
+        self.channel_points
+            .streamers
+            .iter_mut()
+            .filter(|streamer| streamer.enabled)
+            .filter_map(|streamer| {
+                let id = id_of(&streamer.login).filter(|id| exclusions.excludes_channel(id))?;
+
+                streamer.enabled = false;
+
+                Some((streamer.login.clone(), id.to_owned()))
+            })
+            .collect()
+    }
+
+    pub fn turn_on(&mut self, excluded_on: &HashMap<String, String>) {
+        for streamer in &mut self.channel_points.streamers {
+            streamer.enabled |= excluded_on.contains_key(&streamer.login);
+        }
     }
 
     // ! The inverse of `AccountSettingsPatch::apply`: the field a patch

@@ -338,12 +338,20 @@ fn attention(accounts: &[AccountSnapshot], journal: &Waiting, now: Timestamp) ->
         );
     }
 
-    // ! A channel two accounts follow is told once.
-    for streamer in accounts.iter().flat_map(|account| &account.streamers) {
-        let channel = streamer
-            .channel
-            .as_ref()
-            .filter(|_| streamer.streak_at_risk && streaks.insert(&streamer.login));
+    let listed = accounts.iter().flat_map(|account| {
+        account
+            .streamers
+            .iter()
+            .map(|streamer| (&account.settings.exclusions, streamer))
+    });
+
+    // ! A channel two accounts follow is told once, one the account never watches not at all.
+    for (exclusions, streamer) in listed {
+        let channel = streamer.channel.as_ref().filter(|channel| {
+            streamer.streak_at_risk
+                && !exclusions.excludes_channel(&channel.id)
+                && streaks.insert(&streamer.login)
+        });
 
         if let Some(channel) = channel {
             attention.push(Attention {

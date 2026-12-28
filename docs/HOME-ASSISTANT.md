@@ -81,7 +81,7 @@ One device for the miner, and one per Twitch account under it.
 | Watched channel | The first channel watched; `channels` lists every one, with its category, viewers and what it is farmed for |
 | Category | The watched channel's category |
 | Channel points | Points held across every followed channel |
-| *Channel* points | One per channel among the account's richest (5 by default), with its watch streak and what this session earned; `paused_for_exclusion` is on while the channel is left unwatched because it streams a campaign the account excludes. One whose channel leaves them, or your list, goes at the next start, and comes back as you had set it when the channel does |
+| *Channel* points | One per channel among the account's richest (5 by default), with its watch streak and what this session earned; `paused_for_exclusion` is on while the channel is left unwatched because an exclusion covers it or its stream. One whose channel leaves them, or your list, goes at the next start, and comes back as you had set it when the channel does |
 | Drop campaign | The campaign of the Drop being watched for, with the Drop and its picture |
 | Drop progress | That Drop's progress in percent, with its minutes |
 | Next Drop campaign | The next campaign the account will watch, with why and how many minutes it needs |

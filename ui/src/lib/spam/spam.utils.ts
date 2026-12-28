@@ -23,6 +23,7 @@ const REFUSAL_LABELS: Partial<Record<string, () => string>> = {
   PAUSED: () => t.spam_reason_paused(),
   OUT_OF_STOCK: () => t.spam_reason_out_of_stock(),
   NO_REWARD: () => t.support_redeem_missing(),
+  CHANNEL_EXCLUDED: () => t.streamer_excluded_hint(),
   PROPERTIES_MISMATCH: () => t.spam_reason_text_required(),
 };
 

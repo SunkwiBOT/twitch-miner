@@ -2,6 +2,7 @@ mod bans;
 mod beside;
 mod bets;
 mod betting;
+mod breaks;
 mod channels;
 mod claims;
 mod creators;
@@ -53,8 +54,8 @@ use crate::api::{
 use crate::badges::{attach_badges, award_dates, mark_owned, BadgeCatalog, OwnedBadges};
 use crate::catalog::Catalog;
 use crate::config::{
-    AccountSettings, BonusChests, CategoryEntry, ChatPresence, ExclusionList, FarmMasters,
-    SlotsMode, StreamerSettings, SUPPORT_LOGIN,
+    AccountSettings, BonusChests, CategoryEntry, ChatPresence, ExclusionList, ExclusionSide,
+    FarmMasters, SlotsMode, StreamerSettings, SUPPORT_LOGIN,
 };
 use crate::daily_watch::{self, DailyWatchGoal, DailyWatchProgress};
 use crate::domain::{
@@ -65,9 +66,9 @@ use crate::drops_api;
 use crate::error::{Error, ErrorCode, NetworkErrorKind, Result};
 use crate::events::{EventContext, EventKind, LiveUpdate, MinerEvent, MinerKind, Notice};
 use crate::scheduler::{
-    self, BesideFallback, LeftOutCampaign, PassedOver, PausedStreamer, PointsPause, PointsReason,
-    QueueBlock, QueueItem, QueueReason, SlotPurpose, StreakBonus, StreamerState, WatchSignals,
-    WatchTier,
+    self, BesideFallback, ExcludedBy, LeftOutCampaign, PassedOver, PausedStreamer, PointsPause,
+    PointsReason, QueueBlock, QueueItem, QueueReason, SlotPurpose, StreakBonus, StreamerState,
+    WatchSignals, WatchTier,
 };
 use crate::spam::BurstSpends;
 use crate::store::{AccountRecord, AccountSource, Credential, Store};
@@ -86,6 +87,7 @@ use miner_kit::account::site_events::{
     PredictionEvent as SitePrediction, SiteEventDetail,
 };
 use miner_kit::balances::KeptBalances;
+use miner_kit::channel_breaks::{self, ChannelBreaks};
 use miner_kit::clock::Sleep;
 use miner_kit::predictions::{self, BetResult, BettingDesk, PredictionEvent, Skip, VirtualResult};
 use miner_kit::read_retry::{AccountRead, FailingRead};
@@ -202,6 +204,7 @@ pub enum AccountCommand {
         reply: oneshot::Sender<Result<SupportRedeemResponse>>,
     },
     Session(oneshot::Sender<Result<()>>),
+    ChangeChannel(String, oneshot::Sender<Result<()>>),
     ResumeBetting(String, oneshot::Sender<Result<()>>),
     RestartVirtualStrategy {
         login: String,
@@ -279,6 +282,8 @@ struct ActiveSlot {
     playback_accumulated: Duration,
     // ! A beacon-only points channel: since when it went without credited points.
     credit_mark: Option<beside::CreditMark>,
+    // ! Another live channel would take its place.
+    replaceable: bool,
 }
 
 struct OwnSpend {
@@ -428,7 +433,11 @@ struct AccountMiner<T> {
     display_name: String,
     avatar_url: Option<String>,
     source: AccountSource,
+    // ! As farmed: an excluded channel of the list is off.
     settings: AccountSettings,
+    // ! The channels of the list turned on by the user, off in `settings` for being excluded, and
+    // the ids they were read under: one turned off is not read again.
+    excluded_on: HashMap<String, String>,
     context: AccountContext,
     client: T,
     credential: Credential,
@@ -475,6 +484,7 @@ struct AccountMiner<T> {
     cooled_channels: HashMap<(String, String), Timestamp>,
     // ! Channels this account is banned or timed out from, by channel id.
     channel_bans: HashMap<String, bans::ChannelBan>,
+    channel_breaks: ChannelBreaks,
     // ! When the current Drop watch last earned a minute, or began.
     drop_credit_at: Timestamp,
     // ! When the current Drop channel last earned a real minute (`None` until it does).
@@ -717,6 +727,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             kept.read(&daily_watch::store_key(&record.id), "the daily watch days");
         let ready_drops: ReadyDrops =
             kept.read(&ready::store_key(&record.id), "the Drops told as ready");
+        let channel_breaks: ChannelBreaks = kept.read(
+            &channel_breaks::store_key(&record.id),
+            "the channels left for a while",
+        );
         let mut claims = ClaimRegistry::default();
 
         claims.kept = kept.read(&inventory::kept_claims_key(&record.id), "the claimed Drops");
@@ -739,6 +753,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             avatar_url: record.avatar_url,
             source: record.source,
             settings: record.settings,
+            excluded_on: HashMap::new(),
             sleeps_seen: context.sleeps.count(),
             context,
             client,
@@ -771,6 +786,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             sleep_watch: miner_kit::clock::SleepWatch::default(),
             cooled_channels: HashMap::new(),
             channel_bans: HashMap::new(),
+            channel_breaks,
             drop_credit_at: Timestamp::now(),
             drop_minute_at: None,
             live_by_campaign: HashMap::new(),
@@ -1205,6 +1221,12 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.push_snapshot();
                 let _ = reply.send(answer);
             }
+            Wake::Command(AccountCommand::ChangeChannel(channel_id, reply)) => {
+                let changed = self.change_channel(&channel_id).await;
+
+                self.push_snapshot();
+                let _ = reply.send(changed);
+            }
             Wake::Command(AccountCommand::ResumeBetting(login, reply)) => {
                 let resumed = self.resume_betting(&login);
 
@@ -1295,7 +1317,15 @@ impl<T: TwitchApi> AccountMiner<T> {
         );
     }
 
-    async fn apply_settings(&mut self, settings: AccountSettings) {
+    async fn apply_settings(&mut self, mut settings: AccountSettings) {
+        let excluded_on = settings.turn_off_excluded(|login| {
+            self.streamer_channels
+                .get(login)
+                .map(|channel| &channel.id)
+                .or_else(|| self.excluded_on.get(login))
+                .map(String::as_str)
+        });
+        let followed_again = self.settings.exclusions.channels != settings.exclusions.channels;
         let was_mining = self.effectively_mining();
         let channels_changed = watched_logins(&self.settings) != watched_logins(&settings)
             || self.settings.farms_campaigns() != settings.farms_campaigns()
@@ -1314,6 +1344,12 @@ impl<T: TwitchApi> AccountMiner<T> {
         let relisted = !listed(&settings).is_subset(&listed(&self.settings));
 
         self.settings = settings;
+        self.excluded_on = excluded_on;
+
+        // ! Which followed channels can fill a free slot changed.
+        if followed_again {
+            self.followed_live_at = None;
+        }
 
         // ! A renamed channel's reached goals moved to its new name with this list.
         if relisted {

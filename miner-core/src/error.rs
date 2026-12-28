@@ -98,6 +98,8 @@ pub enum Error {
         "{0} is the account's own channel: Twitch credits neither channel points nor Drops there"
     )]
     OwnChannel(String),
+    #[error("no other live channel can take over")]
+    NoOtherChannel,
     #[error("set a password before locking the app")]
     PassphraseRequired,
     #[error("the catalogue asked to wait before the next refresh")]
@@ -158,6 +160,7 @@ pub enum ErrorCode {
     ProxyUnreadable,
     InvalidStreamerLogin,
     OwnChannel,
+    NoOtherChannel,
     PassphraseRequired,
     NotificationFailed,
     WebhookLocalAddress,
@@ -254,6 +257,7 @@ impl Error {
             Error::ProxyUnreadable => ErrorCode::ProxyUnreadable,
             Error::InvalidStreamerLogin(_) => ErrorCode::InvalidStreamerLogin,
             Error::OwnChannel(_) => ErrorCode::OwnChannel,
+            Error::NoOtherChannel => ErrorCode::NoOtherChannel,
             Error::PassphraseRequired => ErrorCode::PassphraseRequired,
             Error::CatalogRateLimited => ErrorCode::CatalogRateLimited,
             Error::TooManyAttempts => ErrorCode::TooManyAttempts,
@@ -297,6 +301,7 @@ impl Error {
                 | Error::ProxyUnreadable
                 | Error::InvalidStreamerLogin(_)
                 | Error::OwnChannel(_)
+                | Error::NoOtherChannel
                 | Error::PassphraseRequired
                 | Error::CatalogRateLimited
                 | Error::TooManyAttempts

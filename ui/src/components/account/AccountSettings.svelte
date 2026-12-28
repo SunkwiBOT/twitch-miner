@@ -11,6 +11,7 @@
   import { type AccountSwitchType, dropsSwitches } from "../../lib/accounts/account-switches";
   import { PauseScope } from "../../lib/accounts/account-state.constants";
   import { maskProxyCredentials } from "../../lib/accounts/accounts.utils";
+  import { streamerExcluded } from "../../lib/accounts/exclusions.utils";
   import { supportChannelOf } from "../../platform/support";
   import { maskId } from "../../lib/format.utils";
   import { t } from "../../lib/i18n/i18n.svelte";
@@ -301,6 +302,9 @@
       <div class="flex flex-col gap-2 border-t pt-1" data-setting-row="support" data-spotlight-item>
         <Setting
           title={t.support_enabled()}
+          description={streamerExcluded(account, supportLogin)
+            ? t.streamer_excluded_hint()
+            : undefined}
           checked={supporting}
           disabled={false}
           onchange={(enabled) =>

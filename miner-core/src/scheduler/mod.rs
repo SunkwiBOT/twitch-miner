@@ -3,12 +3,14 @@ mod queue;
 mod rank;
 mod spread;
 mod streams;
+mod takeover;
 
 pub use filters::*;
 pub use queue::*;
 pub use rank::*;
 pub use spread::spread_start_index;
 pub use streams::*;
+pub use takeover::*;
 
 use std::collections::HashMap;
 
@@ -197,7 +199,7 @@ pub fn plan(
     // hand the slot back and forth on every plan.
     let points_channel = points_first
         .then(|| {
-            rank_streamers(settings, streamers, input.balances, now)
+            rank_streamers(input, campaigns, streamers, now)
                 .into_iter()
                 // ! DropsAlerts and followed channels are fillers only, tried once nothing on the
                 // account's own list is farmable: they never take the single channel from Drops.
@@ -511,7 +513,7 @@ pub fn plan(
                     }),
             );
 
-        for (channel, reason) in rank_streamers(settings, streamers, input.balances, now) {
+        for (channel, reason) in rank_streamers(input, campaigns, streamers, now) {
             let full = if beside {
                 points_channels >= SPADE_SESSIONS
             } else {

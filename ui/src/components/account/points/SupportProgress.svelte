@@ -3,6 +3,7 @@
   import { supportChannelOf } from "../../../platform/support";
   import type { StreamerBadgePropsType } from "../../../lib/accounts/streamer-slots.types";
   import type { AccountSettingsType } from "../../../lib/bindings/AccountSettingsType";
+  import { streamerExcluded } from "../../../lib/accounts/exclusions.utils";
   import { number, points } from "../../../lib/format.utils";
   import { t } from "../../../lib/i18n/i18n.svelte";
   import { updateAccountSettings } from "../../../lib/state/account-settings.svelte";
@@ -22,6 +23,7 @@
   // still gets its own bar, empty, rather than none at all.
   const balance = $derived(view?.points.balance ?? 0);
 
+  const excluded = $derived(streamerExcluded(account, login));
   const full = $derived(!!reward && balance >= reward.cost);
   const automatic = $derived(account.settings.channel_points.support_redeem);
 
@@ -58,19 +60,25 @@
       fill={ProgressFill.PREMIUM}
       look={view?.watching ? ProgressLook.MINED : ProgressLook.PLAIN}
     />
-    <SupportRedeem {account} {login} days={reward.days} offered={full && !automatic} />
-    <label
-      class="flex w-fit cursor-pointer items-center gap-2 text-xs"
-      data-support-redeem
-      data-setting-title
-    >
-      <Checkbox checked={automatic} onCheckedChange={(checked) => setRedeem(checked === true)} />
-      <!-- ! A setting's title: DropsAlerts stays its brand's link, as in a switch's (`Setting`);
+    {#if excluded}
+      <p class="text-xs text-muted-foreground" data-support-excluded>
+        {t.streamer_excluded_hint()}
+      </p>
+    {:else}
+      <SupportRedeem {account} {login} days={reward.days} offered={full && !automatic} />
+      <label
+        class="flex w-fit cursor-pointer items-center gap-2 text-xs"
+        data-support-redeem
+        data-setting-title
+      >
+        <Checkbox checked={automatic} onCheckedChange={(checked) => setRedeem(checked === true)} />
+        <!-- ! A setting's title: DropsAlerts stays its brand's link, as in a switch's (`Setting`);
            a click on the link follows it, never the box. -->
-      <span><RichText text={t.support_redeem()} /></span>
-    </label>
-    {#if full && automatic}
-      <p class="text-xs text-muted-foreground" data-support-soon>{t.support_redeem_soon()}</p>
+        <span><RichText text={t.support_redeem()} /></span>
+      </label>
+      {#if full && automatic}
+        <p class="text-xs text-muted-foreground" data-support-soon>{t.support_redeem_soon()}</p>
+      {/if}
     {/if}
   </div>
 {/if}

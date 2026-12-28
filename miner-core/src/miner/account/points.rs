@@ -408,6 +408,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         let candidates: Vec<String> = self
             .followed
             .iter()
+            .filter(|channel| !self.settings.exclusions.excludes_channel(&channel.id))
             .map(|channel| &channel.login)
             .filter(|login| !listed.contains(login.as_str()))
             .take(FOLLOWED_LIVE_MAX)
@@ -441,7 +442,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         let campaigns: Vec<Campaign> = self.campaigns.values().cloned().collect();
         let now = Timestamp::now();
         let watchable = |channel: &Channel| {
-            !self.banned_from(&channel.id)
+            !self.kept_off(&channel.id)
                 && scheduler::points_pause(&self.settings, &campaigns, channel, now).is_none()
         };
 

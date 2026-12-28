@@ -84,6 +84,12 @@ strict_input!(ExcludedWordInput => ExcludedWord {
     sides: ExclusionSidesInput,
 });
 
+strict_input!(ExcludedChannelInput => ExcludedChannel {
+    id: String,
+    login: String,
+    display_name: String,
+});
+
 strict_input!(IgnoredEntryInput => IgnoredEntry {
     kind: IgnoredKind,
     id: String,
@@ -120,6 +126,7 @@ strict_input!(ExclusionsInput => Exclusions {
     ignored: ListInput<IgnoredEntryInput>,
     categories: ListInput<ExcludedCategoryInput>,
     words: ListInput<ExcludedWordInput>,
+    channels: ListInput<ExcludedChannelInput>,
 });
 
 fn spoken<'de, D: Deserializer<'de>>(

@@ -755,6 +755,10 @@ export const eventText = (
             : t.ev_campaign_no_live_channel({ campaign });
         }
 
+        if (campaign && context.queue_block === QueueBlock.EXCLUDED_CHANNELS) {
+          return t.ev_campaign_channels_excluded({ campaign });
+        }
+
         if (campaign && context.queue_block === QueueBlock.DROPS_HELD) {
           return t.ev_campaign_drops_held({ campaign });
         }

@@ -758,6 +758,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     && other.live
                     && campaign.accepts_channel(&other.id)
                     && scheduler::credits_drops(other, campaign)
+                    && !self.kept_off(&other.id)
                     && !self
                         .cooled_channels
                         .contains_key(&(campaign_id.clone(), other.id.clone()))

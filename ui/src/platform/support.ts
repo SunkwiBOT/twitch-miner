@@ -3,6 +3,7 @@ import type { Component } from "svelte";
 import SupportBanner from "../components/account/points/SupportBanner.svelte";
 import SupportRewards from "../components/account/points/SupportRewards.svelte";
 import { type CountedType, FreeReason } from "../lib/accounts/places.utils";
+import { streamerExcluded } from "../lib/accounts/exclusions.utils";
 import { t } from "../lib/i18n/i18n.svelte";
 import type { AccountSettingsType } from "../lib/bindings/AccountSettingsType";
 import type { AccountSnapshotType } from "../lib/bindings/AccountSnapshotType";
@@ -60,7 +61,7 @@ export const PLATFORM_SUPPORT_BADGE: SupportBadgeType | null = {
 export const supportOffer: SupportOfferOfType | null = (account: AccountSnapshotType) => {
   const login = supportChannelOf(account);
 
-  return login && !supportOn(account, login)
+  return login && !supportOn(account, login) && !streamerExcluded(account, login)
     ? {
         free: (reason, count) => FREE_WITH_SUPPORT[reason](count),
         label: () => t.activity_support_enable(),

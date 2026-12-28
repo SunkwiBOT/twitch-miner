@@ -119,6 +119,9 @@ pub struct SlotView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub points: Option<PointsState>,
+    // ! Another live channel would take over were this one left (`CHANGE_CHANNEL`).
+    #[serde(default)]
+    pub replaceable: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default, TS)]
@@ -588,6 +591,7 @@ pub struct CoreLimits {
     pub spam_redeem_text_max_chars: u32,
     pub requests_bucket_minutes: u32,
     pub max_watched_channels: u32,
+    pub channel_break_minutes: u32,
     // ! The most lines a bug report holds, per source: the logs, the requests.
     pub report_lines_max: u32,
     pub bet_percentage_min: u32,
@@ -670,6 +674,7 @@ impl CoreLimits {
         spam_redeem_text_max_chars: crate::spam::REDEEM_TEXT_MAX_CHARS as u32,
         requests_bucket_minutes: crate::requests::BUCKET_MINUTES as u32,
         max_watched_channels: crate::config::MAX_WATCHED_CHANNELS as u32,
+        channel_break_minutes: miner_kit::channel_breaks::CHANNEL_BREAK_MINUTES,
         report_lines_max: miner_kit::requests::REPORT_MAX as u32,
         bet_percentage_min: *crate::config::BET_PERCENTAGE.start() as u32,
         bet_percentage_max: *crate::config::BET_PERCENTAGE.end() as u32,

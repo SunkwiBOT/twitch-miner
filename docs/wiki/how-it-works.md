@@ -36,7 +36,8 @@ campaign is farmed: watching it would farm the excluded campaign.
 An exclusion with its **Channel points** side on also skips a channel streaming its category,
 or whose live title holds its word as a whole word; the channel keeps its place and comes
 back once its stream changes. This holds for every channel, those of the list, the followed
-channels and DropsAlerts alike.
+channels and DropsAlerts alike. A channel in **Excluded channels** is never watched at all, for
+Drops, badges and quests included, and a raid to it is not followed.
 
 If Twitch's own progress on the top campaign hasn't moved after 30 minutes of real
 watching, it is not crediting that campaign: the account sets it aside, the next-ranked

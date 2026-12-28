@@ -99,10 +99,12 @@ impl<T: TwitchApi> AccountMiner<T> {
                     .insert(channel.login.clone(), channel);
             }
 
+            self.turn_off_excluded_read();
+
             let now = tokio::time::Instant::now();
             let stale: Vec<(String, String)> = logins
                 .iter()
-                .filter(|login| seen.contains(*login))
+                .filter(|login| seen.contains(*login) && !self.excluded_on.contains_key(*login))
                 .filter(|login| {
                     went_live.contains(*login)
                         || self

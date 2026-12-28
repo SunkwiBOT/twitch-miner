@@ -188,6 +188,30 @@ pub(super) fn exclusion(
     first
 }
 
+// ! A campaign only some channels stream, every one of them excluded: nothing can be watched for it.
+pub(super) fn channels_excluded(
+    settings: &AccountSettings,
+    campaign: &Campaign,
+) -> Option<Refusal> {
+    let mut allowed = campaign.allowed_channels.iter().peekable();
+
+    allowed.peek()?;
+
+    allowed
+        .all(|channel| settings.exclusions.excludes_channel(&channel.id))
+        .then(|| Refusal {
+            excluded_by: Some(ExcludedBy {
+                list: ExclusionList::Channel,
+                side: if campaign.kind == CampaignKind::Drops {
+                    ExclusionSide::Drops
+                } else {
+                    ExclusionSide::Badges
+                },
+            }),
+            ..LeftOutReason::Filtered.into()
+        })
+}
+
 // ! A channel's own badge has its own switch, « Farm creator badges »: « Farm badges » is for
 // Twitch's global ones.
 fn master_on(settings: &AccountSettings, campaign: &Campaign, side: ExclusionSide) -> bool {
@@ -359,14 +383,18 @@ pub fn auto_claims(
         && side_open(settings, campaign, drop_side(campaign, drop))
 }
 
-// ! The channel points side of a category or a word, on a stream: its
+// ! The channel points side of an exclusion, on a stream: the channel itself, its
 // category, else a whole word of its live title.
 pub(super) fn stream_excluded<'a>(
     settings: &'a AccountSettings,
-    channel: &Channel,
+    channel: &'a Channel,
 ) -> Option<(ExclusionList, &'a str)> {
     let exclusions = &settings.exclusions;
     let side = ExclusionSide::ChannelPoints;
+
+    if exclusions.excludes_channel(&channel.id) {
+        return Some((ExclusionList::Channel, channel.login.as_str()));
+    }
 
     if let Some(category) = &channel.category {
         if let Some(entry) = exclusions

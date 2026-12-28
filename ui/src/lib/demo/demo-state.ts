@@ -129,6 +129,7 @@ export const CORE_LIMITS: CoreLimitsType = {
   spam_redeem_text_max_chars: 280,
   requests_bucket_minutes: 5,
   max_watched_channels: 2,
+  channel_break_minutes: 30,
   report_lines_max: 4000,
   bet_percentage_min: 1,
   bet_percentage_max: 100,

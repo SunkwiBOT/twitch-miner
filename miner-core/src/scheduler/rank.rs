@@ -132,6 +132,10 @@ pub(super) fn rank_key(
         return Err(refusal);
     }
 
+    if let Some(refusal) = channels_excluded(settings, campaign) {
+        return Err(refusal);
+    }
+
     // ! From here on, only the rewards of the sides it is farmed for count.
     let ignored = &campaign_ignored(input, campaign, now);
 

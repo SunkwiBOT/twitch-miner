@@ -250,7 +250,7 @@ export const defaultAccountSettings = ({
     follows: { enabled: false, claim_bonus: true, follow_raids: false, claim_moments: true },
     support_redeem: false,
   },
-  exclusions: { ignored: [], categories: [], words: [] },
+  exclusions: { ignored: [], categories: [], words: [], channels: [] },
   steam_links: [],
   sync_account: true,
 });

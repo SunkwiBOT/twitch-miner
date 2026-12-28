@@ -26,6 +26,7 @@ pub(super) fn status_of(code: ErrorCode) -> StatusCode {
         | ErrorCode::RewardPriceRaised
         | ErrorCode::ProxyUnreadable
         | ErrorCode::BurstRunning
+        | ErrorCode::NoOtherChannel
         | ErrorCode::DeviceCodeExpired
         | ErrorCode::AccountSignedOut => StatusCode::CONFLICT,
         ErrorCode::InvalidProxy

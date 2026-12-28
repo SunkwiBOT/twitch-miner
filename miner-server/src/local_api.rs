@@ -134,6 +134,7 @@ pub fn command_permission(command: &Command) -> Permission {
         | Command::PauseAccount { .. }
         | Command::PauseAllAccounts { .. }
         | Command::SetAccountMiningEnabled { .. }
+        | Command::ChangeChannel { .. }
         | Command::RestartVirtualStrategy { .. }
         | Command::DismissNotice { .. }
         | Command::SetAccountNickname { .. }

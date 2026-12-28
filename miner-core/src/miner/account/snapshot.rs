@@ -41,6 +41,10 @@ impl<T: TwitchApi> AccountMiner<T> {
 
     pub(super) fn push_snapshot(&mut self) {
         let now = Timestamp::now();
+        let mut settings = self.settings.clone();
+
+        settings.turn_on(&self.excluded_on);
+
         let slots = self
             .slots
             .iter()
@@ -89,6 +93,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .unwrap_or(0),
                     drop,
                     points: self.streamer_points.get(&slot.channel.login).cloned(),
+                    replaceable: slot.replaceable,
                 }
             })
             .collect();
@@ -121,14 +126,17 @@ impl<T: TwitchApi> AccountMiner<T> {
                     .points_paused
                     .iter()
                     .find(|paused| paused.login == s.login);
-                let own = self
-                    .streamer_channels
-                    .get(&s.login)
-                    .is_some_and(|channel| channel.id == self.id);
+                let channel = self.streamer_channels.get(&s.login);
+                let excluded = self.excluded_on.contains_key(&s.login)
+                    || self
+                        .settings
+                        .exclusions
+                        .excludes(channel.map(|channel| channel.id.as_str()), &s.login);
+                let own = channel.is_some_and(|channel| channel.id == self.id);
 
                 StreamerView {
                     login: s.login.clone(),
-                    channel: self.streamer_channels.get(&s.login).cloned(),
+                    channel: channel.cloned(),
                     streak_at_risk: points
                         .streak
                         .as_ref()
@@ -137,10 +145,19 @@ impl<T: TwitchApi> AccountMiner<T> {
                     watching: self.slots.iter().any(|slot| slot.channel.login == s.login),
                     paused: if own {
                         Some(PointsPause::OwnChannel)
+                    } else if excluded {
+                        Some(PointsPause::Excluded)
                     } else {
                         paused.map(|paused| paused.pause)
                     },
-                    paused_by: paused.and_then(|paused| paused.excluded_by),
+                    paused_by: if excluded {
+                        Some(ExcludedBy {
+                            list: ExclusionList::Channel,
+                            side: ExclusionSide::ChannelPoints,
+                        })
+                    } else {
+                        paused.and_then(|paused| paused.excluded_by)
+                    },
                     milestones_reached: s
                         .milestones
                         .iter()
@@ -191,7 +208,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             chosen_avatar: None,
             source: self.source,
             avatar_url: self.avatar_url.clone(),
-            settings: self.settings.clone(),
+            settings,
             status: self.status,
             problem,
             failing_read,

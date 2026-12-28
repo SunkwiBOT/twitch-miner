@@ -57,6 +57,8 @@ pub enum ExclusionList {
     Ignored,
     Category,
     Word,
+    // ! On every side: the channel is never watched.
+    Channel,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -75,6 +77,16 @@ pub struct ExcludedCategory {
 pub struct ExcludedWord {
     pub word: String,
     pub sides: ExclusionSides,
+}
+
+// ! A channel never watched, for anything. Its id is what stays when it is renamed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(rename = "ExcludedChannelType")]
+pub struct ExcludedChannel {
+    pub id: String,
+    pub login: String,
+    pub display_name: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -116,6 +128,7 @@ pub struct Exclusions {
     pub ignored: Vec<IgnoredEntry>,
     pub categories: Vec<ExcludedCategory>,
     pub words: Vec<ExcludedWord>,
+    pub channels: Vec<ExcludedChannel>,
 }
 
 pub fn same_word(a: &str, b: &str) -> bool {
@@ -167,6 +180,46 @@ impl Exclusions {
             .find(|entry| entry.kind == IgnoredKind::Campaign && entry.id == campaign_id)
     }
 
+    pub fn excludes_channel(&self, id: &str) -> bool {
+        self.channels.iter().any(|channel| channel.id == id)
+    }
+
+    // ! A channel is told by its id; by its name only while its id is not known.
+    pub fn excludes(&self, id: Option<&str>, login: &str) -> bool {
+        match id {
+            Some(id) => self.excludes_channel(id),
+            None => self
+                .channels
+                .iter()
+                .any(|channel| channel.login.eq_ignore_ascii_case(login)),
+        }
+    }
+
+    // ! `names` gives the login and, when read, the name a channel's id has now. Whether one
+    // changed.
+    pub fn rename_channels<'a>(
+        &mut self,
+        names: impl Fn(&str) -> Option<(&'a str, Option<&'a str>)>,
+    ) -> bool {
+        let mut renamed = false;
+
+        for channel in &mut self.channels {
+            let Some((login, display_name)) = names(&channel.id) else {
+                continue;
+            };
+
+            let display_name = display_name.unwrap_or(&channel.display_name).to_owned();
+
+            if channel.login != login || channel.display_name != display_name {
+                login.clone_into(&mut channel.login);
+                channel.display_name = display_name;
+                renamed = true;
+            }
+        }
+
+        renamed
+    }
+
     // ! Each entry once: a later duplicate only adds its sides to the first.
     pub fn add_category(&mut self, entry: ExcludedCategory) {
         match self
@@ -212,6 +265,10 @@ impl Exclusions {
 
         if self.words.len() > LIST_MAX {
             return invalid("exclusions.words");
+        }
+
+        if self.channels.len() > LIST_MAX {
+            return invalid("exclusions.channels");
         }
 
         let no_side = || {
@@ -279,6 +336,23 @@ impl Exclusions {
                 .any(|other| same_word(&other.word, &entry.word))
             {
                 return duplicate("words");
+            }
+        }
+
+        for (index, entry) in self.channels.iter().enumerate() {
+            if entry.id.trim().is_empty() || entry.login.trim().is_empty() {
+                return invalid("exclusions.channels");
+            }
+
+            for text in [&entry.id, &entry.login, &entry.display_name] {
+                short("exclusions.channels", text)?;
+            }
+
+            if self.channels[..index]
+                .iter()
+                .any(|other| other.id == entry.id)
+            {
+                return duplicate("channels");
             }
         }
 

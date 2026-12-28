@@ -31,6 +31,19 @@ impl<T: TwitchApi> AccountMiner<T> {
         })
     }
 
+    // ! Everything a plan of this account reads, whatever the plan is for.
+    fn farm_input<'a>(
+        &'a self,
+        settings: &'a AccountSettings,
+        owned: &'a [CategoryEntry],
+        balances: Option<&'a KeptBalances>,
+    ) -> scheduler::FarmInput<'a> {
+        scheduler::FarmInput::new(settings, owned, self.context.spread_rank)
+            .with_balances(balances)
+            .with_own_channel(&self.id)
+            .with_followed(self.followed_logins())
+    }
+
     pub(super) async fn apply_plan(&mut self, now: Timestamp) {
         self.settle_streak_bonuses(now);
         self.check_milestones(now);
@@ -55,11 +68,20 @@ impl<T: TwitchApi> AccountMiner<T> {
             *until > now || crediting_campaign.as_ref() == Some(campaign_id)
         });
         self.forget_lapsed_bans(now);
+        self.end_channel_breaks(now);
         self.lift_beside_fallback();
 
         let mut balances = std::mem::take(&mut self.balances);
         let mut plan = loop {
             let plan = self.plan_for(&campaigns, &aside, &mut balances, now);
+
+            // ! Plans only tried: the balances they are ranked by are not kept.
+            if self.end_needless_break(&plan, |miner| {
+                miner.plan_for(&campaigns, &aside, &mut balances.clone(), now)
+            }) {
+                continue;
+            }
+
             let starting: Vec<Channel> = plan
                 .slots
                 .iter()
@@ -134,8 +156,14 @@ impl<T: TwitchApi> AccountMiner<T> {
                             .streamer_channels
                             .get(&watched.channel.login)
                             .is_none_or(|channel| channel.live);
-                    let gone = self.watch_gone(watched);
-                    let reason = stop_reason(watched, live, &plan, &campaigns, now, gone);
+                    let reason = match self.left_by_choice(&watched.channel.id) {
+                        Some(reason) => reason.to_owned(),
+                        None => {
+                            let gone = self.watch_gone(watched);
+
+                            stop_reason(watched, live, &plan, &campaigns, now, gone)
+                        }
+                    };
                     let slot = self.slots.remove(index);
                     let event = self
                         .emit(
@@ -153,7 +181,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
         }
 
-        for slot in plan.slots {
+        for slot in &plan.slots {
             if self.slots.iter().any(|s| s.channel.id == slot.channel.id) {
                 continue;
             }
@@ -178,8 +206,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .then(|| Playback::new(&slot.channel.login));
 
             self.slots.push(ActiveSlot {
-                channel: slot.channel,
-                purpose: slot.purpose,
+                channel: slot.channel.clone(),
+                purpose: slot.purpose.clone(),
                 signals: slot.signals,
                 since: now,
                 beacon: None,
@@ -193,7 +221,16 @@ impl<T: TwitchApi> AccountMiner<T> {
                 failed_playback: Duration::ZERO,
                 playback_accumulated: Duration::ZERO,
                 credit_mark: None,
+                replaceable: false,
             });
+        }
+
+        let leavable = self.leavable(&plan, now, |miner| {
+            miner.plan_for(&campaigns, &aside, &mut miner.balances.clone(), now)
+        });
+
+        for slot in &mut self.slots {
+            slot.replaceable = leavable.contains(&slot.channel.id);
         }
     }
 
@@ -214,7 +251,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                         !self
                             .cooled_channels
                             .contains_key(&(campaign_id.clone(), channel.id.clone()))
-                            && !self.banned_from(&channel.id)
+                            && !self.kept_off(&channel.id)
                     })
                     .cloned()
                     .collect();
@@ -226,7 +263,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         let followed: Vec<(&Channel, StreamerSettings)> = if self.follows_fallback() {
             self.followed_live
                 .iter()
-                .filter(|channel| !self.banned_from(&channel.id))
+                .filter(|channel| !self.kept_off(&channel.id))
                 .map(|channel| {
                     (
                         channel,
@@ -251,7 +288,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 channel: self
                     .streamer_channels
                     .get(&s.login)
-                    .filter(|channel| !self.banned_from(&channel.id)),
+                    .filter(|channel| !self.kept_off(&channel.id)),
                 points: self.streamer_points.get(&s.login).unwrap_or(&empty),
                 streak_bonus: self
                     .streak_bonuses
@@ -294,10 +331,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         };
         let planned = |balances: Option<&KeptBalances>| {
             scheduler::plan(
-                &scheduler::FarmInput::new(&settings, &owned, self.context.spread_rank)
-                    .with_balances(balances)
-                    .with_own_channel(&self.id)
-                    .with_followed(self.followed_logins()),
+                &self.farm_input(&settings, &owned, balances),
                 campaigns,
                 &holds,
                 &live,
@@ -316,6 +350,26 @@ impl<T: TwitchApi> AccountMiner<T> {
             *balances = KeptBalances::default();
             planned(None)
         };
+        let ranked_by = self
+            .settings
+            .channel_points
+            .balance_priority
+            .then_some(&*balances);
+
+        for (campaign_id, blocked) in plan
+            .queue
+            .iter_mut()
+            .filter_map(|item| Some((&item.campaign_id, item.blocked.as_mut()?)))
+            .chain(
+                plan.passed_over
+                    .iter_mut()
+                    .map(|passed| (&passed.campaign_id, &mut passed.block)),
+            )
+        {
+            if *blocked == QueueBlock::NoLiveChannel && self.only_excluded_live(campaign_id) {
+                *blocked = QueueBlock::ExcludedChannels;
+            }
+        }
 
         // ! A daily watch badge counts any stream: an account farming badges with nothing else to
         // watch still watches one channel of its list while today asks minutes, one kept for its
@@ -353,8 +407,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         let mut fallback = scheduler::plan(
-            &scheduler::FarmInput::new(&points, &owned, self.context.spread_rank)
-                .with_own_channel(&self.id),
+            &self.farm_input(&points, &owned, ranked_by),
             campaigns,
             &holds,
             &live,
@@ -464,6 +517,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                 QueueBlock::NoLiveChannel if banned => continue,
                 QueueBlock::NoLiveChannel => {
                     format!("{name} is not farmed: none of its channels is live in its category")
+                }
+                QueueBlock::ExcludedChannels => {
+                    format!("{name} is not farmed: its live channels are all excluded")
                 }
                 QueueBlock::OneCampaignAtATime => {
                     format!("{name} waits: only one campaign is farmed at a time")

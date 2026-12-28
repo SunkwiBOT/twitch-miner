@@ -8,6 +8,8 @@ struct SupportOffer {
     channel_id: String,
     balance: i64,
     reward: Option<SpamReward>,
+    // ! DropsAlerts is one of the account's excluded channels: nothing is redeemed there.
+    excluded: bool,
 }
 
 impl SupportOffer {
@@ -16,6 +18,7 @@ impl SupportOffer {
             cost: self.reward.as_ref().map_or(0, |reward| reward.cost),
             balance: self.balance,
             blocked: match &self.reward {
+                _ if self.excluded => Some(EXCLUDED.to_owned()),
                 Some(reward) => refusal(reward, self.balance, now).map(str::to_owned),
                 None => Some(NO_REWARD.to_owned()),
             },
@@ -30,6 +33,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     pub(super) async fn redeem_support(&mut self, now: tokio::time::Instant) {
         if !self.settings.channel_points.support_redeem
             || self.id == crate::config::SUPPORT_CHANNEL_ID
+            || self.support_excluded()
             || !self
                 .settings
                 .channel_points
@@ -197,7 +201,14 @@ impl<T: TwitchApi> AccountMiner<T> {
             // ! Twitch's balance may still hold what was just redeemed here.
             balance: read.balance - self.own_spends.pending(SUPPORT_LOGIN),
             reward,
+            excluded: self.support_excluded(),
         })
+    }
+
+    fn support_excluded(&self) -> bool {
+        self.settings
+            .exclusions
+            .excludes_channel(crate::config::SUPPORT_CHANNEL_ID)
     }
 
     fn support_redeemed(&mut self, reward: &SpamReward) {
@@ -225,8 +236,10 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 }
 
-// ! The channel lists no such reward: Twitch's codes for the rest, this one ours.
+// ! Twitch's codes for the rest, these ours: the channel lists no such reward, or the account
+// excludes it.
 const NO_REWARD: &str = "NO_REWARD";
+const EXCLUDED: &str = "CHANNEL_EXCLUDED";
 
 // ! Why Twitch would not take the reward now, in the code it would answer: only one on, in stock,
 // not paused nor cooling down, and paid is ever sent.

@@ -16,4 +16,5 @@ export type SlotViewType = {
   segments_requested: number;
   drop?: DropProgressViewType;
   points?: PointsStateType;
+  replaceable: boolean;
 };

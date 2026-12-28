@@ -228,14 +228,26 @@ impl Manager {
             tracing::info!(account = %account_id, "Twitch gave no followed channel at all: the list stays as it is until another read says the same");
         }
 
-        if outcome == (Outcome::Applied { changed: true }) {
+        // ! An excluded channel takes its new name with the list, not at the names' own next read.
+        let renamed_exclusion = settings.exclusions.rename_channels(|id| {
+            follows
+                .channels
+                .iter()
+                .find(|followed| followed.id.as_deref() == Some(id))
+                .map(|followed| (followed.login.as_str(), None))
+        });
+        let changed = outcome == (Outcome::Applied { changed: true });
+
+        if changed {
             points.follow_sync.revision = revision;
             points.keep_support_last(&before);
 
             for (login, renamed) in renamed(&known, follows, &before, points) {
                 self.store.rename_milestones(account_id, login, renamed)?;
             }
+        }
 
+        if changed || renamed_exclusion {
             self.store
                 .save_settings_and_follows(account_id, &settings, Some(&state))?;
             self.follow_syncs.keep(account_id, state);

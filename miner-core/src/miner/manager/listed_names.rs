@@ -1,5 +1,6 @@
 // ! The listed channels by their Twitch id, what stays when a channel is renamed: one renamed
-// keeps its place and its options under its new name, and one Twitch no longer knows is told.
+// keeps its place and its options under its new name, and one Twitch no longer knows is told. An
+// excluded channel takes its new name too.
 
 use std::collections::BTreeMap;
 
@@ -90,9 +91,11 @@ impl Manager {
             .filter(|(_, handle)| {
                 let settings = handle.settings.borrow();
 
+                let listed =
+                    settings.farms_points() && !settings.channel_points.streamers.is_empty();
+
                 settings.enabled
-                    && settings.farms_points()
-                    && !settings.channel_points.streamers.is_empty()
+                    && (listed || !settings.exclusions.channels.is_empty())
                     && !settings.paused_until.is_some_and(|until| now < until)
                     && handle.snapshot.borrow().status != AccountStatus::LoginRequired
             })
@@ -102,16 +105,19 @@ impl Manager {
 
     async fn check_listed_names(&self, account_id: &str) -> Result<()> {
         let mut known = self.known_channels(account_id).await?;
+        let ids: Vec<String> = known
+            .values()
+            .filter_map(|channel| channel.id.clone())
+            .chain(self.excluded_channel_ids(account_id)?)
+            .collect::<HashSet<String>>()
+            .into_iter()
+            .collect();
 
-        if known.is_empty() {
+        if known.is_empty() && ids.is_empty() {
             return Ok(());
         }
 
         let client = self.account_access(account_id).await?.client;
-        let ids: Vec<String> = known
-            .values()
-            .filter_map(|channel| channel.id.clone())
-            .collect();
         let names = client.channel_names(&ids).await?;
         let missing = unnamed(&known, &names);
         let unknown = if missing.is_empty() {
@@ -131,6 +137,19 @@ impl Manager {
 
         self.apply_listed_names(account_id, known, &names, &unknown)
             .await
+    }
+
+    fn excluded_channel_ids(&self, account_id: &str) -> Result<Vec<String>> {
+        Ok(self
+            .store
+            .account(account_id)?
+            .ok_or_else(|| Error::UnknownAccount(account_id.to_owned()))?
+            .settings
+            .exclusions
+            .channels
+            .into_iter()
+            .map(|channel| channel.id)
+            .collect())
     }
 
     // ! The ids kept from before first: once a channel is renamed, its old name may be another's.
@@ -179,6 +198,11 @@ impl Manager {
             .ok_or_else(|| Error::UnknownAccount(account_id.to_owned()))?;
         let mut settings = record.settings;
         let before = settings.channel_points.clone();
+        let renamed = settings.exclusions.rename_channels(|id| {
+            names
+                .get(id)
+                .map(|name| (name.login.as_str(), Some(name.display_name.as_str())))
+        });
         let points = &mut settings.channel_points;
         // ! The follow list renames the channels it added, along with what it remembers of them.
         let synced: HashSet<String> = if points.follow_sync.enabled {
@@ -244,7 +268,7 @@ impl Manager {
             next.insert(name.login.clone(), channel);
         }
 
-        if points.streamers != before.streamers {
+        if renamed || points.streamers != before.streamers {
             points.keep_support_last(&before);
             self.store.save_account_settings(account_id, &settings)?;
             self.send_settings(account_id, settings).await;

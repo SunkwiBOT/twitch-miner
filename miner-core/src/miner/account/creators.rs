@@ -297,7 +297,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                     .filter(|channel| !off.contains(channel.login.as_str()))
                     .map(|channel| &channel.id),
             )
-            .filter(|id| !id.is_empty() && seen.insert(id))
+            .filter(|id| {
+                !id.is_empty() && !self.settings.exclusions.excludes_channel(id) && seen.insert(id)
+            })
             .cloned()
             .collect()
     }
