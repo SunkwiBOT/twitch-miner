@@ -8,6 +8,7 @@ import type { BadgeRefType } from "./BadgeRefType";
 import type { BesideFallbackType } from "./BesideFallbackType";
 import type { CampaignProgressType } from "./CampaignProgressType";
 import type { CampaignType } from "./CampaignType";
+import type { ChosenAvatarType } from "./ChosenAvatarType";
 import type { CreatorEventsRead } from "./CreatorEventsRead";
 import type { DailyWatchGoalType } from "./DailyWatchGoalType";
 import type { ErrorApiMessage } from "./ErrorApiMessage";
@@ -29,6 +30,7 @@ export type AccountSnapshotType = {
   login: string;
   display_name: string;
   nickname?: string;
+  chosen_avatar?: ChosenAvatarType;
   source: AccountSource;
   avatar_url?: string;
   settings: AccountSettingsType;

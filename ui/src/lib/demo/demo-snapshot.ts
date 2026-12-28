@@ -536,6 +536,7 @@ const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => 
     login: account.login,
     display_name: account.display_name,
     nickname: account.nickname,
+    chosen_avatar: account.chosen_avatar,
     source: account.source,
     avatar_url: account.avatar_url,
     settings: account.settings,

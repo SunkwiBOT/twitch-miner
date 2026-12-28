@@ -188,6 +188,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             login: self.login.clone(),
             display_name: self.display_name.clone(),
             nickname: None,
+            chosen_avatar: None,
             source: self.source,
             avatar_url: self.avatar_url.clone(),
             settings: self.settings.clone(),

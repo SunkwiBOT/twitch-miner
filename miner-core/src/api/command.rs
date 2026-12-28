@@ -135,6 +135,11 @@ commands! {
             account_id: String,
             nickname: Option<String>,
         },
+        // ! The picture drawn from that seed for the account; `None` goes back to the platform's.
+        SetAccountAvatar {
+            account_id: String,
+            seed: Option<String>,
+        },
         CancelAccountSignIn {},
         // ! Revokes the sign-in on ttv-alerts.com too; the local sign-in goes
         // even when the site cannot be reached.
@@ -292,6 +297,11 @@ impl std::fmt::Debug for Command {
                 .debug_struct("SetAccountNickname")
                 .field("account_id", account_id)
                 .field("nickname", nickname)
+                .finish(),
+            Self::SetAccountAvatar { account_id, seed } => f
+                .debug_struct("SetAccountAvatar")
+                .field("account_id", account_id)
+                .field("seed", seed)
                 .finish(),
             Self::CancelAccountSignIn {} => f.write_str("CancelAccountSignIn"),
             Self::SignOutAccount {} => f.write_str("SignOutAccount"),

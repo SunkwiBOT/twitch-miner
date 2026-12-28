@@ -138,7 +138,8 @@ Every account event of the miner's journal worth acting on also fires a
 | `campaign_unlinked` | A campaign of a priority category or of a game owned on Steam is not farmed until its publisher account is linked (`campaign_name`, `category`) |
 
 The event also carries `device_id` (the account's device), `account_id`,
-`account_login`, `account_nickname` (when it has one), `title` (the journal's own line), `at`, and the journal entry's details
+`account_login`, `account_nickname` and `account_chosen_avatar` (when it has one: its `image` is
+a `data:` address a card can show), `title` (the journal's own line), `at`, and the journal entry's details
 (`channel`, `campaign_name`, `drop_name`, `badge`, `points`, `bet_result`, …); the Events
 entity's own attributes are the same ones, minus the identity fields its device already
 carries.

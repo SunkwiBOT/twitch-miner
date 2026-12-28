@@ -24,6 +24,7 @@
   import { AccountField, Page } from "../../lib/state/state.constants";
   import { accountPerson, EXTENSION_MARK, linkMarker, strong } from "../../lib/text.utils";
   import AccountHeading from "../ui/AccountHeading.svelte";
+  import AvatarButton from "../ui/AvatarButton.svelte";
   import ConfirmDialog from "../ui/ConfirmDialog.svelte";
   import CopyButton from "../ui/CopyButton.svelte";
   import Meta from "../ui/Meta.svelte";
@@ -171,6 +172,14 @@
         mono={false}
       >
         {#snippet after()}<NicknameButton {account} />{/snippet}
+      </Meta>
+      <Meta
+        label={t.avatar()}
+        value={account.chosen_avatar ? t.avatar_chosen() : t.avatar_platform()}
+        layout={MetaLayout.STACKED}
+        mono={false}
+      >
+        {#snippet after()}<AvatarButton {account} />{/snippet}
       </Meta>
       <Meta
         label={t.account_twitch_name()}

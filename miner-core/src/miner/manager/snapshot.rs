@@ -107,6 +107,7 @@ impl Manager {
 
                     account.settings = record.settings.clone();
                     account.nickname = record.nickname.clone();
+                    account.chosen_avatar = record.chosen_avatar();
                     account.source = record.source;
                     account.status = shown.task_status(account.status, &account.settings);
                     account.state = account.status.state(account.problem);
@@ -121,6 +122,7 @@ impl Manager {
                         login: record.login.clone(),
                         display_name: record.display_name.clone(),
                         nickname: record.nickname.clone(),
+                        chosen_avatar: record.chosen_avatar(),
                         source: record.source,
                         avatar_url: record.avatar_url.clone(),
                         settings: record.settings.clone(),
@@ -320,6 +322,9 @@ impl Manager {
                 account_id,
                 nickname,
             } => self.set_account_nickname(&account_id, nickname.as_deref())?,
+            Command::SetAccountAvatar { account_id, seed } => {
+                self.set_account_avatar(&account_id, seed.as_deref())?
+            }
             Command::CancelAccountSignIn {} => self.site_account.cancel_sign_in(),
             Command::SignOutAccount {} => self
                 .site_account

@@ -132,7 +132,8 @@ pub fn command_permission(command: &Command) -> Permission {
         | Command::SetAccountMiningEnabled { .. }
         | Command::RestartVirtualStrategy { .. }
         | Command::DismissNotice { .. }
-        | Command::SetAccountNickname { .. } => Permission::AccountsWrite,
+        | Command::SetAccountNickname { .. }
+        | Command::SetAccountAvatar { .. } => Permission::AccountsWrite,
         Command::RemoveAccount { .. } => Permission::AccountsDelete,
         Command::ClaimDrop { .. } => Permission::DropsWrite,
         Command::AddSpamChannel { .. }

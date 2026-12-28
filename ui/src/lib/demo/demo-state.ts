@@ -5,6 +5,7 @@ import type { AccountSource } from "../bindings/AccountSource";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import type { AccountStatus } from "../bindings/AccountStatus";
 import type { AccountStatsType } from "../bindings/AccountStatsType";
+import type { ChosenAvatarType } from "../bindings/ChosenAvatarType";
 import type { ErrorApiMessage } from "../bindings/ErrorApiMessage";
 import type { BadgeCatalogViewType } from "../bindings/BadgeCatalogViewType";
 import type { BadgesResponseType } from "../bindings/BadgesResponseType";
@@ -68,6 +69,7 @@ export type DemoAccountType = {
   login: string;
   display_name: string;
   nickname?: string;
+  chosen_avatar?: ChosenAvatarType;
   rowsSetAside?: FarmRowKind[];
   avatar_url?: string;
   source: AccountSource;

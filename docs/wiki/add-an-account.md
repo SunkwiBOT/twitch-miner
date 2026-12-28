@@ -23,6 +23,13 @@ your [Twitch settings](https://www.twitch.tv/settings/connections).
 
   <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="../media/en/accounts-mining.avif" alt="Several accounts farming at the same time, on the Home page"></a>
 
+- **A nickname and a picture for each account.** On the account's settings page, or in the Home page's
+  selection mode, the pencil gives it a nickname and the picture button draws one: “Shuffle” draws
+  another, until you save. Both replace Twitch's own in the app and in your notifications; nothing
+  changes on Twitch, and “Use the Twitch picture” brings it back. The app draws the picture itself, with no
+  request. Discord takes the picture of a message's sender from the Internet only: there, a drawn
+  picture shows beside the account's name at the bottom of the message, and the app's logo at the top.
+
 - **A wizard for each new account.** After signing in, start from the default settings or
   from another account's. Choose what it farms, the campaigns, its Drops settings and the
   channels, then “Start farming” or “Save and start later”.
