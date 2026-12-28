@@ -17,7 +17,7 @@ How sessions, passwords and settings are protected, and what Twitch Miner sends 
   where you are, which leaves your accounts' Twitch traffic as it is.
 - Tokens are sealed with AES-256-GCM. The key is either a random `master.key` next to the
   database (default, nothing to do) or derived from the app password with Argon2id.
-- Proxies and notification credentials (Discord webhook, Telegram bot, webhook address and
+- Proxies and notification credentials (Discord webhook, Telegram bot, ntfy topic and token, webhook address and
   `Authorization`) are sealed too, with a random `settings.key` next to the database,
   never with the app password, so they stay usable while the app is locked. A copied
   `miner.db` does not reveal them; a copy of the whole folder does.

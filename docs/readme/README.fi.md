@@ -143,7 +143,7 @@ Ne toimivat yhdessä: sovellus ajaa ohjelmaa Twitch Miner, ja integraatio tuo se
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="ttv-alerts.com-tili sovelluksen asetuksissa, sitten tilin ”Synkronoi Twitch Alertsiin”"></a></td>
 </tr>
 <tr>
-<td><strong>Ilmoitukset</strong><br>Discord, Telegram ja webhookit: normaalit, tiiviit tai omat viestisi reaaliaikaisella esikatselulla ja Discord-roolin tai -jäsenen maininnalla, tilikohtaisesti ja omalla kielellään.</td>
+<td><strong>Ilmoitukset</strong><br>Discord, Telegram, ntfy ja webhookit: normaalit, tiiviit tai omat viestisi reaaliaikaisella esikatselulla ja Discord-roolin tai -jäsenen maininnalla, tilikohtaisesti ja omalla kielellään.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Viestimuodot: normaali, tiivis tai mukautettu"></a></td>
 </tr>
 <tr>

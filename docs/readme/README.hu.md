@@ -143,7 +143,7 @@ Együtt működnek: az alkalmazás futtatja a Twitch Miner programot, az integr�
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="A ttv-alerts.com-fiók az alkalmazásbeállításokban, majd egy fiók „Szinkronizálás a Twitch Alerts szolgáltatással” kapcsolója"></a></td>
 </tr>
 <tr>
-<td><strong>Értesítések</strong><br>Discord, Telegram és webhookok: teljes, tömör vagy saját üzenetek élő előnézettel és egy Discord-rang vagy -tag megemlítésével, fiókonként és a saját nyelvükön.</td>
+<td><strong>Értesítések</strong><br>Discord, Telegram, ntfy és webhookok: teljes, tömör vagy saját üzenetek élő előnézettel és egy Discord-rang vagy -tag megemlítésével, fiókonként és a saját nyelvükön.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Az üzenetformátumok: normál, tömörített vagy egyéni"></a></td>
 </tr>
 <tr>

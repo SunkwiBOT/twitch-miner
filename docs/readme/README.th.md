@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="บัญชี ttv-alerts.com ในการตั้งค่าแอป แล้ว “ซิงค์กับ Twitch Alerts” ของบัญชีหนึ่ง"></a></td>
 </tr>
 <tr>
-<td><strong>การแจ้งเตือน</strong><br>Discord, Telegram และ webhook: ข้อความแบบปกติ แบบกะทัดรัด หรือข้อความของคุณเองพร้อมตัวอย่างแบบสดและการกล่าวถึงบทบาทหรือสมาชิก Discord แยกตามบัญชีและในภาษาของแต่ละช่องทาง</td>
+<td><strong>การแจ้งเตือน</strong><br>Discord, Telegram, ntfy และ webhook: ข้อความแบบปกติ แบบกะทัดรัด หรือข้อความของคุณเองพร้อมตัวอย่างแบบสดและการกล่าวถึงบทบาทหรือสมาชิก Discord แยกตามบัญชีและในภาษาของแต่ละช่องทาง</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="รูปแบบข้อความ ปกติ กะทัดรัด หรือกำหนดเอง"></a></td>
 </tr>
 <tr>

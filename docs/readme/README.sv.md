@@ -143,7 +143,7 @@ De fungerar tillsammans: appen kör Twitch Miner och integrationen för in dess 
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="ttv-alerts.com-kontot i appinställningarna, sedan ett kontos ”Synka med Twitch Alerts”"></a></td>
 </tr>
 <tr>
-<td><strong>Aviseringar</strong><br>Discord, Telegram och webhooks: normala, kompakta eller dina egna meddelanden med liveförhandsvisning och omnämnande av en Discord-roll eller -medlem, per konto och på ett eget språk.</td>
+<td><strong>Aviseringar</strong><br>Discord, Telegram, ntfy och webhooks: normala, kompakta eller dina egna meddelanden med liveförhandsvisning och omnämnande av en Discord-roll eller -medlem, per konto och på ett eget språk.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Meddelandeformaten: normal, kompakt eller anpassad"></a></td>
 </tr>
 <tr>

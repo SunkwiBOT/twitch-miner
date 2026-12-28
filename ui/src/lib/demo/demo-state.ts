@@ -174,6 +174,7 @@ export const CORE_LIMITS: CoreLimitsType = {
   interface_scales: [80, 90, 100, 110, 125, 150],
   interface_scale_default: 100,
   notify_template_max_chars: 300,
+  ntfy_topic_max_chars: 64,
   drop_milestones_max: 20,
   drop_ready_reminder_hours: 24,
   notify_preview_samples_max: 8,

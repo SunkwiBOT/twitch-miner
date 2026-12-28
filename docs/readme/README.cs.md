@@ -143,7 +143,7 @@ Fungují společně: aplikace spouští Twitch Miner a integrace přidává jeho
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Účet ttv-alerts.com v nastavení aplikace, pak „Synchronizovat s Twitch Alerts“ u účtu"></a></td>
 </tr>
 <tr>
-<td><strong>Oznámení</strong><br>Discord, Telegram a webhooky: normální, kompaktní nebo vlastní zprávy s živým náhledem a zmínkou role nebo člena na Discordu, pro každý účet a ve vlastním jazyce.</td>
+<td><strong>Oznámení</strong><br>Discord, Telegram, ntfy a webhooky: normální, kompaktní nebo vlastní zprávy s živým náhledem a zmínkou role nebo člena na Discordu, pro každý účet a ve vlastním jazyce.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Formáty zpráv: normální, kompaktní nebo vlastní"></a></td>
 </tr>
 <tr>

@@ -143,7 +143,7 @@ De fungerer sammen: appen kører Twitch Miner, og integrationen bringer dets kon
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="ttv-alerts.com-kontoen i appindstillingerne, derefter en kontos »Synkroniser med Twitch Alerts«"></a></td>
 </tr>
 <tr>
-<td><strong>Notifikationer</strong><br>Discord, Telegram og webhooks: fulde, kompakte eller dine egne beskeder med live forhåndsvisning og omtale af en Discord-rolle eller et medlem, pr. konto og på deres eget sprog.</td>
+<td><strong>Notifikationer</strong><br>Discord, Telegram, ntfy og webhooks: fulde, kompakte eller dine egne beskeder med live forhåndsvisning og omtale af en Discord-rolle eller et medlem, pr. konto og på deres eget sprog.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Beskedformaterne: normal, kompakt eller tilpasset"></a></td>
 </tr>
 <tr>

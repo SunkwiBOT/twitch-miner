@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Аккаунт ttv-alerts.com в настройках приложения, затем «Синхронизация с Twitch Alerts» у аккаунта"></a></td>
 </tr>
 <tr>
-<td><strong>Уведомления</strong><br>Discord, Telegram и вебхуки: полные, компактные или ваши собственные сообщения с предпросмотром в реальном времени и упоминанием роли или участника Discord, для каждого аккаунта и на собственном языке.</td>
+<td><strong>Уведомления</strong><br>Discord, Telegram, ntfy и вебхуки: полные, компактные или ваши собственные сообщения с предпросмотром в реальном времени и упоминанием роли или участника Discord, для каждого аккаунта и на собственном языке.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Форматы сообщений: обычный, компактный или пользовательский"></a></td>
 </tr>
 <tr>

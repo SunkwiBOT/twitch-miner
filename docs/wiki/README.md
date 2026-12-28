@@ -20,7 +20,7 @@ detail, running it on a server, and the answers to common questions.
   Channel points spam, bets on predictions and virtual strategies.
 - [Journal & statistics](journal-and-statistics.md): every event and request, every prediction, the
   Statistics page, pauses, exports, and what an account's error messages mean.
-- [Notifications](notifications.md): Discord, Telegram, webhooks, desktop and browser notifications.
+- [Notifications](notifications.md): Discord, Telegram, ntfy, webhooks, desktop and browser notifications.
 - [Twitch Alerts account](twitch-alerts-account.md): what signing in to ttv-alerts.com brings.
 
 ## Run on a server

@@ -26,7 +26,7 @@ Checked against their code and READMEs in November and December 2026.
 | Setup wizard for each new account | ✅ | ❌ ⁵ | ❌ |
 | Channels added and edited in the interface, one at a time or several at once | ✅ | ❌ ⁵ | — |
 | Channels imported by search, a list, another account or followed channels | ✅ | partly ⁷ | — |
-| Discord, Telegram and webhook notifications with images | ✅ | partly ⁸ | ❌ |
+| Discord, Telegram, ntfy and webhook notifications with images | ✅ | partly ⁸ | ❌ |
 | Calendar of every Drops campaign, with search | ✅ | ❌ | partly ⁹ |
 | Farm list by kind of reward, campaigns placed by hand, exclusions for Drops, badges and channel points apart | ✅ | ❌ | ❌ ¹⁰ |
 | Your listed channels watched first for a campaign's Drops | ✅ | partly ¹¹ | ❌ |

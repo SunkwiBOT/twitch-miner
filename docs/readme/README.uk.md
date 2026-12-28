@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Акаунт ttv-alerts.com у налаштуваннях застосунку, потім «Синхронізація з Twitch Alerts» акаунта"></a></td>
 </tr>
 <tr>
-<td><strong>Сповіщення</strong><br>Discord, Telegram і вебхуки: звичайні, компактні або власні повідомлення з попереднім переглядом наживо та згадкою ролі чи учасника Discord, для кожного акаунта й власною мовою.</td>
+<td><strong>Сповіщення</strong><br>Discord, Telegram, ntfy і вебхуки: звичайні, компактні або власні повідомлення з попереднім переглядом наживо та згадкою ролі чи учасника Discord, для кожного акаунта й власною мовою.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Формати повідомлень: звичайний, компактний або власний"></a></td>
 </tr>
 <tr>

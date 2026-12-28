@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="アプリの設定の ttv-alerts.com アカウント、そしてアカウントの「Twitch Alerts と同期」"></a></td>
 </tr>
 <tr>
-<td><strong>通知</strong><br>Discord、Telegram、Webhook：完全版、コンパクト版、または独自のメッセージをライブプレビュー付きで、Discord のロールやメンバーへのメンションも入れて、アカウントごとに、通知専用の言語で送れます。</td>
+<td><strong>通知</strong><br>Discord、Telegram、ntfy、Webhook：完全版、コンパクト版、または独自のメッセージをライブプレビュー付きで、Discord のロールやメンバーへのメンションも入れて、アカウントごとに、通知専用の言語で送れます。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="通常、コンパクト、またはカスタムのメッセージ形式"></a></td>
 </tr>
 <tr>

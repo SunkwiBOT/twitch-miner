@@ -143,7 +143,7 @@ Birlikte çalışırlar: uygulama Twitch Miner programını çalıştırır, ent
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Uygulama ayarlarındaki ttv-alerts.com hesabı, ardından bir hesabın “Twitch Alerts ile eşitle” seçeneği"></a></td>
 </tr>
 <tr>
-<td><strong>Bildirimler</strong><br>Discord, Telegram ve webhook'lar: tam, kısa ya da kendi mesajlarınız, canlı önizleme ve bir Discord rolünden ya da üyesinden bahsetme seçeneğiyle, hesap başına ve kendi dillerinde.</td>
+<td><strong>Bildirimler</strong><br>Discord, Telegram, ntfy ve webhook'lar: tam, kısa ya da kendi mesajlarınız, canlı önizleme ve bir Discord rolünden ya da üyesinden bahsetme seçeneğiyle, hesap başına ve kendi dillerinde.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Mesaj biçimleri: normal, kompakt veya özel"></a></td>
 </tr>
 <tr>

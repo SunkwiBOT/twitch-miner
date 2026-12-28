@@ -143,7 +143,7 @@ Ze werken samen: de app draait Twitch Miner en de integratie brengt de accounts 
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Het ttv-alerts.com-account in de app-instellingen, daarna „Synchroniseren met Twitch Alerts” van een account"></a></td>
 </tr>
 <tr>
-<td><strong>Meldingen</strong><br>Discord, Telegram en webhooks: normale, compacte of je eigen berichten met een livevoorbeeld en een vermelding van een Discord-rol of -lid, per account en in een eigen taal.</td>
+<td><strong>Meldingen</strong><br>Discord, Telegram, ntfy en webhooks: normale, compacte of je eigen berichten met een livevoorbeeld en een vermelding van een Discord-rol of -lid, per account en in een eigen taal.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="De berichtformaten: normaal, compact of aangepast"></a></td>
 </tr>
 <tr>

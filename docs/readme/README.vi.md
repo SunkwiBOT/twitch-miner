@@ -143,7 +143,7 @@ Hai thứ hoạt động cùng nhau: ứng dụng chạy Twitch Miner, còn tíc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Tài khoản ttv-alerts.com trong cài đặt ứng dụng, rồi “Đồng bộ với Twitch Alerts” của một tài khoản"></a></td>
 </tr>
 <tr>
-<td><strong>Thông báo</strong><br>Discord, Telegram và webhook: tin nhắn đầy đủ, rút gọn hoặc của riêng bạn với bản xem trước trực tiếp và nhắc đến một vai trò hoặc thành viên Discord, theo từng tài khoản và bằng ngôn ngữ riêng của chúng.</td>
+<td><strong>Thông báo</strong><br>Discord, Telegram, ntfy và webhook: tin nhắn đầy đủ, rút gọn hoặc của riêng bạn với bản xem trước trực tiếp và nhắc đến một vai trò hoặc thành viên Discord, theo từng tài khoản và bằng ngôn ngữ riêng của chúng.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Các định dạng tin nhắn: bình thường, gọn hoặc tùy chỉnh"></a></td>
 </tr>
 <tr>

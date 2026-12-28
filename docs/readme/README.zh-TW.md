@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="應用程式設定中的 ttv-alerts.com 帳號，接著是某個帳號的「與 Twitch Alerts 同步」"></a></td>
 </tr>
 <tr>
-<td><strong>通知</strong><br>Discord、Telegram 和 Webhook：完整、精簡或自訂訊息，附即時預覽，可提及 Discord 身分組或成員，可依帳號設定並使用各自的語言。</td>
+<td><strong>通知</strong><br>Discord、Telegram、ntfy 和 Webhook：完整、精簡或自訂訊息，附即時預覽，可提及 Discord 身分組或成員，可依帳號設定並使用各自的語言。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="訊息格式：標準、精簡或自訂"></a></td>
 </tr>
 <tr>

@@ -143,7 +143,7 @@ Funcționează împreună: aplicația rulează Twitch Miner, iar integrarea aduc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Contul ttv-alerts.com în setările aplicației, apoi „Sincronizează cu Twitch Alerts” al unui cont"></a></td>
 </tr>
 <tr>
-<td><strong>Notificări</strong><br>Discord, Telegram și webhookuri: mesaje normale, compacte sau proprii cu previzualizare live și menționarea unui rol sau membru Discord, pentru fiecare cont și în propria lor limbă.</td>
+<td><strong>Notificări</strong><br>Discord, Telegram, ntfy și webhookuri: mesaje normale, compacte sau proprii cu previzualizare live și menționarea unui rol sau membru Discord, pentru fiecare cont și în propria lor limbă.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Formatele de mesaj: normal, compact sau personalizat"></a></td>
 </tr>
 <tr>

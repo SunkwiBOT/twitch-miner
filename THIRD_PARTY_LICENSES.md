@@ -45,9 +45,9 @@ built into the desktop app and the Docker image, and ships the fonts, the icons 
 
 ## Brand marks
 
-- The Discord and Telegram marks in [miner-kit](https://github.com/SunkwiBOT/miner-kit)'s `ui/src/components/ui/Icon.svelte` come from
+- The Discord, Telegram and ntfy marks in [miner-kit](https://github.com/SunkwiBOT/miner-kit)'s `ui/src/components/ui/Icon.svelte` come from
   [Simple Icons](https://simpleicons.org) (CC0-1.0).
-- Twitch, Kick, Discord, Telegram and GitHub, and their marks, are trademarks of their
+- Twitch, Kick, Discord, Telegram, ntfy and GitHub, and their marks, are trademarks of their
   owners. The app shows them only to name those services. This project is not affiliated
   with Twitch.
 

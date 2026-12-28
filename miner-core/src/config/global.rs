@@ -9,7 +9,8 @@ use crate::error::{Error, Result};
 
 pub use miner_kit::local_api::listen::LocalApiReach;
 pub use miner_kit::notifications::{
-    DiscordSettings, DropMilestones, NotificationFormat, TelegramSettings, WebhookSettings,
+    DiscordSettings, DropMilestones, NotificationFormat, NtfySettings, TelegramSettings,
+    WebhookSettings,
 };
 pub use miner_kit::ready_drops::DropReadyNotice;
 
@@ -23,7 +24,7 @@ impl GlobalSettings {
     }
 
     // ! Sealed at rest by the store, each under its own name.
-    pub(crate) fn secrets_mut(&mut self) -> [(&'static str, &mut String); 9] {
+    pub(crate) fn secrets_mut(&mut self) -> [(&'static str, &mut String); 12] {
         secret_fields!(self, &mut)
     }
 
@@ -315,6 +316,7 @@ impl Default for NotificationEvents {
 pub struct NotificationSettings {
     pub discord: DiscordSettings,
     pub telegram: TelegramSettings,
+    pub ntfy: NtfySettings,
     pub webhook: WebhookSettings,
     pub system: bool,
     // ! A new version shows on the desktop even with `system` off: only this switch hides it.
@@ -327,7 +329,7 @@ pub struct NotificationSettings {
     pub site: SiteNotificationSettings,
     // ! The server's own language is per viewer: `AUTO` here is the container's, rarely set.
     pub language: String,
-    // ! Discord's and Telegram's messages: in full, compact or the user's own lines.
+    // ! Discord's, Telegram's and ntfy's messages: in full, compact or the user's own lines.
     pub format: NotificationFormat,
     // ! Whether `events.drop_ready` tells each Drop, or a campaign once it is whole.
     pub drop_ready: DropReadyNotice,
@@ -342,6 +344,7 @@ impl Default for NotificationSettings {
         Self {
             discord: DiscordSettings::default(),
             telegram: TelegramSettings::default(),
+            ntfy: NtfySettings::default(),
             webhook: WebhookSettings::default(),
             system: false,
             system_update: true,

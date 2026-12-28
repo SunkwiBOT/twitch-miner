@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Ο λογαριασμός ttv-alerts.com στις ρυθμίσεις εφαρμογής και μετά το «Συγχρονισμός με Twitch Alerts» ενός λογαριασμού"></a></td>
 </tr>
 <tr>
-<td><strong>Ειδοποιήσεις</strong><br>Discord, Telegram και webhook: πλήρη, σύντομα ή δικά σας μηνύματα με ζωντανή προεπισκόπηση και αναφορά ενός ρόλου ή μέλους του Discord, ανά λογαριασμό και στη δική τους γλώσσα.</td>
+<td><strong>Ειδοποιήσεις</strong><br>Discord, Telegram, ntfy και webhook: πλήρη, σύντομα ή δικά σας μηνύματα με ζωντανή προεπισκόπηση και αναφορά ενός ρόλου ή μέλους του Discord, ανά λογαριασμό και στη δική τους γλώσσα.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Οι μορφές μηνυμάτων: κανονική, συμπαγής ή προσαρμοσμένη"></a></td>
 </tr>
 <tr>

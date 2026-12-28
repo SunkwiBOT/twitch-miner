@@ -143,7 +143,7 @@ Beide arbeiten zusammen: Die App führt Twitch Miner aus, und die Integration br
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Das ttv-alerts.com-Konto in den App-Einstellungen, dann „Mit Twitch Alerts synchronisieren“ eines Kontos"></a></td>
 </tr>
 <tr>
-<td><strong>Benachrichtigungen</strong><br>Discord, Telegram und Webhooks: normal, kompakt oder eigene Nachrichten mit Live-Vorschau und Erwähnung einer Discord-Rolle oder eines Mitglieds, pro Konto und in eigener Sprache.</td>
+<td><strong>Benachrichtigungen</strong><br>Discord, Telegram, ntfy und Webhooks: normal, kompakt oder eigene Nachrichten mit Live-Vorschau und Erwähnung einer Discord-Rolle oder eines Mitglieds, pro Konto und in eigener Sprache.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Die Nachrichtenformate: normal, kompakt oder benutzerdefiniert"></a></td>
 </tr>
 <tr>

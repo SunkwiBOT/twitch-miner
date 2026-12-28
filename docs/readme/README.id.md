@@ -143,7 +143,7 @@ Keduanya bekerja bersama: aplikasi menjalankan Twitch Miner, dan integrasi memba
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="Akun ttv-alerts.com di pengaturan aplikasi, lalu “Sinkronkan dengan Twitch Alerts” sebuah akun"></a></td>
 </tr>
 <tr>
-<td><strong>Notifikasi</strong><br>Discord, Telegram, dan webhook: pesan normal, ringkas, atau buatan Anda sendiri dengan pratinjau langsung dan penyebutan peran atau anggota Discord, per akun dan dalam bahasanya masing-masing.</td>
+<td><strong>Notifikasi</strong><br>Discord, Telegram, ntfy, dan webhook: pesan normal, ringkas, atau buatan Anda sendiri dengan pratinjau langsung dan penyebutan peran atau anggota Discord, per akun dan dalam bahasanya masing-masing.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="Format pesan: normal, ringkas, atau kustom"></a></td>
 </tr>
 <tr>

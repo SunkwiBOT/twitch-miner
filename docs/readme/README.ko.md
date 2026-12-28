@@ -143,7 +143,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/site-stats.avif"><img src="../media/en/site-stats.avif" width="320" alt="앱 설정의 ttv-alerts.com 계정, 그다음 계정의 ‘Twitch Alerts와 동기화’"></a></td>
 </tr>
 <tr>
-<td><strong>알림</strong><br>Discord, Telegram, 웹훅: 전체, 간단 또는 직접 작성한 메시지를 실시간 미리보기와 Discord 역할이나 멤버 멘션과 함께, 계정별로, 알림만의 언어로 보내요.</td>
+<td><strong>알림</strong><br>Discord, Telegram, ntfy, 웹훅: 전체, 간단 또는 직접 작성한 메시지를 실시간 미리보기와 Discord 역할이나 멤버 멘션과 함께, 계정별로, 알림만의 언어로 보내요.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/notifications.avif"><img src="../media/en/notifications.avif" width="320" alt="메시지 형식: 일반, 간결 또는 사용자 지정"></a></td>
 </tr>
 <tr>
