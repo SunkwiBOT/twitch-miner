@@ -5,6 +5,7 @@
     campaignEnd,
     campaignHeading,
     categoryUrl,
+    offeredQuest,
     onDropsPage,
     outsideGames,
   } from "../../lib/catalogue/campaign.utils";
@@ -114,6 +115,13 @@
       ),
     };
   });
+
+  // ! A quest of one category may count on one channel only: Twitch's own text alone names it.
+  const description = $derived(
+    view && offeredQuest(view)
+      ? accounts.flatMap((a) => a.quests).find((quest) => quest.id === view.id)?.summary
+      : undefined,
+  );
 
   const actionable = $derived(view !== null && accounts.length > 0);
 
@@ -231,6 +239,16 @@
               <RichText text={campaignDates(view.starts_at, view.ends_at)} />
             </Part><Part><RichText text={campaignEnd(view.ends_at, ticker.now)} /></Part>
           </Parts>
+          {#if description}
+            <div class="flex flex-col gap-1">
+              <span class="text-hint font-semibold text-muted-foreground">
+                {t.campaign_twitch_description()}
+              </span>
+              <span class="text-hint [overflow-wrap:anywhere]" translate="no" lang="en">
+                {description}
+              </span>
+            </div>
+          {/if}
           {#if view.creator}
             {#if view.creator.top_supporters}
               <TopSupporters supporters={view.creator.top_supporters} />
@@ -300,43 +318,45 @@
                 {/snippet}
               </OverflowNames>
             {/if}
-            <div class="flex flex-col gap-1">
-              <span class="text-hint font-semibold text-muted-foreground">
-                {t.live_channels_title()}
-              </span>
-              {#if (view.live_channels ?? []).length > 0}
-                <OverflowNames
-                  items={view.live_channels}
-                  shown={NAMES_SHOWN}
-                  title={t.live_channels_title()}
-                  key={(channel) => channel.login}
-                  words={(channel) => [channel.login, channel.display_name]}
-                  class="gap-x-4 gap-y-2 text-hint"
-                  itemClass="min-w-0"
-                >
-                  {#snippet item(channel)}
-                    <ChannelLink
-                      login={channel.login}
-                      name={channel.display_name}
-                      avatar={channel.avatar_url}
-                      size={AvatarSize.SM}
-                      live={true}
-                    />
-                  {/snippet}
-                </OverflowNames>
-                {#if view.live_channels_read_at}
-                  <span class="text-hint text-muted-foreground">
-                    <RichText
-                      text={t.live_channels_updated({
-                        time: strong(relativeTime(view.live_channels_read_at, ticker.now)),
-                      })}
-                    />
-                  </span>
+            {#if view.live_channels.length > 0 || !offeredQuest(view)}
+              <div class="flex flex-col gap-1">
+                <span class="text-hint font-semibold text-muted-foreground">
+                  {t.live_channels_title()}
+                </span>
+                {#if (view.live_channels ?? []).length > 0}
+                  <OverflowNames
+                    items={view.live_channels}
+                    shown={NAMES_SHOWN}
+                    title={t.live_channels_title()}
+                    key={(channel) => channel.login}
+                    words={(channel) => [channel.login, channel.display_name]}
+                    class="gap-x-4 gap-y-2 text-hint"
+                    itemClass="min-w-0"
+                  >
+                    {#snippet item(channel)}
+                      <ChannelLink
+                        login={channel.login}
+                        name={channel.display_name}
+                        avatar={channel.avatar_url}
+                        size={AvatarSize.SM}
+                        live={true}
+                      />
+                    {/snippet}
+                  </OverflowNames>
+                  {#if view.live_channels_read_at}
+                    <span class="text-hint text-muted-foreground">
+                      <RichText
+                        text={t.live_channels_updated({
+                          time: strong(relativeTime(view.live_channels_read_at, ticker.now)),
+                        })}
+                      />
+                    </span>
+                  {/if}
+                {:else}
+                  <span class="text-hint text-muted-foreground">{t.live_channels_empty()}</span>
                 {/if}
-              {:else}
-                <span class="text-hint text-muted-foreground">{t.live_channels_empty()}</span>
-              {/if}
-            </div>
+              </div>
+            {/if}
           {/if}
           {#each picked as account (account.id)}
             {@const own = campaignOf(account, view.id)}

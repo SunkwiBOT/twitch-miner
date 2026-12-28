@@ -107,6 +107,10 @@ export const categoryUrl = (name: string, slug: string | undefined): string => {
 export const sitewideQuest = (campaign: CampaignType): boolean =>
   campaign.kind === CampaignKind.QUEST && campaign.sitewide;
 
+// ! A quest of one category counts only on the channels Twitch offers it on.
+export const offeredQuest = (campaign: CampaignType): boolean =>
+  campaign.kind === CampaignKind.QUEST && !campaign.sitewide;
+
 // ! No game stands for a sitewide quest, nor for a channel's own badge event.
 export const outsideGames = (campaign: CampaignType): boolean =>
   sitewideQuest(campaign) || campaign.creator !== undefined;

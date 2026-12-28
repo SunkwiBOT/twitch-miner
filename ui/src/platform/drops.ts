@@ -37,9 +37,19 @@ export const dropWatched = (drop: TimedDropType): boolean =>
 export const dropClaimable = (drop: TimedDropType): boolean =>
   drop.instance_id !== undefined && !drop.claimed;
 
+// ! A campaign's drop tells no watch time while a subscription is still to come: only the account's
+// quest says that watching counts too.
+const givenBySubs = (drop: TimedDropType, account: AccountSnapshotType): boolean =>
+  drop.required_subs > 0 &&
+  drop.required_minutes === 0 &&
+  !account.quests.some((quest) =>
+    quest.groups.some((group) => group.id === drop.id && group.required_minutes > 0),
+  );
+
 // ! An evolution off or locked, or a chest the account does not hold, keeps the watch from starting.
 export const dropMinable = (drop: TimedDropType, account: AccountSnapshotType): boolean =>
   !drop.event_triggered &&
+  !givenBySubs(drop, account) &&
   !evolutionBlocked(drop.evolution, account.settings.badges.evolutions) &&
   drop.chest_held !== false;
 

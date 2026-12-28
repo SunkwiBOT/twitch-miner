@@ -161,7 +161,16 @@ impl Manager {
     }
 
     pub(super) async fn badges_loop(self: Arc<Self>) {
-        let mut wait = self.badges.first_wait().await;
+        self.keep_read(&self.badges, false).await;
+    }
+
+    pub(super) async fn rewards_loop(self: Arc<Self>) {
+        self.keep_read(&self.rewards, true).await;
+    }
+
+    // ! `farmed_from`: the accounts take what they farm from it, and read again when it changes.
+    async fn keep_read<T: FeedAnswer>(&self, feed: &Feed<T, Store>, farmed_from: bool) {
+        let mut wait = feed.first_wait().await;
         // ! A sign-in or a sign-out changes the allowance the list is read under: read at once.
         let mut signed_in = self.site_account.signed_in_changes();
 
@@ -169,20 +178,23 @@ impl Manager {
             tokio::select! {
                 _ = self.cancel.cancelled() => return,
                 _ = tokio::time::sleep(wait) => {}
-                next = self.badges.resynced() => {
+                next = feed.resynced() => {
                     wait = next;
 
                     continue;
                 }
-                Ok(()) = signed_in.changed() => self.badges.wake(),
+                Ok(()) = signed_in.changed() => feed.wake(),
             }
 
-            wait = self.fetch_badges().await;
-        }
-    }
+            let (next, refresh) = feed.tick().await;
 
-    pub(super) async fn fetch_badges(&self) -> Duration {
-        self.badges.tick().await.0
+            if farmed_from && refresh.is_some_and(|refresh| matches!(refresh.result, Ok((_, true))))
+            {
+                self.catalog_changed().await;
+            }
+
+            wait = next;
+        }
     }
 
     pub(super) fn next_badges_manual_refresh(&self) -> jiff::Timestamp {

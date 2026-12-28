@@ -32,6 +32,8 @@ type WatchedType = {
   claimable: boolean;
   done: boolean;
   subs: number;
+  // ! Asks for subscriptions, bought or gifted, met or not.
+  takesSubs: boolean;
   reachable: boolean;
   started: boolean;
   evolution: EvolutionType | undefined;
@@ -87,7 +89,9 @@ const watchedProgress = (
   }
 
   const minable =
-    item.reachable && !evolutionBlocked(item.evolution, account.settings.badges.evolutions);
+    item.reachable &&
+    !(item.takesSubs && item.periods.required === 0) &&
+    !evolutionBlocked(item.evolution, account.settings.badges.evolutions);
 
   const state = (): ProgressState => {
     if (campaignIgnored(exclusions, campaignId) || ignoredRewardIds(exclusions).includes(item.id)) {
@@ -155,8 +159,11 @@ export const badgeProgress = (
         ? group.grant_count >= group.repeat.times
         : group.status === QuestStatus.CLAIMED,
       subs: questSubs(group),
+      takesSubs: group.required_subs > 0,
       reachable:
-        quest.sitewide && group.status !== QuestStatus.UNKNOWN && group.chest_held !== false,
+        group.categories.length > 0 &&
+        group.status !== QuestStatus.UNKNOWN &&
+        group.chest_held !== false,
       started: group.current_minutes > 0 || group.grant_count > 0,
       evolution: group.evolution,
     });
@@ -181,6 +188,7 @@ export const badgeProgress = (
     claimable: drop.instance_id !== undefined && !drop.claimed,
     done: drop.badge_owned || dropDone(drop),
     subs: subsRequiredOf([drop]),
+    takesSubs: drop.required_subs > 0,
     reachable: drop.chest_held !== false,
     started: drop.current_minutes > 0 || drop.periods_done > 0,
     evolution: drop.evolution,

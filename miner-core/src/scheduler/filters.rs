@@ -418,7 +418,7 @@ pub(super) fn stream_excluded<'a>(
 // ! An ignored entry keeping the campaign out of `side`: the campaign
 // itself, or one of its Drops or its badge on its other sides
 // (`IgnoredEntry::covers_campaign`).
-pub(super) fn ignored_on(
+pub(crate) fn ignored_on(
     settings: &AccountSettings,
     campaign: &Campaign,
     side: ExclusionSide,

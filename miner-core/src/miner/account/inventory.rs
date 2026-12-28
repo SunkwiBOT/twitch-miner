@@ -2,6 +2,7 @@ use super::*;
 use crate::badges::GlobalBadge;
 use crate::domain::{Benefit, Evolution};
 use crate::twitch::drops::Inventory;
+use crate::twitch::quests::QuestsRead;
 
 pub(super) struct Held<'a> {
     pub user_id: &'a str,
@@ -15,6 +16,7 @@ pub(super) struct Held<'a> {
 // ! Longest a pass waits for the creator badges alone, the inventory failing: the watched streams
 // owe Twitch a minute every minute.
 const CREATORS_ALONE_MAX: Duration = Duration::from_secs(5);
+const QUESTS_BESIDE_MAX: Duration = Duration::from_secs(10);
 
 pub(super) struct Merged {
     pub campaigns: HashMap<String, Campaign>,
@@ -47,84 +49,17 @@ impl<T: TwitchApi> AccountMiner<T> {
             Ok(inventory) => inventory,
             Err(Error::Unauthorized) => return Err(Error::Unauthorized),
             Err(error) => {
-                self.read_creators_alone(&error).await?;
+                self.read_beside(&error, quests_asked).await?;
 
                 return Err(error);
             }
         };
         let names = std::mem::take(&mut inventory.names);
-        let mut quests_failed = None;
-        let quests = if quests_asked {
-            Some(self.client.quests().await)
+        let quests_failed = if quests_asked {
+            self.read_quests().await?
         } else {
             None
         };
-
-        match quests {
-            None => {}
-            Some(Ok(mut read)) => {
-                {
-                    let badges = self.context.badges.read().await;
-                    let owned = OwnedBadges::new(&read.owned);
-
-                    for quest in &mut read.quests {
-                        quest.attach_badges(&badges.badges, &owned);
-                        quest.keep_chests_held(&self.quests);
-                    }
-                }
-
-                let now = Timestamp::now();
-
-                self.lane_refused.retain(|_, until| *until > now);
-
-                // ! A lane equipped since, on Twitch, is no longer refused.
-                for lane in read
-                    .quests
-                    .iter_mut()
-                    .flat_map(|quest| &mut quest.groups)
-                    .filter_map(|group| group.lane.as_mut())
-                {
-                    lane.refused = !lane.equipped && self.lane_refused.contains_key(&lane.lane);
-                }
-
-                self.context
-                    .box_arts
-                    .remember_categories(read.quests.iter().flat_map(|quest| {
-                        quest
-                            .category
-                            .iter()
-                            .chain(quest.groups.iter().flat_map(|group| &group.categories))
-                    }));
-                self.quests_unread_told = false;
-
-                let first = self.badges_read_at.is_none();
-                let before = std::mem::replace(&mut self.quests, read.quests);
-                let owned_before = std::mem::replace(&mut self.owned_badges, read.owned);
-
-                self.selected_badge = read.selected;
-                self.badges_read_at = Some(Timestamp::now());
-                self.tell_out_of_reach();
-                self.refresh_daily_goals().await;
-
-                if !first {
-                    self.tell_badges_obtained(&owned_before);
-                    self.tell_quest_progress(&before);
-                }
-            }
-            Some(Err(Error::Unauthorized)) => return Err(Error::Unauthorized),
-            Some(Err(error)) => {
-                // ! A passing Twitch hiccup stays quiet: the next read clears it.
-                if twitch::transient(&error) || self.quests_unread_told {
-                    tracing::debug!(account = %self.login, %error, "quests and badges not read");
-                } else {
-                    self.quests_unread_told = true;
-
-                    tracing::warn!(account = %self.login, %error, "quests and the badge collection not read");
-                }
-
-                quests_failed = Some(error);
-            }
-        }
 
         let creators_asked_at = tokio::time::Instant::now();
 
@@ -229,7 +164,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         let mut unread: HashSet<String> = if quests_asked && quests_failed.is_none() {
-            HashSet::new()
+            self.quests_left_out.clone()
         } else {
             self.quests.iter().map(|quest| quest.id.clone()).collect()
         };
@@ -282,6 +217,141 @@ impl<T: TwitchApi> AccountMiner<T> {
         Ok(quests_failed)
     }
 
+    // ! `Ok` carries what kept the quests and the badge collection unread: what was known stands.
+    async fn read_quests(&mut self) -> Result<Option<Error>> {
+        let listed: Vec<String> = self
+            .context
+            .rewards
+            .read()
+            .await
+            .quests
+            .iter()
+            .filter(|quest| quest.active_at(Timestamp::now()))
+            .map(|quest| quest.id.clone())
+            .collect();
+
+        match self.client.quests(&listed).await {
+            Ok(read) => {
+                self.apply_quests(read).await;
+
+                Ok(None)
+            }
+            Err(Error::Unauthorized) => Err(Error::Unauthorized),
+            Err(error) => {
+                self.tell_quests_unread(&error);
+
+                Ok(Some(error))
+            }
+        }
+    }
+
+    async fn apply_quests(&mut self, mut read: QuestsRead) {
+        self.take_listed(&mut read).await;
+        read.keep_known(&self.quests);
+
+        for (campaign_id, drop_id) in self.granted_quests(&read.quests) {
+            self.drop_granted(&campaign_id, &drop_id);
+        }
+
+        {
+            let badges = self.context.badges.read().await;
+            let owned = OwnedBadges::new(&read.owned);
+
+            for quest in &mut read.quests {
+                quest.attach_badges(&badges.badges, &owned);
+                quest.keep_chests_held(&self.quests);
+            }
+        }
+
+        let now = Timestamp::now();
+
+        self.lane_refused.retain(|_, until| *until > now);
+
+        // ! A lane equipped since, on Twitch, is no longer refused.
+        for lane in read
+            .quests
+            .iter_mut()
+            .flat_map(|quest| &mut quest.groups)
+            .filter_map(|group| group.lane.as_mut())
+        {
+            lane.refused = !lane.equipped && self.lane_refused.contains_key(&lane.lane);
+        }
+
+        self.context
+            .box_arts
+            .remember_categories(read.quests.iter().flat_map(|quest| {
+                quest
+                    .category
+                    .iter()
+                    .chain(quest.groups.iter().flat_map(|group| &group.categories))
+            }));
+        self.quests_at = Some(tokio::time::Instant::now());
+        self.quests_unread = 0;
+        self.quests_unread_told = false;
+        self.quests_left_out = std::mem::take(&mut read.progress.unread);
+
+        if read.progress.by_campaign && !self.quests_by_campaign_told {
+            tracing::info!(
+                account = %self.login,
+                "Twitch does not give the progress of all the quests at once: it is read one campaign at a time",
+            );
+        }
+
+        self.quests_by_campaign_told = read.progress.by_campaign;
+
+        let first = self.badges_read_at.is_none();
+        let before = std::mem::replace(&mut self.quests, read.quests);
+        let owned_before = std::mem::replace(&mut self.owned_badges, read.owned);
+
+        self.selected_badge = read.selected;
+        self.badges_read_at = Some(Timestamp::now());
+        self.tell_out_of_reach();
+        self.refresh_daily_goals().await;
+
+        if !first {
+            self.tell_badges_obtained(&owned_before);
+            self.tell_quest_progress(&before);
+        }
+    }
+
+    fn tell_quests_unread(&mut self, error: &Error) {
+        self.quests_unread += 1;
+
+        // ! One failed read may be a passing hiccup, which the next one clears; from the
+        // second on, no quest is farmed and the user has to know why.
+        if self.quests_unread_told {
+            tracing::debug!(account = %self.login, %error, "quests and badges not read");
+        } else if twitch::transient(error) && self.quests_unread == 1 {
+            tracing::info!(
+                account = %self.login,
+                %error,
+                "Twitch did not give the quests and badges: read again in {} minutes",
+                INVENTORY_INTERVAL.as_secs() / 60,
+            );
+        } else {
+            self.quests_unread_told = true;
+
+            tracing::warn!(account = %self.login, %error, "quests and the badge collection not read");
+        }
+    }
+
+    async fn take_listed(&mut self, read: &mut QuestsRead) {
+        let rewards = self.context.rewards.read().await;
+        let given = read.quests.iter().filter(|quest| !quest.sitewide).count();
+        let counts = (rewards.quests.len(), given);
+
+        read.take_listed(&rewards.quests, Timestamp::now());
+
+        if counts != (0, 0) && self.rewards_told.replace(counts) != Some(counts) {
+            tracing::info!(
+                account = %self.login,
+                listed = counts.0,
+                given = counts.1,
+                "reward campaigns of one category: in the public list, in Twitch's answer to the account",
+            );
+        }
+    }
+
     // ! The Drops this account farmed that Twitch gave without a claim of the miner, a badge say.
     // One it could claim before was claimed by its user on Twitch: they know.
     fn granted_drops(
@@ -308,6 +378,35 @@ impl<T: TwitchApi> AccountMiner<T> {
             .collect()
     }
 
+    // ! The same for the rewards of one category, told by the quests alone. A badge is told by the
+    // collection.
+    fn granted_quests(&self, read: &[Quest]) -> Vec<(String, String)> {
+        self.quests
+            .iter()
+            .filter(|quest| !quest.sitewide && self.campaign_channels.contains_key(&quest.id))
+            .flat_map(|quest| {
+                let groups = read
+                    .iter()
+                    .find(|next| next.id == quest.id)
+                    .map_or(&[][..], |next| &next.groups);
+
+                quest.groups.iter().filter_map(move |before| {
+                    let after = groups.iter().find(|group| group.id == before.id)?;
+
+                    (after.status == QuestStatus::Claimed).then_some((quest, before, after))
+                })
+            })
+            .filter(|(_, before, after)| {
+                before.repeat.is_none()
+                    && before.open()
+                    && (before.status != QuestStatus::Claimable
+                        || self.claims.undelivered(&before.id))
+                    && after.rewards.iter().all(|reward| reward.badges.is_empty())
+            })
+            .map(|(quest, before, _)| (quest.id.clone(), before.id.clone()))
+            .collect()
+    }
+
     pub(super) fn store_kept_claims(&self) {
         let stored = serde_json::to_string(&self.claims.kept)
             .map_err(|error| error.to_string())
@@ -323,17 +422,34 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
-    // ! Creator badges tell their progress on their own: an inventory Twitch fails to give, for hours
-    // at times, neither hides that one is obtained nor lets one to claim run out, and one Twitch never
-    // credits gives its place up as ever. Bounded, for the pass to go on in time for the next minute;
-    // not asked at all while Twitch is out of reach. Dropping the read halfway changes nothing: it
-    // is applied whole once answered.
-    async fn read_creators_alone(&mut self, inventory: &Error) -> Result<()> {
+    // ! Quests and creator badges tell their progress on their own: an inventory Twitch fails to give,
+    // for hours at times, or for good on an account with hundreds of campaigns begun, neither hides
+    // that one is obtained nor lets one to claim run out, and one Twitch never credits gives its place
+    // up as ever. Bounded, for the pass to go on in time for the next minute; not asked at all while
+    // Twitch is out of reach. Dropping a read halfway changes nothing: it is applied whole once
+    // answered.
+    async fn read_beside(&mut self, inventory: &Error, quests_asked: bool) -> Result<()> {
         if matches!(inventory, Error::Transport(_)) {
             return Ok(());
         }
 
         let asked_at = tokio::time::Instant::now();
+        // ! Half the interval: the tries of a failing inventory are as far apart as one.
+        let quests_due = self
+            .quests_at
+            .is_none_or(|at| asked_at.duration_since(at) >= INVENTORY_INTERVAL / 2);
+        let mut quests_read = false;
+
+        if quests_asked && quests_due {
+            match tokio::time::timeout(QUESTS_BESIDE_MAX, self.read_quests()).await {
+                Ok(read) => quests_read = read?.is_none(),
+                Err(_) => self.tell_quests_unread(&Error::Transport(NetworkErrorKind::Timeout)),
+            }
+
+            if quests_read {
+                self.join_quests();
+            }
+        }
 
         match tokio::time::timeout(CREATORS_ALONE_MAX, self.follow_creator_progress()).await {
             Ok(read) => read?,
@@ -347,7 +463,12 @@ impl<T: TwitchApi> AccountMiner<T> {
         let mut unread: HashSet<String> = self
             .campaigns
             .values()
-            .filter(|campaign| !campaign.of_creator())
+            .filter(|campaign| {
+                !campaign.of_creator()
+                    && !(quests_read
+                        && campaign.kind == CampaignKind::Quest
+                        && !self.quests_left_out.contains(&campaign.id))
+            })
             .map(|campaign| campaign.id.clone())
             .collect();
 
@@ -366,6 +487,34 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         Ok(())
+    }
+
+    // ! The quests just read take the place of those the campaigns hold, the others left alone.
+    fn join_quests(&mut self) {
+        let now = Timestamp::now();
+        let owned = OwnedBadges::new(&self.owned_badges);
+        let mut quests = quest_campaigns(&self.quests, &self.id, now);
+
+        for campaign in quests.values_mut() {
+            mark_owned(campaign, &owned);
+        }
+
+        self.claims.settle_quest_windows(&self.quests, &mut quests);
+
+        let watch_credited = self.drops_watch().is_some_and(|(campaign_id, _)| {
+            self.campaigns
+                .get(&campaign_id)
+                .zip(quests.get(&campaign_id))
+                .is_some_and(|(previous, next)| credited(previous, next))
+        });
+
+        if watch_credited {
+            self.drop_credit_at = now;
+        }
+
+        self.campaigns
+            .retain(|_, campaign| campaign.kind != CampaignKind::Quest);
+        self.campaigns.extend(quests);
     }
 
     async fn follow_creator_progress(&mut self) -> Result<()> {
@@ -621,6 +770,15 @@ fn classic_only(
         .map(|c| (campaign_id.to_owned(), c.name.clone()))
 }
 
+fn quest_campaigns(quests: &[Quest], user_id: &str, now: Timestamp) -> HashMap<String, Campaign> {
+    quests
+        .iter()
+        .filter(|quest| quest.mined_at(now))
+        .filter_map(|quest| quest.to_campaign(user_id, now))
+        .map(|campaign| (campaign.id.clone(), campaign))
+        .collect()
+}
+
 pub(super) fn merge_inventory(
     catalog: Vec<Campaign>,
     inventory: Inventory,
@@ -682,11 +840,7 @@ pub(super) fn merge_inventory(
         }
     }
 
-    for quest in held.quests.iter().filter(|q| q.mined_at(now)) {
-        if let Some(campaign) = quest.to_campaign(held.user_id, now) {
-            merged.insert(campaign.id.clone(), campaign);
-        }
-    }
+    merged.extend(quest_campaigns(held.quests, held.user_id, now));
 
     for campaign in merged.values_mut() {
         if campaign.kind != CampaignKind::Quest {

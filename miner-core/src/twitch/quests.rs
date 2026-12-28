@@ -5,12 +5,13 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use ts_rs::TS;
 
+use super::channels::LOOKUP_BATCH;
 use super::creator_badges::channel_badge;
 use super::operations::Operation;
 use super::{count, gql_error, note_left_out, parse_time, text, values, TwitchClient};
 use crate::domain::{
-    BadgeRef, Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus, Category, Evolution,
-    Repeat, TimedDrop, TrackLane,
+    counted_minutes, BadgeRef, Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus,
+    Category, Evolution, Repeat, TimedDrop, TrackLane,
 };
 use crate::error::{Error, Result};
 
@@ -54,7 +55,7 @@ pub struct QuestReward {
     pub chest_size: Option<u32>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "QuestGroupType")]
 pub struct QuestGroup {
     pub id: String,
@@ -195,6 +196,10 @@ pub struct Quest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub about_url: Option<String>,
+    // ! From the public list only: its own page on ttv-alerts.com.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub web_url: Option<String>,
     pub sitewide: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -241,12 +246,75 @@ impl Quest {
             .collect()
     }
 
-    // ! Only a sitewide quest names the categories its watch counts on.
-    // Twitch's `completedRewardCampaigns` marks the whole campaign once one
+    // ! Twitch's `completedRewardCampaigns` marks the whole campaign once one
     // of its tracks (subs, say) is done: a sibling group (a watch lane) can
     // still be open, so a group's own state decides.
     pub fn mined_at(&self, now: Timestamp) -> bool {
-        self.sitewide && self.active_at(now) && self.groups.iter().any(QuestGroup::open)
+        self.active_at(now) && self.groups.iter().any(QuestGroup::open)
+    }
+
+    // ! A group naming no category counts on the campaign's own, when Twitch ties it to one.
+    pub(crate) fn name_categories(&mut self) {
+        let Some(category) = self.category.as_ref().filter(|_| !self.sitewide) else {
+            return;
+        };
+
+        for group in &mut self.groups {
+            if group.categories.is_empty() {
+                group.categories.push(category.clone());
+            }
+        }
+    }
+
+    // ! What the account has of the campaign, laid over the list's description of it.
+    pub fn follow(&mut self, progress: &QuestProgress) {
+        for group in &mut self.groups {
+            let Some(me) = progress.groups.get(&group.id) else {
+                continue;
+            };
+
+            group.name.clone_from(&me.name);
+            group.status = me.status;
+            group.current_minutes = counted_minutes(me.current_minutes, group.required_minutes);
+            group.current_subs = me.current_subs;
+            group.grant_count = me.grant_count;
+            group.next_eligible_at = me.next_eligible_at;
+            group.window_ends_at = me.window_ends_at;
+            group.progress_campaign_id.clone_from(&me.campaign_id);
+            group.repeat = me.repeat.or(group.repeat);
+            group.lane = me.lane.clone().map(|(track, lane)| TrackLane {
+                track,
+                lane,
+                equipped: false,
+                refused: false,
+            });
+
+            for reward in &mut group.rewards {
+                reward.badges = me.badges.get(&reward.id).cloned().into_iter().collect();
+            }
+        }
+
+        self.completed = progress.completed.contains(&self.id)
+            || self
+                .groups
+                .iter()
+                .filter_map(|group| group.progress_campaign_id.as_ref())
+                .any(|campaign| progress.completed.contains(campaign));
+    }
+
+    // ! The list is the same for everyone: Twitch may only say that the account completed the
+    // campaign, with no progress left to read. Its one group is then earned, not one to begin; of
+    // several, or of one earned again, it does not say which is still open.
+    fn settle_completed(&mut self) {
+        let [group] = self.groups.as_mut_slice() else {
+            return;
+        };
+
+        if self.completed && group.progress_campaign_id.is_none() && group.repeat.is_none() {
+            group.status = QuestStatus::Claimed;
+            group.current_minutes = group.required_minutes;
+            group.grant_count = 1;
+        }
     }
 
     pub fn claim_instance(&self, user_id: &str, group: &QuestGroup) -> String {
@@ -341,7 +409,7 @@ impl Quest {
             linked: None,
             link_url: None,
             image_url: self.image_url.clone(),
-            web_url: None,
+            web_url: self.web_url.clone(),
             starts_at: self.starts_at,
             ends_at: self.ends_at,
             allowed_channels: Vec::new(),
@@ -357,10 +425,10 @@ impl Quest {
         })
     }
 
-    // ! A campaign whose progress names a lane, or one the miner may mine: the progress names no
-    // track for a group not begun, and a chest it opens is known before its first watch.
+    // ! A campaign whose progress names a lane, or a sitewide one the miner may mine: the progress
+    // names no track for a group not begun, and a chest it opens is known before its first watch.
     pub fn asks_tracks(&self, now: Timestamp) -> bool {
-        self.mined_at(now) || self.groups.iter().any(|g| g.lane.is_some())
+        (self.sitewide && self.mined_at(now)) || self.groups.iter().any(|g| g.lane.is_some())
     }
 
     // ! The open groups Twitch would not grant this account: each opens a chest it does not hold.
@@ -574,10 +642,56 @@ fn parse_repeatable(config: &Value) -> Option<Repeat> {
     })
 }
 
+#[derive(Default)]
 pub struct QuestsRead {
     pub quests: Vec<Quest>,
+    pub progress: QuestProgress,
     pub owned: Vec<BadgeRef>,
     pub selected: Option<BadgeRef>,
+}
+
+impl QuestsRead {
+    // ! The public list describes the campaigns of one category, whatever Twitch's answer to the
+    // account says of them; one it does not have stays as Twitch gave it. No track was read for
+    // them.
+    pub fn take_listed(&mut self, listed: &[Quest], now: Timestamp) {
+        self.quests
+            .retain(|quest| quest.sitewide || !listed.iter().any(|known| known.id == quest.id));
+
+        for quest in listed {
+            if self.quests.iter().any(|known| known.id == quest.id) {
+                continue;
+            }
+
+            let mut quest = quest.clone();
+
+            quest.follow(&self.progress);
+            quest.attach_tracks(&Tracks::default(), now);
+            quest.settle_completed();
+            self.quests.push(quest);
+        }
+    }
+
+    // ! A campaign whose progress was not read stays as it was known, or waits for the next read:
+    // taken as not begun, one already earned would be watched again.
+    pub fn keep_known(&mut self, known: &[Quest]) {
+        let unread = &self.progress.unread;
+
+        self.quests.retain_mut(|quest| {
+            if !unread.contains(&quest.id) || !quest.groups.iter().any(QuestGroup::open) {
+                return true;
+            }
+
+            known
+                .iter()
+                .find(|known| known.id == quest.id)
+                .is_some_and(|known| {
+                    quest.clone_from(known);
+
+                    true
+                })
+        });
+    }
 }
 
 fn parse_category(node: &Value) -> Option<Category> {
@@ -599,6 +713,19 @@ pub(super) fn parse_badge(node: &Value) -> Option<BadgeRef> {
     })
 }
 
+// ! What the account has of each campaign it began, by group id: Twitch gives it apart from the
+// campaigns themselves.
+#[derive(Debug, Clone, Default)]
+pub struct QuestProgress {
+    groups: HashMap<String, GroupProgress>,
+    completed: HashSet<String>,
+    // ! Read one campaign at a time, Twitch failing to give it whole.
+    pub by_campaign: bool,
+    // ! The campaigns Twitch did not answer for, one at a time.
+    pub unread: HashSet<String>,
+}
+
+#[derive(Debug, Clone)]
 struct GroupProgress {
     campaign_id: Option<String>,
     name: String,
@@ -613,17 +740,54 @@ struct GroupProgress {
     repeat: Option<Repeat>,
 }
 
-fn parse_progress(inventory: &Value) -> HashMap<String, GroupProgress> {
-    let mut progress = HashMap::new();
+pub fn parse_progress(inventory: &Value) -> QuestProgress {
+    let mut progress = QuestProgress {
+        completed: values(&inventory["completedRewardCampaigns"])
+            .filter_map(|campaign| text(&campaign["id"]))
+            .collect(),
+        ..QuestProgress::default()
+    };
 
     for campaign in values(&inventory["viewerRewardDropCampaignsInProgress"]) {
+        progress.add(campaign);
+    }
+
+    progress
+}
+
+impl QuestProgress {
+    // ! `ids`: the campaigns asked for, in the order of their answers.
+    pub(crate) fn add_answers(&mut self, ids: &[String], answers: &Value) {
+        for (index, id) in ids.iter().enumerate() {
+            let answer = &answers[index];
+
+            if !answer["data"].is_object()
+                || gql_error(Operation::QuestCampaignProgress, answer).is_some()
+            {
+                self.unread.insert(id.clone());
+
+                continue;
+            }
+
+            let campaign = &answer["data"]["dropsCampaign"];
+
+            // ! Without anything of the account's, it has not begun it.
+            if values(&campaign["rewardGroups"]).any(|group| group["self"].is_object()) {
+                self.add(campaign);
+            }
+        }
+
+        self.by_campaign = true;
+    }
+
+    fn add(&mut self, campaign: &Value) {
         for group in values(&campaign["rewardGroups"]) {
             let Some(id) = text(&group["id"]) else {
                 continue;
             };
             let me = &group["self"];
 
-            progress.insert(
+            self.groups.insert(
                 id,
                 GroupProgress {
                     campaign_id: text(&campaign["id"]),
@@ -648,28 +812,23 @@ fn parse_progress(inventory: &Value) -> HashMap<String, GroupProgress> {
             );
         }
     }
-
-    progress
 }
 
 pub fn parse_quests(available: &Value, inventory: &Value) -> Vec<Quest> {
-    let progress = parse_progress(inventory);
-    let completed: HashSet<String> = values(&inventory["completedRewardCampaigns"])
-        .filter_map(|c| text(&c["id"]))
-        .collect();
+    parse_available(available, &parse_progress(inventory))
+}
+
+fn parse_available(available: &Value, progress: &QuestProgress) -> Vec<Quest> {
     let records: Vec<&Value> = values(available).collect();
     let quests: Vec<Quest> = records
         .iter()
         .filter_map(|record| {
-            let id = text(&record["id"])?;
             let groups: Vec<QuestGroup> = values(&record["rewardGroups"])
                 .filter_map(|group| {
-                    let id = text(&group["id"])?;
-                    let me = progress.get(&id);
                     let needs = &group["unlockRequirements"];
 
                     Some(QuestGroup {
-                        name: me.map(|p| p.name.clone()).unwrap_or_default(),
+                        id: text(&group["id"])?,
                         required_minutes: count(&needs["minuteWatchedGoal"]),
                         required_subs: count(&needs["subsGoal"])
                             .saturating_add(count(&needs["turboSubsGoal"]))
@@ -679,53 +838,21 @@ pub fn parse_quests(available: &Value, inventory: &Value) -> Vec<Quest> {
                             .collect(),
                         rewards: values(&group["rewards"])
                             .filter_map(|reward| {
-                                let reward_id = text(&reward["id"])?;
-
                                 Some(QuestReward {
+                                    id: text(&reward["id"])?,
                                     name: text(&reward["name"]).unwrap_or_default(),
                                     image_url: text(&reward["thumbnailImage"]["image1xURL"]),
-                                    badges: me
-                                        .and_then(|p| p.badges.get(&reward_id).cloned())
-                                        .into_iter()
-                                        .collect(),
+                                    badges: Vec::new(),
                                     chest_size: None,
-                                    id: reward_id,
                                 })
                             })
                             .collect(),
-                        status: me.map(|p| p.status).unwrap_or_default(),
-                        current_minutes: me.map_or(0, |p| p.current_minutes),
-                        grant_count: me.map_or(0, |p| p.grant_count),
-                        next_eligible_at: me.and_then(|p| p.next_eligible_at),
-                        window_ends_at: me.and_then(|p| p.window_ends_at),
-                        progress_campaign_id: me.and_then(|p| p.campaign_id.clone()),
-                        current_subs: me.map_or(0, |p| p.current_subs),
-                        repeat: me.and_then(|p| p.repeat),
-                        after_all: false,
-                        evolution: None,
-                        lane: me
-                            .and_then(|p| p.lane.clone())
-                            .map(|(track, lane)| TrackLane {
-                                track,
-                                lane,
-                                equipped: false,
-                                refused: false,
-                            }),
-                        chest_held: None,
-                        chest: None,
-                        id,
+                        ..QuestGroup::default()
                     })
                 })
                 .collect();
-
-            let finished = completed.contains(&id)
-                || groups.iter().any(|g: &QuestGroup| {
-                    g.progress_campaign_id
-                        .as_ref()
-                        .is_some_and(|campaign| completed.contains(campaign))
-                });
-
-            Some(Quest {
+            let mut quest = Quest {
+                id: text(&record["id"])?,
                 name: text(&record["name"]).unwrap_or_default(),
                 brand: text(&record["brand"]).unwrap_or_default(),
                 starts_at: parse_time(&record["startsAt"])?,
@@ -733,12 +860,17 @@ pub fn parse_quests(available: &Value, inventory: &Value) -> Vec<Quest> {
                 image_url: text(&record["image"]["image1xURL"]),
                 summary: text(&record["summary"]).unwrap_or_default(),
                 about_url: text(&record["aboutURL"]).or_else(|| text(&record["externalURL"])),
+                web_url: None,
                 sitewide: record["isSitewide"].as_bool().unwrap_or(false),
                 category: parse_category(&record["game"]),
                 groups,
-                completed: finished,
-                id,
-            })
+                completed: false,
+            };
+
+            quest.name_categories();
+            quest.follow(progress);
+
+            Some(quest)
         })
         .collect();
 
@@ -789,7 +921,8 @@ pub fn parse_owned_badges(body: &Value) -> Result<Vec<BadgeRef>> {
 }
 
 impl TwitchClient {
-    pub async fn quests(&self) -> Result<QuestsRead> {
+    // ! `listed`: the campaigns of the public list, which Twitch's own may leave out.
+    pub async fn quests(&self, listed: &[String]) -> Result<QuestsRead> {
         let available = self.gql(Operation::Quests, Value::Null).await?;
         let progress = self.gql(Operation::QuestProgress, Value::Null).await?;
         let list = &available["data"]["rewardCampaignsAvailableToUser"];
@@ -809,7 +942,14 @@ impl TwitchClient {
             .gql(Operation::OwnedBadges, json!({ "login": login }))
             .await?;
 
-        let mut quests = parse_quests(list, inventory);
+        let mut progress = parse_progress(inventory);
+
+        if inventory["viewerRewardDropCampaignsInProgress"].is_null() {
+            self.progress_by_campaign(list, listed, &mut progress)
+                .await?;
+        }
+
+        let mut quests = parse_available(list, &progress);
         let tracks = self.tracks(&quests).await?;
 
         let now = Timestamp::now();
@@ -820,9 +960,42 @@ impl TwitchClient {
 
         Ok(QuestsRead {
             quests,
+            progress,
             owned: parse_owned_badges(&owned)?,
             selected: parse_badge(&user["selectedBadge"]),
         })
+    }
+
+    async fn progress_by_campaign(
+        &self,
+        available: &Value,
+        listed: &[String],
+        progress: &mut QuestProgress,
+    ) -> Result<()> {
+        let now = Timestamp::now();
+        let mut ids: Vec<String> = values(available)
+            .filter(|campaign| parse_time(&campaign["endsAt"]).is_some_and(|end| end > now))
+            .filter_map(|campaign| text(&campaign["id"]))
+            .collect();
+
+        for id in listed {
+            if !ids.contains(id) {
+                ids.push(id.clone());
+            }
+        }
+
+        for chunk in ids.chunks(LOOKUP_BATCH) {
+            let answers = self
+                .gql_batch(
+                    Operation::QuestCampaignProgress,
+                    chunk.iter().map(|id| json!({ "id": id })),
+                )
+                .await?;
+
+            progress.add_answers(chunk, &answers);
+        }
+
+        Ok(())
     }
 
     // ! Asked only for the campaigns that may need it (`Quest::asks_tracks`), in one request; the

@@ -673,10 +673,14 @@ impl OwnedBadges {
     }
 }
 
-// ! A quest's reward is a badge even when Twitch does not say so: only a
-// Drops reward has its kind.
+// ! A sitewide quest's reward is a badge even when Twitch does not say so: one of a single
+// category may be an item, whatever badge carries its name.
+fn gives_badges_only(campaign: &Campaign) -> bool {
+    campaign.kind == CampaignKind::Quest && campaign.sitewide
+}
+
 pub fn mark_owned(campaign: &mut Campaign, owned: &OwnedBadges) {
-    let quest = campaign.kind == CampaignKind::Quest;
+    let quest = gives_badges_only(campaign);
 
     for drop in &mut campaign.drops {
         drop.badge_owned = !drop.benefits.is_empty()
@@ -710,7 +714,7 @@ pub fn award_dates<'a>(
     };
 
     for campaign in campaigns {
-        let quest = campaign.kind == CampaignKind::Quest;
+        let quest = gives_badges_only(campaign);
 
         for benefit in campaign.drops.iter().flat_map(|drop| &drop.benefits) {
             let Some(award) = awards.get(&benefit.id) else {
@@ -785,7 +789,7 @@ impl Quest {
                         &RewardOf {
                             campaign_id: &campaign_id,
                             name: &reward.name,
-                            badge: true,
+                            badge: self.sitewide,
                             required_minutes: group.required_minutes,
                             required_subs: group.required_subs,
                         },

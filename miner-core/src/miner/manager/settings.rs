@@ -318,6 +318,7 @@ impl Manager {
             Some((
                 self.catalog.client.routed_client(&route)?,
                 self.badges.client.routed_client(&route)?,
+                self.rewards.client.routed_client(&route)?,
                 route,
             ))
         } else {
@@ -346,9 +347,10 @@ impl Manager {
         // the settings are already saved, the accounts must follow them.
         let mut account_proxied = Ok(());
 
-        if let Some((catalog_client, badges_client, route)) = account_clients {
+        if let Some((catalog_client, badges_client, rewards_client, route)) = account_clients {
             self.catalog.client.use_client(catalog_client);
             self.badges.client.use_client(badges_client);
+            self.rewards.client.use_client(rewards_client);
             account_proxied = self
                 .site_account
                 .set_route(route)

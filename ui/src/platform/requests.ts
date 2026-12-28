@@ -17,6 +17,7 @@ export const PLATFORM_REQUEST_KINDS: RequestKind[] = [
 export const PLATFORM_OTHER_REQUEST_KINDS: RequestKind[] = [
   RequestKind.CATALOG,
   RequestKind.BADGES,
+  RequestKind.REWARDS,
   RequestKind.STEAM,
 ];
 
@@ -32,6 +33,7 @@ export const PLATFORM_REQUEST_KIND_LABELS = {
   [RequestKind.PUBSUB]: () => t.request_kind_pubsub(),
   [RequestKind.CHAT]: () => t.request_kind_chat(),
   [RequestKind.BADGES]: () => t.request_kind_badges(),
+  [RequestKind.REWARDS]: () => t.request_kind_rewards(),
   [RequestKind.STEAM]: () => t.request_kind_steam(),
 };
 
@@ -45,5 +47,6 @@ export const PLATFORM_REQUEST_KIND_HINTS = {
   [RequestKind.PUBSUB]: () => t.request_kind_pubsub_hint(),
   [RequestKind.CHAT]: () => t.request_kind_chat_hint(),
   [RequestKind.BADGES]: () => t.request_kind_badges_hint({ site: siteHost() }),
+  [RequestKind.REWARDS]: () => t.request_kind_rewards_hint({ site: siteHost() }),
   [RequestKind.STEAM]: () => t.request_kind_steam_hint(),
 };

@@ -360,6 +360,7 @@ type RawRewardCampaignType = {
   summary?: string;
   aboutURL?: string;
   externalURL?: string;
+  webUrl?: string;
   isSitewide: boolean;
   game?: RawRewardCategoryType | null;
   rewardGroups: RawQuestGroupType[];
@@ -371,6 +372,7 @@ const mapCategory = (category: RawRewardCategoryType): CategoryType => ({
   id: category.id,
   name: category.displayName,
   slug: category.slug,
+  box_art_url: `https://static-cdn.jtvnw.net/ttv-boxart/${category.id}-285x380.jpg`,
 });
 
 // ! The core's `parse_quests`, for an account that has not started any of them yet.
@@ -383,6 +385,7 @@ const mapQuest = (campaign: RawRewardCampaignType): QuestType => ({
   image_url: campaign.image?.image1xURL,
   summary: campaign.summary ?? "",
   about_url: campaign.aboutURL || campaign.externalURL || undefined,
+  web_url: sitePage(campaign.webUrl),
   sitewide: campaign.isSitewide,
   category: campaign.game ? mapCategory(campaign.game) : undefined,
   groups: campaign.rewardGroups.map((group): QuestGroupType => ({

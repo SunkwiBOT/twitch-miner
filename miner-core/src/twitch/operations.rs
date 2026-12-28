@@ -28,6 +28,7 @@ pub enum Operation {
     RedeemCustomReward,
     Quests,
     QuestProgress,
+    QuestCampaignProgress,
     OwnedBadges,
     SelectBadge,
     QuestTracks,
@@ -52,6 +53,10 @@ pub enum Operation {
 const QUESTS_QUERY: &str = "query Quests { rewardCampaignsAvailableToUser { id name brand startsAt endsAt summary externalURL aboutURL isSitewide game { id displayName slug boxArtURL } image { image1xURL } rewardGroups { id unlockRequirements { minuteWatchedGoal subsGoal turboSubsGoal eventTriggerGoal } categories { id displayName slug boxArtURL } rewards { id name thumbnailImage { image1xURL } } } } }";
 
 const QUEST_PROGRESS_QUERY: &str = "query QuestProgress { currentUser { login selectedBadge { setID version title imageURL } inventory { viewerRewardDropCampaignsInProgress { id rewardGroups { id name track lane progressCriteria { repeatableConfig { repeatableTimes resetIntervalSeconds } } self { status currentMinutesWatched currentSubs grantCount nextEligibleAt currentWindow { expiresAt } } rewards { id dropDetail { badge { setID version title imageURL } } } } } completedRewardCampaigns { id } } } }";
+
+// ! The same progress, one campaign at a time: for some accounts Twitch never manages to read it all
+// at once.
+const QUEST_CAMPAIGN_PROGRESS_QUERY: &str = "query QuestCampaignProgress($id: ID!) { dropsCampaign(id: $id) { id rewardGroups { id name track lane progressCriteria { repeatableConfig { repeatableTimes resetIntervalSeconds } } self { status currentMinutesWatched currentSubs grantCount nextEligibleAt currentWindow { expiresAt } } rewards { id dropDetail { badge { setID version title imageURL } } } } } }";
 
 // ! Every lane of a campaign's tracks, the groups not started included: the progress names only
 // the groups the account has begun. A reward's `POOL` kind names a chest.
@@ -151,6 +156,17 @@ const CUSTOM_REWARDS_QUERY: &str = "query ChannelPointsContext($channelLogin: St
 const SEARCH_SUGGESTIONS_QUERY: &str = "query SearchTray_SearchSuggestions($queryFragment: String!, $requestID: ID, $withOfflineChannelContent: Boolean) { searchSuggestions(queryFragment: $queryFragment, requestID: $requestID, withOfflineChannelContent: $withOfflineChannelContent) { edges { node { id text content { __typename ... on SearchSuggestionChannel { id login isLive isVerified profileImageURL(width: 50) } ... on SearchSuggestionCategory { id boxArtURL(width: 60, height: 80) game { id slug } } } } } } }";
 
 impl Operation {
+    // ! The answer still says who the viewer is and what they completed, the only trace of a reward
+    // given: the progress Twitch failed to read is asked for another way (`TwitchClient::quests`).
+    // Any other part lost would show an earned campaign as one to begin.
+    pub(super) fn kept_beside(self, body: &Value) -> bool {
+        let inventory = &body["data"]["currentUser"]["inventory"];
+
+        self == Self::QuestProgress
+            && inventory["viewerRewardDropCampaignsInProgress"].is_null()
+            && inventory["completedRewardCampaigns"].is_array()
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Self::Inventory => "Inventory",
@@ -176,6 +192,7 @@ impl Operation {
             Self::RedeemCustomReward => "RedeemCustomReward",
             Self::Quests => "Quests",
             Self::QuestProgress => "QuestProgress",
+            Self::QuestCampaignProgress => "QuestCampaignProgress",
             Self::OwnedBadges => "OwnedBadges",
             Self::SelectBadge => "SelectBadge",
             Self::QuestTracks => "QuestTracks",
@@ -200,6 +217,7 @@ impl Operation {
         match self {
             Self::Quests => Some(QUESTS_QUERY),
             Self::QuestProgress => Some(QUEST_PROGRESS_QUERY),
+            Self::QuestCampaignProgress => Some(QUEST_CAMPAIGN_PROGRESS_QUERY),
             Self::OwnedBadges => Some(OWNED_BADGES_QUERY),
             Self::SelectBadge => Some(SELECT_BADGE_MUTATION),
             Self::QuestTracks => Some(QUEST_TRACKS_QUERY),
@@ -322,6 +340,7 @@ impl Operation {
             }
             Self::Quests
             | Self::QuestProgress
+            | Self::QuestCampaignProgress
             | Self::OwnedBadges
             | Self::SelectBadge
             | Self::QuestTracks

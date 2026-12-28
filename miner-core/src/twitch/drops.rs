@@ -6,8 +6,8 @@ use serde_json::{json, Value};
 use super::operations::Operation;
 use super::{gql_error, note_left_out, parse_time, saturated, text, values, TwitchClient};
 use crate::domain::{
-    Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus, Category, ChannelRef, Repeat,
-    TimedDrop,
+    counted_minutes, Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus, Category,
+    ChannelRef, Repeat, TimedDrop,
 };
 use crate::error::{Error, Result};
 
@@ -285,16 +285,20 @@ pub fn parse_campaign(record: &Value) -> Option<Campaign> {
     let drops: Vec<TimedDrop> = values(&record["timeBasedDrops"])
         .filter_map(|d| {
             let me = &d["self"];
+            let required_minutes = d["requiredMinutesWatched"].as_u64().map_or(0, saturated);
 
             Some(TimedDrop {
                 id: text(&d["id"])?,
                 name: text(&d["name"]).unwrap_or_default(),
                 starts_at: parse_time(&d["startAt"])?,
                 ends_at: parse_time(&d["endAt"])?,
-                required_minutes: d["requiredMinutesWatched"].as_u64().map_or(0, saturated),
+                required_minutes,
                 required_subs: d["requiredSubs"].as_u64().map_or(0, saturated),
                 current_subs: me["currentSubs"].as_u64().map_or(0, saturated),
-                current_minutes: me["currentMinutesWatched"].as_u64().map_or(0, saturated),
+                current_minutes: counted_minutes(
+                    me["currentMinutesWatched"].as_u64().map_or(0, saturated),
+                    required_minutes,
+                ),
                 instance_id: text(&me["dropInstanceID"]),
                 claimed: me["isClaimed"].as_bool().unwrap_or(false),
                 preconditions_met: me["hasPreconditionsMet"].as_bool(),

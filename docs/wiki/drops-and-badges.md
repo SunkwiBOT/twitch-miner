@@ -87,8 +87,7 @@ The catalogue of every campaign and badge, each account's farm list, exclusions,
   N”. A badge that needs a subscription is farmed once you have subscribed or gifted a
   subscription during the campaign, on a channel in the category, and Twitch counts it; a
   subscription already running, a Prime subscription or a renewal does not count. Nothing
-  is farmed before its campaign starts. A Twitch quest is farmed only on a channel where
-  Twitch offers it in its Drops panel. Watching to open a Poké Ball is farmed only on an
+  is farmed before its campaign starts. Watching to open a Poké Ball is farmed only on an
   account that holds that ball (one given for a subscription, say): Twitch grants it to no
   other. Until then it says “Subscription required”, and it starts by itself once the account has
   the ball; a ball already opened today waits for the next day. An evolution (Pichu, then
@@ -99,6 +98,16 @@ The catalogue of every campaign and badge, each account's farm list, exclusions,
   feature is in beta.
 
   <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/badges.avif"><img src="../media/en/badges.avif" alt="The badges of the Drops & badges page, an account's badge collection, then its farm list"></a>
+
+- **Twitch quests.** A quest that counts on all of Twitch is farmed on any live channel of its
+  categories. A quest of one category, Minecraft for example, is farmed only on a live channel
+  where Twitch offers it: Twitch Miner asks Twitch about the channels of your list first, then
+  about the ones known to offer it and the first others of the category. Some count on one channel only, and nothing but Twitch's
+  own text names it (“Twitch's description”, in the campaign's details). A channel written there as
+  an address, `/name` or `twitch.tv/name`, is asked about too; add any other to your list, and it is
+  checked as soon as it is live. A quest that asks only for a subscription or a
+  gifted one shows what it asks and is never farmed. All of them follow the “Twitch badges &
+  quests” row, your priorities and your exclusions.
 
 - **Creator badges (beta).** During an event of its own, a channel gives its viewers a badge for
   watching it, for subscribing or gifting subscriptions there, or for being among its first
@@ -128,28 +137,30 @@ The catalogue of every campaign and badge, each account's farm list, exclusions,
 ## A campaign is not being farmed
 
 Open the account's **Drops & badges** page. In the queue, each waiting campaign says why:
-“No live channels” or “Waiting (one campaign at a time)”. “Twitch isn't crediting it:
-retrying …” means 30 minutes of real watching brought no progress on Twitch's side: the
-campaign is set aside and tried again automatically in the time shown, or sooner if progress
-reappears first. A campaign that is skipped shows in the queue too, dimmed, at the place it would
-have: “Skipped campaigns” opens the ones of that place. Its “Why?” says
-what keeps it out and names the setting that decides, with a button that opens it. Pin it from there
-when a row keeps it out, or farm again one you ignored. “Hide skipped
-campaigns”, above the queue, takes them all away, and this device remembers it. The account's
-**Overview** lists the first six campaigns to come the same way, with the skipped ones among them.
-The **Campaigns** tab's **Blocked** group lists them all. What holds a campaign back: a row of
-“What to farm, in order” switched off or keeping only pinned campaigns, “Farm Drops” or “Farm
-badges” off, an exclusion (and which side), because it cannot finish in time, or because all
-the rewards it has left need a subscription. A reward that needs a subscription waits until
-you subscribe or gift a subscription during the campaign, on a channel in the category (a
-subscription already running, a Prime subscription or a renewal does not count), a badge
-watched every day waits for its next day, nothing is farmed before its campaign starts, and a
-Drop that follows another one waits until the first is done. With “Farm Drops”, “Farm badges”
-and “Farm creator badges” all off, Twitch Miner picks no campaign. Placing a campaign by hand, from its details or the queue,
-puts it above every row, and pins it when placed from its details; an ignored campaign comes back from the **Exclusions** tab.
-In a campaign's details or the queue, “Ignore” offers two choices: “Ignore this campaign”
-skips only that campaign, so the category's next campaign is still farmed, while “Exclude the
-category” skips all its campaigns, future ones included. Each exclusion has its sides: Drops,
+“No live channels” or “Waiting (one campaign at a time)”. For a quest of one category, “No channel
+checked so far offers it” means that Twitch offers it on none of the live channels Twitch Miner
+asked about: add one you know to your list. “Twitch has not answered” means that Twitch Miner asks
+again later: it never watches one by guess. “Twitch isn't crediting it: retrying …” means 30
+minutes of real watching brought no progress on Twitch's side: the campaign is set aside and tried
+again automatically in the time shown, or sooner if progress reappears first. A campaign that is
+skipped shows in the queue too, dimmed, at the place it would have: “Skipped campaigns” opens the
+ones of that place. Its “Why?” says what keeps it out and names the setting that decides, with a
+button that opens it. Pin it from there when a row keeps it out, or farm again one you ignored.
+“Hide skipped campaigns”, above the queue, takes them all away, and this device remembers it. The
+account's **Overview** lists the first six campaigns to come the same way, with the skipped ones
+among them. The **Campaigns** tab's **Blocked** group lists them all. What holds a campaign back: a
+row of “What to farm, in order” switched off or keeping only pinned campaigns, “Farm Drops” or
+“Farm badges” off, an exclusion (and which side), because it cannot finish in time, or because all
+the rewards it has left need a subscription. A reward that needs a subscription waits until you
+subscribe or gift a subscription during the campaign, on a channel in the category (a subscription
+already running, a Prime subscription or a renewal does not count), a badge watched every day waits
+for its next day, nothing is farmed before its campaign starts, and a Drop that follows another one
+waits until the first is done. With “Farm Drops”, “Farm badges” and “Farm creator badges” all off,
+Twitch Miner picks no campaign. Placing a campaign by hand, from its details or the queue, puts it
+above every row, and pins it when placed from its details; an ignored campaign comes back from the
+**Exclusions** tab. In a campaign's details or the queue, “Ignore” offers two choices: “Ignore this
+campaign” skips only that campaign, so the category's next campaign is still farmed, while “Exclude
+the category” skips all its campaigns, future ones included. Each exclusion has its sides: Drops,
 badges, channel points; turning the last one off removes it.
 
 ## Do I need to link the publisher account?

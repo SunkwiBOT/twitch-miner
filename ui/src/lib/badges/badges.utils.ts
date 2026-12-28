@@ -454,7 +454,10 @@ export const accountBadges = (account: AccountSnapshotType, now: number): Accoun
     }
 
     for (const group of questLanes(quest)) {
-      if (groupDone(group) || groupOwned(account, quest, group)) {
+      // ! A quest of one category may give an item, no badge.
+      const badge = quest.sitewide || group.rewards.some((reward) => reward.badges.length > 0);
+
+      if (!badge || groupDone(group) || groupOwned(account, quest, group)) {
         continue;
       }
 
@@ -479,7 +482,7 @@ export const accountBadges = (account: AccountSnapshotType, now: number): Accoun
         badges: reward?.badges ?? [],
         chest: reward?.chest_size,
         endsAt: quest.ends_at,
-        state: quest.sitewide
+        state: group.categories.length
           ? groupState(group, now, evolutionHold(group.evolution, evolutions) ?? trackHold(group))
           : AccountBadgeState.NOT_MINABLE,
         quest,

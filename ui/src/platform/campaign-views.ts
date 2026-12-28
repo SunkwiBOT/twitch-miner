@@ -59,6 +59,18 @@ export const PLATFORM_STATE_SETTINGS: Partial<Record<CampaignState, OpenStateSet
 };
 
 export const PLATFORM_STATE_VIEWS: Record<PlatformCampaignState, StateViewType> = {
+  [CampaignState.NOT_OFFERED]: {
+    text: () => t.dashboard_queue_blocked_not_offered(),
+    meaning: BadgeMeaning.ATTENTION,
+    icon: IconName.RADIO,
+    hint: () => t.badge_hint_blocked_not_offered(),
+  },
+  [CampaignState.OFFERS_UNREAD]: {
+    text: () => t.dashboard_queue_blocked_offers_unread(),
+    meaning: BadgeMeaning.ATTENTION,
+    icon: IconName.RADIO,
+    hint: () => t.badge_hint_blocked_offers_unread(),
+  },
   [CampaignState.DROPS_HELD]: {
     text: () => t.dashboard_queue_blocked_drops_held(),
     meaning: BadgeMeaning.ERROR,

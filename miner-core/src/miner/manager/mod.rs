@@ -65,6 +65,7 @@ use crate::miner::channel_reads::ChannelReads;
 use crate::miner::creator_events::CreatorEvents;
 use crate::notifications::Notifier;
 use crate::requests::{RequestCursor, RequestFilter, RequestLog};
+use crate::reward_campaigns::RewardCatalog;
 use crate::spam::{BurstProgress, SpamBalance, SpamChannelView};
 use crate::store::{
     AccountRecord, AccountSource, Credential, HistoryCurveFilter, HistoryExportFilter,
@@ -366,6 +367,7 @@ pub struct Manager {
     channel_reads: ChannelReads,
     creator_events: CreatorEvents,
     badges: Feed<BadgeCatalog, Store>,
+    rewards: Feed<RewardCatalog, Store>,
     installation: Installation,
     settings: RwLock<GlobalSettings>,
     accounts: Mutex<HashMap<String, AccountHandle>>,
@@ -480,6 +482,7 @@ impl Manager {
         box_arts.remember_categories(catalog.campaigns.iter().flat_map(Campaign::played));
         let badges = BadgeCatalog::kept(&store);
         box_arts.remember_categories(badges.categories());
+        let rewards = RewardCatalog::kept(&store);
         let run_start = store.run_start()?;
         let recent = read_recent(&store)?;
         let follow_syncs = follow_sync::FollowSyncs::open(&store)?;
@@ -512,6 +515,8 @@ impl Manager {
         )?;
         let catalog_client = crate::catalog::catalog_client(requests.clone(), &site_account)?;
         let badges_client = crate::badges::badges_client(requests.clone(), &site_account)?;
+        let rewards_client =
+            crate::reward_campaigns::rewards_client(requests.clone(), &site_account)?;
         let feed_store = Arc::new(store.clone());
 
         Ok(Arc::new(Self {
@@ -529,7 +534,8 @@ impl Manager {
             box_arts,
             channel_reads: ChannelReads::default(),
             creator_events: CreatorEvents::default(),
-            badges: Feed::new(badges, badges_client, feed_store, changed.clone()),
+            badges: Feed::new(badges, badges_client, feed_store.clone(), changed.clone()),
+            rewards: Feed::new(rewards, rewards_client, feed_store, changed.clone()),
             installation,
             drop_ready: watch::Sender::new(settings.notifications.drop_ready),
             settings: RwLock::new(settings),
@@ -598,6 +604,9 @@ impl Manager {
 
         let this = self.clone();
         tokio::spawn(async move { this.badges_loop().await });
+
+        let this = self.clone();
+        tokio::spawn(async move { this.rewards_loop().await });
 
         let this = self.clone();
         tokio::spawn(async move { this.steam_loop().await });

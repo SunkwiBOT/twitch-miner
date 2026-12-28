@@ -15,6 +15,7 @@ mod milestones;
 mod owned;
 mod points;
 mod profile;
+mod quest_offers;
 mod ready;
 mod registry;
 mod session;
@@ -61,12 +62,13 @@ use crate::config::{
 };
 use crate::daily_watch::{self, DailyWatchGoal, DailyWatchProgress};
 use crate::domain::{
-    BadgeRef, BoxArts, Campaign, CampaignKind, Category, Channel, ChannelRef, PointsState, Repeat,
-    TimedDrop, TrackLane,
+    counted_minutes, BadgeRef, BoxArts, Campaign, CampaignKind, Category, Channel, ChannelRef,
+    PointsState, Repeat, TimedDrop, TrackLane,
 };
 use crate::drops_api;
 use crate::error::{Error, ErrorCode, NetworkErrorKind, Result};
 use crate::events::{EventContext, EventKind, LiveUpdate, MinerEvent, MinerKind, Notice};
+use crate::reward_campaigns::RewardCatalog;
 use crate::scheduler::{
     self, BesideFallback, ExcludedBy, LeftOutCampaign, PassedOver, PausedStreamer, PointsPause,
     PointsReason, QueueBlock, QueueItem, QueueReason, SlotPurpose, StreakBonus, StreamerState,
@@ -365,6 +367,7 @@ struct LeftChannel {
 
 struct OfferedDrops {
     broadcast_id: String,
+    read_at: Timestamp,
     campaign_ids: Vec<String>,
 }
 
@@ -397,6 +400,7 @@ pub struct AccountContext {
     pub(crate) channel_reads: ChannelReads,
     pub(crate) creator_events: CreatorEvents,
     pub badges: Arc<RwLock<BadgeCatalog>>,
+    pub rewards: Arc<RwLock<RewardCatalog>>,
     pub install_id: String,
     pub spread_rank: usize,
     pub events: broadcast::Sender<MinerEvent>,
@@ -503,6 +507,7 @@ struct AccountMiner<T> {
     streak_saves: StreakSaves,
     own_spends: OwnSpends,
     offered_drops: HashMap<String, OfferedDrops>,
+    quest_offers: quest_offers::QuestOffers,
     points_at: HashMap<String, tokio::time::Instant>,
     resynced_at: Option<tokio::time::Instant>,
     pubsub_left_out: usize,
@@ -574,8 +579,15 @@ struct AccountMiner<T> {
     // ! Badge keys of the evolutions and group ids of the chest openings logged as out of reach,
     // each logged once while it stays so.
     out_of_reach_told: HashSet<String>,
-    // ! A badge collection Twitch keeps answering unreadably is logged once, again after a read.
+    // ! The quest reads failed in a row, and whether that was warned: once, again after a read.
+    quests_unread: u32,
+    quests_at: Option<tokio::time::Instant>,
     quests_unread_told: bool,
+    // ! The campaigns the last read of the quests got no answer for.
+    quests_left_out: HashSet<String>,
+    quests_by_campaign_told: bool,
+    // ! How many campaigns of one category the public list and Twitch's own answer held, as logged.
+    rewards_told: Option<(usize, usize)>,
     // ! Stored per account: the days counted for each daily watch badge.
     daily_progress: DailyWatchProgress,
     daily_goals: Vec<DailyWatchGoal>,
@@ -811,6 +823,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             streak_saves,
             own_spends: OwnSpends::default(),
             offered_drops: HashMap::new(),
+            quest_offers: quest_offers::QuestOffers::default(),
             points_at: HashMap::new(),
             resynced_at: None,
             pubsub_left_out: 0,
@@ -851,7 +864,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             last_capacity: capacity,
             passed_over_told: HashMap::new(),
             out_of_reach_told: HashSet::new(),
+            quests_unread: 0,
+            quests_at: None,
             quests_unread_told: false,
+            quests_left_out: HashSet::new(),
+            quests_by_campaign_told: false,
+            rewards_told: None,
             daily_progress,
             daily_goals: Vec::new(),
             daily_locked_told: HashSet::new(),
@@ -1204,6 +1222,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
             Wake::Command(AccountCommand::CatalogChanged) => {
                 self.inventory_at = None;
+                self.quests_at = None;
                 self.look_up_again();
                 self.tick().await;
             }

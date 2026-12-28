@@ -12,6 +12,7 @@ export enum RequestKind {
   CHAT = "CHAT",
   CATALOG = "CATALOG",
   BADGES = "BADGES",
+  REWARDS = "REWARDS",
   DISCORD = "DISCORD",
   TELEGRAM = "TELEGRAM",
   NTFY = "NTFY",

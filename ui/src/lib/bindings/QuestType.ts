@@ -11,6 +11,7 @@ export type QuestType = {
   image_url?: string;
   summary: string;
   about_url?: string;
+  web_url?: string;
   sitewide: boolean;
   category?: CategoryType;
   groups: Array<QuestGroupType>;

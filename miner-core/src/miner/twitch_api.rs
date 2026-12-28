@@ -38,7 +38,7 @@ pub(crate) trait TwitchApi {
 
     async fn drop_session(&self, channel_id: &str) -> Result<Option<DropSession>>;
 
-    async fn quests(&self) -> Result<QuestsRead>;
+    async fn quests(&self, listed: &[String]) -> Result<QuestsRead>;
 
     async fn creator_events(&self, channel_ids: &[String]) -> Result<Vec<CreatorEvent>>;
 
@@ -174,8 +174,8 @@ impl TwitchApi for TwitchClient {
         TwitchClient::drop_session(self, channel_id).await
     }
 
-    async fn quests(&self) -> Result<QuestsRead> {
-        TwitchClient::quests(self).await
+    async fn quests(&self, listed: &[String]) -> Result<QuestsRead> {
+        TwitchClient::quests(self, listed).await
     }
 
     async fn creator_events(&self, channel_ids: &[String]) -> Result<Vec<CreatorEvent>> {

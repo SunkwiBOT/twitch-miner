@@ -69,6 +69,11 @@ pub enum FarmedFor {
 #[ts(repr(enum = name))]
 pub enum QueueBlock {
     NoLiveChannel,
+    // ! Channels are live in the category of a Twitch campaign, and Twitch offers it on none of
+    // those read.
+    NotOffered,
+    // ! Twitch did not say which live channels offer the campaign.
+    OffersUnread,
     // ! Every live channel that streams it is one of the account's excluded channels.
     ExcludedChannels,
     OneCampaignAtATime,

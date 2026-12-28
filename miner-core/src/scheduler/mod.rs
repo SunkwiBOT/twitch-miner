@@ -207,7 +207,9 @@ pub fn plan(
                     !matches!(reason, PointsReason::Followed | PointsReason::Support)
                         && !is_own(channel)
                 })
-                .find(|(channel, _)| points_pause(settings, campaigns, channel, now).is_none())
+                .find(|(channel, _)| {
+                    points_pause(settings, campaigns, channel, input.offers, now).is_none()
+                })
                 .map(|(channel, _)| channel.login.as_str())
         })
         .flatten();
@@ -428,6 +430,9 @@ pub fn plan(
                 item.expected_start = Some(now + jiff::SignedDuration::from_mins(i64::from(held)));
                 held = held.saturating_add(campaign.hold_minutes(now, ignored));
             }
+            (_, None, _) if input.offer_block(&campaign.id).is_some() => {
+                item.blocked = input.offer_block(&campaign.id);
+            }
             (true, None, _) => item.blocked = Some(QueueBlock::OneCampaignAtATime),
             (false, _, _) => item.blocked = Some(QueueBlock::NoLiveChannel),
         }
@@ -454,7 +459,9 @@ pub fn plan(
                 } else if minable(c) {
                     QueueBlock::OneCampaignAtATime
                 } else {
-                    QueueBlock::NoLiveChannel
+                    input
+                        .offer_block(&c.id)
+                        .unwrap_or(QueueBlock::NoLiveChannel)
                 },
             })
             .collect();
@@ -539,7 +546,7 @@ pub fn plan(
                 continue;
             }
 
-            if let Some(paused) = points_pause(settings, campaigns, channel, now) {
+            if let Some(paused) = points_pause(settings, campaigns, channel, input.offers, now) {
                 plan.points_paused.push(paused);
 
                 continue;

@@ -724,7 +724,8 @@ impl<T: TwitchApi> AccountMiner<T> {
     // watch with no credited minute for `CHANNEL_STALL_MINUTES` gives way to
     // another live channel of the campaign. The campaign itself is only set
     // aside at `PROGRESS_STALL_MINUTES`, after every other channel had its
-    // turn. A quest earns no live progress and is never rotated.
+    // turn. A sitewide quest counts on any stream and is never rotated; one of
+    // a single category is, its minutes seen at each read of the quests.
     pub(super) fn rotate_stalled_channel(&mut self, now: Timestamp) -> bool {
         // ! The account's own session elsewhere explains the stall: rotating
         // channels would not help and only loses the one Twitch already credits.
@@ -749,10 +750,18 @@ impl<T: TwitchApi> AccountMiner<T> {
         let Some(campaign) = self
             .campaigns
             .get(&campaign_id)
-            .filter(|campaign| campaign.kind == CampaignKind::Drops)
+            .filter(|campaign| campaign.kind == CampaignKind::Drops || campaign.needs_offer())
         else {
             return false;
         };
+
+        // ! The minutes of a quest not read say nothing of its channel.
+        if campaign.needs_offer()
+            && (self.quests_unread > 0 || self.quests_left_out.contains(&campaign_id))
+        {
+            return false;
+        }
+
         let another = self.live_by_campaign.get(&campaign_id).is_some_and(|list| {
             list.iter().any(|other| {
                 other.id != channel.id

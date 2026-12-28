@@ -276,6 +276,14 @@ export const PLATFORM_QUEUE_BLOCKS: Record<
   Exclude<QueueBlock, SharedQueueBlockType>,
   QueueBlockViewType
 > = {
+  [QueueBlock.NOT_OFFERED]: {
+    label: () => t.dashboard_queue_blocked_not_offered(),
+    hint: () => t.badge_hint_blocked_not_offered(),
+  },
+  [QueueBlock.OFFERS_UNREAD]: {
+    label: () => t.dashboard_queue_blocked_offers_unread(),
+    hint: () => t.badge_hint_blocked_offers_unread(),
+  },
   [QueueBlock.DROPS_HELD]: {
     label: () => t.dashboard_queue_blocked_drops_held(),
     hint: () => t.badge_hint_blocked_drops_held(),

@@ -42,6 +42,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             .with_balances(balances)
             .with_own_channel(&self.id)
             .with_followed(self.followed_logins())
+            .with_offers(self.quest_offers.view())
     }
 
     pub(super) async fn apply_plan(&mut self, now: Timestamp) {
@@ -408,15 +409,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
         }
 
-        let mut fallback = scheduler::plan(
-            &self.farm_input(&points, &owned, ranked_by),
-            campaigns,
-            &holds,
-            &live,
-            &states,
-            watching,
-            now,
-        );
+        let input = self.farm_input(&points, &owned, ranked_by);
+        let mut fallback =
+            scheduler::plan(&input, campaigns, &holds, &live, &states, watching, now);
 
         fallback.slots.truncate(1);
         plan.points_paused.retain(|paused| {
@@ -505,6 +500,12 @@ impl<T: TwitchApi> AccountMiner<T> {
         });
 
         for PassedOver { campaign_id, block } in passed_over {
+            // ! An ask Twitch left unanswered is told in the logs, and changes nothing of what the
+            // Journal last said.
+            if *block == QueueBlock::OffersUnread {
+                continue;
+            }
+
             if self.passed_over_told.insert(campaign_id.clone(), *block) == Some(*block) {
                 continue;
             }
@@ -520,6 +521,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                 QueueBlock::NoLiveChannel => {
                     format!("{name} is not farmed: none of its channels is live in its category")
                 }
+                QueueBlock::NotOffered => {
+                    format!("{name} is not farmed: no channel read so far offers it")
+                }
                 QueueBlock::ExcludedChannels => {
                     format!("{name} is not farmed: its live channels are all excluded")
                 }
@@ -529,8 +533,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                 QueueBlock::DropsHeld => {
                     format!("{name} waits: this account's Drops are held by Twitch")
                 }
-                // ! Already told by its own event.
-                QueueBlock::SetAside => continue,
+                // ! A set-aside is told by its own event, an unread offer in the logs.
+                QueueBlock::SetAside | QueueBlock::OffersUnread => continue,
                 // ! Never reached here: `plan.passed_over` only follows an actual Drop slot, and
                 // `SingleChannel` never assigns one while channel points keep the single slot.
                 QueueBlock::SinglePointsPriority => continue,

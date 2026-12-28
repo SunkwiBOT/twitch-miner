@@ -227,7 +227,10 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let watched = self.drops_watch();
         let chosen = self.campaigns_to_look_up(&ranked, watched.as_ref());
-        let api_channels = self.fresh_api_channels(&ranked).await;
+        let mut api_channels = self.fresh_api_channels(&ranked).await;
+
+        api_channels.extend(self.read_listed_offers(&chosen).await);
+
         let need_lookup: Vec<&Campaign> = chosen
             .iter()
             .copied()
@@ -259,7 +262,15 @@ impl<T: TwitchApi> AccountMiner<T> {
             &api_channels,
         );
         let allowed_logins = lookup.logins;
+        let named = self.channels_named_by(&chosen);
         let mut logins = allowed_logins.clone();
+
+        logins.extend(
+            named
+                .iter()
+                .filter(|login| !allowed_logins.contains(login))
+                .cloned(),
+        );
 
         if let Some((_, channel)) =
             missing.filter(|(_, channel)| !self.streamer_channels.contains_key(&channel.login))
@@ -281,6 +292,15 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                 (campaign_id.clone(), now)
             });
+
+        self.quest_offers.set_named(
+            read.iter()
+                .flatten()
+                .filter(|channel| channel.live && named.contains(&channel.login))
+                .cloned()
+                .collect(),
+        );
+
         let allowed: Option<Vec<Channel>> = read.map(|read| {
             read.into_iter()
                 .filter(|channel| allowed_logins.contains(&channel.login))
@@ -352,6 +372,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.context
             .box_arts
             .fill(self.live_by_campaign.values_mut().flatten());
+        self.settle_quest_offers(&chosen, &directory);
         self.forget_stale_offers(
             &directory,
             allowed.as_deref().unwrap_or_default(),
@@ -403,7 +424,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     // ! A channel seen offline or refused since the list was last read is
     // dropped until a fresher list vouches for it again: otherwise it comes
     // right back and is watched in a loop.
-    fn fresh_entry_channels(
+    pub(super) fn fresh_entry_channels(
         &self,
         entry: &drops_api::CampaignChannels,
         now: Timestamp,
@@ -606,6 +627,15 @@ impl<T: TwitchApi> AccountMiner<T> {
                 continue;
             };
 
+            // ! Added to a list that was read, never in place of one that was not.
+            if campaign.needs_offer() {
+                for channel in self.quest_offers.hinted(campaign) {
+                    if !live.iter().any(|c| c.id == channel.id) {
+                        live.push(channel.clone());
+                    }
+                }
+            }
+
             // ! A campaign's `liveChannels` can still be stale about the one
             // channel just verified above: drop any copy of it before maybe
             // putting the verified state back.
@@ -691,12 +721,18 @@ impl<T: TwitchApi> AccountMiner<T> {
             // "Drops & More", whatever its category. A sitewide one counts any live
             // channel of its categories, already filtered above, with no per-channel
             // confirmation to ask for.
-            if campaign.kind == CampaignKind::Quest && !campaign.sitewide {
+            if campaign.needs_offer() {
                 let kept_id = kept
                     .filter(|(campaign_id, _)| *campaign_id == campaign.id)
                     .map(|(_, channel)| channel.id.as_str());
 
-                live.retain(|c| Some(c.id.as_str()) == kept_id || self.offers(c, &campaign.id));
+                live.retain_mut(|c| {
+                    let offered = self.offers(c, &campaign.id);
+
+                    c.drops_enabled |= offered;
+
+                    offered || Some(c.id.as_str()) == kept_id
+                });
             }
 
             // ! A broadcast whose refusal was confirmed (`still_watched`: its
@@ -711,7 +747,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 })
             });
 
-            if !is_api {
+            if !is_api || campaign.needs_offer() {
                 live.sort_by_cached_key(|channel| {
                     drops_api::shuffle_key(&self.context.install_id, &channel.id)
                 });
@@ -732,6 +768,8 @@ impl<T: TwitchApi> AccountMiner<T> {
         rechecked: Option<&Channel>,
     ) {
         let streamers = &self.streamer_channels;
+        let refused = &self.refused_broadcasts;
+        let now = Timestamp::now();
 
         self.offered_drops.retain(|id, offered| {
             let seen = streamers
@@ -741,10 +779,18 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .chain(directory.values().flatten())
                 .find(|channel| &channel.id == id);
 
-            seen.is_none_or(|channel| {
-                channel.live
-                    && channel.broadcast_id.as_deref() == Some(offered.broadcast_id.as_str())
-            })
+            match seen {
+                Some(channel) => {
+                    channel.live
+                        && channel.broadcast_id.as_deref() == Some(offered.broadcast_id.as_str())
+                }
+                None => {
+                    now.duration_since(offered.read_at) < quest_offers::OFFERS_KEPT
+                        || refused
+                            .keys()
+                            .any(|(_, broadcast)| broadcast == &offered.broadcast_id)
+                }
+            }
         });
 
         let offered = &self.offered_drops;
@@ -812,11 +858,14 @@ impl<T: TwitchApi> AccountMiner<T> {
     // minute was credited on it for `CHANNEL_STALL_MINUTES`. A sitewide Twitch
     // event counts any stream of its categories, whatever that answer says.
     fn refusal_holds(&self, campaign: &Campaign) -> bool {
-        !sitewide_event(campaign)
-            && Timestamp::now()
-                .duration_since(self.drop_credit_at)
-                .as_mins()
-                >= i64::from(CHANNEL_STALL_MINUTES)
+        !sitewide_event(campaign) && self.uncredited()
+    }
+
+    pub(super) fn uncredited(&self) -> bool {
+        Timestamp::now()
+            .duration_since(self.drop_credit_at)
+            .as_mins()
+            >= i64::from(CHANNEL_STALL_MINUTES)
     }
 
     pub(super) fn drops_watch(&self) -> Option<(String, Channel)> {
@@ -892,50 +941,50 @@ impl<T: TwitchApi> AccountMiner<T> {
         let unknown = |channel: &Channel| {
             channel.live && channel.broadcast_id.is_some() && self.offered(channel).is_none()
         };
-        let mut quest_channels: Vec<Channel> = Vec::new();
-        let mut quest_campaign_ids: HashSet<String> = HashSet::new();
 
-        // ! The answers stay for the broadcast: a few directory channels of a
-        // non-sitewide Twitch event are asked each pass. A sitewide one needs
-        // no such confirmation: any live channel of its categories counts.
-        for campaign in campaigns.iter().filter(|c| {
-            c.kind == CampaignKind::Quest && c.allowed_channels.is_empty() && !c.sitewide
-        }) {
-            for channel in campaign
-                .played()
-                .filter_map(|game| directory.get(&game.id))
-                .flatten()
-            {
-                if quest_channels.len() < QUEST_OFFERS_ASKED
-                    && unknown(channel)
-                    && !asked
-                        .iter()
-                        .chain(&quest_channels)
-                        .any(|c| c.id == channel.id)
-                {
-                    quest_channels.push(channel.clone());
-                    quest_campaign_ids.insert(campaign.id.clone());
-                }
+        asked.retain(unknown);
+
+        // ! A sitewide Twitch event needs no such confirmation: any live channel
+        // of its categories counts.
+        let now = Timestamp::now();
+        let (quest_channels, quest_campaign_ids) =
+            self.quest_offers_to_ask(campaigns, directory, now);
+
+        for channel in &quest_channels {
+            if !asked.iter().any(|known| known.id == channel.id) {
+                asked.push(channel.clone());
             }
         }
-
-        asked.extend(quest_channels);
-        asked.retain(unknown);
 
         if asked.is_empty() {
             return;
         }
 
         let ids: Vec<String> = asked.iter().map(|channel| channel.id.clone()).collect();
-        let answers = match self.client.available_drops(&ids).await {
+        let read = self.client.available_drops(&ids).await.and_then(|answers| {
+            if answers.is_empty() {
+                Err(Error::InvalidResponse(
+                    "no \"Drops & More\" list for any channel asked".into(),
+                ))
+            } else {
+                Ok(answers)
+            }
+        });
+        let answers = match read {
             Ok(answers) => answers,
             Err(error) => {
+                if !quest_channels.is_empty() {
+                    self.quest_offers.failed();
+                }
+
                 tracing::debug!(account = %self.login, %error, "available drops lookup failed");
                 self.warn_offers_ask_failure(&quest_campaign_ids, &error);
 
                 return;
             }
         };
+
+        self.quest_offers.asked(&quest_channels, &answers, now);
 
         for (channel_id, campaign_ids) in answers {
             let broadcast = asked
@@ -948,6 +997,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     channel_id,
                     OfferedDrops {
                         broadcast_id,
+                        read_at: now,
                         campaign_ids,
                     },
                 );

@@ -49,6 +49,7 @@ import { REAL_BALANCE } from "./demo-accounts";
 import { DEMO_REAL_CHANNELS, realChannelType } from "./demo-fixtures";
 import { demoSteamView } from "./demo-steam";
 import { demoCreatorCampaigns, demoCreatorQueue, demoCreatorReads } from "./demo-creators";
+import { demoQuestCampaigns, demoQuestQueue, demoQuestsLeftOut } from "./demo-quests";
 import { addJournalEvent } from "./demo-journal";
 import {
   CORE_LIMITS,
@@ -288,7 +289,12 @@ const queueFor = (account: DemoAccountType): QueueItemType[] => {
     ({ reason }) => reason === QueueReason.PRIORITY_CATEGORIES,
   );
 
-  return items.toSpliced(Math.max(prioritized + 1, 1), 0, ...demoCreatorQueue(account));
+  return items.toSpliced(
+    Math.max(prioritized + 1, 1),
+    0,
+    ...demoQuestQueue(account),
+    ...demoCreatorQueue(account),
+  );
 };
 
 // ! The channel the demo watches a campaign on: its Drops slot shows it, and every event told
@@ -648,8 +654,8 @@ const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => 
     inventory_read_at: iso(account.inventoryReadAt),
     drops_held: account.drops_held,
     ...emptyAccountExtras,
-    left_out: leftOutFor(account, queue),
-    other_campaigns: demoCreatorCampaigns(account),
+    left_out: [...leftOutFor(account, queue), ...demoQuestsLeftOut(account, queue)],
+    other_campaigns: [...demoCreatorCampaigns(account), ...demoQuestCampaigns(account)],
     farm_rows_set_aside: account.rowsSetAside ?? [],
     follow_sync: demoFollowSync(account.id),
     duplicate_elsewhere: account.duplicate_elsewhere ?? false,

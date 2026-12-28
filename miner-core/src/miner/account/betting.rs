@@ -387,6 +387,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                         &self.settings,
                         self.campaigns.values(),
                         channel,
+                        self.quest_offers.view(),
                         now,
                     )
                 })

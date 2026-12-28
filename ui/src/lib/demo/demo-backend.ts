@@ -730,6 +730,15 @@ export const demoTransport = async (
         },
         {
           source: RequestSource.STORED,
+          at: iso(now() - 120_000),
+          kind: RequestKind.REWARDS,
+          target: "/api/twitch/rewards",
+          outcome: RequestOutcome.STATUS,
+          status: 304,
+          duration_ms: 90,
+        },
+        {
+          source: RequestSource.STORED,
           at: iso(now() - 180_000),
           account_id: demo.accounts[0]?.id,
           kind: RequestKind.AUTH,

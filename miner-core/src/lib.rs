@@ -15,6 +15,7 @@ pub mod logs;
 pub mod miner;
 pub mod notifications;
 pub mod requests;
+pub mod reward_campaigns;
 pub mod scheduler;
 pub mod slugs;
 pub mod spam;

@@ -8,6 +8,26 @@ use jiff::Timestamp;
 use crate::config::{AccountSettings, CategoryEntry, FarmRowKind, FarmSort};
 use crate::domain::{BenefitKind, Campaign};
 
+// ! What Twitch answered of the campaigns that count only where it offers them
+// (`Campaign::needs_offer`), by campaign id.
+#[derive(Debug, Default)]
+pub struct QuestOffers {
+    // ! Why the live channels of its category do not count for it.
+    pub blocks: HashMap<String, QueueBlock>,
+    // ! The ids of the channels offering it.
+    pub offering: HashMap<String, HashSet<String>>,
+}
+
+impl QuestOffers {
+    pub fn counts(&self, campaign: &Campaign, channel: &Channel) -> bool {
+        !campaign.needs_offer()
+            || self
+                .offering
+                .get(&campaign.id)
+                .is_some_and(|channels| channels.contains(&channel.id))
+    }
+}
+
 // ! What one ranking reads, worked out once per plan: the settings, the
 // games of the Steam accounts this account takes (`steam_links`), the Drops
 // it ignores, and the reward kinds in the rows' order.
@@ -24,6 +44,7 @@ pub struct FarmInput<'a> {
     pub followed: HashSet<&'a str>,
     // ! The balances the points channels are compared by, with `balance_priority` on.
     pub balances: Option<&'a KeptBalances>,
+    pub offers: Option<&'a QuestOffers>,
 }
 
 impl<'a> FarmInput<'a> {
@@ -41,7 +62,19 @@ impl<'a> FarmInput<'a> {
             own_channel: None,
             followed: HashSet::new(),
             balances: None,
+            offers: None,
         }
+    }
+
+    pub fn with_offers(self, offers: &'a QuestOffers) -> Self {
+        Self {
+            offers: Some(offers),
+            ..self
+        }
+    }
+
+    pub fn offer_block(&self, campaign_id: &str) -> Option<QueueBlock> {
+        self.offers?.blocks.get(campaign_id).copied()
     }
 
     pub fn with_followed(self, followed: impl IntoIterator<Item = &'a str>) -> Self {

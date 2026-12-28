@@ -14,6 +14,7 @@ use crate::twitch::{note_left_out, parse_time, saturated};
 
 const CATALOG_PATH: &str = "drops/campaigns";
 const BADGES_PATH: &str = "badges";
+const REWARDS_PATH: &str = "rewards/campaigns";
 
 // ! The catalogue's own pace, signed in to ttv-alerts.com; the allowance
 // the API advertises to this caller (`ratelimit-policy`, anonymous when signed
@@ -65,6 +66,10 @@ pub(crate) fn catalog_url(base: &url::Url) -> String {
 
 pub(crate) fn badges_url(base: &url::Url) -> String {
     endpoint(base, BADGES_PATH)
+}
+
+pub(crate) fn rewards_url(base: &url::Url) -> String {
+    endpoint(base, REWARDS_PATH)
 }
 
 fn endpoint(base: &url::Url, path: &str) -> String {
@@ -168,14 +173,19 @@ fn parse_live_channel(record: &Value) -> Option<Channel> {
 // ! `liveChannelsReadAt` is `null` when the campaign was never read: a campaign
 // with no entry here falls back to the miner's own lookup, same as a stale one.
 pub(crate) fn parse_campaign_channels(record: &Value) -> Option<CampaignChannels> {
+    parse_first_channels(record, usize::MAX)
+}
+
+pub(crate) fn parse_first_channels(record: &Value, most: usize) -> Option<CampaignChannels> {
     let read_at = record["liveChannelsReadAt"]
         .as_str()
         .and_then(|v| v.parse::<Timestamp>().ok())?;
     let entries = record["liveChannels"].as_array();
-    let total = entries.map_or(0, Vec::len);
+    let total = entries.map_or(0, Vec::len).min(most);
     let channels: Vec<Channel> = entries
         .into_iter()
         .flatten()
+        .take(most)
         .filter_map(parse_live_channel)
         .collect();
 

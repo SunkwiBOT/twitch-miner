@@ -4,7 +4,7 @@ import type { CampaignType } from "../lib/bindings/CampaignType";
 import type { CategoryEntryType } from "../lib/bindings/CategoryEntryType";
 import type { DropStateType } from "../lib/bindings/DropStateType";
 import type { TimedDropType } from "../lib/bindings/TimedDropType";
-import { outsideGames } from "../lib/catalogue/campaign.utils";
+import { offeredQuest, outsideGames } from "../lib/catalogue/campaign.utils";
 import { t } from "../lib/i18n/i18n.svelte";
 
 const IMAGE_PLACEHOLDER = "/CAMPAIGN/default.png";
@@ -12,9 +12,6 @@ const IMAGE_PLACEHOLDER = "/CAMPAIGN/default.png";
 // ! The campaign's own picture (`DropCampaign.imageURL`); Twitch's placeholder counts as none.
 export const campaignOwnImage = (campaign: CampaignType): string | undefined =>
   campaign.image_url?.endsWith(IMAGE_PLACEHOLDER) ? undefined : campaign.image_url;
-
-export const campaignOwnChannelsText: (campaign: CampaignType) => string | undefined = () =>
-  undefined;
 
 // ! The page where Twitch links the game account a campaign asks for.
 export const campaignLinkUrl = (campaign: CampaignType): string | undefined => campaign.link_url;
@@ -30,6 +27,9 @@ export const dropProgress = (state: DropStateType): Partial<TimedDropType> => ({
   periods_done: state.periods_done,
   next_period_at: state.next_period_at,
 });
+
+export const campaignOwnChannelsText = (campaign: CampaignType): string | undefined =>
+  offeredQuest(campaign) ? t.campaign_channels_offered() : undefined;
 
 // ! A sitewide quest spans every category and a channel's event none: no one game to exclude. A game
 // without an id still matches by name.

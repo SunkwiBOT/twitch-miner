@@ -578,6 +578,9 @@ impl GqlAnswer {
 
     pub(crate) fn checked(self, operation: Operation) -> Result<Value> {
         match self.refusal {
+            Some(code) if SERVICE_ERRORS.contains(&code) && operation.kept_beside(&self.body) => {
+                Ok(self.body)
+            }
             Some(code) => Err(Error::Gql {
                 operation: operation.name(),
                 code: code.to_owned(),

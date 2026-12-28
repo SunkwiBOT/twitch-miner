@@ -291,6 +291,16 @@ pub struct TimedDrop {
     pub event_triggered: bool,
 }
 
+// ! Twitch can go on adding minutes to a reward past what it asks, one of an evolution not equipped
+// say: they count for nothing. Every reward's count goes through here before anything reads it.
+pub fn counted_minutes(watched: u32, required: u32) -> u32 {
+    if required == 0 {
+        watched
+    } else {
+        watched.min(required)
+    }
+}
+
 impl TimedDrop {
     // ! A drop without watch time is earned by its subscriptions alone, not by its zero minutes, and
     // an event drop only by Twitch's own claim.
@@ -692,6 +702,11 @@ impl Campaign {
                 .drops
                 .iter()
                 .any(|d| d.gives_badge() && d.earnable(now, excluded))
+    }
+
+    // ! A Twitch campaign of one category counts only on the channels Twitch offers it on.
+    pub fn needs_offer(&self) -> bool {
+        self.kind == CampaignKind::Quest && !self.sitewide
     }
 
     pub fn evolves(&self) -> bool {

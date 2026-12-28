@@ -11,8 +11,8 @@ use super::operations::Operation;
 use super::quests::{parse_badge, QuestStatus};
 use super::{count, note_left_out, parse_time, text, values, TwitchClient};
 use crate::domain::{
-    BadgeRef, Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus, Category, ChannelRef,
-    Creator, TimedDrop, TopSupporters,
+    counted_minutes, BadgeRef, Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus,
+    Category, ChannelRef, Creator, TimedDrop, TopSupporters,
 };
 use crate::error::{Error, Result};
 
@@ -130,7 +130,7 @@ impl EventBadge {
             required_minutes: self.required_minutes,
             required_subs: self.required_subs,
             current_subs: state.subs,
-            current_minutes: state.minutes,
+            current_minutes: counted_minutes(state.minutes, self.required_minutes),
             instance_id: (state.status == QuestStatus::Claimable)
                 .then(|| format!("{user_id}#{}#{}", event.id, self.group_id)),
             claimed: state.status == QuestStatus::Claimed,

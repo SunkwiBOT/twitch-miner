@@ -513,15 +513,17 @@ impl<T: TwitchApi> AccountMiner<T> {
             if let Some(drop) = campaign.drops.iter_mut().find(|d| d.id == drop_id) {
                 let before = (drop.current_minutes, drop.required_minutes);
 
+                if required_minutes > 0 {
+                    drop.required_minutes = required_minutes;
+                }
+
+                let current_minutes = counted_minutes(current_minutes, drop.required_minutes);
+
                 drop.current_minutes = if drop.repeat.is_some() {
                     current_minutes
                 } else {
                     drop.current_minutes.max(current_minutes)
                 };
-
-                if required_minutes > 0 {
-                    drop.required_minutes = required_minutes;
-                }
 
                 gained = drop.current_minutes > before.0;
 

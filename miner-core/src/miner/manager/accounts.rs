@@ -111,6 +111,7 @@ impl Manager {
             channel_reads: self.channel_reads.clone(),
             creator_events: self.creator_events.clone(),
             badges: self.badges.state.clone(),
+            rewards: self.rewards.state.clone(),
             install_id: self.install_id.clone(),
             spread_rank,
             events: self.events.clone(),

@@ -443,7 +443,14 @@ impl<T: TwitchApi> AccountMiner<T> {
         let now = Timestamp::now();
         let watchable = |channel: &Channel| {
             !self.kept_off(&channel.id)
-                && scheduler::points_pause(&self.settings, &campaigns, channel, now).is_none()
+                && scheduler::points_pause(
+                    &self.settings,
+                    &campaigns,
+                    channel,
+                    Some(self.quest_offers.view()),
+                    now,
+                )
+                .is_none()
         };
 
         for channel in live {

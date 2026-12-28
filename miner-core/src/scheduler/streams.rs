@@ -243,8 +243,14 @@ pub(super) fn streams_for(campaign: &Campaign, channel: &Channel) -> bool {
 // ! Twitch's view, not the queue's: a Drops campaign or a quest set aside,
 // excluded or held by the miner still takes the session while one of its
 // drops is open.
-fn takes_drops_session(campaign: &Campaign, channel: &Channel, now: Timestamp) -> bool {
+fn takes_drops_session(
+    campaign: &Campaign,
+    channel: &Channel,
+    offers: Option<&QuestOffers>,
+    now: Timestamp,
+) -> bool {
     campaign.active_at(now)
+        && offers.is_none_or(|offers| offers.counts(campaign, channel))
         && streams_for(campaign, channel)
         && campaign
             .drops
@@ -261,11 +267,12 @@ pub fn channel_points_excluded<'a>(
     settings: &AccountSettings,
     campaigns: impl IntoIterator<Item = &'a Campaign>,
     channel: &Channel,
+    offers: &QuestOffers,
     now: Timestamp,
 ) -> bool {
     stream_excluded(settings, channel).is_some()
         || campaigns.into_iter().any(|campaign| {
-            takes_drops_session(campaign, channel, now)
+            takes_drops_session(campaign, channel, Some(offers), now)
                 && ignored_on(settings, campaign, ExclusionSide::ChannelPoints)
         })
 }
@@ -277,6 +284,7 @@ pub(crate) fn points_pause(
     settings: &AccountSettings,
     campaigns: &[Campaign],
     channel: &Channel,
+    offers: Option<&QuestOffers>,
     now: Timestamp,
 ) -> Option<PausedStreamer> {
     let paused = |campaign_id: Option<&str>, pause, by: Option<(ExclusionList, Option<&str>)>| {
@@ -305,7 +313,7 @@ pub(crate) fn points_pause(
     let streaming = || {
         campaigns
             .iter()
-            .filter(move |campaign| takes_drops_session(campaign, channel, now))
+            .filter(move |campaign| takes_drops_session(campaign, channel, offers, now))
     };
 
     streaming()
@@ -622,7 +630,7 @@ pub fn rank_streamers<'a>(
         && on_air.iter().any(|(_, _, channel, tier)| {
             matches!(tier, WatchTier::Listed | WatchTier::Lowered)
                 && input.own_channel != Some(channel.id.as_str())
-                && points_pause(settings, campaigns, channel, now).is_none()
+                && points_pause(settings, campaigns, channel, input.offers, now).is_none()
         });
     let mut live: Vec<(StreamerKey, (&'a Channel, PointsReason))> = on_air
         .into_iter()

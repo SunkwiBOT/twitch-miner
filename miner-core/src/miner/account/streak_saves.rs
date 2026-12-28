@@ -263,7 +263,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             return Err(Some(StreakSave::TooShort));
         }
 
-        if scheduler::points_pause(&self.settings, &[], channel, now).is_some() {
+        if scheduler::points_pause(&self.settings, &[], channel, None, now).is_some() {
             return Err(Some(StreakSave::Excluded));
         }
 
@@ -323,7 +323,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                         && streamer.watch_streak
                         && streamer.save_streak
                 })
-            && scheduler::points_pause(&self.settings, &[], channel, now).is_none()
+            && scheduler::points_pause(&self.settings, &[], channel, None, now).is_none()
     }
 
     // ! What Twitch just answered on the streaks of these channels.
