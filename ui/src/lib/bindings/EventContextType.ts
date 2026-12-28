@@ -20,6 +20,7 @@ export type EventContextType = {
   account_avatar?: string;
   channel?: string;
   channel_name?: string;
+  previous_channel?: string;
   avatar?: string;
   campaign_id?: string;
   campaign_name?: string;

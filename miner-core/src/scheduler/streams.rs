@@ -52,6 +52,8 @@ pub enum PointsPause {
     Excluded,
     // ! The account's own channel: Twitch credits neither points nor Drops on it.
     OwnChannel,
+    // ! The channel turned its channel points off: watching it earns nothing.
+    PointsOff,
 }
 
 impl PointsPause {
@@ -59,6 +61,7 @@ impl PointsPause {
         match self {
             Self::Excluded => "an exclusion covers it on the channel points side",
             Self::OwnChannel => "it is the account's own channel",
+            Self::PointsOff => "the channel turned its channel points off",
         }
     }
 }
@@ -81,19 +84,75 @@ pub struct PausedStreamer {
 // broadcast.
 pub const STREAK_BONUS_WINDOW: jiff::SignedDuration = jiff::SignedDuration::from_mins(10);
 
+// ! For the watch streak, Twitch takes a stream cut for less than this as the same stream, though
+// its broadcast is another.
+const STREAM_CUT_MAX: jiff::SignedDuration = jiff::SignedDuration::from_mins(30);
+
+// ! Twitch counts each day of a stream that never ends as a stream of its own for the streak.
+const STREAK_PERIOD: jiff::SignedDuration = jiff::SignedDuration::from_hours(24);
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StreakBonus {
     pub broadcast_id: String,
+    pub started_at: Option<Timestamp>,
+    pub seen_live_at: Option<Timestamp>,
     pub watched_since: Option<Timestamp>,
-    pub settled: bool,
+    pub paid_at: Option<Timestamp>,
+    pub given_up: bool,
 }
 
 impl StreakBonus {
     pub fn new(broadcast_id: impl Into<String>) -> Self {
         Self {
             broadcast_id: broadcast_id.into(),
+            started_at: None,
+            seen_live_at: None,
             watched_since: None,
-            settled: false,
+            paid_at: None,
+            given_up: false,
+        }
+    }
+
+    pub fn on_air(&mut self, broadcast_id: &str, now: Timestamp) {
+        if self.broadcast_id != broadcast_id {
+            let next = Self::new(broadcast_id);
+            let cut = self
+                .seen_live_at
+                .is_some_and(|at| now.duration_since(at) < STREAM_CUT_MAX);
+
+            *self = if cut {
+                Self {
+                    started_at: self.started_at,
+                    paid_at: self.paid_at,
+                    ..next
+                }
+            } else {
+                next
+            };
+        }
+
+        self.seen_live_at = Some(now);
+    }
+
+    // ! `at` is when Twitch last extended the streak: since this stream began, it was for it.
+    pub fn streak_extended(&mut self, at: Timestamp, now: Timestamp) {
+        if self.started_at.is_some_and(|started| at >= started)
+            && now.duration_since(at) < STREAK_PERIOD
+        {
+            self.paid_at = self.paid_at.max(Some(at));
+        }
+    }
+
+    pub fn renew(&mut self, now: Timestamp) {
+        let over = self
+            .paid_at
+            .or(self.watched_since)
+            .is_some_and(|at| now.duration_since(at) >= STREAK_PERIOD);
+
+        if over {
+            self.watched_since = None;
+            self.paid_at = None;
+            self.given_up = false;
         }
     }
 
@@ -103,10 +162,10 @@ impl StreakBonus {
     }
 
     pub fn pending(&self, now: Timestamp) -> bool {
-        !self.settled && !self.window_passed(now)
+        self.paid_at.is_none() && !self.window_passed(now)
     }
 
-    // ! `None` once the window already passed or settled: nothing pending left to show a wait for.
+    // ! `None` once the bonus is paid or its window passed: nothing pending left to show a wait for.
     pub fn remaining_minutes(&self, now: Timestamp) -> Option<u32> {
         if !self.pending(now) {
             return None;
@@ -135,6 +194,8 @@ pub enum WatchTier {
     Alone,
     // ! A reached milestone set to `STOP`: not watched for its points.
     Stopped,
+    // ! Its channel points are read as turned off: not watched for them.
+    PointsOff,
     Followed,
     Support,
 }
@@ -205,7 +266,7 @@ pub fn channel_points_excluded<'a>(
 // ! Why a live points channel stays unwatched: an exclusion's channel points
 // side covers its stream (its category, a whole word of its title, or a
 // campaign it streams ignored there). Listed, followed or DropsAlerts alike.
-pub(super) fn points_pause(
+pub(crate) fn points_pause(
     settings: &AccountSettings,
     campaigns: &[Campaign],
     channel: &Channel,
@@ -452,7 +513,7 @@ pub fn rank_streamers<'a>(
         .iter()
         .enumerate()
         .filter(|(_, s)| match s.tier {
-            WatchTier::Stopped => false,
+            WatchTier::Stopped | WatchTier::PointsOff => false,
             WatchTier::Alone => !others_live,
             _ => true,
         })
@@ -477,7 +538,9 @@ pub fn rank_streamers<'a>(
 
                     (0, reason.unwrap_or(PointsReason::ListOrder))
                 }
-                WatchTier::Alone | WatchTier::Stopped => (1, PointsReason::MilestoneReached),
+                WatchTier::Alone | WatchTier::Stopped | WatchTier::PointsOff => {
+                    (1, PointsReason::MilestoneReached)
+                }
                 WatchTier::Followed => (2, PointsReason::Followed),
                 WatchTier::Support => (3, PointsReason::Support),
             };

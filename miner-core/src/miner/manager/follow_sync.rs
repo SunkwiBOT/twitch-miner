@@ -198,6 +198,7 @@ impl Manager {
 
     pub(super) async fn apply_follows(&self, account_id: &str, follows: &FollowList) -> Result<()> {
         let ids = self.listed_channel_ids(account_id).await;
+        let known = self.known_channels(account_id).await?;
         let _guard = self.account_settings.lock().await;
         let mut settings = self
             .store
@@ -230,6 +231,11 @@ impl Manager {
         if outcome == (Outcome::Applied { changed: true }) {
             points.follow_sync.revision = revision;
             points.keep_support_last(&before);
+
+            for (login, renamed) in renamed(&known, follows, &before, points) {
+                self.store.rename_milestones(account_id, login, renamed)?;
+            }
+
             self.store
                 .save_settings_and_follows(account_id, &settings, Some(&state))?;
             self.follow_syncs.keep(account_id, state);
@@ -284,7 +290,7 @@ impl Manager {
     }
 
     // ! By login, from the account's own reads of its list.
-    async fn listed_channel_ids(&self, account_id: &str) -> HashMap<String, String> {
+    pub(super) async fn listed_channel_ids(&self, account_id: &str) -> HashMap<String, String> {
         self.accounts
             .lock()
             .await
@@ -305,4 +311,32 @@ impl Manager {
             })
             .unwrap_or_default()
     }
+}
+
+// ! The listed channels the follow list names otherwise now, each with its new name.
+fn renamed<'a>(
+    known: &'a super::listed_names::KnownChannels,
+    follows: &'a FollowList,
+    before: &'a ChannelPointsSettings,
+    after: &'a ChannelPointsSettings,
+) -> Vec<(&'a str, &'a str)> {
+    let lists = |points: &ChannelPointsSettings, login: &str| {
+        points
+            .streamers
+            .iter()
+            .any(|streamer| streamer.login == login)
+    };
+
+    known
+        .iter()
+        .filter_map(|(login, channel)| {
+            let now = follows
+                .channels
+                .iter()
+                .find(|followed| followed.id.is_some() && followed.id == channel.id)?;
+
+            Some((login.as_str(), now.login.as_str()))
+        })
+        .filter(|(login, now)| !lists(after, login) && lists(after, now) && !lists(before, now))
+        .collect()
 }

@@ -109,6 +109,42 @@ impl TwitchClient {
         Ok(bans)
     }
 
+    // ! By channel id. A channel missing here is one Twitch no longer knows.
+    pub async fn channel_names(
+        &self,
+        channel_ids: &[String],
+    ) -> Result<HashMap<String, ChannelName>> {
+        let mut names = HashMap::new();
+
+        for chunk in channel_ids.chunks(LOOKUP_BATCH) {
+            let response = self
+                .gql(Operation::ChannelNames, json!({"ids": chunk}))
+                .await?;
+
+            names.extend(parse_channel_names(&response)?);
+        }
+
+        Ok(names)
+    }
+
+    // ! By broadcast id.
+    pub async fn stream_starts(
+        &self,
+        channel_ids: &[String],
+    ) -> Result<HashMap<String, Timestamp>> {
+        let mut starts = HashMap::new();
+
+        for chunk in channel_ids.chunks(LOOKUP_BATCH) {
+            let response = self
+                .gql(Operation::StreamStarts, json!({"ids": chunk}))
+                .await?;
+
+            starts.extend(parse_stream_starts(&response));
+        }
+
+        Ok(starts)
+    }
+
     pub async fn profile(&self) -> Result<Profile> {
         let response = self.gql(Operation::CurrentUser, Value::Null).await?;
 
@@ -258,7 +294,7 @@ impl FollowsWalk {
                 self.unread = true;
             }
 
-            last = text(&edge["cursor"]);
+            last = text(&edge["cursor"]).or(last);
         }
 
         note_left_out("follows", edges, added);
@@ -351,6 +387,45 @@ pub(crate) fn parse_channel_bans(response: &Value) -> HashMap<String, Option<Tim
             Some((text(&user["id"])?, until))
         })
         .collect()
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChannelName {
+    pub login: String,
+    pub display_name: String,
+}
+
+fn parse_channel_names(response: &Value) -> Result<HashMap<String, ChannelName>> {
+    if let Some(error) = gql_error(Operation::ChannelNames, response) {
+        return Err(error);
+    }
+
+    let users = response["data"]["users"]
+        .as_array()
+        .ok_or_else(|| Error::InvalidResponse("users missing".into()))?;
+
+    Ok(users
+        .iter()
+        .filter_map(|user| {
+            let login = crate::logins::normalize_login(&text(&user["login"])?)?;
+
+            Some((
+                text(&user["id"])?,
+                ChannelName {
+                    display_name: text(&user["displayName"]).unwrap_or_else(|| login.clone()),
+                    login,
+                },
+            ))
+        })
+        .collect())
+}
+
+fn parse_stream_starts(response: &Value) -> impl Iterator<Item = (String, Timestamp)> + '_ {
+    values(&response["data"]["users"]).filter_map(|user| {
+        let stream = &user["stream"];
+
+        Some((text(&stream["id"])?, parse_time(&stream["createdAt"])?))
+    })
 }
 
 fn read_one(login: &str, body: &Value) -> Result<Option<Channel>> {

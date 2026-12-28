@@ -492,6 +492,17 @@ fn gql_refusal(body: &Value) -> Option<&'static str> {
         .copied()
 }
 
+// ! Beside one of these, a service error only names the entries Twitch could not read, a closed
+// channel say: the list itself is whole.
+const LISTS: [&str; 2] = ["/data/user/follows/edges", "/data/game/streams/edges"];
+
+fn list_given(item: &Value) -> bool {
+    LISTS
+        .iter()
+        .filter_map(|list| item.pointer(list)?.as_array())
+        .any(|entries| !entries.is_empty())
+}
+
 fn item_refusal(item: &Value) -> Option<&'static str> {
     values(&item["errors"]).find_map(|error| {
         let message = error["message"].as_str().unwrap_or("");
@@ -507,6 +518,7 @@ fn item_refusal(item: &Value) -> Option<&'static str> {
         SERVICE_ERRORS
             .iter()
             .find(|service| message.contains(*service))
+            .filter(|_| !list_given(item))
             .copied()
     })
 }

@@ -85,6 +85,8 @@ pub(crate) trait TwitchApi {
 
     async fn watch_streak(&self, login: &str, channel_id: &str) -> Result<Option<WatchStreak>>;
 
+    async fn stream_starts(&self, channel_ids: &[String]) -> Result<HashMap<String, Timestamp>>;
+
     async fn claim_bonus(&self, channel_id: &str, claim_id: &str) -> Result<Option<i64>>;
 
     async fn claim_moment(&self, moment_id: &str) -> Result<()>;
@@ -236,6 +238,10 @@ impl TwitchApi for TwitchClient {
 
     async fn watch_streak(&self, login: &str, channel_id: &str) -> Result<Option<WatchStreak>> {
         TwitchClient::watch_streak(self, login, channel_id).await
+    }
+
+    async fn stream_starts(&self, channel_ids: &[String]) -> Result<HashMap<String, Timestamp>> {
+        TwitchClient::stream_starts(self, channel_ids).await
     }
 
     async fn claim_bonus(&self, channel_id: &str, claim_id: &str) -> Result<Option<i64>> {

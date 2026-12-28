@@ -221,7 +221,11 @@ pub fn plan(
         watched_points.and_then(|login| {
             streamers
                 .iter()
-                .find(|s| s.settings.login == login && s.settings.watch_streak)
+                .find(|s| {
+                    s.settings.login == login
+                        && s.settings.watch_streak
+                        && s.tier != WatchTier::PointsOff
+                })
                 .and_then(|s| s.streak_bonus)
                 .and_then(|bonus| bonus.remaining_minutes(now))
         })
@@ -505,6 +509,21 @@ pub fn plan(
         {
             plan.own_channel_skipped = Some(own.login.clone());
         }
+
+        plan.points_paused.extend(
+            streamers
+                .iter()
+                .filter(|s| s.tier == WatchTier::PointsOff && s.settings.enabled)
+                .filter_map(|s| s.channel)
+                .filter(|channel| channel.live && !is_own(channel))
+                .map(|channel| PausedStreamer {
+                    login: channel.login.clone(),
+                    campaign_id: None,
+                    pause: PointsPause::PointsOff,
+                    excluded_by: None,
+                    matched: None,
+                }),
+        );
 
         for (channel, reason) in rank_streamers(settings, streamers, now) {
             let full = if beside {

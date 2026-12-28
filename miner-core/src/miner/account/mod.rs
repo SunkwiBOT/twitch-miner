@@ -664,18 +664,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             tracing::warn!(account = %record.login, %error, "the betting counts could not be read");
         }
 
-        let mut milestones_reached: HashMap<String, Vec<ReachedMilestone>> = HashMap::new();
-
-        match context.store.reached_milestones(&record.id) {
-            Ok(rows) => {
-                for (login, reached) in rows {
-                    milestones_reached.entry(login).or_default().push(reached);
-                }
-            }
-            Err(error) => {
-                tracing::warn!(account = %record.login, %error, "the reached milestones could not be read")
-            }
-        }
+        let milestones_reached =
+            milestones::stored(&context.store, &record.id, &record.login).unwrap_or_default();
 
         let daily_progress = context
             .store
@@ -1273,8 +1263,25 @@ impl<T: TwitchApi> AccountMiner<T> {
             || self.settings.slots_mode != settings.slots_mode;
         // ! A side turned on reads what it needs at once, not at the next inventory pass.
         let reads_changed = self.settings.farm.masters != settings.farm.masters;
+        let listed = |settings: &AccountSettings| -> HashSet<String> {
+            settings
+                .channel_points
+                .streamers
+                .iter()
+                .map(|streamer| streamer.login.clone())
+                .collect()
+        };
+        let relisted = !listed(&settings).is_subset(&listed(&self.settings));
 
         self.settings = settings;
+
+        // ! A renamed channel's reached goals moved to its new name with this list.
+        if relisted {
+            if let Some(reached) = milestones::stored(&self.context.store, &self.id, &self.login) {
+                self.milestones_reached = reached;
+            }
+        }
+
         self.remember_settings_box_arts();
         self.forget_changed_milestones();
         self.betting_settings_changed();

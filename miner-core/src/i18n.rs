@@ -894,6 +894,9 @@ pub fn event_text(language: &str, event: &MinerEvent) -> String {
                     )
                 })
             }
+            (None, None, None) if context.points_pause == Some(PointsPause::PointsOff) => {
+                channel.and_then(|channel| say("ev_points_paused_off", &[("channel", channel)]))
+            }
             _ => None,
         },
         EventKind::RewardRedeemed => None,
@@ -972,6 +975,19 @@ fn notice_sentence(language: &str, notice: Notice, event: &MinerEvent) -> Option
             )
         }),
         Notice::LiveConnectionRefused => say("ev_live_connection_refused", &[]),
+        Notice::ChannelRenamed => {
+            channel
+                .zip(context.previous_channel.as_deref())
+                .and_then(|(channel, previous)| {
+                    say(
+                        "ev_channel_renamed",
+                        &[("previous", previous), ("channel", channel)],
+                    )
+                })
+        }
+        Notice::ChannelGone => {
+            channel.and_then(|channel| say("ev_channel_gone", &[("channel", channel)]))
+        }
         Notice::ChannelBanned => {
             channel.and_then(|channel| say("ev_channel_banned", &[("channel", channel)]))
         }

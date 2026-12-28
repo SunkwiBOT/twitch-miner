@@ -1,11 +1,10 @@
 use std::collections::HashMap;
 
-use jiff::Timestamp;
 use serde_json::{json, Value};
 use url::Url;
 
 use super::operations::Operation;
-use super::{gql_error, text, values, TwitchClient};
+use super::{gql_error, parse_time, text, values, TwitchClient};
 use crate::domain::{PointsLook, WatchStreak};
 use crate::error::{Error, Result};
 use miner_kit::http::trusted_host;
@@ -292,6 +291,7 @@ fn parse_streak(milestone: &Value) -> WatchStreak {
                     .map(|a| a.len() as u32)
             })
             .unwrap_or(0),
-        expires_at: text(&milestone["expiresAt"]).and_then(|v| v.parse::<Timestamp>().ok()),
+        expires_at: parse_time(&milestone["expiresAt"]),
+        extended_at: parse_time(&milestone["watchStreakMilestone"]["achievementTimestamp"]),
     }
 }

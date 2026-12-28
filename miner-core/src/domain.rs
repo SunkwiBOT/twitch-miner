@@ -868,6 +868,8 @@ pub struct WatchStreak {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub expires_at: Option<Timestamp>,
+    #[serde(skip)]
+    pub extended_at: Option<Timestamp>,
 }
 
 const STREAK_RISK_WINDOW: jiff::SignedDuration = jiff::SignedDuration::from_hours(6);

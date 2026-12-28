@@ -58,15 +58,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
 
                 if let Some(broadcast) = channel.broadcast_id.as_deref().filter(|_| channel.live) {
-                    let known = self
-                        .streak_bonuses
-                        .get(&channel.login)
-                        .is_some_and(|bonus| bonus.broadcast_id == broadcast);
-
-                    if !known {
-                        self.streak_bonuses
-                            .insert(channel.login.clone(), StreakBonus::new(broadcast));
-                    }
+                    self.streak_bonuses
+                        .entry(channel.login.clone())
+                        .or_insert_with(|| StreakBonus::new(broadcast))
+                        .on_air(broadcast, Timestamp::now());
                 }
 
                 // ! A single 404 on its playback can flip a watched channel's
@@ -138,6 +133,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .collect()
                 .await;
 
+            let mut streaks_read: Vec<String> = Vec::new();
+
             for (login, context, streak) in reads {
                 let context = match context {
                     Ok(Some(context)) => context,
@@ -161,7 +158,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                 state.look = context.look;
 
                 match streak {
-                    Some(Ok(streak)) => state.streak = streak,
+                    Some(Ok(streak)) => {
+                        state.streak = streak;
+                        streaks_read.push(login);
+                    }
                     Some(Err(error)) => {
                         tracing::debug!(account = %self.login, channel = %login, %error, "watch streak read failed")
                     }
@@ -172,6 +172,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                     self.claim_bonus(&context.channel_id, &claim, None).await;
                 }
             }
+
+            self.settle_extended_streaks(&streaks_read).await?;
         }
 
         self.streamer_channels

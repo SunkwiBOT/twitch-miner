@@ -1219,7 +1219,9 @@ it, built from its `farm` settings (below):
   whole word of its live title (`WORD`, the title is `channel.title`) or a
   campaign it streams ignored there (`IGNORED`); `OWN_CHANNEL` when it is the
   account's own channel, where Twitch credits neither channel points nor
-  Drops. The channel keeps its place and comes back once its stream changes.
+  Drops; `POINTS_OFF` when the channel turned its channel points off. The
+  channel keeps its place and comes back once its stream or its channel points
+  change.
   The `INFO` journal line telling it carries the same `context.points_pause`
   and `context.excluded_by`, with `context.category` or `context.word` for the
   category or word matched.

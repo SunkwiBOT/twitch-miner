@@ -140,6 +140,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                             self.beacon_connect_failures = 0;
                             self.beacon_problem = None;
                             self.beacon_silent = None;
+                            self.streak_watch_counted(index);
                             minutes += 1;
                             self.share_minute(index);
                         }

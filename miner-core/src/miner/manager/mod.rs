@@ -4,6 +4,7 @@ mod feeds;
 mod follow_sync;
 mod history;
 mod import;
+mod listed_names;
 mod local_api;
 mod login;
 mod pause;
@@ -12,6 +13,8 @@ mod settings;
 mod snapshot;
 mod steam;
 mod vault;
+
+pub(crate) use listed_names::store_key as listed_channels_key;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::net::IpAddr;
@@ -585,6 +588,9 @@ impl Manager {
 
         let this = self.clone();
         tokio::spawn(async move { this.follow_sync_loop().await });
+
+        let this = self.clone();
+        tokio::spawn(async move { this.listed_names_loop().await });
 
         let this = self.clone();
         tokio::spawn(async move { this.event_loop(event_receiver).await });

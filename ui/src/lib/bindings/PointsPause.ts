@@ -3,4 +3,5 @@
 export enum PointsPause {
   EXCLUDED = "EXCLUDED",
   OWN_CHANNEL = "OWN_CHANNEL",
+  POINTS_OFF = "POINTS_OFF",
 }

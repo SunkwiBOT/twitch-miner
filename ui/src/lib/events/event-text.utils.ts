@@ -307,6 +307,12 @@ export const eventText = (
             });
       case Notice.LIVE_CONNECTION_REFUSED:
         return t.ev_live_connection_refused();
+      case Notice.CHANNEL_RENAMED:
+        return channel && context.previous_channel
+          ? t.ev_channel_renamed({ previous: strong(context.previous_channel), channel })
+          : undefined;
+      case Notice.CHANNEL_GONE:
+        return channel ? t.ev_channel_gone({ channel }) : undefined;
       case Notice.CHANNEL_BANNED:
         return channelOnly([t.ev_channel_banned_short, t.ev_channel_banned]);
       case Notice.CHANNEL_TIMED_OUT:
@@ -758,6 +764,10 @@ export const eventText = (
 
         if (context.points_pause === PointsPause.OWN_CHANNEL) {
           return pick([t.ev_own_channel_skipped_short, t.ev_own_channel_skipped], {});
+        }
+
+        if (context.points_pause === PointsPause.POINTS_OFF) {
+          return pick([t.ev_points_paused_off_short, t.ev_points_paused_off], {});
         }
 
         if (context.beside_fallback === BesideFallback.POINTS_FLAT && channel) {

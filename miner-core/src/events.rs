@@ -332,6 +332,9 @@ pub enum Notice {
     // ! `live_update`: what Twitch refused, `refusals`: its code.
     LiveUpdatesRefused,
     LiveConnectionRefused,
+    // ! `previous_channel`: the name it had.
+    ChannelRenamed,
+    ChannelGone,
     ChannelBanned,
     // ! `required`: the minutes the timeout still lasts.
     ChannelTimedOut,
@@ -372,6 +375,8 @@ pub struct EventContext {
     pub channel: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub channel_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub previous_channel: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub avatar: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

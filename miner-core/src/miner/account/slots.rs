@@ -60,14 +60,6 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.tell_daily_missed(!plan.slots.is_empty(), now);
         self.equip_for(&plan).await;
 
-        // ! Twitch pays the streak bonus to a Drops watch too: the bonus window counts
-        // from the first minute any slot watches this broadcast.
-        for slot in &plan.slots {
-            if let Some(bonus) = self.streak_bonuses.get_mut(&slot.channel.login) {
-                bonus.watched_since.get_or_insert(now);
-            }
-        }
-
         let mut index = 0;
 
         while index < self.slots.len() {
@@ -216,7 +208,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         } else {
             Vec::new()
         };
-        let states: Vec<StreamerState<'_>> = self
+        let mut states: Vec<StreamerState<'_>> = self
             .settings
             .channel_points
             .streamers
@@ -294,6 +286,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             creator_badges: false,
         };
         points.channel_points.enabled = true;
+
+        for state in &mut states {
+            if state.tier == WatchTier::PointsOff {
+                state.tier = WatchTier::Listed;
+            }
+        }
 
         let mut fallback = scheduler::plan(
             &scheduler::FarmInput::new(&points, &owned, self.context.spread_rank)
@@ -490,6 +488,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             ),
             (PointsPause::Excluded, _) => format!(
                 "Channel points paused on {login}: it streams {name}, which this account ignores for channel points"
+            ),
+            (PointsPause::PointsOff, _) => format!(
+                "Channel points paused on {login}: the channel turned them off, it is watched again once they are back"
             ),
             (PointsPause::OwnChannel, _) => format!(
                 "{login} is never farmed: it is this account's own channel, where Twitch credits neither channel points nor Drops"

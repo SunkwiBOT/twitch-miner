@@ -37,6 +37,8 @@ pub enum Operation {
     EarnedChests,
     ChannelBans,
     CurrentUser,
+    ChannelNames,
+    StreamStarts,
     CreatorEvents,
     CreatorEvent,
     CreatorEventProgress,
@@ -78,6 +80,13 @@ const CHANNEL_BANS_QUERY: &str = "query ChannelBans($ids: [ID!]) { users(ids: $i
 // ! The signed-in account's own names and picture, at the width the sign-in's channel read stores.
 const CURRENT_USER_QUERY: &str =
     "query CurrentUser { currentUser { login displayName profileImageURL(width: 150) } }";
+
+const CHANNEL_NAMES_QUERY: &str =
+    "query ChannelNames($ids: [ID!]) { users(ids: $ids) { id login displayName } }";
+
+// ! The live channels' answers of `StreamInfo` leave the start out.
+const STREAM_STARTS_QUERY: &str =
+    "query StreamStarts($ids: [ID!]) { users(ids: $ids) { id stream { id createdAt } } }";
 
 // ! What a channel's badge event says, whether listed by its channel or read by its id.
 macro_rules! creator_event {
@@ -171,6 +180,8 @@ impl Operation {
             Self::EarnedChests => "EarnedChests",
             Self::ChannelBans => "ChannelBans",
             Self::CurrentUser => "CurrentUser",
+            Self::ChannelNames => "ChannelNames",
+            Self::StreamStarts => "StreamStarts",
             Self::CreatorEvents => "CreatorEvents",
             Self::CreatorEvent => "CreatorEvent",
             Self::CreatorEventProgress => "CreatorEventProgress",
@@ -192,6 +203,8 @@ impl Operation {
             Self::EarnedChests => Some(EARNED_CHESTS_QUERY),
             Self::ChannelBans => Some(CHANNEL_BANS_QUERY),
             Self::CurrentUser => Some(CURRENT_USER_QUERY),
+            Self::ChannelNames => Some(CHANNEL_NAMES_QUERY),
+            Self::StreamStarts => Some(STREAM_STARTS_QUERY),
             Self::CreatorEvents => Some(CREATOR_EVENTS_QUERY),
             Self::CreatorEvent => Some(CREATOR_EVENT_QUERY),
             Self::CreatorEventProgress => Some(CREATOR_EVENT_PROGRESS_QUERY),
@@ -311,6 +324,8 @@ impl Operation {
             | Self::EarnedChests
             | Self::ChannelBans
             | Self::CurrentUser
+            | Self::ChannelNames
+            | Self::StreamStarts
             | Self::CreatorEvents
             | Self::CreatorEvent
             | Self::CreatorEventProgress

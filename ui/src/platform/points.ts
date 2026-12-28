@@ -44,6 +44,7 @@ export const PLATFORM_STREAMER_LIST_NOTES: Component<StreamerListNotePropsType>[
 export const PLATFORM_POINTS_PAUSE_HINTS: Record<PointsPause, () => string> = {
   [PointsPause.EXCLUDED]: () => t.badge_hint_points_paused_excluded(),
   [PointsPause.OWN_CHANNEL]: () => t.own_channel_reason(),
+  [PointsPause.POINTS_OFF]: () => t.ev_points_paused_off_short(),
 };
 
 // ! A streamer row's own blocks under it: DropsAlerts' progress toward its pass days.

@@ -118,13 +118,81 @@ impl<T: TwitchApi> AccountMiner<T> {
             *bonus = StreakBonus::new(&broadcast);
         }
 
-        bonus.settled = true;
+        bonus.paid_at = Some(Timestamp::now());
+    }
+
+    // ! The bonuses paid before the miner started, or to a watch elsewhere, as the streaks just
+    // read tell them.
+    pub(super) async fn settle_extended_streaks(&mut self, logins: &[String]) -> Result<()> {
+        let now = Timestamp::now();
+        let extended: Vec<(&String, Timestamp)> = logins
+            .iter()
+            .filter_map(|login| {
+                let at = self
+                    .streamer_points
+                    .get(login)?
+                    .streak
+                    .as_ref()?
+                    .extended_at?;
+
+                self.streak_bonuses
+                    .get(login)
+                    .is_some_and(|bonus| bonus.pending(now))
+                    .then_some((login, at))
+            })
+            .collect();
+        let unknown: Vec<String> = extended
+            .iter()
+            .filter(|(login, _)| self.streak_bonuses[*login].started_at.is_none())
+            .filter_map(|(login, _)| self.streamer_channels.get(*login))
+            .map(|channel| channel.id.clone())
+            .collect();
+
+        if !unknown.is_empty() {
+            match self.client.stream_starts(&unknown).await {
+                Ok(starts) => {
+                    for bonus in self.streak_bonuses.values_mut() {
+                        if let Some(at) = starts.get(&bonus.broadcast_id) {
+                            bonus.started_at = Some(*at);
+                        }
+                    }
+                }
+                Err(Error::Unauthorized) => return Err(Error::Unauthorized),
+                Err(error) => {
+                    tracing::debug!(account = %self.login, %error, "the starts of the streams were not read")
+                }
+            }
+        }
+
+        for (login, at) in extended {
+            if let Some(bonus) = self.streak_bonuses.get_mut(login) {
+                bonus.streak_extended(at, now);
+            }
+        }
+
+        Ok(())
+    }
+
+    // ! Twitch pays the streak bonus to a Drops watch too, but never to a video alone: its window
+    // counts from the first minute any slot reports on this broadcast.
+    pub(super) fn streak_watch_counted(&mut self, index: usize) {
+        let channel = &self.slots[index].channel;
+
+        if let Some(bonus) = self
+            .streak_bonuses
+            .get_mut(&channel.login)
+            .filter(|bonus| channel.broadcast_id.as_ref() == Some(&bonus.broadcast_id))
+        {
+            bonus.watched_since.get_or_insert_with(Timestamp::now);
+        }
     }
 
     pub(super) fn settle_streak_bonuses(&mut self, now: Timestamp) {
         for (login, bonus) in &mut self.streak_bonuses {
-            if !bonus.settled && bonus.window_passed(now) {
-                bonus.settled = true;
+            bonus.renew(now);
+
+            if bonus.paid_at.is_none() && !bonus.given_up && bonus.window_passed(now) {
+                bonus.given_up = true;
 
                 tracing::debug!(
                     account = %self.login,
@@ -309,7 +377,8 @@ impl<T: TwitchApi> AccountMiner<T> {
         match self.client.channels(&candidates).await {
             Ok(mut read) => {
                 self.context.box_arts.fill(&mut read.channels);
-                self.followed_live = candidates
+
+                let live = candidates
                     .iter()
                     .filter_map(|login| {
                         read.channels
@@ -318,10 +387,44 @@ impl<T: TwitchApi> AccountMiner<T> {
                     })
                     .cloned()
                     .collect();
-                self.followed_live_at = Some(now);
+
+                match self.without_points_off(live).await {
+                    Ok(live) => {
+                        self.followed_live = live;
+                        self.followed_live_at = Some(now);
+                    }
+                    Err(error) => self.handle_error(error).await,
+                }
             }
             Err(error) => self.handle_error(error).await,
         }
+    }
+
+    // ! The followed channels are watched in this order: read from the first until enough of them
+    // give channel points to fill every slot. One whose answer is lost keeps its place.
+    async fn without_points_off(&self, live: Vec<Channel>) -> Result<Vec<Channel>> {
+        let mut kept = Vec::with_capacity(live.len());
+        let mut earning = 0;
+        let campaigns: Vec<Campaign> = self.campaigns.values().cloned().collect();
+        let now = Timestamp::now();
+        let watchable = |channel: &Channel| {
+            !self.banned_from(&channel.id)
+                && scheduler::points_pause(&self.settings, &campaigns, channel, now).is_none()
+        };
+
+        for channel in live {
+            if earning < scheduler::SPADE_SESSIONS && watchable(&channel) {
+                match self.client.points_context(&channel.login).await {
+                    Ok(Some(context)) if !context.enabled => continue,
+                    Err(Error::Unauthorized) => return Err(Error::Unauthorized),
+                    Ok(_) | Err(_) => earning += 1,
+                }
+            }
+
+            kept.push(channel);
+        }
+
+        Ok(kept)
     }
 
     // ! A channel's watch settings: its own entry of the list, else the

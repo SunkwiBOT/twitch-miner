@@ -2,6 +2,30 @@ use super::*;
 
 use crate::config::{Milestone, MilestoneAction, MilestoneKind};
 
+// ! By streamer login; none when the store could not be read.
+pub(super) fn stored(
+    store: &Store,
+    account_id: &str,
+    login: &str,
+) -> Option<HashMap<String, Vec<ReachedMilestone>>> {
+    match store.reached_milestones(account_id) {
+        Ok(rows) => {
+            let mut reached: HashMap<String, Vec<ReachedMilestone>> = HashMap::new();
+
+            for (streamer, milestone) in rows {
+                reached.entry(streamer).or_default().push(milestone);
+            }
+
+            Some(reached)
+        }
+        Err(error) => {
+            tracing::warn!(account = %login, %error, "the reached milestones could not be read");
+
+            None
+        }
+    }
+}
+
 impl<T: TwitchApi> AccountMiner<T> {
     pub(super) fn reached(&self, login: &str, milestone: &Milestone) -> Option<&ReachedMilestone> {
         self.milestones_reached
@@ -50,7 +74,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }))
     }
 
-    // ! A channel read without channel points never brings a goal of the user's closer.
+    // ! False once the channel was read with its channel points turned off.
     fn may_earn_points(&self, login: &str) -> bool {
         !self.points_at.contains_key(login)
             || self
@@ -67,7 +91,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             && points.support_last()
             && !(points.goal_priority && self.goal_pending(streamer));
 
-        if fallback {
+        if !self.may_earn_points(&streamer.login) {
+            WatchTier::PointsOff
+        } else if fallback {
             WatchTier::Support
         } else {
             self.watch_tier(streamer)
