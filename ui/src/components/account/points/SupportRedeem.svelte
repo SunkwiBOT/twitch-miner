@@ -51,7 +51,12 @@
   const id = $derived(account.id);
 
   const look = async (): Promise<void> => {
-    reward = await fetchSupportReward(id).catch(() => null);
+    try {
+      reward = await fetchSupportReward(id);
+    } catch (e: unknown) {
+      // ! What is known stays: a confirmation may be open on it.
+      return;
+    }
   };
 
   // ! Asked of Twitch once the button shows, then every minute while the reward is blocked: a

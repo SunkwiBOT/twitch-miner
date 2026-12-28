@@ -40,12 +40,12 @@ your [Twitch settings](https://www.twitch.tv/settings/connections).
 - **“Copy from another account”**, in an account's settings, copies another account's Drops settings,
   its channel points settings, or both, in one go. It says what it replaces before it does: the
   order and the exclusions for Drops, the whole channel list with its goals and bets for channel
-  points.
+  points. The account's own channel is left out of that list.
 
 - **Settings in a file.** On the Home page, tick accounts, then “More actions” › “Export the
   settings…” writes a file with the accounts and the settings you choose, never their sign-in
   nor their proxy. “Import settings…” reads it back, here or on another computer: it says what the
-  file holds, and changes nothing else. A damaged file is refused, and says so. Files made by an
+  file holds, and changes nothing else. An account's own channel is left out. A damaged file is refused, and says so. Files made by an
   older version still work.
 
 None of these changes “Keep predictions for”, nor do the steps of adding an account: a shorter time

@@ -25,7 +25,7 @@ import { AccountDropsTab, ACCOUNT_DROPS_TAB_PARAM } from "../lib/state/routes.co
 import { Page } from "../lib/state/state.constants";
 import { openChannelList } from "../lib/accounts/farm-switches";
 import { showSpotlight } from "../lib/spotlight.svelte";
-import { steamLinksOf, steamOwnedGames } from "../lib/steam.utils";
+import { noSteamAccount, steamLinksOf, steamOwnedGames } from "../lib/steam.utils";
 import { linkMarker, strong, type TextLinkType } from "../lib/text.utils";
 import { FOLLOWED_CHANNELS_URL } from "./links";
 import { maxWatchedChannelsParams } from "../lib/accounts/slots.utils";
@@ -142,9 +142,9 @@ export const PLATFORM_FARM_ROWS: Record<FarmRowKind, FarmRowViewType> = {
     master: ["drops", "badges"],
     // ! Off while the account takes the games of no Steam account; its choice sits under it.
     unavailable: (account) =>
-      app.snapshot && steamLinksOf(app.snapshot, account.settings.steam_links).length > 0
-        ? null
-        : t.steam_games_no_link(),
+      app.snapshot && steamLinksOf(app.snapshot, account.settings.steam_links).length === 0
+        ? noSteamAccount(app.snapshot)
+        : null,
   },
   [FarmRowKind.SUBSCRIBER_ONLY]: {
     icon: IconName.VERIFIED,

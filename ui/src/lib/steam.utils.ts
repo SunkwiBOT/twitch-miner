@@ -4,6 +4,7 @@ import type { SteamGameType } from "./bindings/SteamGameType";
 import type { SteamLinkViewType } from "./bindings/SteamLinkViewType";
 import type { SteamSettingsType } from "./bindings/SteamSettingsType";
 import { CategorySet } from "./catalogue/categories.utils";
+import { t } from "./i18n/i18n.svelte";
 import { requestSection } from "./state/address.svelte";
 import { navigateTab } from "./state/router";
 import { RouteParam } from "./state/routes.constants";
@@ -58,6 +59,10 @@ export const steamLinksOf = (
   snapshot: SnapshotType,
   steamLinks: readonly string[],
 ): SteamLinkViewType[] => snapshot.steam.links.filter((link) => steamLinks.includes(link.steam_id));
+
+// ! Why an account whose `steam_links` name no linked account takes the games of none.
+export const noSteamAccount = (snapshot: SnapshotType): string =>
+  snapshot.steam.links.length > 0 ? t.steam_games_no_link() : t.steam_games_none_linked();
 
 // ! The core's `OwnedGames::of_account`: the Twitch games of an account's Steam accounts, each
 // once, by name.

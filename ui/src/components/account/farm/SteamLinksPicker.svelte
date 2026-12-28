@@ -27,7 +27,7 @@
       : [],
   );
 
-  const choose = (values: string[]): Promise<void> => {
+  const choose = (values: string[]): Promise<boolean> => {
     const names = links.filter((link) => values.includes(link.steam_id)).map(steamLinkName);
 
     return saveValue(

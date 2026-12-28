@@ -36,7 +36,12 @@
     steamProblemText,
   } from "../../../lib/steam.constants";
   import { readSteamLinks, refreshSteamLink, unlinkSteamLink } from "../../../lib/steam-actions";
-  import { steamKeyLink, steamLinkName, steamLinksOf } from "../../../lib/steam.utils";
+  import {
+    noSteamAccount,
+    steamKeyLink,
+    steamLinkName,
+    steamLinksOf,
+  } from "../../../lib/steam.utils";
   import { openFarmRow } from "../../../lib/accounts/farm-switches";
   import { excludedCategories } from "../../../lib/accounts/exclusions.utils";
   import { CAMPAIGN_PAGE_SIDES } from "../../../platform/exclusions";
@@ -406,7 +411,7 @@
       {/if}
       {#if chosen.length === 0}
         <EmptyState
-          text={t.steam_games_tab_empty({ row: linkMarker(0) })}
+          text={`${noSteamAccount(snapshot)} ${t.steam_games_row_off({ row: linkMarker(0) })}`}
           links={[
             {
               label: t.farm_row_steam_games(),

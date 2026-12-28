@@ -7,6 +7,9 @@ Every release of Twitch Miner, newest first, with the same notes as its GitHub r
 ### Changes
 - Twitch Miner is now under the AGPL-3.0 licence. The version number at the bottom of the menu opens the source of the version you run.
 
+### Fixes
+- Buttons and names are no longer cut on phones, and the top bar stays on one line on a laptop.
+
 ## v2.2.0
 
 ### Features

@@ -1,4 +1,4 @@
-import { revealRow } from "../../components/ui/list-window.svelte";
+import { revealRow } from "../state/row-lists";
 import { navigateTab, showSearch } from "../state/router";
 import { ACCOUNT_POINTS_TAB_PARAM, AccountPointsTab } from "../state/routes.constants";
 import { Page } from "../state/state.constants";

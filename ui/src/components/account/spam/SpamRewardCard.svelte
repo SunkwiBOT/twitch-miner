@@ -161,7 +161,7 @@
           <!-- ! The cost under the label: the button holds any cost in every language, never cut. -->
           <Button
             {...props}
-            class="h-auto min-h-9 w-full flex-col gap-0.5 py-1.5 aria-disabled:opacity-50"
+            class="h-auto min-h-9 w-full flex-col gap-0.5 py-1.5 text-center aria-disabled:opacity-50"
             disabled={blocked}
             aria-disabled={needsText || undefined}
             aria-busy={sending !== null}

@@ -92,26 +92,28 @@
       </span>
       <div class={[RAISED_CLASSES, "flex w-fit max-w-full flex-wrap gap-1.5 empty:hidden"]}>
         {#if creatorBadgeObtained(badge)}
-          <Badge {...badgeProps(BADGE_OWNED_VIEW)} />
+          <Badge {...badgeProps(BADGE_OWNED_VIEW)} wraps={true} />
         {:else if drop && dropClaimable(drop)}
-          <Badge {...badgeProps(READY_VIEW)} />
+          <Badge {...badgeProps(READY_VIEW)} wraps={true} />
         {:else if state}
-          <Badge {...state} />
+          <Badge {...state} wraps={true} />
         {:else if watched}
           {#if badge.creator.live}
-            <Badge {...badgeProps(REWARD_WAITING_VIEW)} />
+            <Badge {...badgeProps(REWARD_WAITING_VIEW)} wraps={true} />
           {/if}
         {:else if drop}
           <Badge
             text={subRequiredText(subsRequiredOf([drop]))}
             meaning={BadgeMeaning.ATTENTION}
             icon={IconName.ALERT}
+            wraps={true}
           />
         {:else if badge.places !== null}
           <Badge
             text={t.creator_badge_top({ places: strong(badge.places) })}
             meaning={BadgeMeaning.ATTENTION}
             icon={IconName.TROPHY}
+            wraps={true}
           />
         {/if}
       </div>
