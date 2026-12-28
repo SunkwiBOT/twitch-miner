@@ -937,7 +937,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             {
                 context.page = Some(format!(
                     "/badges/{}",
-                    miner_kit::text::badge_slug(set_id, version)
+                    crate::slugs::badge_slug(set_id, version)
                 ));
             }
         }

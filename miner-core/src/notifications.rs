@@ -839,7 +839,7 @@ fn sample_for(key: &str, language: &'static str, sample: &NotificationSample) ->
             format!(
                 "{}{}",
                 crate::domain::GAME_PAGES,
-                miner_kit::text::site_slug(category)
+                crate::slugs::site_slug(category)
             )
         }),
         category,

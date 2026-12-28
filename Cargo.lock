@@ -2620,13 +2620,8 @@ dependencies = [
 name = "miner-core"
 version = "0.1.0"
 dependencies = [
- "aes-gcm",
- "anyhow",
- "argon2",
  "base64 0.23.1",
- "dirs 7.0.0",
  "futures-util",
- "hex",
  "jiff",
  "miner-kit",
  "rand 0.10.5",
@@ -2643,7 +2638,6 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
- "tracing-appender",
  "tracing-subscriber",
  "ts-rs",
  "url",
@@ -2652,7 +2646,7 @@ dependencies = [
 
 [[package]]
 name = "miner-kit"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -2704,26 +2698,20 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
- "base64 0.23.1",
  "futures-util",
  "hex",
  "ipnet",
- "jiff",
  "mime_guess",
  "miner-core",
  "miner-kit",
- "rand 0.10.5",
  "reqwest",
  "rust-embed",
- "semver",
- "serde",
  "serde_json",
  "tokio",
  "tokio-util",
  "tower-http 0.7.1",
  "tracing",
  "tracing-appender",
- "tracing-subscriber",
  "url",
 ]
 

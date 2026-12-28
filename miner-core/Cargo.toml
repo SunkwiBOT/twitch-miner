@@ -9,7 +9,6 @@ repository.workspace = true
 
 [dependencies]
 miner-kit = { workspace = true, features = ["ts"] }
-anyhow = { workspace = true }
 thiserror = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -23,16 +22,11 @@ url = { workspace = true }
 regex = { workspace = true }
 base64 = { workspace = true }
 rand = { workspace = true }
-hex = { workspace = true }
 sha2 = { workspace = true }
 rusqlite = { workspace = true }
-aes-gcm = { workspace = true }
-argon2 = { workspace = true }
 zeroize = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
-tracing-appender = { workspace = true }
-dirs = { workspace = true }
 semver = { workspace = true }
 ts-rs = { workspace = true }
 sys-locale = { workspace = true }

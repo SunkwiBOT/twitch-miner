@@ -57,7 +57,7 @@ fn same_name(category: &Category, name: &str) -> bool {
     !slug.is_empty() && category.slug().eq_ignore_ascii_case(&slug)
 }
 
-// ! Mirrors the kit's own `sameCategory` (`vendor/miner-kit/ui/src/lib/catalogue/categories.utils.ts`):
+// ! Mirrors the kit's own `sameCategory` (`node_modules/miner-kit/ui/src/lib/catalogue/categories.utils.ts`):
 // an id only settles the match when both sides actually carry one, so a
 // renamed category still matches by id; an id that is missing on either
 // side, or that drifted apart (a brand-new campaign whose catalogue record

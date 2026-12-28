@@ -729,7 +729,7 @@ impl Campaign {
         if let Some(badge) = badge {
             return Some(format!(
                 "/badges/{}",
-                miner_kit::text::badge_slug(&badge.set_id, &badge.version)
+                crate::slugs::badge_slug(&badge.set_id, &badge.version)
             ));
         }
 
@@ -742,7 +742,7 @@ impl Campaign {
             .unwrap_or_else(|| {
                 format!(
                     "{GAME_PAGES}{}",
-                    miner_kit::text::site_slug(&self.category.name)
+                    crate::slugs::site_slug(&self.category.name)
                 )
             });
 

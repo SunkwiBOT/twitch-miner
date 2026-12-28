@@ -34,7 +34,7 @@ use zeroize::Zeroizing;
 
 use crate::config::ProxyScheme;
 use crate::error::{Error, NetworkErrorKind, Result, INTEGRITY_CHECK_FAILED};
-use crate::requests::{address_target, RequestKind, RequestLog};
+use crate::requests::{address_target, Pending, RequestKind, RequestLog, RequestOutcome};
 use identity::AccountIdentity;
 use miner_kit::http::Reach;
 use miner_kit::pace::spread_retry;
@@ -244,7 +244,7 @@ impl TwitchHttp {
 
                 let answer = GqlAnswer::new(answer);
 
-                pending.graphql(status, &answer.body, answer.refusal.is_some());
+                answer.record(pending, status);
 
                 Ok(answer)
             }
@@ -486,6 +486,19 @@ pub(crate) fn gql_error(operation: Operation, response: &Value) -> Option<Error>
     })
 }
 
+fn first_error(body: &Value) -> Option<String> {
+    let first = |item: &Value| {
+        values(&item["errors"])
+            .next()
+            .map(|error| error["message"].as_str().unwrap_or_default().to_owned())
+    };
+
+    match body {
+        Value::Array(items) => items.iter().find_map(first),
+        _ => first(body),
+    }
+}
+
 pub struct GqlAnswer {
     pub body: Value,
     refusal: Option<&'static str>,
@@ -496,6 +509,18 @@ impl GqlAnswer {
         let refusal = gql_refusal(&body);
 
         Self { body, refusal }
+    }
+
+    // ! Twitch may add an error next to the data when it could not read one
+    // field: only one failing the call counts.
+    fn record(&self, pending: Pending, status: StatusCode) {
+        let outcome = if self.refusal.is_some() {
+            RequestOutcome::Graphql
+        } else {
+            RequestOutcome::Ok
+        };
+
+        pending.finish(outcome, Some(status.as_u16()), first_error(&self.body));
     }
 
     pub(crate) fn checked(self, operation: Operation) -> Result<Value> {

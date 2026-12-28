@@ -21,7 +21,7 @@ built into the desktop app and the Docker image, and ships the fonts and the ico
 ## Lucide (icons)
 
 - Icons from the npm package `@lucide/svelte`, and Lucide icon paths copied into
-  `vendor/miner-kit/ui/src/components/ui/Icon.svelte`.
+  [miner-kit](https://github.com/SunkwiBOT/miner-kit)'s `ui/src/components/ui/Icon.svelte`.
 - Copyright (c) 2026 Lucide Icons and Contributors. Licence: ISC,
   [text below](#isc-license-lucide).
 - The Lucide icons derived from Feather are also Copyright (c) 2013-present Cole Bemis,
@@ -29,7 +29,7 @@ built into the desktop app and the Docker image, and ships the fonts and the ico
 
 ## Brand marks
 
-- The Discord and Telegram marks in `vendor/miner-kit/ui/src/components/ui/Icon.svelte` come from
+- The Discord and Telegram marks in [miner-kit](https://github.com/SunkwiBOT/miner-kit)'s `ui/src/components/ui/Icon.svelte` come from
   [Simple Icons](https://simpleicons.org) (CC0-1.0).
 - Twitch, Kick, Discord, Telegram and GitHub, and their marks, are trademarks of their
   owners. The app shows them only to name those services. This project is not affiliated
@@ -39,7 +39,7 @@ built into the desktop app and the Docker image, and ships the fonts and the ico
 
 The app logo (`ui/public/logo.svg`, the PNG pictures in `ui/public/`,
 `src-tauri/icons/`, `miner-core/assets/notify-test/logo.png`) and the logos of the
-author's other projects in `vendor/miner-kit/ui/src/lib/brands/logos/` (Twitch Alerts,
+author's other projects in [miner-kit](https://github.com/SunkwiBOT/miner-kit)'s `ui/src/lib/brands/logos/` (Twitch Alerts,
 Kick Alerts, Tickets, the DropsAlerts channel) are by the author, Sunkwi, and are under the project's MIT licence unless
 stated otherwise.
 

@@ -8,13 +8,14 @@ use std::collections::{BTreeMap, HashMap};
 use std::time::Duration;
 
 use jiff::Timestamp;
-use miner_kit::account::{AccessToken, Error as KitError, Session, SteamLink};
+use miner_kit::account::{AccessToken, Error as KitError, Session};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use url::Url;
 
 use crate::config::{is_steam_id, CategoryEntry, SteamSettings};
 use crate::requests::{url_target, RequestKind, RequestLog};
+use crate::steam_links::SteamLink;
 
 pub const STEAM_API_URL: &str = "https://api.steampowered.com";
 const OWNED_GAMES_PATH: &str = "IPlayerService/GetOwnedGames/v1/";

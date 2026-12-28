@@ -2,7 +2,7 @@ use super::*;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use miner_kit::account::{ConnectionState, Error as KitError, Session, SteamLink};
+use miner_kit::account::{ConnectionState, Error as KitError, Session};
 
 use crate::api::{SteamLibraryResponse, SteamLinkGames, SteamLinkView, SteamView};
 use crate::config::{is_steam_id, SteamSettings};
@@ -12,6 +12,7 @@ use crate::steam::{
     SteamLibraries, SteamLibrary, SteamOwnedGame, SteamProblem, SteamSource, LIBRARY_REFRESH,
     LIBRARY_RETRY, STEAM_API_URL,
 };
+use crate::steam_links::{self, SteamLink};
 
 // ! The last libraries read, in the settings table: a restart within
 // `LIBRARY_REFRESH` keeps them instead of reading again.
@@ -380,7 +381,7 @@ impl Manager {
     }
 
     async fn read_from_site(&self, settings: &SteamSettings, session: &Session) {
-        match session.steam_links().await {
+        match steam_links::read(session).await {
             Ok(answer) => self.take_site_links(settings, session, &answer.links).await,
             Err(KitError::SignedOut | KitError::Revoked) => self.forget_site(),
             Err(error) => {
@@ -787,7 +788,7 @@ impl Manager {
         session: &Session,
         steam_id: &str,
     ) -> Result<()> {
-        match session.refresh_steam_link(steam_id).await {
+        match steam_links::refresh(session, steam_id).await {
             Ok(link) => self.take_site_link(session, &link).await,
             // ! Read again too recently, or no longer linked: the site's
             // list is the freshest, and lets a gone one go.
@@ -822,8 +823,7 @@ impl Manager {
         session: &Session,
         steam_id: &str,
     ) -> Result<()> {
-        session
-            .unlink_steam_link(steam_id)
+        steam_links::unlink(session, steam_id)
             .await
             .map_err(crate::account::failure)?;
 
@@ -904,7 +904,7 @@ impl Manager {
                 .collect(),
             problem: held.site_problem,
             refresh_minutes: u32::try_from(LIBRARY_REFRESH.as_secs() / 60).unwrap_or(u32::MAX),
-            connect_url: self.site_account.config().steam_connect_url().to_string(),
+            connect_url: steam_links::connect_url(self.site_account.config()).to_string(),
         }
     }
 

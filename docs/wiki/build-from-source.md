@@ -12,6 +12,9 @@ cargo build --release -p miner-server   # server: target/release/twitch-miner
 npm run bundle:linux   # desktop bundles (Tauri's Linux dependencies required)
 ```
 
+`npm ci` comes first: it also downloads [miner-kit](https://github.com/SunkwiBOT/miner-kit), the
+code shared with Kick Miner, and `cargo` reads its Rust half from `node_modules/miner-kit`.
+
 Code checks:
 
 ```bash

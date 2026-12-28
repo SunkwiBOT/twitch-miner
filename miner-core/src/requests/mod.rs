@@ -6,9 +6,13 @@ use ts_rs::TS;
 use crate::store::Store;
 
 pub use miner_kit::requests::{
-    address_target, bucket_end, bucket_of, host_target, url_target, RequestCursor, RequestGroup,
-    RequestOutcome, RequestSource, SocketEvent, BUCKET_MINUTES, LIVE_CAPACITY, REPORT_MAX,
+    address_target, bucket_end, bucket_of, url_target, RequestCursor, RequestGroup, RequestOutcome,
+    RequestSource, SocketEvent, BUCKET_MINUTES, LIVE_CAPACITY, REPORT_MAX,
 };
+
+pub fn host_target(url: &url::Url) -> String {
+    url.host_str().unwrap_or_default().to_owned()
+}
 
 pub type RequestLog = miner_kit::requests::RequestLog<RequestKind>;
 pub type Pending = miner_kit::requests::Pending<RequestKind>;
