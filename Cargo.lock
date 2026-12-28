@@ -2878,7 +2878,7 @@ dependencies = [
 
 [[package]]
 name = "miner-core"
-version = "0.1.0"
+version = "2.3.0"
 dependencies = [
  "base64 0.23.1",
  "futures-util",
@@ -2961,7 +2961,7 @@ dependencies = [
 
 [[package]]
 name = "miner-server"
-version = "0.1.0"
+version = "2.3.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -5961,7 +5961,7 @@ dependencies = [
 
 [[package]]
 name = "twitch-miner"
-version = "0.1.0"
+version = "2.3.0"
 dependencies = [
  "anyhow",
  "axum",
