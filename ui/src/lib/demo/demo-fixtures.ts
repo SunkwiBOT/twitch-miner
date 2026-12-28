@@ -216,6 +216,7 @@ export const defaultAccountSettings = ({
     pinned_campaign_ids: [],
     priority_categories: priorityCategories,
     skip_unfinishable: true,
+    rescue_ending: true,
   },
   drops: {
     auto_claim: autoClaim,

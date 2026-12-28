@@ -6,7 +6,15 @@ import { realChannelType } from "./demo-fixtures";
 import { readDemoCatalogue } from "./demo-catalogue";
 import { liveBadges, liveCampaigns, liveQuests } from "./demo-live";
 import { REAL_BALANCE, realChannel, topPriorityCategories } from "./demo-accounts";
-import { dropSlot, emit, firstUnclaimedDrop, progressFor, push } from "./demo-snapshot";
+import { applyScenarioCatalogue } from "./demo-scenarios";
+import {
+  dropSlot,
+  emit,
+  farmedCampaign,
+  firstUnclaimedDrop,
+  progressFor,
+  push,
+} from "./demo-snapshot";
 import { demo, iso, minesDrop, now } from "./demo-state";
 import { DEMO_CATALOGUE_CADENCE_SECONDS } from "./catalogue-pace.constants";
 
@@ -214,6 +222,8 @@ export const loadLiveData = async (): Promise<void> => {
         account.settings.farm.campaign_order = [];
       }
     }
+
+    applyScenarioCatalogue(farmedCampaign);
   } catch (e: unknown) {
     // ! A host's catalogue of an unexpected shape: keep the campaigns already shown, never an
     // error banner in the demo.

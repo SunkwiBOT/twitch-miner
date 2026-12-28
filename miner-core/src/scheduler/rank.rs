@@ -1,6 +1,8 @@
 use super::*;
 
 use miner_kit::balances::KeptBalances;
+use miner_kit::pauses::Pauses;
+
 use std::collections::HashSet;
 
 use jiff::Timestamp;
@@ -42,6 +44,8 @@ pub struct FarmInput<'a> {
     pub own_channel: Option<&'a str>,
     // ! The logins of the channels the account follows, as last read.
     pub followed: HashSet<&'a str>,
+    // ! The quiet hours to come: nothing is farmed then.
+    pub pauses: Pauses,
     // ! The balances the points channels are compared by, with `balance_priority` on.
     pub balances: Option<&'a KeptBalances>,
     pub offers: Option<&'a QuestOffers>,
@@ -61,6 +65,7 @@ impl<'a> FarmInput<'a> {
             spread_rank,
             own_channel: None,
             followed: HashSet::new(),
+            pauses: Pauses::default(),
             balances: None,
             offers: None,
         }
@@ -77,6 +82,13 @@ impl<'a> FarmInput<'a> {
         self.offers?.blocks.get(campaign_id).copied()
     }
 
+    pub fn with_own_channel(self, own_channel: &'a str) -> Self {
+        Self {
+            own_channel: Some(own_channel),
+            ..self
+        }
+    }
+
     pub fn with_followed(self, followed: impl IntoIterator<Item = &'a str>) -> Self {
         Self {
             followed: followed.into_iter().collect(),
@@ -84,14 +96,12 @@ impl<'a> FarmInput<'a> {
         }
     }
 
-    pub fn with_own_channel(self, own_channel: &'a str) -> Self {
-        Self {
-            own_channel: Some(own_channel),
-            ..self
-        }
-    }
     pub fn with_balances(self, balances: Option<&'a KeptBalances>) -> Self {
         Self { balances, ..self }
+    }
+
+    pub fn with_pauses(self, pauses: Pauses) -> Self {
+        Self { pauses, ..self }
     }
 }
 
@@ -188,7 +198,7 @@ pub(super) fn rank_key(
         return Err(LeftOutReason::ProgressUnread.into());
     }
 
-    if farm.skip_unfinishable && !campaign.can_finish(now, ignored) {
+    if farm.skip_unfinishable && !campaign.can_finish(now, ignored, &input.pauses) {
         return Err(LeftOutReason::Unfinishable.into());
     }
 

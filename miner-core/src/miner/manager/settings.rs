@@ -336,6 +336,7 @@ impl Manager {
         self.notifier.update(&settings);
         self.drop_ready
             .send_replace(settings.notifications.drop_ready);
+        self.quiet_hours.send_replace(settings.quiet_window.clone());
         *self.settings.write().await = settings;
 
         // ! Once the new settings are in place: the Steam loop reads them.

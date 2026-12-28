@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 
 use jiff::Timestamp;
+use miner_kit::pauses::Pauses;
 use miner_kit::sync::{read_locked, write_locked};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -581,15 +582,24 @@ impl Campaign {
 
     // ! The minutes the campaign keeps the drop slot from now on: its rewards
     // progress together, and a repeated one only holds it for its open period.
-    pub fn hold_minutes(&self, now: Timestamp, excluded: &[String]) -> u32 {
+    // `fitting`: only the rewards that still fit count.
+    pub fn hold_minutes(
+        &self,
+        now: Timestamp,
+        excluded: &[String],
+        pauses: &Pauses,
+        fitting: bool,
+    ) -> u32 {
         self.drops
             .iter()
             .filter(|d| d.earnable(now, excluded) && d.active_at(now) && !d.earned_for_now(now))
+            .filter(|d| !fitting || self.fits(d, now, pauses))
             .map(|d| {
-                let window = d.ends_at.min(self.ends_at).duration_since(now).as_mins();
+                let window = pauses.watched(now, d.ends_at.min(self.ends_at)).as_mins();
 
-                d.remaining_minutes()
-                    .min(u32::try_from(window.max(0)).unwrap_or(u32::MAX))
+                self.minutes_before(d)
+                    .saturating_add(d.remaining_minutes())
+                    .min(u32::try_from(window).unwrap_or(u32::MAX))
             })
             .max()
             .unwrap_or(0)
@@ -599,41 +609,66 @@ impl Campaign {
     // A repeat whose periods each grant their own reward only needs its next
     // period to open and be watched before the end; one with a single final
     // reward (`after_all`) needs every remaining period to fit instead.
-    pub fn can_finish(&self, now: Timestamp, excluded: &[String]) -> bool {
-        let mut left = self
-            .drops
+    pub fn can_finish(&self, now: Timestamp, excluded: &[String], pauses: &Pauses) -> bool {
+        self.rewards_from(now, excluded, pauses) > 0
+            || !self.drops.iter().any(|d| d.earnable(now, excluded))
+    }
+
+    // ! How many rewards still fit in their window for a watch that begins at `now`.
+    pub fn rewards_from(&self, now: Timestamp, excluded: &[String], pauses: &Pauses) -> usize {
+        self.drops
             .iter()
-            .filter(|d| d.earnable(now, excluded))
-            .peekable();
+            .filter(|d| d.earnable(now, excluded) && self.fits(d, now, pauses))
+            .count()
+    }
 
-        left.peek().is_none()
-            || left.any(|d| {
-                let open = !d.claimed && !d.waiting(now);
-                let start = d.starts_at.max(now).max(d.next_period_at.unwrap_or(now));
-                let periods = if d.repeat.is_some() && !d.after_all {
-                    1
-                } else {
-                    d.periods().saturating_sub(d.periods_done).max(1)
-                };
-                let last_start = match d.repeat.and_then(|r| r.every()) {
-                    Some(every) => i32::try_from(periods - 1)
-                        .ok()
-                        .and_then(|n| every.checked_mul(n))
-                        .and_then(|span| start.checked_add(span).ok()),
-                    None => Some(start),
-                };
-                let Some(last_start) = last_start else {
-                    return false;
-                };
-                let last = if periods == 1 && open {
-                    d.remaining_minutes()
-                } else {
-                    d.required_minutes
-                };
-                let window = d.ends_at.min(self.ends_at).duration_since(last_start);
+    fn fits(&self, drop: &TimedDrop, now: Timestamp, pauses: &Pauses) -> bool {
+        let open = !drop.claimed && !drop.waiting(now);
+        let start = drop
+            .starts_at
+            .max(now)
+            .max(drop.next_period_at.unwrap_or(now));
+        let periods = if drop.repeat.is_some() && !drop.after_all {
+            1
+        } else {
+            drop.periods().saturating_sub(drop.periods_done).max(1)
+        };
+        let last_start = match drop.repeat.and_then(|r| r.every()) {
+            Some(every) => i32::try_from(periods - 1)
+                .ok()
+                .and_then(|n| every.checked_mul(n))
+                .and_then(|span| start.checked_add(span).ok()),
+            None => Some(start),
+        };
+        let Some(last_start) = last_start else {
+            return false;
+        };
+        let last = if periods == 1 && open {
+            drop.remaining_minutes()
+        } else {
+            drop.required_minutes
+        };
+        let window = pauses.watched(last_start, drop.ends_at.min(self.ends_at));
 
-                i64::from(last) <= window.as_mins()
-            })
+        i64::from(self.minutes_before(drop).saturating_add(last)) <= window.as_mins()
+    }
+
+    // ! The minutes of the rewards it waits for: they are watched one after the other, those of a
+    // same step together.
+    fn minutes_before(&self, drop: &TimedDrop) -> u32 {
+        fn before(campaign: &Campaign, drop: &TimedDrop, steps: usize) -> u32 {
+            campaign
+                .drops
+                .iter()
+                .filter(|d| {
+                    steps > 0 && !d.complete() && drop.precondition_drop_ids.contains(&d.id)
+                })
+                .map(|d| before(campaign, d, steps - 1).saturating_add(d.remaining_minutes()))
+                .max()
+                .unwrap_or(0)
+        }
+
+        before(self, drop, self.drops.len())
     }
 
     // ! A watch moves it now: started, not earned for its period, the rewards before it earned.

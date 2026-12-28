@@ -118,6 +118,7 @@ impl Manager {
             stats,
             spends: self.spam.spends(&record.id),
             quiet_window: self.quiet_window.subscribe(),
+            quiet_hours: self.quiet_hours.subscribe(),
             drop_ready: self.drop_ready.subscribe(),
             site_account: self.site_account.clone(),
             owned_games: self.steam.owned.subscribe(),

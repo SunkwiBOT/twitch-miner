@@ -65,7 +65,7 @@ import {
   now,
   streakBonusMinutes,
 } from "./demo-state";
-import { scenarioCatalogView } from "./demo-scenarios";
+import { type FarmedCampaignType, scenarioCatalogView, scenarioRescues } from "./demo-scenarios";
 import { demoAccountState } from "./demo-account-state";
 import { SITE } from "../partners.constants";
 import { farmsPoints } from "../accounts/farm-switches";
@@ -230,6 +230,19 @@ const campaignRemainingMinutes = (account: DemoAccountType, campaign: CampaignTy
     return state.claimed ? sum : sum + Math.max(0, drop.required_minutes - state.minutes);
   }, 0);
 
+// ! The campaign the account farms now, as the scenario that rescues it reads it.
+export const farmedCampaign = (account: DemoAccountType): FarmedCampaignType | null => {
+  const campaign = firstUnclaimedDrop(account)?.campaign;
+
+  return campaign
+    ? { campaign, remainingMinutes: campaignRemainingMinutes(account, campaign) }
+    : null;
+};
+
+// ! The rescued campaign is of a lower row than the ones it passes.
+const rescuedReason = (rescued: boolean): QueueReason =>
+  rescued ? QueueReason.LINKED : QueueReason.PRIORITY_CATEGORIES;
+
 // ! The account's own queue (`account.queue` on the snapshot, never left `[]`): every live
 // campaign, the one this account is actually mining first (same pick as `dropSlot`, so the
 // "Mining order" panel and the home page always agree), the rest queued behind it. A sitewide
@@ -252,6 +265,7 @@ const queueFor = (account: DemoAccountType): QueueItemType[] => {
     ? [mining, ...campaigns.filter((campaign) => campaign.id !== mining.id)]
     : campaigns;
   const streakBonus = streakBonusMinutes(account);
+  const rescues = scenarioRescues(account);
 
   const items = ordered.map((campaign): QueueItemType => {
     const noLiveChannel = campaign.sitewide && campaign.live_channels.length === 0;
@@ -265,10 +279,13 @@ const queueFor = (account: DemoAccountType): QueueItemType[] => {
       campaign_id: campaign.id,
       name: campaign.name,
       category: campaign.category,
+      reason: rescues
+        ? rescuedReason(first)
+        : priorityIds.has(campaign.category.id)
+          ? QueueReason.PRIORITY_CATEGORIES
+          : QueueReason.ORDERED,
+      rescued: (rescues && first) || undefined,
       followed_channel: (account.settings.drops.followed_first && first) || undefined,
-      reason: priorityIds.has(campaign.category.id)
-        ? QueueReason.PRIORITY_CATEGORIES
-        : QueueReason.ORDERED,
       live_channels: campaign.live_channels.length,
       remaining_minutes: campaignRemainingMinutes(account, campaign),
       ends_at: campaign.ends_at,
@@ -281,7 +298,9 @@ const queueFor = (account: DemoAccountType): QueueItemType[] => {
           ? QueueBlock.NO_LIVE_CHANNEL
           : onlyExcluded
             ? QueueBlock.EXCLUDED_CHANNELS
-            : QueueBlock.ONE_CAMPAIGN_AT_A_TIME,
+            : rescues
+              ? QueueBlock.RESCUE_FIRST
+              : QueueBlock.ONE_CAMPAIGN_AT_A_TIME,
       streak_bonus_finish_in: first ? streakBonus : undefined,
     };
   });

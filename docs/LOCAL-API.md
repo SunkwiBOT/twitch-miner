@@ -1233,11 +1233,13 @@ it, built from its `farm` settings (below):
   its badge, says its Drops wait for the `UNLINKED` row alone: its publisher
   account is not linked while the Drops side is otherwise open (`Farm Drops`
   on, no exclusion).
-  `followed_channel`, present and `true` only on the campaign farmed, says its
-  channel was taken for being one the account follows (`drops.followed_first`).
-  `blocked` says why a queued campaign is not watched now (`QueueBlock`): among
-  them `NO_LIVE_CHANNEL`, and `EXCLUDED_CHANNELS` when its only live channels
-  are excluded.
+  `rescued`, present and `true` only on a campaign that would be missed by
+  waiting its turn (`farm.rescue_ending`), says it goes first for that; `blocked`
+  is then `RESCUE_FIRST` on the ones it passes. `followed_channel`, present and `true`
+  only on the campaign farmed, says its channel was taken for being one the account
+  follows (`drops.followed_first`). `blocked` says why a queued campaign is not
+  watched now (`QueueBlock`): among them `NO_LIVE_CHANNEL`, and `EXCLUDED_CHANNELS`
+  when its only live channels are excluded.
 - `slots[].replaceable`: `CHANGE_CHANNEL` can leave this channel, its place would
   not stay empty: another one takes it, for a Drop or for channel points.
 - `other_campaigns`: the campaigns this account sees that the catalogue does
@@ -1605,6 +1607,7 @@ unless an exclusion or its master keeps it out.
 | `pinned_campaign_ids` | `Array<string>` | `accounts:write` | The pinned campaigns, the only ones a row with `pinned_only` takes; each is farmed even while its own row is off, never against an exclusion |
 | `priority_categories` | `Array<CategoryEntryType>` | `accounts:write` | The categories the `PRIORITY_CATEGORIES` row takes, the first one first |
 | `skip_unfinishable` | `boolean` | `accounts:write` | Leave out a campaign that cannot finish before it ends |
+| `rescue_ending` | `boolean` | `accounts:write` | A campaign that would end before its turn goes ahead of the ones that still have time to finish after it, never of a pinned one or one of `campaign_order` (on by default) |
 
 Up to 1,000 entries in each list; the same row kind twice, `pinned_only` on
 a row other than `BADGES`, `LINKED` or `UNLINKED`, or a missing row kind is

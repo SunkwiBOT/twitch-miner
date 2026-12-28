@@ -37,12 +37,28 @@ impl<T: TwitchApi> AccountMiner<T> {
         settings: &'a AccountSettings,
         owned: &'a [CategoryEntry],
         balances: Option<&'a KeptBalances>,
+        now: Timestamp,
     ) -> scheduler::FarmInput<'a> {
         scheduler::FarmInput::new(settings, owned, self.context.spread_rank)
             .with_balances(balances)
+            .with_pauses(self.pauses(now))
             .with_own_channel(&self.id)
             .with_followed(self.followed_logins())
             .with_offers(self.quest_offers.view())
+    }
+
+    // ! The quiet hours to come, until the last campaign ends.
+    pub(super) fn pauses(&self, now: Timestamp) -> miner_kit::pauses::Pauses {
+        let last = self
+            .campaigns
+            .values()
+            .map(|campaign| campaign.ends_at)
+            .max();
+
+        self.context
+            .quiet_hours
+            .borrow()
+            .pauses(now, last.unwrap_or(now))
     }
 
     pub(super) async fn apply_plan(&mut self, now: Timestamp) {
@@ -334,7 +350,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         };
         let planned = |balances: Option<&KeptBalances>| {
             scheduler::plan(
-                &self.farm_input(&settings, &owned, balances),
+                &self.farm_input(&settings, &owned, balances, now),
                 campaigns,
                 &holds,
                 &live,
@@ -409,7 +425,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
         }
 
-        let input = self.farm_input(&points, &owned, ranked_by);
+        let input = self.farm_input(&points, &owned, ranked_by, now);
         let mut fallback =
             scheduler::plan(&input, campaigns, &holds, &live, &states, watching, now);
 
@@ -529,6 +545,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
                 QueueBlock::OneCampaignAtATime => {
                     format!("{name} waits: only one campaign is farmed at a time")
+                }
+                QueueBlock::RescueFirst => {
+                    format!("{name} waits: a campaign about to be missed goes first")
                 }
                 QueueBlock::DropsHeld => {
                     format!("{name} waits: this account's Drops are held by Twitch")

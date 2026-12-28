@@ -25,6 +25,11 @@ The catalogue of every campaign and badge, each account's farm list, exclusions,
   “In-game items” and “Emotes” take every campaign where one is still to earn, whatever rewards come
   before it. Every change saves at once, with “Apply to other accounts”.
 
+  “Save a campaign about to be missed”, under “Then, order by”, is on by default. A campaign lower in
+  the list goes first when it would end before its turn and the ones above still have time to finish
+  after it, with an hour to spare. Your quiet hours are counted. Your order does not change, no campaign above it is
+  given up for it, and those you pinned or placed by hand stay first. “Why?” says it on the campaign.
+
   “Unlinked categories” takes “Only my priority categories” on a new account: the campaigns of your
   priority categories are farmed even without a linked publisher account, in the “Priority categories”
   row, which must be on, and those of every other category are not. It can also take all of them, or

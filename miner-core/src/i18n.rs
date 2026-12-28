@@ -971,6 +971,7 @@ fn passed_over_line(
         (QueueBlock::NotOffered, _) => "ev_campaign_not_offered",
         (QueueBlock::ExcludedChannels, _) => "ev_campaign_channels_excluded",
         (QueueBlock::OneCampaignAtATime, _) => "ev_campaign_waiting",
+        (QueueBlock::RescueFirst, _) => "ev_campaign_rescue_first",
         (QueueBlock::DropsHeld, _) => "ev_campaign_drops_held",
         (QueueBlock::SetAside | QueueBlock::SinglePointsPriority | QueueBlock::OffersUnread, _) => {
             return None

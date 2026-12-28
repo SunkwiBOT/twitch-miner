@@ -2,9 +2,10 @@
 
 Every release of Twitch Miner, newest first, with the same notes as its GitHub release. After an update, the dashboard's “What's new” window lists the releases after the version the user had before.
 
-## Unreleased
+## v2.3.0
 
 ### Features
+- A campaign about to be missed goes first when the others can still finish after it. The option, on by default, is under “Then, order by”.
 - Leave the channel an account watches with “Change”, on its overview: for 30 minutes, or for good with “Never watch this channel”.
 - A watch streak is saved after a missed stream, with a clip or the replay, within the 24 hours Twitch gives. A channel can also be watched “Only for the watch streak”.
 - A “Summary of the day”: one message at the hour you choose, with what your accounts earned and what needs you, as a picture or as text.

@@ -769,6 +769,10 @@ export const eventText = (
             : t.ev_campaign_no_live_channel({ campaign });
         }
 
+        if (campaign && context.queue_block === QueueBlock.RESCUE_FIRST) {
+          return t.ev_campaign_rescue_first({ campaign });
+        }
+
         if (campaign && context.queue_block === QueueBlock.NOT_OFFERED) {
           return t.ev_campaign_not_offered({ campaign });
         }

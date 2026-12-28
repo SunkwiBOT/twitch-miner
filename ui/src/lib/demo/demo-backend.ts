@@ -87,7 +87,14 @@ import { inRange } from "./demo-time";
 import { seedJournal } from "./demo-journal";
 import { demoHistoryPredictions, demoPredictions, demoPredictionsCsv } from "./demo-predictions";
 import { demoPreviews, demoSummary } from "./demo-previews";
-import { buildSnapshot, emit, firstUnclaimedDrop, progressFor, push } from "./demo-snapshot";
+import {
+  buildSnapshot,
+  emit,
+  farmedCampaign,
+  firstUnclaimedDrop,
+  progressFor,
+  push,
+} from "./demo-snapshot";
 import { demo, iso, now } from "./demo-state";
 import { DEMO_STEAM_READ_MS, demoSteamLibrary } from "./demo-steam";
 import { loadLiveData, tick } from "./demo-ticks";
@@ -879,4 +886,4 @@ demo.eventSeq = demo.journal.length + 1;
 
 export const demoStartupProblem = scenarioStartupProblem;
 
-startScenario();
+startScenario(farmedCampaign);

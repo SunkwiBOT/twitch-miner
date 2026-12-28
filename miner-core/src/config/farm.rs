@@ -167,6 +167,9 @@ pub struct FarmSettings {
     // quests of these categories alike.
     pub priority_categories: Vec<CategoryEntry>,
     pub skip_unfinishable: bool,
+    // ! « Save a campaign about to be missed »: a lower campaign goes before one that still has the
+    // time to finish after it. The rows and the campaigns placed by hand keep their order.
+    pub rescue_ending: bool,
 }
 
 // ! Rows from before the creators' ones existed take them under every other one, « Unlinked
@@ -214,6 +217,7 @@ impl Default for FarmSettings {
             pinned_campaign_ids: Vec::new(),
             priority_categories: Vec::new(),
             skip_unfinishable: true,
+            rescue_ending: true,
         }
     }
 }

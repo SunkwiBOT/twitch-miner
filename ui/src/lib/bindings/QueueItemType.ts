@@ -11,6 +11,7 @@ export type QueueItemType = {
   reason: QueueReason;
   farmed_for?: FarmedFor;
   drops_unlinked?: boolean;
+  rescued?: boolean;
   followed_channel?: boolean;
   live_channels: number;
   remaining_minutes: number;

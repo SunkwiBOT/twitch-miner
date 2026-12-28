@@ -23,7 +23,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             return;
         }
 
-        let input = scheduler::FarmInput::new(&self.settings, &owned, self.context.spread_rank);
+        let input = scheduler::FarmInput::new(&self.settings, &owned, self.context.spread_rank)
+            .with_pauses(self.pauses(now));
         let excluded = &input.ignored;
         let due: Vec<(String, String, String)> = campaigns
             .iter()
@@ -32,7 +33,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     && !self.unfinishable_told.contains(&campaign.id)
                     && campaign.active_at(now)
                     && !campaign.finished(now, excluded)
-                    && !campaign.can_finish(now, excluded)
+                    && !campaign.can_finish(now, excluded, &input.pauses)
                     && !scheduler::excluded(&self.settings, campaign, now)
                     && scheduler::row_of(&input, campaign, now).is_ok()
                     && owned
