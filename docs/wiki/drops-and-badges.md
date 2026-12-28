@@ -70,6 +70,10 @@ The catalogue of every campaign and badge, each account's farm list, exclusions,
 - **“Watch Drops & badges on my channels for channel points”.** For the current campaign, a
   channel from your list whose stream counts for that campaign comes before other channels.
   The same channel moves the Drop forward and earns you its channel points. On by default.
+  Under it, “For Drops & badges, prefer a channel the account follows” puts a followed channel right
+  after yours and before the others. It only chooses among the channels that already give the
+  reward. The first 1,000 channels the account follows count, the oldest follow first; the first 100
+  are found even when they are not among the most watched of the category. Off by default.
 
   <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-streamers-first.avif"><img src="../media/en/drops-streamers-first.avif" alt="A channel from the list, watched for the Drops and for its channel points"></a>
 

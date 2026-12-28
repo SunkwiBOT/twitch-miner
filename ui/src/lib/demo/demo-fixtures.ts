@@ -216,6 +216,7 @@ export const defaultAccountSettings = ({
     auto_claim: autoClaim,
     bonus_chests: BonusChests.ALWAYS,
     streamers_first: false,
+    followed_first: false,
   },
   badges: { evolutions: true },
   channel_points: {

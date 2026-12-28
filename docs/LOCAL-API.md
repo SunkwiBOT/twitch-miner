@@ -1180,6 +1180,8 @@ it, built from its `farm` settings (below):
   its badge, says its Drops wait for the `UNLINKED` row alone: its publisher
   account is not linked while the Drops side is otherwise open (`Farm Drops`
   on, no exclusion).
+  `followed_channel`, present and `true` only on the campaign farmed, says its
+  channel was taken for being one the account follows (`drops.followed_first`).
 - `other_campaigns`: the campaigns this account sees that the catalogue does
   not list. A channel's badge event (`kind` `CREATOR_BADGE`) is one of them
   while `farm.masters.creator_badges` is on, with no category and with
@@ -1525,6 +1527,7 @@ refused (`INVALID_REQUEST`).
 | `auto_claim` | `boolean` | `accounts:write`, + `drops:write` to turn on | Claim finished Drops as soon as Twitch allows, those waiting in the inventory included |
 | `bonus_chests` | `BonusChests` | `accounts:write` | Claim the bonus chests of the channel watched for a Drop or a badge: always, on followed channels only, or never. Its channel points always count |
 | `streamers_first` | `boolean` | `accounts:write` | A listed channel that counts for a campaign or badge comes before an unknown one |
+| `followed_first` | `boolean` | `accounts:write` | Among the channels that give the Drop, one the account follows comes before the others, after a listed one while `streamers_first` is on (off by default) |
 
 #### `ExclusionsType`
 

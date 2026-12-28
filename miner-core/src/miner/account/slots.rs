@@ -3,6 +3,23 @@ use super::*;
 use std::borrow::Cow;
 
 impl<T: TwitchApi> AccountMiner<T> {
+    // ! A channel turned off in the list is not a followed one either.
+    fn followed_logins(&self) -> impl Iterator<Item = &str> {
+        let off: HashSet<&str> = self
+            .settings
+            .channel_points
+            .streamers
+            .iter()
+            .filter(|streamer| !streamer.enabled)
+            .map(|streamer| streamer.login.as_str())
+            .collect();
+
+        self.followed
+            .iter()
+            .map(|channel| channel.login.as_str())
+            .filter(move |login| !off.contains(login))
+    }
+
     pub(super) async fn apply_plan(&mut self, now: Timestamp) {
         self.settle_streak_bonuses(now);
         self.check_milestones(now);
@@ -259,7 +276,8 @@ impl<T: TwitchApi> AccountMiner<T> {
         };
         let plan = scheduler::plan(
             &scheduler::FarmInput::new(&settings, &owned, self.context.spread_rank)
-                .with_own_channel(&self.id),
+                .with_own_channel(&self.id)
+                .with_followed(self.followed_logins()),
             campaigns,
             &holds,
             &live,
@@ -633,6 +651,9 @@ pub(super) fn stop_reason(
             ),
             Some(scheduler::ChannelSwitch::Listed) => {
                 format!("{} of the channel list is live", next.display_name)
+            }
+            Some(scheduler::ChannelSwitch::Followed) => {
+                format!("{}, which the account follows, is live", next.display_name)
             }
             Some(scheduler::ChannelSwitch::DropsEnabled)
             | Some(scheduler::ChannelSwitch::Support) => {

@@ -1,5 +1,7 @@
 use super::*;
 
+use std::collections::HashSet;
+
 use jiff::Timestamp;
 
 use crate::config::{AccountSettings, CategoryEntry, FarmRowKind, FarmSort};
@@ -17,6 +19,8 @@ pub struct FarmInput<'a> {
     // ! The account's own channel id: Twitch credits neither points nor Drops on it, so no slot
     // ever watches it.
     pub own_channel: Option<&'a str>,
+    // ! The logins of the channels the account follows, as last read.
+    pub followed: HashSet<&'a str>,
 }
 
 impl<'a> FarmInput<'a> {
@@ -32,6 +36,14 @@ impl<'a> FarmInput<'a> {
             priority: settings.farm.reward_priority(),
             spread_rank,
             own_channel: None,
+            followed: HashSet::new(),
+        }
+    }
+
+    pub fn with_followed(self, followed: impl IntoIterator<Item = &'a str>) -> Self {
+        Self {
+            followed: followed.into_iter().collect(),
+            ..self
         }
     }
 

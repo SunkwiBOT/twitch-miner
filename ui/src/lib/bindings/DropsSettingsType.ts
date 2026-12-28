@@ -5,4 +5,5 @@ export type DropsSettingsType = {
   auto_claim: boolean;
   bonus_chests: BonusChests;
   streamers_first: boolean;
+  followed_first: boolean;
 };

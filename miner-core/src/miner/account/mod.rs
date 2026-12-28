@@ -577,6 +577,10 @@ struct AccountMiner<T> {
     followed_at: Option<tokio::time::Instant>,
     followed_live: Vec<Channel>,
     followed_live_at: Option<tokio::time::Instant>,
+    // ! The followed channels on air, points or not: a Drop can be watched on one of them, even out
+    // of the channels Twitch lists for its category. Read only with `followed_first` on.
+    followed_on_air: Vec<Channel>,
+    follows_retry: ReadRetry,
     creators: creators::Creators,
     // ! By streamer login, as stored: read once at start, written when one is reached.
     milestones_reached: HashMap<String, Vec<ReachedMilestone>>,
@@ -827,6 +831,8 @@ impl<T: TwitchApi> AccountMiner<T> {
             followed_at: None,
             followed_live: Vec::new(),
             followed_live_at: None,
+            followed_on_air: Vec::new(),
+            follows_retry: ReadRetry::default(),
             creators: creators::Creators::default(),
             milestones_reached,
             betting,
@@ -1479,6 +1485,9 @@ impl<T: TwitchApi> AccountMiner<T> {
             }
         }
 
+        // ! Before the Drops' channels and the plan, which both use them.
+        self.refresh_follows(now).await;
+
         if self.channels_retry.due(now)
             && (self.drops_channels_due(now)
                 || !self.listed_due(&self.listed_logins(), now).is_empty())
@@ -1509,6 +1518,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         for code in [
             self.inventory_retry.problem(),
             self.channels_retry.problem(),
+            self.follows_retry.problem(),
         ]
         .into_iter()
         .flatten()
@@ -1525,7 +1535,6 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         self.apply_plan(Timestamp::now()).await;
-        self.refresh_follows(now).await;
         self.pump_slots().await;
         self.serve_waiting().await;
         self.contribute_goals(now).await;

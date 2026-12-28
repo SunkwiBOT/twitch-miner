@@ -90,6 +90,8 @@ pub struct DropsSettings {
     // ! « Watch Drops & badges on my channels for channel points »:
     // a listed channel carrying the Drop goes before another one.
     pub streamers_first: bool,
+    // ! « For a Drop, prefer a channel the account follows »: after the listed ones, before the others.
+    pub followed_first: bool,
 }
 
 impl Default for DropsSettings {
@@ -98,6 +100,7 @@ impl Default for DropsSettings {
             auto_claim: false,
             bonus_chests: BonusChests::default(),
             streamers_first: true,
+            followed_first: false,
         }
     }
 }

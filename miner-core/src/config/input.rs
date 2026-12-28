@@ -59,6 +59,7 @@ strict_input!(DropsSettingsInput => DropsSettings {
     auto_claim: bool,
     bonus_chests: BonusChests,
     streamers_first: bool,
+    followed_first: bool,
 });
 
 strict_input!(BadgeSettingsInput => BadgeSettings {

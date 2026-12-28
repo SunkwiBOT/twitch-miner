@@ -238,6 +238,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
 
                 self.followed_live.retain(|c| c.id != slot.channel.id);
+                self.followed_on_air.retain(|c| c.id != slot.channel.id);
                 self.creators.went_offline(&slot.channel.id);
 
                 let event = self

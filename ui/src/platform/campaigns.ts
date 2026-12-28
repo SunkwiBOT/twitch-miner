@@ -13,6 +13,9 @@ const IMAGE_PLACEHOLDER = "/CAMPAIGN/default.png";
 export const campaignOwnImage = (campaign: CampaignType): string | undefined =>
   campaign.image_url?.endsWith(IMAGE_PLACEHOLDER) ? undefined : campaign.image_url;
 
+export const campaignOwnChannelsText: (campaign: CampaignType) => string | undefined = () =>
+  undefined;
+
 // ! The page where Twitch links the game account a campaign asks for.
 export const campaignLinkUrl = (campaign: CampaignType): string | undefined => campaign.link_url;
 

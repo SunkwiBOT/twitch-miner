@@ -243,6 +243,7 @@ const queueFor = (account: DemoAccountType): QueueItemType[] => {
       campaign_id: campaign.id,
       name: campaign.name,
       category: campaign.category,
+      followed_channel: (account.settings.drops.followed_first && first) || undefined,
       reason: priorityIds.has(campaign.category.id)
         ? QueueReason.PRIORITY_CATEGORIES
         : QueueReason.ORDERED,

@@ -322,27 +322,23 @@ pub enum ChannelSwitch {
     Subscribed,
     // ! A channel of the streamer list, with "My streamers first" on.
     Listed,
+    // ! A channel the account follows, with « prefer a channel the account follows » on.
+    Followed,
     Support,
     // ! Twitch marks the other stream drops-enabled, not the watched one.
     DropsEnabled,
 }
 
 struct ChannelFit<'a> {
-    settings: &'a AccountSettings,
+    input: &'a FarmInput<'a>,
     campaign: &'a Campaign,
     subscribed: &'a [&'a str],
-    own_channel: Option<&'a str>,
     behind_subs: bool,
     support: bool,
 }
 
 impl<'a> ChannelFit<'a> {
-    fn new(
-        settings: &'a AccountSettings,
-        campaign: &'a Campaign,
-        subscribed: &'a [&'a str],
-        own_channel: Option<&'a str>,
-    ) -> Self {
+    fn new(input: &'a FarmInput<'a>, campaign: &'a Campaign, subscribed: &'a [&'a str]) -> Self {
         // ! A reward behind subscriptions is watched on a channel the account is
         // subscribed to, as far as the channel points already read tell.
         let behind_subs = campaign
@@ -351,53 +347,77 @@ impl<'a> ChannelFit<'a> {
             .any(|d| d.required_subs > 0 && d.subs_counted() && !d.complete());
 
         Self {
-            settings,
+            input,
             campaign,
             subscribed,
-            own_channel,
             behind_subs,
-            support: settings.channel_points.support_enabled(),
+            support: input.settings.channel_points.support_enabled(),
         }
     }
 
     fn eligible(&self, channel: &Channel) -> bool {
         channel.live
-            && self.own_channel != Some(channel.id.as_str())
+            && self.input.own_channel != Some(channel.id.as_str())
             && streams_for(self.campaign, channel)
     }
 
-    fn rank(&self, channel: &Channel) -> (bool, bool, bool, bool) {
+    fn rank(&self, channel: &Channel) -> ChannelRank {
+        let settings = self.input.settings;
         let marked = (self.campaign.kind == CampaignKind::Quest && self.campaign.sitewide)
             || credits_drops(channel, self.campaign);
-        let listed = self.settings.drops.streamers_first
-            && marked
-            && channel.login != SUPPORT_LOGIN
-            && self
-                .settings
-                .channel_points
-                .streamers
-                .iter()
-                .any(|s| s.enabled && s.login == channel.login);
-        let subscriber = self.behind_subs && self.subscribed.contains(&channel.login.as_str());
-        let support = self.support && marked && channel.login == SUPPORT_LOGIN;
+        let wanted = marked && channel.login != SUPPORT_LOGIN;
 
-        (subscriber, listed, support, marked)
+        ChannelRank {
+            subscriber: self.behind_subs && self.subscribed.contains(&channel.login.as_str()),
+            listed: settings.drops.streamers_first
+                && wanted
+                && settings
+                    .channel_points
+                    .streamers
+                    .iter()
+                    .any(|s| s.enabled && s.login == channel.login),
+            followed: settings.drops.followed_first
+                && wanted
+                && self.input.followed.contains(channel.login.as_str()),
+            support: self.support && marked && channel.login == SUPPORT_LOGIN,
+            marked,
+        }
     }
+}
+
+// ! What ranks a stream above another for a campaign, the strongest first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct ChannelRank {
+    subscriber: bool,
+    listed: bool,
+    followed: bool,
+    support: bool,
+    marked: bool,
+}
+
+// ! Whether the campaign's channel was taken for being one the account follows.
+pub(super) fn taken_as_followed(
+    input: &FarmInput<'_>,
+    campaign: &Campaign,
+    subscribed: &[&str],
+    channel: &Channel,
+) -> bool {
+    let rank = ChannelFit::new(input, campaign, subscribed).rank(channel);
+
+    rank.followed && !rank.subscriber && !rank.listed
 }
 
 // ! The watched stream stays while it is eligible and ranks as high as the
 // best one: a stream of the same rank never takes its place, and a fallback
-// stream gives way only to one of the streamer list.
+// stream gives way only to one of the streamer list or one the account follows.
 pub(super) fn pick_channel<'a>(
-    settings: &AccountSettings,
+    input: &FarmInput<'_>,
     campaign: &Campaign,
     live: &'a [Channel],
     watching: Option<&str>,
     subscribed: &[&str],
-    spread_rank: usize,
-    own_channel: Option<&str>,
 ) -> Option<&'a Channel> {
-    let fit = ChannelFit::new(settings, campaign, subscribed, own_channel);
+    let fit = ChannelFit::new(input, campaign, subscribed);
     let eligible: Vec<&Channel> = live.iter().filter(|c| fit.eligible(c)).collect();
     let best_rank = eligible.iter().map(|c| fit.rank(c)).max()?;
     let tied: Vec<&Channel> = eligible
@@ -405,7 +425,10 @@ pub(super) fn pick_channel<'a>(
         .copied()
         .filter(|c| fit.rank(c) == best_rank)
         .collect();
-    let best = *tied.get(super::spread::spread_start_index(spread_rank, tied.len()))?;
+    let best = *tied.get(super::spread::spread_start_index(
+        input.spread_rank,
+        tied.len(),
+    ))?;
 
     watching
         .and_then(|id| eligible.iter().copied().find(|c| c.id == id))
@@ -414,26 +437,26 @@ pub(super) fn pick_channel<'a>(
 }
 
 pub(super) fn channel_switch(
-    settings: &AccountSettings,
+    input: &FarmInput<'_>,
     campaign: &Campaign,
     live: &[Channel],
     watched: &str,
     next: &Channel,
     subscribed: &[&str],
-    own_channel: Option<&str>,
 ) -> ChannelSwitch {
-    let fit = ChannelFit::new(settings, campaign, subscribed, own_channel);
+    let fit = ChannelFit::new(input, campaign, subscribed);
     let Some(current) = live.iter().find(|c| c.id == watched && fit.eligible(c)) else {
         return ChannelSwitch::Gone;
     };
-    let (subscriber, listed, support, _) = fit.rank(current);
-    let (next_subscriber, next_listed, next_support, _) = fit.rank(next);
+    let (now, then) = (fit.rank(current), fit.rank(next));
 
-    if next_subscriber && !subscriber {
+    if then.subscriber && !now.subscriber {
         ChannelSwitch::Subscribed
-    } else if next_listed && !listed {
+    } else if then.listed && !now.listed {
         ChannelSwitch::Listed
-    } else if next_support && !support {
+    } else if then.followed && !now.followed {
+        ChannelSwitch::Followed
+    } else if then.support && !now.support {
         ChannelSwitch::Support
     } else {
         ChannelSwitch::DropsEnabled

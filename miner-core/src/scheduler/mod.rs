@@ -267,16 +267,7 @@ pub fn plan(
                     &input.priority,
                 )
                 .is_some()
-            && pick_channel(
-                settings,
-                campaign,
-                live,
-                None,
-                &subscribed,
-                input.spread_rank,
-                own_channel,
-            )
-            .is_some()
+            && pick_channel(input, campaign, live, None, &subscribed).is_some()
     };
 
     let natural: Vec<(&Campaign, Standing)> = ranked.iter().map(|(c, _, s)| (*c, *s)).collect();
@@ -296,16 +287,8 @@ pub fn plan(
                     .unwrap_or(&[]);
 
                 !aside.contains_key(current.campaign_id)
-                    && pick_channel(
-                        settings,
-                        campaign,
-                        live,
-                        watching(campaign),
-                        &subscribed,
-                        input.spread_rank,
-                        own_channel,
-                    )
-                    .is_some()
+                    && pick_channel(input, campaign, live, watching(campaign), &subscribed)
+                        .is_some()
                     && !ranked[..index]
                         .iter()
                         .any(|(c, _, above)| above < standing && minable(c))
@@ -346,6 +329,7 @@ pub fn plan(
             farmed_for: for_sides,
             drops_unlinked: for_sides == Some(FarmedFor::Badges)
                 && drops_unlinked(settings, campaign),
+            followed_channel: false,
             live_channels: live.iter().filter(|c| c.live).count(),
             remaining_minutes: campaign.remaining_minutes(now, ignored),
             ends_at: campaign.ends_at,
@@ -380,15 +364,7 @@ pub fn plan(
             plan.own_channel_skipped = Some(own.login.clone());
         }
 
-        let chosen = pick_channel(
-            settings,
-            campaign,
-            live,
-            watching(campaign),
-            &subscribed,
-            input.spread_rank,
-            own_channel,
-        );
+        let chosen = pick_channel(input, campaign, live, watching(campaign), &subscribed);
 
         // ! This Drop is already mining and this close to done: single-channel hysteresis
         // finishes it before the slot changes side, whichever side would otherwise take it.
@@ -419,6 +395,7 @@ pub fn plan(
                 mining = true;
                 held = campaign.hold_minutes(now, ignored);
                 used.push(channel.id.clone());
+                item.followed_channel = taken_as_followed(input, campaign, &subscribed, channel);
 
                 if single_channel_takeover && finishing {
                     item.single_channel_finish_in = Some(drop.remaining_minutes());
@@ -426,13 +403,12 @@ pub fn plan(
 
                 if let Some(watched) = watching(campaign).filter(|id| *id != channel.id) {
                     plan.switch = Some(channel_switch(
-                        settings,
+                        input,
                         campaign,
                         live,
                         watched,
                         channel,
                         &subscribed,
-                        own_channel,
                     ));
                 }
 

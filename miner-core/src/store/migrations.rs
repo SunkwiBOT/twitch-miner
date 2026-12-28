@@ -556,6 +556,7 @@ fn account_settings_from_1x(value: &mut Value) -> Result<()> {
             (true, false) => BonusChests::Always,
         },
         streamers_first: drops.streamers_first,
+        followed_first: false,
     };
     let evolutions = BadgeSettings {
         evolutions: badges.evolutions,

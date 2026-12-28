@@ -287,36 +287,82 @@ impl<T: TwitchApi> AccountMiner<T> {
             .unwrap_or_else(|| login.to_owned())
     }
 
-    // ! The follow list serves the Drops slot's points (followed channels
-    // only) and the followed channels watched when no listed streamer fills
-    // a points slot.
+    // ! The follow list serves the Drops slot's channel (which one, and its points on followed
+    // channels only) and the followed channels watched when no listed streamer fills a points slot.
     pub(super) async fn refresh_follows(&mut self, now: tokio::time::Instant) {
-        let for_drops = self.settings.drops.bonus_chests == BonusChests::Followed
-            && self.settings.farms_campaigns();
+        let drops = &self.settings.drops;
+        let farms_drops = self.settings.farms_campaigns();
+        let preferred = drops.followed_first && farms_drops;
+        let for_points = drops.bonus_chests == BonusChests::Followed && farms_drops;
         let fallback = self.follows_fallback();
 
         if !fallback {
             self.followed_live.clear();
+        }
+
+        if !preferred {
+            self.followed_on_air.clear();
+        }
+
+        if !preferred && !fallback {
             self.followed_live_at = None;
         }
 
-        if !for_drops && !fallback {
-            return;
-        }
-
-        if let Err(error) = self.read_follows(now).await {
-            self.handle_error(error).await;
+        if !preferred && !for_points && !fallback {
+            self.follows_retry.forget();
 
             return;
         }
 
-        if fallback
-            && self
-                .followed_live_at
-                .is_none_or(|at| now.duration_since(at) >= FOLLOWED_LIVE_INTERVAL)
-        {
-            self.refresh_followed_live(now).await;
+        if !self.follows_retry.due(now) {
+            return;
         }
+
+        match self.read_followed(now, preferred, fallback).await {
+            Ok(()) => {
+                self.follows_retry.succeeded(now);
+            }
+            Err(error) if fallback || error == Error::Unauthorized => {
+                self.follows_retry
+                    .failed(now, FOLLOWED_LIVE_INTERVAL, retried(&error));
+                self.handle_error(error).await;
+            }
+            // ! A Drop is watched all the same, on another channel.
+            Err(error) => {
+                self.follows_retry.failed(now, FOLLOWED_LIVE_INTERVAL, None);
+
+                tracing::info!(account = %self.login, %error, "the followed channels could not be read");
+            }
+        }
+    }
+
+    async fn read_followed(
+        &mut self,
+        now: tokio::time::Instant,
+        preferred: bool,
+        fallback: bool,
+    ) -> Result<()> {
+        self.read_follows(now).await?;
+
+        let due = self
+            .followed_live_at
+            .is_none_or(|at| now.duration_since(at) >= FOLLOWED_LIVE_INTERVAL);
+
+        if (preferred || fallback) && due {
+            let live = self.read_followed_live().await?;
+
+            if preferred {
+                self.followed_on_air.clone_from(&live);
+            }
+
+            if fallback {
+                self.followed_live = self.without_points_off(live).await?;
+            }
+
+            self.followed_live_at = Some(now);
+        }
+
+        Ok(())
     }
 
     pub(super) async fn read_follows(&mut self, now: tokio::time::Instant) -> Result<()> {
@@ -350,7 +396,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
     // ! The first followed channels in follow order, the listed streamers left
     // out: they are read with the list already.
-    async fn refresh_followed_live(&mut self, now: tokio::time::Instant) {
+    async fn read_followed_live(&self) -> Result<Vec<Channel>> {
         let listed: HashSet<&str> = self
             .settings
             .channel_points
@@ -368,36 +414,22 @@ impl<T: TwitchApi> AccountMiner<T> {
             .collect();
 
         if candidates.is_empty() {
-            self.followed_live.clear();
-            self.followed_live_at = Some(now);
-
-            return;
+            return Ok(Vec::new());
         }
 
-        match self.client.channels(&candidates).await {
-            Ok(mut read) => {
-                self.context.box_arts.fill(&mut read.channels);
+        let mut read = self.client.channels(&candidates).await?;
 
-                let live = candidates
+        self.context.box_arts.fill(&mut read.channels);
+
+        Ok(candidates
+            .iter()
+            .filter_map(|login| {
+                read.channels
                     .iter()
-                    .filter_map(|login| {
-                        read.channels
-                            .iter()
-                            .find(|channel| &channel.login == login && channel.live)
-                    })
-                    .cloned()
-                    .collect();
-
-                match self.without_points_off(live).await {
-                    Ok(live) => {
-                        self.followed_live = live;
-                        self.followed_live_at = Some(now);
-                    }
-                    Err(error) => self.handle_error(error).await,
-                }
-            }
-            Err(error) => self.handle_error(error).await,
-        }
+                    .find(|channel| &channel.login == login && channel.live)
+            })
+            .cloned()
+            .collect())
     }
 
     // ! The followed channels are watched in this order: read from the first until enough of them

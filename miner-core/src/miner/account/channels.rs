@@ -325,6 +325,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                                 .insert((campaign_id.clone(), broadcast_id), Timestamp::now());
                         }
 
+                        self.followed_on_air.retain(|c| c.id != before.id);
                         self.watch_lost = Some((before.id.clone(), lost));
                     }
                 }
@@ -645,6 +646,24 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
             }
 
+            // ! A followed channel none of the lists named: they stop at the most watched ones. Only one
+            // that gives the reward, and read less often than them, it never replaces what they say.
+            for channel in &self.followed_on_air {
+                if !live.iter().any(|c| c.id == channel.id)
+                    && campaign.accepts_channel(&channel.id)
+                    && !self.ended(channel)
+                    && self.counts(channel, campaign)
+                    && (self.offers(channel, &campaign.id)
+                        || !campaign.allowed_channels.is_empty()
+                        || sitewide_event(campaign))
+                {
+                    live.push(Channel {
+                        drops_enabled: self.offers(channel, &campaign.id),
+                        ..channel.clone()
+                    });
+                }
+            }
+
             // ! Twitch credits a channel an allow list names on whatever category
             // it streams, as long as its own "Drops & More" answer lists the
             // campaign: off the campaign's categories, that answer alone decides,
@@ -813,16 +832,26 @@ impl<T: TwitchApi> AccountMiner<T> {
             return;
         }
 
-        let streamers_first = self.settings.drops.streamers_first;
+        let drops = &self.settings.drops;
+        let followed: HashSet<&str> = self
+            .followed
+            .iter()
+            .filter(|_| drops.followed_first)
+            .map(|channel| channel.login.as_str())
+            .collect();
         let mut asked: Vec<Channel> = self
             .settings
             .channel_points
             .streamers
             .iter()
             .filter(|streamer| {
-                streamer.enabled && (streamers_first || streamer.login == SUPPORT_LOGIN)
+                streamer.enabled
+                    && (drops.streamers_first
+                        || streamer.login == SUPPORT_LOGIN
+                        || followed.contains(streamer.login.as_str()))
             })
             .filter_map(|streamer| self.streamer_channels.get(&streamer.login))
+            .chain(&self.followed_on_air)
             .filter(|channel| {
                 channel.id != self.id
                     && campaigns.iter().any(|campaign| {
