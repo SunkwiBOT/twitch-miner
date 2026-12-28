@@ -1,6 +1,5 @@
 <script lang="ts">
   import { ignoredRewardIds } from "../../lib/accounts/exclusions.utils";
-  import { CommandName } from "../../lib/bindings/CommandName";
   import {
     campaignArtUrl,
     campaignEnd,
@@ -33,7 +32,7 @@
   import { TWITCH_CATEGORY_URL } from "../../platform/platform.constants";
   import { setDropIgnored } from "../../lib/state/bulk.svelte";
   import { app, type CampaignSheetType } from "../../lib/state/app.svelte";
-  import { run } from "../../lib/state/session";
+  import { claimReward } from "../../lib/state/session";
   import { ticker } from "../../lib/state/ticker.svelte";
   import { accountEarning } from "../../lib/accounts/account-state.utils";
   import { relativeTime } from "../../lib/time/time.utils";
@@ -130,13 +129,7 @@
     claiming = entry.account.id;
 
     for (const instanceId of entry.ready) {
-      if (
-        await run({
-          command: CommandName.CLAIM_DROP,
-          account_id: entry.account.id,
-          drop_instance_id: instanceId,
-        })
-      ) {
+      if (await claimReward(entry.account.id, instanceId)) {
         claimed = [...claimed, instanceId];
       }
     }

@@ -8,23 +8,35 @@ const UNCONFIRMED_CLAIM: &str = "NOT_IN_INVENTORY";
 // passes this check, so retrying every tick only burns a failing mutation
 // every 20 s forever.
 const INTEGRITY_BACKOFF: jiff::SignedDuration = jiff::SignedDuration::from_hours(6);
+// ! Twitch's inventory can show a claim it accepted most of a minute later: missing from it before
+// that, the claim is not told as undelivered.
+const DELIVERY_WAIT: Duration = Duration::from_secs(60);
 
 pub(super) struct UncheckedClaim {
     campaign_id: String,
     campaign_name: String,
     drop_id: String,
     drop_name: String,
-    sent_at: Timestamp,
     // ! Twitch answered `Claimed`: missing from the inventory, it was accepted and not delivered.
     // A claim whose answer was lost may never have reached Twitch: missing, it is only tried again.
     accepted: bool,
+    held_since: tokio::time::Instant,
+}
+
+impl UncheckedClaim {
+    fn on_its_way(&self) -> bool {
+        self.accepted && self.held_since.elapsed() < DELIVERY_WAIT
+    }
+
+    pub(super) fn is_of(&self, drop_id: &str) -> bool {
+        self.drop_id == drop_id
+    }
 }
 
 // ! What the inventory says of a claim Twitch accepted.
 enum Delivery {
     Reached,
-    Missing,
-    Unread,
+    Awaited,
 }
 
 impl<T: TwitchApi> AccountMiner<T> {
@@ -80,10 +92,6 @@ impl<T: TwitchApi> AccountMiner<T> {
                 continue;
             };
 
-            // ! Measured on Twitch's own clock, like the award times it is
-            // compared against below: a locally drifting clock never shaves
-            // off the inventory's confirmation tolerance.
-            let sent_at = self.context.clock.corrected_now();
             let answer = self.client.claim_drop(&instance).await;
 
             if answer.is_ok() {
@@ -94,9 +102,11 @@ impl<T: TwitchApi> AccountMiner<T> {
                 Ok(ClaimOutcome::Claimed | ClaimOutcome::AlreadyClaimed)
                     if self.creator_campaign(&campaign_id) =>
                 {
+                    self.claims.claim_settled(&drop_id);
                     self.creator_badge_obtained(&campaign_id, &drop_id);
                 }
                 Ok(ClaimOutcome::AlreadyClaimed) => {
+                    self.claims.claim_settled(&drop_id);
                     self.record_claim(&campaign_id, &drop_id, false);
 
                     let event = self
@@ -113,21 +123,18 @@ impl<T: TwitchApi> AccountMiner<T> {
                     self.publish(event);
                 }
                 Ok(ClaimOutcome::Claimed) => {
-                    match self.claim_confirmed(&campaign_id, &drop_id, sent_at).await {
+                    match self.claim_confirmed(&campaign_id, &drop_id).await {
                         Ok(Delivery::Reached) => {
                             self.record_claim(&campaign_id, &drop_id, true);
                             self.tell_claimed(&campaign_id, &campaign_name, &drop_id, &drop_name);
                         }
-                        Ok(Delivery::Missing) => {
-                            self.claim_unconfirmed(&campaign_id, &drop_id, &drop_name)
-                        }
-                        Ok(Delivery::Unread) => self.check_later(UncheckedClaim {
+                        Ok(Delivery::Awaited) => self.check_later(UncheckedClaim {
                             campaign_id,
                             campaign_name,
                             drop_id,
                             drop_name,
-                            sent_at,
                             accepted: true,
+                            held_since: tokio::time::Instant::now(),
                         }),
                         // ! Twitch already confirmed the claim mutation itself
                         // (`Claimed`): a session lost right after, before the
@@ -140,8 +147,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                                 campaign_name,
                                 drop_id,
                                 drop_name,
-                                sent_at,
                                 accepted: true,
+                                held_since: tokio::time::Instant::now(),
                             });
                             self.handle_error(Error::Unauthorized).await;
                         }
@@ -182,6 +189,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                 }
                 Ok(ClaimOutcome::Refused(status)) => {
                     let linked = self.campaigns.get(&campaign_id).and_then(|c| c.linked);
+
+                    self.claims
+                        .claim_failed(&drop_id, tokio::time::Instant::now());
 
                     if self.claims.refuse(&drop_id, linked, Refusal::NeedsLink) {
                         let event = self
@@ -259,8 +269,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                         campaign_name,
                         drop_id,
                         drop_name,
-                        sent_at,
                         accepted: false,
+                        held_since: tokio::time::Instant::now(),
                     };
 
                     if first {
@@ -343,12 +353,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     // reward, a quest group or a channel's badge is settled by its own period,
     // window or progress instead. An inventory that cannot be read now settles
     // nothing: the next one that can does.
-    async fn claim_confirmed(
-        &mut self,
-        campaign_id: &str,
-        drop_id: &str,
-        sent_at: Timestamp,
-    ) -> Result<Delivery> {
+    async fn claim_confirmed(&mut self, campaign_id: &str, drop_id: &str) -> Result<Delivery> {
         let Some(drop) = self
             .campaigns
             .get(campaign_id)
@@ -361,8 +366,8 @@ impl<T: TwitchApi> AccountMiner<T> {
         };
 
         // ! Twitch's own inventory can lag a few seconds behind a claim it
-        // just accepted: two more reads, spaced apart, before giving up on
-        // it.
+        // just accepted: two more reads, spaced apart, before the claim is
+        // left to the next inventory reads.
         const RETRY_WAITS: [std::time::Duration; 2] = [
             std::time::Duration::from_secs(3),
             std::time::Duration::from_secs(5),
@@ -371,12 +376,16 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         loop {
             match self.client.inventory().await {
-                Ok(inventory) if inventory::claim_reached(&inventory, &drop, sent_at) => {
+                Ok(inventory) if inventory::claim_reached(&inventory, &drop, &self.claims.kept) => {
+                    self.claims
+                        .kept
+                        .see_awards(drop.benefits.iter(), &inventory.awards);
+
                     return Ok(Delivery::Reached);
                 }
                 Ok(_) => {
                     let Some(&wait) = waits.next() else {
-                        return Ok(Delivery::Missing);
+                        return Ok(Delivery::Awaited);
                     };
 
                     tokio::time::sleep(wait).await;
@@ -385,7 +394,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 Err(error) => {
                     tracing::debug!(account = %self.login, drop = %drop.name, %error, "claim not checked against the inventory");
 
-                    return Ok(Delivery::Unread);
+                    return Ok(Delivery::Awaited);
                 }
             }
         }
@@ -424,12 +433,17 @@ impl<T: TwitchApi> AccountMiner<T> {
         });
     }
 
+    pub(super) fn awaits_a_delivery(&self) -> bool {
+        self.unchecked_claims.iter().any(|claim| claim.accepted)
+    }
+
     // ! With the inventory read that settles them, before its merge.
     pub(super) fn checked_claims(
         &mut self,
         inventory: &crate::twitch::drops::Inventory,
     ) -> Vec<(UncheckedClaim, bool)> {
         let campaigns = &self.campaigns;
+        let kept = &self.claims.kept;
 
         std::mem::take(&mut self.unchecked_claims)
             .into_iter()
@@ -437,7 +451,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 let reached = campaigns
                     .get(&claim.campaign_id)
                     .and_then(|c| c.drops.iter().find(|d| d.id == claim.drop_id))
-                    .is_some_and(|drop| inventory::claim_reached(inventory, drop, claim.sent_at));
+                    .is_some_and(|drop| inventory::claim_reached(inventory, drop, kept));
 
                 (claim, reached)
             })
@@ -454,6 +468,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                     &claim.drop_id,
                     &claim.drop_name,
                 );
+            } else if claim.on_its_way() {
+                self.hold_unchecked(claim);
             } else if claim.accepted {
                 self.claim_unconfirmed(&claim.campaign_id, &claim.drop_id, &claim.drop_name);
             } else {
@@ -462,10 +478,28 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
-    // ! Told once like a refusal, and tried again at the next inventory read:
-    // the claim goes through once the link is made.
+    pub(super) fn drop_granted(&mut self, campaign_id: &str, drop_id: &str) {
+        let Some((campaign_name, drop_name)) =
+            self.campaigns.get(campaign_id).and_then(|campaign| {
+                let drop = campaign.drops.iter().find(|drop| drop.id == drop_id)?;
+
+                Some((campaign.name.clone(), drop.name.clone()))
+            })
+        else {
+            return;
+        };
+
+        self.record_claim(campaign_id, drop_id, true);
+        self.tell_claimed(campaign_id, &campaign_name, drop_id, &drop_name);
+    }
+
+    // ! Told once like a refusal, and tried again after a growing wait: the claim
+    // goes through once the link is made.
     fn claim_unconfirmed(&mut self, campaign_id: &str, drop_id: &str, drop_name: &str) {
         let linked = self.campaigns.get(campaign_id).and_then(|c| c.linked);
+
+        self.claims
+            .claim_failed(drop_id, tokio::time::Instant::now());
 
         if self.claims.refuse(drop_id, linked, Refusal::NotInInventory) {
             let event = self
@@ -506,6 +540,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         if counted {
             self.note_claimed(drop_id);
+            self.keep_claimed(campaign_id, drop_id);
         } else {
             self.inventory_at = None;
         }
@@ -525,6 +560,25 @@ impl<T: TwitchApi> AccountMiner<T> {
             if fresh {
                 drop.current_minutes = drop.required_minutes;
             }
+        }
+    }
+
+    fn keep_claimed(&mut self, campaign_id: &str, drop_id: &str) {
+        let ends_at = self
+            .campaigns
+            .get(campaign_id)
+            .filter(|campaign| campaign.kind != CampaignKind::Quest && !campaign.of_creator())
+            .filter(|campaign| {
+                campaign
+                    .drops
+                    .iter()
+                    .any(|drop| drop.id == drop_id && drop.repeat.is_none())
+            })
+            .map(|campaign| campaign.ends_at);
+
+        if let Some(ends_at) = ends_at {
+            self.claims.keep_claimed(drop_id, ends_at);
+            self.store_kept_claims();
         }
     }
 
@@ -600,7 +654,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
-    pub(super) async fn claim_instance(&mut self, instance: &str) -> Result<()> {
+    pub(super) async fn claim_instance(&mut self, instance: &str) -> Result<CommandAnswer> {
         let unlinked = self.campaigns.values().any(|campaign| {
             !campaign.claims_delivered()
                 && campaign
@@ -630,8 +684,6 @@ impl<T: TwitchApi> AccountMiner<T> {
                 })
         });
 
-        let sent_at = self.context.clock.corrected_now();
-
         match self.client.claim_drop(instance).await {
             Ok(outcome @ (ClaimOutcome::Claimed | ClaimOutcome::AlreadyClaimed)) => {
                 let fresh = outcome == ClaimOutcome::Claimed;
@@ -641,26 +693,20 @@ impl<T: TwitchApi> AccountMiner<T> {
                 match target {
                     Some((campaign_id, campaign_name, drop_id, drop_name)) => {
                         if fresh {
-                            match self.claim_confirmed(&campaign_id, &drop_id, sent_at).await {
+                            match self.claim_confirmed(&campaign_id, &drop_id).await {
                                 Ok(Delivery::Reached) => {}
-                                Ok(Delivery::Missing) => {
-                                    self.claim_unconfirmed(&campaign_id, &drop_id, &drop_name);
-                                    self.push_snapshot();
-
-                                    return Err(Error::ClaimRefused(UNCONFIRMED_CLAIM.to_owned()));
-                                }
-                                Ok(Delivery::Unread) => {
+                                Ok(Delivery::Awaited) => {
                                     self.check_later(UncheckedClaim {
                                         campaign_id,
                                         campaign_name,
                                         drop_id,
                                         drop_name,
-                                        sent_at,
                                         accepted: true,
+                                        held_since: tokio::time::Instant::now(),
                                     });
                                     self.push_snapshot();
 
-                                    return Ok(());
+                                    return Ok(CommandAnswer { pending: true });
                                 }
                                 Err(error) => {
                                     self.session_refused().await;
@@ -725,7 +771,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.push_snapshot();
 
-        Ok(())
+        Ok(CommandAnswer::default())
     }
 
     // ! `points` is what Twitch announced the chest gives, when it said.

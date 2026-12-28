@@ -257,7 +257,7 @@ impl Manager {
         })
     }
 
-    pub async fn execute(self: &Arc<Self>, command: Command) -> Result<()> {
+    pub async fn execute(self: &Arc<Self>, command: Command) -> Result<CommandAnswer> {
         match command {
             Command::CancelLogin {} => self.cancel_login().await,
             Command::CancelImportTokens {} => self.cancel_import_tokens().await,
@@ -280,7 +280,7 @@ impl Manager {
             Command::ClaimDrop {
                 account_id,
                 drop_instance_id,
-            } => self.claim_drop(&account_id, &drop_instance_id).await?,
+            } => return self.claim_drop(&account_id, &drop_instance_id).await,
             Command::SetPassphrase { current, next } => {
                 self.set_passphrase(current.as_deref(), next.as_deref())
                     .await?
@@ -338,7 +338,7 @@ impl Manager {
             Command::UnlinkSteamLink { steam_id } => self.unlink_steam_link(&steam_id).await?,
         }
 
-        Ok(())
+        Ok(CommandAnswer::default())
     }
 }
 

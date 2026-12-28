@@ -1,6 +1,6 @@
 use super::*;
 use crate::badges::GlobalBadge;
-use crate::domain::Evolution;
+use crate::domain::{Benefit, Evolution};
 use crate::twitch::drops::Inventory;
 
 pub(super) struct Held<'a> {
@@ -19,8 +19,15 @@ const CREATORS_ALONE_MAX: Duration = Duration::from_secs(5);
 pub(super) struct Merged {
     pub campaigns: HashMap<String, Campaign>,
     pub claimed_periods: HashMap<String, Award>,
+    // ! Listed as claimed, or gone from the list as its reward's count rose.
+    pub granted: HashSet<String>,
     pub drop_dates: HashMap<String, Timestamp>,
     pub awards: HashMap<String, Award>,
+    pub kept: KeptClaims,
+}
+
+pub(crate) fn kept_claims_key(account_id: &str) -> String {
+    format!("kept_claims:{account_id}")
 }
 
 impl<T: TwitchApi> AccountMiner<T> {
@@ -124,6 +131,17 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.follow_creator_progress().await?;
 
         let checked = self.checked_claims(&inventory);
+
+        // ! Twitch's list can go back to an older state: what it once said claimed stays so.
+        self.claims.drops.extend(
+            inventory
+                .campaigns
+                .iter()
+                .flat_map(|campaign| &campaign.drops)
+                .filter(|drop| drop.claimed && drop.repeat.is_none())
+                .map(|drop| drop.id.clone()),
+        );
+
         let catalog = self.context.catalog.read().await.campaigns.clone();
         let badges = self.context.badges.read().await;
         self.context
@@ -154,6 +172,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             &names,
         );
         self.claims.periods = merged.claimed_periods;
+
+        if self.claims.kept != merged.kept {
+            self.claims.kept = merged.kept;
+            self.store_kept_claims();
+        }
+
         self.drop_dates = merged.drop_dates;
         self.claims
             .settle_quest_windows(&self.quests, &mut campaigns);
@@ -187,6 +211,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .zip(campaigns.get(&campaign_id))
                 .is_some_and(|(previous, next)| credited(previous, next))
         });
+
+        let granted = self.granted_drops(&merged.granted, &checked);
 
         self.campaigns = campaigns;
         self.context
@@ -249,7 +275,52 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         self.settle_checked_claims(checked);
 
+        for (campaign_id, drop_id) in granted {
+            self.drop_granted(&campaign_id, &drop_id);
+        }
+
         Ok(quests_failed)
+    }
+
+    // ! The Drops this account farmed that Twitch gave without a claim of the miner, a badge say.
+    // One it could claim before was claimed by its user on Twitch: they know.
+    fn granted_drops(
+        &self,
+        given: &HashSet<String>,
+        checked: &[(claims::UncheckedClaim, bool)],
+    ) -> Vec<(String, String)> {
+        self.campaigns
+            .values()
+            .filter(|campaign| {
+                campaign.kind == CampaignKind::Drops
+                    && campaign.in_inventory
+                    && self.campaign_channels.contains_key(&campaign.id)
+            })
+            .flat_map(|campaign| campaign.drops.iter().map(move |drop| (campaign, drop)))
+            .filter(|(_, before)| {
+                given.contains(&before.id)
+                    && before.repeat.is_none()
+                    && !before.claimed
+                    && (before.instance_id.is_none() || self.claims.undelivered(&before.id))
+                    && !checked.iter().any(|(claim, _)| claim.is_of(&before.id))
+            })
+            .map(|(campaign, drop)| (campaign.id.clone(), drop.id.clone()))
+            .collect()
+    }
+
+    pub(super) fn store_kept_claims(&self) {
+        let stored = serde_json::to_string(&self.claims.kept)
+            .map_err(|error| error.to_string())
+            .and_then(|text| {
+                self.context
+                    .store
+                    .set_setting(&kept_claims_key(&self.id), &text)
+                    .map_err(|error| error.to_string())
+            });
+
+        if let Err(error) = stored {
+            tracing::warn!(account = %self.login, %error, "the claimed Drops could not be stored");
+        }
     }
 
     // ! Creator badges tell their progress on their own: an inventory Twitch fails to give, for hours
@@ -572,7 +643,10 @@ pub(super) fn merge_inventory(
                 existing.linked = campaign.linked.or(existing.linked);
                 existing.in_inventory = true;
 
-                if existing.link_url.is_none() {
+                if !campaign.needs_link {
+                    existing.needs_link = false;
+                    existing.link_url = None;
+                } else if existing.link_url.is_none() {
                     existing.link_url = campaign.link_url.clone();
                 }
 
@@ -624,7 +698,6 @@ pub(super) fn merge_inventory(
 
     let mut claimed_periods: HashMap<String, Award> = HashMap::new();
     let mut drop_dates: HashMap<String, Timestamp> = HashMap::new();
-
     for campaign in merged
         .values_mut()
         .filter(|c| c.kind != CampaignKind::Quest)
@@ -632,15 +705,6 @@ pub(super) fn merge_inventory(
         for drop in &mut campaign.drops {
             let awarded = awards_in_window(drop, &inventory.awards);
             let every_benefit = every_benefit_awarded(drop, &awarded);
-
-            if let Some(at) = awarded
-                .iter()
-                .map(|award| award.at)
-                .max()
-                .filter(|_| every_benefit)
-            {
-                drop_dates.insert(drop.id.clone(), at);
-            }
 
             if let Some(repeat) = drop.repeat {
                 let award = every_benefit
@@ -658,8 +722,6 @@ pub(super) fn merge_inventory(
                 }
 
                 settle_period(drop, award.as_ref(), claimed, now);
-            } else if !drop.claimed && !from_inventory.contains(&drop.id) && every_benefit {
-                drop.claimed = true;
             }
         }
     }
@@ -674,7 +736,6 @@ pub(super) fn merge_inventory(
             for drop in next.drops.iter_mut().filter(|d| d.repeat.is_none()) {
                 if let Some(old) = previous.drops.iter().find(|d| d.id == drop.id) {
                     drop.current_minutes = drop.current_minutes.max(old.current_minutes);
-                    drop.claimed = drop.claimed || old.claimed;
                 }
             }
         }
@@ -698,13 +759,16 @@ pub(super) fn merge_inventory(
         campaign.linked = linked_games.get(&campaign.category.id).copied();
     }
 
-    for campaign in merged
-        .values_mut()
-        .filter(|c| c.kind != CampaignKind::Quest)
-    {
-        for drop in &mut campaign.drops {
-            if drop.repeat.is_none() && held.claims.drops.contains(&drop.id) {
-                drop.claimed = true;
+    let (kept, granted) = settle_claims(&mut merged, &from_inventory, &inventory.awards, held, now);
+
+    for campaign in merged.values().filter(|c| c.kind != CampaignKind::Quest) {
+        for drop in campaign.drops.iter().filter(|d| d.claimed) {
+            let awarded = awards_in_window(drop, &inventory.awards);
+
+            if every_benefit_awarded(drop, &awarded) {
+                if let Some(at) = awarded.iter().map(|award| award.at).max() {
+                    drop_dates.insert(drop.id.clone(), at);
+                }
             }
         }
     }
@@ -712,9 +776,123 @@ pub(super) fn merge_inventory(
     Merged {
         campaigns: merged,
         claimed_periods,
+        granted,
         drop_dates,
         awards: inventory.awards,
+        kept,
     }
+}
+
+// ! Which Drops the account holds. Twitch's list decides for those it names, a claim made here
+// aside (the list can be late). For the others: what was claimed before, then the awards. An award
+// names a reward, which Twitch gives again and again, in any campaign: only its count rising since
+// the last read tells of a claim, and of one Drop only when no other can be the one.
+fn settle_claims(
+    campaigns: &mut HashMap<String, Campaign>,
+    listed: &HashSet<String>,
+    awards: &HashMap<String, Award>,
+    held: &Held,
+    now: Timestamp,
+) -> (KeptClaims, HashSet<String>) {
+    let claims = held.claims;
+    let before = |benefit: &Benefit| claims.kept.awards_of(&benefit.id);
+    let mut granted = HashSet::new();
+    let mut rewards: HashMap<String, RewardRead> = HashMap::new();
+
+    for campaign in campaigns
+        .values_mut()
+        .filter(|c| c.kind != CampaignKind::Quest)
+    {
+        let known = held.campaigns.get(&campaign.id).filter(|c| c.in_inventory);
+
+        for drop in &mut campaign.drops {
+            let kept = claims.was_claimed(&drop.id);
+            let told_now = drop.claimed && !kept;
+
+            if drop.claimed {
+                granted.insert(drop.id.clone());
+            }
+
+            if drop.repeat.is_none() {
+                drop.claimed |=
+                    claims.drops.contains(&drop.id) || (kept && !listed.contains(&drop.id));
+            }
+
+            let left = !drop.claimed && !listed.contains(&drop.id) && was_open(known, drop);
+
+            for benefit in &drop.benefits {
+                let read = rewards
+                    .entry(benefit.id.clone())
+                    .or_insert_with(|| RewardRead {
+                        risen: awards
+                            .get(&benefit.id)
+                            .map_or(0, |award| award.count.saturating_sub(before(benefit))),
+                        ..RewardRead::default()
+                    });
+
+                read.givers += 1;
+                read.told += u32::from(told_now);
+                read.left += u32::from(left);
+            }
+        }
+    }
+
+    for campaign in campaigns
+        .values_mut()
+        .filter(|c| c.kind != CampaignKind::Quest)
+    {
+        let known = held.campaigns.get(&campaign.id).filter(|c| c.in_inventory);
+
+        for drop in campaign
+            .drops
+            .iter_mut()
+            .filter(|drop| drop.repeat.is_none() && !drop.claimed && !listed.contains(&drop.id))
+        {
+            if !every_benefit_awarded(drop, &awards_in_window(drop, awards)) {
+                continue;
+            }
+
+            let mut reads = drop
+                .benefits
+                .iter()
+                .map(|benefit| (benefit, &rewards[&benefit.id]));
+
+            if claims.kept.awards.is_some()
+                && was_open(known, drop)
+                && reads
+                    .clone()
+                    .all(|(_, read)| read.risen >= read.told + read.left)
+            {
+                granted.insert(drop.id.clone());
+                drop.claimed = true;
+            } else if reads.all(|(benefit, read)| {
+                benefit.kind.held_once() || (read.givers == 1 && read.risen > 0)
+            }) {
+                drop.claimed = true;
+            }
+        }
+    }
+
+    (claims.kept.after(campaigns, awards, now), granted)
+}
+
+// ! What one read says of a reward.
+#[derive(Default)]
+struct RewardRead {
+    // ! Its awards since the last read.
+    risen: u32,
+    givers: u32,
+    // ! The Drops giving it that Twitch's list says claimed for the first time.
+    told: u32,
+    // ! Those that left the list unclaimed.
+    left: u32,
+}
+
+// ! Listed and still to earn at the last read, by the minutes: only its watch can have earned it.
+fn was_open(known: Option<&Campaign>, drop: &TimedDrop) -> bool {
+    known
+        .and_then(|campaign| campaign.drops.iter().find(|d| d.id == drop.id))
+        .is_some_and(|before| !before.claimed && !before.event_triggered && before.subs_met())
 }
 
 // ! Twitch counts a repeated reward's periods with its award; a claim made here counts until it does, and lapses with its period.
@@ -781,25 +959,13 @@ pub(super) fn periods_held(drop: &TimedDrop, repeat: Repeat, award: Award) -> Aw
     }
 }
 
-// ! Twitch's clock dates the award, the miner's dates the claim: an award
-// this much older than the claim still answers it.
-const CLAIM_CLOCK_SKEW: jiff::SignedDuration = jiff::SignedDuration::from_mins(5);
-
 // ! A reward id can serve several campaigns: an award counts only out of the
 // inventory and inside the drop's window.
 fn awards_in_window<'a>(drop: &TimedDrop, awards: &'a HashMap<String, Award>) -> Vec<&'a Award> {
-    awards_where(drop, awards, |award| in_window(drop, award))
-}
-
-fn awards_where<'a>(
-    drop: &TimedDrop,
-    awards: &'a HashMap<String, Award>,
-    counts: impl Fn(&Award) -> bool,
-) -> Vec<&'a Award> {
     drop.benefits
         .iter()
         .filter_map(|benefit| awards.get(&benefit.id))
-        .filter(|award| counts(award))
+        .filter(|award| in_window(drop, award))
         .collect()
 }
 
@@ -811,24 +977,27 @@ fn every_benefit_awarded(drop: &TimedDrop, awarded: &[&Award]) -> bool {
     !drop.benefits.is_empty() && awarded.len() == drop.benefits.len()
 }
 
-// ! What the inventory read right after a claim says of it: the drop marked
-// claimed in its campaign, or every one of its rewards awarded inside its
-// window or since the claim was sent (a drop earned in time, claimed after
-// its end) once the campaign has left the in-progress list.
-pub(super) fn claim_reached(inventory: &Inventory, drop: &TimedDrop, sent_at: Timestamp) -> bool {
-    let since = sent_at - CLAIM_CLOCK_SKEW;
-
-    inventory
+// ! What the inventory read right after a claim says of it: Twitch's own mark while its list names the
+// drop, else one more award of every reward than before the claim.
+pub(super) fn claim_reached(inventory: &Inventory, drop: &TimedDrop, before: &KeptClaims) -> bool {
+    let listed = inventory
         .campaigns
         .iter()
         .flat_map(|campaign| &campaign.drops)
-        .any(|listed| listed.id == drop.id && listed.claimed)
-        || every_benefit_awarded(
-            drop,
-            &awards_where(drop, &inventory.awards, |award| {
-                in_window(drop, award) || award.at >= since
-            }),
-        )
+        .find(|listed| listed.id == drop.id);
+
+    match listed {
+        Some(listed) => listed.claimed,
+        None => {
+            !drop.benefits.is_empty()
+                && drop.benefits.iter().all(|benefit| {
+                    inventory
+                        .awards
+                        .get(&benefit.id)
+                        .is_some_and(|award| award.count > before.awards_of(&benefit.id))
+                })
+        }
+    }
 }
 
 // ! What the Journal and the site say of a badge new in the collection.

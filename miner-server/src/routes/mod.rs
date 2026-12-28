@@ -20,21 +20,22 @@ use miner_core::api::{
     BadgesResponse, CatalogResponse, ChannelBadgesQuery, ChannelBadgesResponse,
     ChannelBannersRequest, ChannelBannersResponse, ChannelQuery, ChannelResponse,
     ChannelsLookupRequest, ChannelsLookupResponse, CheckPastedTokenRequest,
-    CheckPastedTokenResponse, Command, CreateLocalApiTokenRequest, CreateLocalApiTokenResponse,
-    CreateWebhookRequest, CreateWebhookResponse, FollowsQuery, FollowsResponse, HistoryCurveQuery,
-    HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse, HistoryPredictionsQuery,
-    HistoryQuery, HistoryResponse, HistoryStatsQuery, HistoryStatsResponse, ImportTokensRequest,
-    ImportTokensResponse, JournalPredictionsPage, LocalApiPermission, LocalApiSwitchRequest,
-    LocalApiTokenIdRequest, LocalApiTokensResponse, LogFileQuery, LogFilesResponse,
-    LoginFlowResponse, LogsQuery, LogsResponse, NotificationPreviewRequest,
-    NotificationPreviewResponse, NotificationTest, NotificationTestRequest, PredictionExportQuery,
-    PredictionExportResponse, ProxyTestRequest, ProxyTestResponse, RedeemRequest, RedeemResponse,
-    RefreshResponse, RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse, SearchQuery,
-    SearchResponse, ServerMessage, SettingsCaller, SnapshotResponse, SpamBalanceResponse,
-    SpamChannelQuery, SpamChannelResponse, SteamLibraryResponse, SupportRedeemRequest,
-    SupportRedeemResponse, SupportRewardQuery, SupportRewardResponse, UpdateCheck,
-    UpdateCheckResponse, UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookDelivery,
-    WebhookIdRequest, WebhooksResponse,
+    CheckPastedTokenResponse, Command, CommandAnswer, CreateLocalApiTokenRequest,
+    CreateLocalApiTokenResponse, CreateWebhookRequest, CreateWebhookResponse, FollowsQuery,
+    FollowsResponse, HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery,
+    HistoryExportResponse, HistoryPredictionsQuery, HistoryQuery, HistoryResponse,
+    HistoryStatsQuery, HistoryStatsResponse, ImportTokensRequest, ImportTokensResponse,
+    JournalPredictionsPage, LocalApiPermission, LocalApiSwitchRequest, LocalApiTokenIdRequest,
+    LocalApiTokensResponse, LogFileQuery, LogFilesResponse, LoginFlowResponse, LogsQuery,
+    LogsResponse, NotificationPreviewRequest, NotificationPreviewResponse, NotificationTest,
+    NotificationTestRequest, PredictionExportQuery, PredictionExportResponse, ProxyTestRequest,
+    ProxyTestResponse, RedeemRequest, RedeemResponse, RefreshResponse,
+    RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse, SearchQuery, SearchResponse,
+    ServerMessage, SettingsCaller, SnapshotResponse, SpamBalanceResponse, SpamChannelQuery,
+    SpamChannelResponse, SteamLibraryResponse, SupportRedeemRequest, SupportRedeemResponse,
+    SupportRewardQuery, SupportRewardResponse, UpdateCheck, UpdateCheckResponse,
+    UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookDelivery, WebhookIdRequest,
+    WebhooksResponse,
 };
 use miner_core::error::{ApiError, ErrorCode};
 use miner_core::Manager;
@@ -347,7 +348,7 @@ async fn command(
     State(state): State<Shared>,
     Extension(Grant(granted)): Extension<Grant>,
     Body(command): Body<Command>,
-) -> Result<StatusCode, Failure> {
+) -> Result<Response, Failure> {
     let required = command_permission(&command);
 
     if !granted.allows(required) {
@@ -387,10 +388,19 @@ async fn command(
                 .set_account_settings_as(&account_id, settings, caller)
                 .await?
         }
-        command => state.manager.execute(command).await?,
+        command => return Ok(answered(state.manager.execute(command).await?)),
     }
 
-    Ok(StatusCode::NO_CONTENT)
+    Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+// ! Accepted: the effect is still to come, a claim Twitch has not delivered yet.
+fn answered(answer: CommandAnswer) -> Response {
+    if answer.pending {
+        (StatusCode::ACCEPTED, Json(answer)).into_response()
+    } else {
+        StatusCode::NO_CONTENT.into_response()
+    }
 }
 
 fn missing(permission: Permission) -> Failure {

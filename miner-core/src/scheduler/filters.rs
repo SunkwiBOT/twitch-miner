@@ -235,9 +235,10 @@ fn in_priority_row(settings: &AccountSettings, campaign: &Campaign) -> bool {
 }
 
 // ! « Unlinked categories » is a filter, not only a row. What it refuses is not farmed for its Drops
-// side, whatever other row would take it: a Drops campaign whose publisher account is not linked and
-// which is not pinned, nor placed by hand, nor of a priority category it lets pass while it is off.
-// Its badge, which Twitch hands out itself, still is.
+// side, whatever other row would take it. Off, it refuses a Drops campaign whose publisher account is
+// not linked, unless it is pinned, placed by hand, or of a priority category the row lets pass. On
+// with « Only my pinned campaigns », it refuses every such campaign that is not pinned. The
+// campaign's badge, which Twitch hands out itself, is still farmed.
 fn unlinked_refusal(settings: &AccountSettings, campaign: &Campaign) -> Option<LeftOutReason> {
     if campaign.kind != CampaignKind::Drops
         || campaign.link_standing() != LinkStanding::NotLinked

@@ -221,7 +221,11 @@ const mapReward = (
         const benefits = reward.timeBasedDrops.flatMap((drop) => drop.benefitEdges);
         return (
           benefits.length === 0 ||
-          benefits.some((edge) => edge.benefit.distributionType !== "BADGE")
+          benefits.some(
+            (edge) =>
+              edge.benefit.distributionType !== "BADGE" &&
+              edge.benefit.distributionType !== "EMOTE",
+          )
         );
       })(),
       in_inventory: false,

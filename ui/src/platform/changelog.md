@@ -8,6 +8,7 @@ Every release of Twitch Miner, newest first, with the same notes as its GitHub r
 - Twitch Miner is now under the AGPL-3.0 licence. The version number at the bottom of the menu opens the source of the version you run.
 
 ### Fixes
+- When two campaigns give the same reward, both are farmed. A claim that Twitch shows late is no longer announced as failed.
 - A watch streak already paid is no longer watched for again, after a restart for instance.
 - Buttons and names are no longer cut on phones, and the top bar stays on one line on a laptop.
 

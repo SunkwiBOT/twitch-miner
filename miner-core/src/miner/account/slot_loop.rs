@@ -221,8 +221,13 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.listed.read_again(&slot.channel.login, Duration::ZERO);
                 // ! Compared against a list's own server-stamped read time:
                 // measured on the servers' clock too.
-                self.seen_offline_or_refused
-                    .insert(slot.channel.id.clone(), self.context.clock.corrected_now());
+                self.left_channels.insert(
+                    slot.channel.id.clone(),
+                    LeftChannel {
+                        at: self.context.clock.corrected_now(),
+                        ended: slot.channel.broadcast_id.clone(),
+                    },
+                );
 
                 if let Some(channel) = self.streamer_channels.get_mut(&slot.channel.login) {
                     channel.live = false;

@@ -27,6 +27,7 @@ mod sockets;
 mod support;
 mod unlinked;
 
+pub(crate) use inventory::kept_claims_key;
 pub(crate) use ready::store_key as ready_drops_key;
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -46,8 +47,8 @@ use super::record_event;
 use super::twitch_api::TwitchApi;
 use crate::api::{
     AccountSnapshot, AccountStats, AccountStatus, BeaconHost, BesideFallbackView, CampaignProgress,
-    DropProgressView, DropState, LiveTransport, LiveUpdatesState, ReachedMilestone, SlotView,
-    StreamerView, SupportRedeemResponse, SupportRewardView, FOLLOWS_MAX,
+    CommandAnswer, DropProgressView, DropState, LiveTransport, LiveUpdatesState, ReachedMilestone,
+    SlotView, StreamerView, SupportRedeemResponse, SupportRewardView, FOLLOWS_MAX,
 };
 use crate::badges::{attach_badges, award_dates, mark_owned, BadgeCatalog, OwnedBadges};
 use crate::catalog::Catalog;
@@ -91,7 +92,7 @@ use miner_kit::sync::sleep_until_some;
 use miner_kit::vault::Vault;
 
 use inventory::*;
-use registry::{ClaimRegistry, Refusal};
+use registry::{ClaimRegistry, KeptClaims, Refusal};
 
 type ReadRetry = miner_kit::read_retry::ReadRetry<ErrorCode>;
 
@@ -187,7 +188,7 @@ pub enum AccountCommand {
     RefreshInventory(oneshot::Sender<Result<()>>),
     // ! A new campaign list: the account's own reads are left alone.
     CatalogChanged,
-    ClaimDrop(String, oneshot::Sender<Result<()>>),
+    ClaimDrop(String, oneshot::Sender<Result<CommandAnswer>>),
     Balance {
         login: String,
         balance: i64,
@@ -229,6 +230,30 @@ pub struct AccountHandle {
     pub cancel: CancellationToken,
     pub task: tokio::task::JoinHandle<()>,
     pub client: TwitchClient,
+}
+
+// ! What an account keeps over restarts as one setting each: unreadable, it starts over.
+struct Kept<'a> {
+    store: &'a Store,
+    login: &'a str,
+}
+
+impl Kept<'_> {
+    fn read<S: serde::de::DeserializeOwned + Default>(&self, key: &str, what: &str) -> S {
+        self.store
+            .get_setting(key)
+            .map_err(|error| error.to_string())
+            .and_then(|stored| {
+                stored.map_or(Ok(S::default()), |text| {
+                    serde_json::from_str(&text).map_err(|error| error.to_string())
+                })
+            })
+            .unwrap_or_else(|error| {
+                tracing::warn!(account = %self.login, %error, "{what} could not be read");
+
+                S::default()
+            })
+    }
 }
 
 struct ActiveSlot {
@@ -321,6 +346,13 @@ impl OwnSpends {
     }
 }
 
+// ! A channel this account last saw offline or refused by "Drops & More".
+struct LeftChannel {
+    at: Timestamp,
+    // ! The broadcast that ended: Twitch's directory goes on listing it for a while.
+    ended: Option<String>,
+}
+
 struct OfferedDrops {
     broadcast_id: String,
     campaign_ids: Vec<String>,
@@ -411,8 +443,8 @@ struct AccountMiner<T> {
     selected_badge: Option<BadgeRef>,
     equip_tried: HashMap<String, tokio::time::Instant>,
     lane_refused: HashMap<String, Timestamp>,
-    // ! Claims Twitch accepted while the inventory could not be read: settled
-    // by the next inventory read, never counted or claimed again before it.
+    // ! Claims Twitch accepted that no inventory shows yet: settled by the next
+    // inventory reads, never counted or claimed again before that.
     unchecked_claims: Vec<claims::UncheckedClaim>,
     badges_read_at: Option<Timestamp>,
     inventory_read_at: Option<Timestamp>,
@@ -470,9 +502,8 @@ struct AccountMiner<T> {
     // ! The premium reward's cost as DropsAlerts' list last gave it.
     support_cost: Option<i64>,
     slots: Vec<ActiveSlot>,
-    // ! Channel id to when this account last saw it offline or refused by
-    // "Drops & More": a list read after that moment is trusted again.
-    seen_offline_or_refused: HashMap<String, Timestamp>,
+    // ! By channel id. A list read after that moment is trusted again.
+    left_channels: HashMap<String, LeftChannel>,
     // ! Campaign id to when this account last logged its "Drops & More" ask failing:
     // a non-sitewide Quest's live list empties out the same way a confirmed "no" would,
     // so this is worth telling the user, just not on every refresh pass.
@@ -666,35 +697,24 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let milestones_reached =
             milestones::stored(&context.store, &record.id, &record.login).unwrap_or_default();
+        let kept = Kept {
+            store: &context.store,
+            login: &record.login,
+        };
+        let daily_progress: DailyWatchProgress =
+            kept.read(&daily_watch::store_key(&record.id), "the daily watch days");
+        let ready_drops: ReadyDrops =
+            kept.read(&ready::store_key(&record.id), "the Drops told as ready");
+        let mut claims = ClaimRegistry::default();
 
-        let daily_progress = context
+        claims.kept = kept.read(&inventory::kept_claims_key(&record.id), "the claimed Drops");
+        claims.journal = context
             .store
-            .get_setting(&daily_watch::store_key(&record.id))
-            .map_err(|error| error.to_string())
-            .and_then(|stored| {
-                stored.map_or(Ok(DailyWatchProgress::default()), |text| {
-                    serde_json::from_str(&text).map_err(|error| error.to_string())
-                })
-            })
+            .journal_claims(&record.id)
             .unwrap_or_else(|error| {
-                tracing::warn!(account = %record.login, %error, "the daily watch days could not be read");
+                tracing::warn!(account = %record.login, %error, "the journal could not be read");
 
-                DailyWatchProgress::default()
-            });
-
-        let ready_drops = context
-            .store
-            .get_setting(&ready::store_key(&record.id))
-            .map_err(|error| error.to_string())
-            .and_then(|stored| {
-                stored.map_or(Ok(ReadyDrops::default()), |text| {
-                    serde_json::from_str(&text).map_err(|error| error.to_string())
-                })
-            })
-            .unwrap_or_else(|error| {
-                tracing::warn!(account = %record.login, %error, "the Drops told as ready could not be read");
-
-                ReadyDrops::default()
+                HashSet::new()
             });
 
         let (pubsub_sender, pubsub_events) = mpsc::channel(256);
@@ -763,7 +783,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             support_refused: None,
             support_cost: None,
             slots: Vec::new(),
-            seen_offline_or_refused: HashMap::new(),
+            left_channels: HashMap::new(),
             offers_ask_warned_at: HashMap::new(),
             watch_lost: None,
             refused_broadcasts: HashMap::new(),
@@ -774,7 +794,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             bets_tried: HashSet::new(),
             bets_refused: HashMap::new(),
             no_bets_told: HashMap::new(),
-            claims: ClaimRegistry::default(),
+            claims,
             set_aside: HashMap::new(),
             drops_hold: drops_hold::DropsHold::default(),
             bonus_claims: HashMap::new(),
@@ -1549,7 +1569,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         match &read {
             Ok(_) => {
-                self.inventory_at = Some(now);
+                self.inventory_at = (!self.awaits_a_delivery()).then_some(now);
                 self.inventory_read_at = Some(Timestamp::now());
                 let lasted = self.inventory_retry.succeeded(now);
 

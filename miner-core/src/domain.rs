@@ -105,6 +105,11 @@ pub enum BenefitKind {
 }
 
 impl BenefitKind {
+    // ! A badge or an emote is owned or not: a second award of it brings nothing.
+    pub fn held_once(self) -> bool {
+        matches!(self, Self::Badge | Self::Emote)
+    }
+
     pub const ALL: [Self; 4] = [Self::Badge, Self::Emote, Self::InGameItem, Self::Other];
 
     pub fn from_twitch(distribution_type: Option<&str>) -> Self {
@@ -490,7 +495,7 @@ pub struct Campaign {
     pub drops: Vec<TimedDrop>,
     // ! Whether Twitch requires linking this campaign's game account before a
     // claim is actually delivered (set once, from the same drops/benefits the
-    // miner's claim loop reads): a badges-only campaign needs none.
+    // miner's claim loop reads): a campaign of badges and emotes needs none.
     #[serde(default = "Campaign::drops_need_link_default")]
     pub needs_link: bool,
     #[serde(default)]
@@ -511,12 +516,13 @@ impl Campaign {
         (!self.of_creator()).then_some(&self.category)
     }
 
-    // ! Twitch hands chat badges out itself, though it says "not connected" for
-    // their campaign too: a campaign of badges only has no game account to link.
+    // ! Twitch hands its chat badges and emotes out itself, though it says "not connected" for
+    // their campaign too: a campaign of these only has no game account to link.
     pub fn drops_need_link(drops: &[TimedDrop]) -> bool {
         let mut benefits = drops.iter().flat_map(|d| &d.benefits).peekable();
 
-        benefits.peek().is_none() || benefits.any(|b| b.kind != BenefitKind::Badge)
+        benefits.peek().is_none()
+            || benefits.any(|b| !matches!(b.kind, BenefitKind::Badge | BenefitKind::Emote))
     }
 
     // ! Only for deserializing data from before `needs_link` was stored: never

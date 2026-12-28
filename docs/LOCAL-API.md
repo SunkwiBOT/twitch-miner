@@ -279,7 +279,7 @@ routes through its own commands, listed for developers in
 
 - **Permission:** `accounts:write`, plus the command's own ([Commands](#commands-post-apicommand))
 - **Body:** `CommandType`: one command, `{ "command": "<NAME>", …its fields }`
-- **Answers:** `204` once done
+- **Answers:** `204` once done, `202` `{ "pending": true }` when its effect is still to come
 - **Errors:** each command's own, listed with it: `404 UNKNOWN_ACCOUNT` for an account id the
   app does not have, `422` for a value it refuses, `501 NOT_SUPPORTED` for what only the
   desktop window does
@@ -894,7 +894,8 @@ time, Planned closing, Balance before, Balance after, Largest bet.
 
 The body is one command: `{ "command": "<NAME>", …its fields }`, every field
 required unless marked optional (an unknown or missing field is refused with
-`INVALID_REQUEST`). Answers `204` once done. The type is `CommandType` in
+`INVALID_REQUEST`). Answers `204` once done, `202` when its effect is still
+to come (`CLAIM_DROP`). The type is `CommandType` in
 the bindings.
 
 | Command | Fields | Permission | Does |
@@ -910,7 +911,7 @@ the bindings.
 | `REFRESH_ACCOUNT` | `account_id` | `accounts:write` | Read the account again now, as at start: its name, login and picture, its inventory while it farms Drops or badges, its badge collection while it farms badges, the channels it follows, the creator badges' events while it farms them, and its channels |
 | `REFRESH_INVENTORY` | `account_id` | `accounts:write` | Read the account's inventory now, with its badge collection whatever it farms, and answer once read: `429 ACTION_RATE_LIMITED` until the account's `next_inventory_refresh_at`, a minute after the last read |
 | `SYNC_FOLLOWS` | `account_id` | `accounts:write` | Read the followed channels now for `channel_points.follow_sync`, and answer once read: what came of it is the account's `follow_sync` in the snapshot. `429 ACTION_RATE_LIMITED` within 10 seconds of the last read |
-| `CLAIM_DROP` | `account_id`, `drop_instance_id` | `drops:write` | Claim a finished Drop |
+| `CLAIM_DROP` | `account_id`, `drop_instance_id` | `drops:write` | Claim a finished Drop. `202` when Twitch took the claim and its inventory does not show the Drop yet: the snapshot and the journal tell once it arrived, or that it did not |
 | `SET_PASSPHRASE` | `current`, `next` (string or `null`) | — | `501 NOT_SUPPORTED`: the desktop window's own |
 | `UNLOCK` | `passphrase` | `admin` | Unlock the desktop app with its password; allowed while locked |
 | `LOCK` | — | — | `501 NOT_SUPPORTED`: the desktop window's own |

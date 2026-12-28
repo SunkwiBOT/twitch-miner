@@ -330,6 +330,12 @@ pub struct AuthResponse {
     pub auth: AuthStatus,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CommandAnswer {
+    // ! Twitch took the command and its effect is still to come: the snapshot tells it.
+    pub pending: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "AppInfoType")]
 pub struct AppInfo {

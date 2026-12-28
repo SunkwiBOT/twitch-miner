@@ -22,7 +22,10 @@ pub(super) async fn snapshot(state: tauri::State<'_, AppState>) -> Answer<Snapsh
 }
 
 #[tauri::command]
-pub(super) async fn command(state: tauri::State<'_, AppState>, command: Command) -> Answer<()> {
+pub(super) async fn command(
+    state: tauri::State<'_, AppState>,
+    command: Command,
+) -> Answer<miner_core::api::CommandAnswer> {
     if !command.allowed_while_locked() {
         unlocked(&state).await?;
     }

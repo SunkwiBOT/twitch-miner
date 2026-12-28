@@ -35,7 +35,7 @@ use crate::account::SiteAccount;
 use crate::api::{
     AccountSignIn, AccountSnapshot, AccountStats, AccountStatus, AccountView, AvailableUpdate,
     BadgeCatalogView, BadgesResponse, BinaryAsset, CatalogResponse, CatalogView, CategoryCount,
-    ChannelsLookupResponse, Command, CoreLimits, CreateLocalApiTokenRequest,
+    ChannelsLookupResponse, Command, CommandAnswer, CoreLimits, CreateLocalApiTokenRequest,
     CreateLocalApiTokenResponse, CreateWebhookRequest, CreateWebhookResponse, DropsByCategory,
     HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse,
     HistoryPredictionsQuery, HistoryQuery, HistoryResponse, HistoryStatsQuery,

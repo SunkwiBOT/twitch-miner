@@ -1,4 +1,6 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{
+    HashSet, {BTreeMap, HashMap},
+};
 
 use jiff::Timestamp;
 use rusqlite::{params, Connection, OptionalExtension};
@@ -250,6 +252,23 @@ impl Store {
             "$.campaign_id",
             campaign_id,
         )
+    }
+
+    // ! The Drops the journal says claimed, by id.
+    pub fn journal_claims(&self, account_id: &str) -> Result<HashSet<String>> {
+        let connection = self.lock();
+        let mut statement = connection.prepare(
+            "SELECT DISTINCT json_extract(context, '$.drop_id') AS drop_id FROM history
+             WHERE account_id = ?1 AND kind = ?2 AND drop_id IS NOT NULL",
+        )?;
+        let claimed = statement
+            .query_map(
+                params![account_id, EventKind::DropClaimed.as_str()],
+                |row| row.get(0),
+            )?
+            .collect::<std::result::Result<_, _>>()?;
+
+        Ok(claimed)
     }
 
     fn told(&self, account_id: &str, kind: EventKind, path: &str, id: &str) -> Result<bool> {

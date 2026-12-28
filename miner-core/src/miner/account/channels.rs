@@ -200,8 +200,8 @@ impl<T: TwitchApi> AccountMiner<T> {
         // running ahead would otherwise forget the mark as soon as it is set.
         let server_now = self.context.clock.corrected_now();
 
-        self.seen_offline_or_refused
-            .retain(|_, at| server_now.duration_since(*at) < max_age);
+        self.left_channels
+            .retain(|_, left| server_now.duration_since(left.at) < max_age);
         self.offers_ask_warned_at
             .retain(|_, at| now.duration_since(*at) < OFFERS_ASK_WARN_COOLDOWN);
 
@@ -305,8 +305,16 @@ impl<T: TwitchApi> AccountMiner<T> {
                         // ! Compared against a list's own server-stamped read
                         // time below: measured on the servers' clock too, or a
                         // locally slow clock would readmit it too eagerly.
-                        self.seen_offline_or_refused
-                            .insert(before.id.clone(), self.context.clock.corrected_now());
+                        self.left_channels.insert(
+                            before.id.clone(),
+                            LeftChannel {
+                                at: self.context.clock.corrected_now(),
+                                ended: before
+                                    .broadcast_id
+                                    .clone()
+                                    .filter(|_| lost == WatchLost::Offline),
+                            },
+                        );
 
                         if let Some(broadcast_id) = now
                             .as_ref()
@@ -404,14 +412,20 @@ impl<T: TwitchApi> AccountMiner<T> {
             .channels
             .iter()
             .filter(|channel| {
-                self.seen_offline_or_refused
+                self.left_channels
                     .get(&channel.id)
-                    .is_none_or(|seen_at| entry.read_at > *seen_at)
+                    .is_none_or(|left| entry.read_at > left.at)
             })
             .cloned()
             .collect();
 
         Some(channels)
+    }
+
+    fn ended(&self, channel: &Channel) -> bool {
+        self.left_channels
+            .get(&channel.id)
+            .is_some_and(|left| left.ended.is_some() && left.ended == channel.broadcast_id)
     }
 
     pub(super) fn campaigns_to_look_up<'a>(
@@ -559,7 +573,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                         found.get_or_insert_with(Vec::new).extend(
                             channels
                                 .iter()
-                                .filter(|c| campaign.accepts_channel(&c.id))
+                                .filter(|c| campaign.accepts_channel(&c.id) && !self.ended(c))
                                 .cloned(),
                         );
                     }

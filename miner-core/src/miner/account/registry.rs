@@ -1,16 +1,18 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::time::Duration;
 
 use jiff::Timestamp;
 use miner_kit::account::sheet::ProblemCode;
+use serde::{Deserialize, Serialize};
 use tokio::time::Instant;
 
-use crate::domain::{Campaign, CampaignKind};
+use crate::domain::{Benefit, Campaign, CampaignKind};
 use crate::twitch::drops::Award;
 use crate::twitch::quests::{Quest, QuestStatus};
 
-// ! A claim that fails (an error, not a refusal) is sent again after a wait
-// that doubles at each failure in a row, never at every pass.
+// ! A claim that gives nothing (an error, a refusal, or accepted and never
+// delivered) is sent again after a wait that doubles at each one in a row,
+// never at every inventory read.
 const FAILED_CLAIM_RETRY: Duration = Duration::from_secs(2 * 60);
 const FAILED_CLAIM_RETRY_MAX: Duration = Duration::from_secs(60 * 60);
 
@@ -36,9 +38,78 @@ impl Refusal {
     }
 }
 
+// ! Kept over restarts: Twitch no longer lists a campaign once all of it is claimed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub(super) struct KeptClaims {
+    // ! The Drops claimed, until their campaign ends.
+    claimed: BTreeMap<String, Timestamp>,
+    // ! How many times each reward of a known campaign was awarded, at the last read; none before
+    // the first one.
+    pub awards: Option<BTreeMap<String, u32>>,
+}
+
+impl KeptClaims {
+    pub fn awards_of(&self, reward: &str) -> u32 {
+        self.awards
+            .as_ref()
+            .and_then(|awards| awards.get(reward).copied())
+            .unwrap_or_default()
+    }
+
+    // ! Never fewer than before: a read can be late.
+    pub fn see_awards<'a>(
+        &mut self,
+        rewards: impl Iterator<Item = &'a Benefit>,
+        read: &HashMap<String, Award>,
+    ) {
+        let awards = self.awards.get_or_insert_default();
+
+        for benefit in rewards {
+            if let Some(award) = read.get(&benefit.id) {
+                let seen = awards.entry(benefit.id.clone()).or_default();
+
+                *seen = award.count.max(*seen);
+            }
+        }
+    }
+
+    pub fn after(
+        &self,
+        campaigns: &HashMap<String, Campaign>,
+        read: &HashMap<String, Award>,
+        now: Timestamp,
+    ) -> Self {
+        let mut next = self.clone();
+        let drops = || {
+            campaigns
+                .values()
+                .filter(|campaign| campaign.kind != CampaignKind::Quest)
+                .flat_map(|campaign| campaign.drops.iter().map(move |drop| (campaign, drop)))
+        };
+
+        next.claimed.retain(|_, ends_at| *ends_at > now);
+
+        for (campaign, drop) in drops().filter(|(_, drop)| drop.repeat.is_none()) {
+            if drop.claimed && campaign.ends_at > now {
+                next.claimed.insert(drop.id.clone(), campaign.ends_at);
+            } else {
+                next.claimed.remove(&drop.id);
+            }
+        }
+
+        next.see_awards(drops().flat_map(|(_, drop)| &drop.benefits), read);
+
+        next
+    }
+}
+
 #[derive(Default)]
 pub(super) struct ClaimRegistry {
     pub drops: HashSet<String>,
+    // ! The Drops the Journal says claimed here, read at start.
+    pub journal: HashSet<String>,
+    pub kept: KeptClaims,
     // ! A repeated Drops reward claimed here, until the inventory counts it.
     pub periods: HashMap<String, Award>,
     // ! A quest group repeats on rolling windows: a claim or refusal holds for its window, named by the grant count.
@@ -60,6 +131,14 @@ pub(super) struct ClaimRegistry {
 }
 
 impl ClaimRegistry {
+    pub fn was_claimed(&self, drop_id: &str) -> bool {
+        self.kept.claimed.contains_key(drop_id) || self.journal.contains(drop_id)
+    }
+
+    pub fn keep_claimed(&mut self, drop_id: &str, ends_at: Timestamp) {
+        self.kept.claimed.insert(drop_id.to_owned(), ends_at);
+    }
+
     pub fn claim_due(&self, drop_id: &str, now: Instant) -> bool {
         self.failed
             .get(drop_id)
@@ -89,8 +168,11 @@ impl ClaimRegistry {
     }
 
     pub fn claim_answered(&mut self, drop_id: &str) {
-        self.failed.remove(drop_id);
         self.rejected.remove(drop_id);
+    }
+
+    pub fn claim_settled(&mut self, drop_id: &str) {
+        self.failed.remove(drop_id);
     }
 
     pub fn claim_rejected(&mut self, drop_id: &str) {
@@ -177,12 +259,21 @@ impl ClaimRegistry {
             .is_none()
     }
 
+    // ! The game account linked since, or unlinked: the claim is worth sending again at once.
     pub fn forget_stale_refusals(&mut self, campaigns: &HashMap<String, Campaign>) {
+        let failed = &mut self.failed;
+
         self.refused.retain(|drop_id, (linked, _)| {
-            campaigns
+            let same = campaigns
                 .values()
                 .find(|c| c.drops.iter().any(|d| &d.id == drop_id))
-                .is_some_and(|c| c.linked == *linked)
+                .is_some_and(|c| c.linked == *linked);
+
+            if !same {
+                failed.remove(drop_id);
+            }
+
+            same
         });
     }
 
@@ -207,6 +298,10 @@ impl ClaimRegistry {
         ids.sort();
 
         ids
+    }
+
+    pub fn undelivered(&self, drop_id: &str) -> bool {
+        self.refused.contains_key(drop_id)
     }
 
     pub fn finish(&mut self, campaign_id: &str) -> bool {

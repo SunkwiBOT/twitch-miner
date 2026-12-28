@@ -446,6 +446,7 @@ impl Store {
         )?;
         self.delete_setting(&crate::daily_watch::store_key(id))?;
         self.delete_setting(&crate::miner::account::ready_drops_key(id))?;
+        self.delete_setting(&crate::miner::account::kept_claims_key(id))?;
         self.delete_setting(&crate::miner::manager::listed_channels_key(id))?;
         // ! `account_source` and `credential` are declared `ON DELETE
         // CASCADE` on `account.id`, so this delete removes them too.

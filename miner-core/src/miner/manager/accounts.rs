@@ -635,7 +635,7 @@ impl Manager {
             .map_err(|_| Error::UnknownAccount(request.account_id))?
     }
 
-    pub async fn claim_drop(&self, account_id: &str, instance: &str) -> Result<()> {
+    pub async fn claim_drop(&self, account_id: &str, instance: &str) -> Result<CommandAnswer> {
         let (reply, answer) = oneshot::channel();
 
         self.send_command(
