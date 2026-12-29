@@ -265,7 +265,6 @@
   "streamer_predictions_gap": "Розумний розрив (%)",
   "streamer_predictions_stealth": "Непомітність: не перевищувати найбільшу ставку",
   "streamer_predictions_warning": "Бали каналу можна втратити. Тримайте ставку невеликою.",
-  "streamer_streak": "Серія {streakCount}",
   "streamer_watching": "Перегляд",
   "streamer_excluded": "Виключений канал",
   "streamer_excluded_hint": "Він серед ваших виключених каналів: він ніколи не переглядається.",
@@ -1848,7 +1847,6 @@
   "spam_support_title": "Спробуйте на DropsAlerts",
   "spam_support_text": "Ця сторінка витрачає бали каналу швидко й легко. Щоб спробувати, використайте DropsAlerts: стеження за каналом дає {points} балів каналу, а його нагороди «**Burn a point**» і «**Burn a point with a message**» (яка просить текст) коштують по {cost} балу каналу, цього досить, щоб побачити, як іде спам.",
   "spam_support_try": "Спробувати на DropsAlerts",
-  "spam_balance": "Баланс балів каналу: {points}",
   "spam_balance_unlimited": "Бали каналу без обмежень: на власному каналі Twitch не списує бали",
   "spam_balance_changed": "оновлено {updatedTime}",
   "spam_balance_live_hint": "Перечитується кожні {seconds} с, поки сторінка відкрита. Час показує останню зміну балансу.",
@@ -2379,6 +2377,17 @@
   "follow_sync_badge": "Відстежується",
   "points_balance": "Баланс балів каналу: {points}",
   "points_earned_hint": "Бали каналу, отримані від запуску {appName}",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Серія переглядів: {streak} стрим поспіль",
+        "countPlural=few": "Серія переглядів: {streak} стрими поспіль",
+        "countPlural=*": "Серія переглядів: {streak} стримів поспіль"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Додано, бо цей акаунт стежить за ним на Twitch’і. Він зникне зі списку, якщо ви перестанете за ним стежити.",
   "follow_sync_removal_note": "«{setting}» не поверне його до списку.",
   "follow_sync_removal_note_many": "«{setting}» не поверне їх до списку.",

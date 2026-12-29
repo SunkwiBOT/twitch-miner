@@ -224,7 +224,6 @@
   "streamer_predictions_gap": "Älykäs ero (%)",
   "streamer_predictions_stealth": "Huomaamaton: pysy suurimman panoksen alla",
   "streamer_predictions_warning": "Kanavapisteitä voi menettää. Pidä panos pienenä.",
-  "streamer_streak": "Putki {streakCount}",
   "streamer_watching": "Katsotaan",
   "streamer_excluded": "Poissuljettu kanava",
   "streamer_excluded_hint": "Se on poissuljetuissa kanavissasi: sitä ei katsota koskaan.",
@@ -1865,7 +1864,6 @@
   "spam_support_title": "Kokeile DropsAlertsissa",
   "spam_support_text": "Tämä sivu käyttää kanavapisteitä nopeasti ja helposti. Kokeile sitä osoitteessa DropsAlerts: kanavan seuraaminen antaa {points} kanavapistettä, ja sen palkinnot ”**Burn a point**” ja ”**Burn a point with a message**” (joka pyytää tekstin) maksavat kumpikin {cost} kanavapisteen, tarpeeksi nähdäksesi, miten spämmi sujuu.",
   "spam_support_try": "Kokeile DropsAlerts-kanavalla",
-  "spam_balance": "Kanavapisteiden saldo: {points}",
   "spam_balance_unlimited": "Rajattomasti kanavapisteitä: Twitch ei ota pisteitä omalla kanavallasi",
   "spam_balance_changed": "päivitetty {updatedTime}",
   "spam_balance_live_hint": "Luetaan uudelleen {seconds} s:n välein, kun tämä sivu on auki. Aika on saldon viimeisimmän muutoksen aika.",
@@ -2385,6 +2383,16 @@
   "follow_sync_badge": "Seurattu",
   "points_balance": "Kanavapisteiden saldo: {points}",
   "points_earned_hint": "Kanavapisteet, jotka on ansaittu {appName}-sovelluksen käynnistyksen jälkeen",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Katseluputki: {streak} lähetys peräkkäin",
+        "countPlural=*": "Katseluputki: {streak} lähetystä peräkkäin"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Lisätty, koska tämä tili seuraa sitä Twitchissä. Se poistuu listalta, jos lopetat seuraamisen.",
   "follow_sync_removal_note": "”{setting}” ei lisää sitä takaisin listalle.",
   "follow_sync_removal_note_many": "”{setting}” ei lisää niitä takaisin listalle.",

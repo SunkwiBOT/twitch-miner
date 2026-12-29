@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { number } from "../../../lib/format.utils";
+  import { number, points } from "../../../lib/format.utils";
   import { t } from "../../../lib/i18n/i18n.svelte";
   import {
     BALANCE_ICON_CLASSES,
@@ -7,7 +7,7 @@
     BalanceTracking,
   } from "../../../lib/spam/spam.constants";
   import { BALANCE_HINTS, changedAgo } from "../../../lib/spam/spam.utils";
-  import { strong } from "../../../lib/text.utils";
+  import { plainText, strong } from "../../../lib/text.utils";
   import Icon from "../../ui/Icon.svelte";
   import PointsAmount from "../../ui/PointsAmount.svelte";
   import PointsIcon from "../../ui/PointsIcon.svelte";
@@ -40,7 +40,9 @@
   <span
     class="inline-flex items-center gap-1.5 text-xl leading-tight font-semibold tabular-nums"
     role="img"
-    aria-label={free ? t.spam_balance_unlimited() : t.spam_balance({ points: number(balance) })}
+    aria-label={free
+      ? t.spam_balance_unlimited()
+      : plainText(t.points_balance({ points: points(balance, login) }))}
   >
     {#if free}<PointsIcon {login} /><Icon name={IconName.INFINITY} size={22} />{:else}<PointsAmount
         text={number(balance)}

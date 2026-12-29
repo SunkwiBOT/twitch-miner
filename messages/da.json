@@ -237,7 +237,6 @@
   "streamer_predictions_gap": "Smart margen (%)",
   "streamer_predictions_stealth": "Diskret: hold dig under den største indsats",
   "streamer_predictions_warning": "Kanalpoint kan gå tabt. Hold indsatsen lille.",
-  "streamer_streak": "Stime {streakCount}",
   "streamer_watching": "Ser med",
   "streamer_excluded": "Udelukket kanal",
   "streamer_excluded_hint": "Den er blandt dine udelukkede kanaler: den ses aldrig.",
@@ -1749,7 +1748,6 @@
   "spam_support_title": "Prøv det på DropsAlerts",
   "spam_support_text": "Denne side bruger kanalpoint hurtigt og nemt. For at prøve den, brug DropsAlerts: at følge kanalen giver {points} kanalpoint, og dens belønninger »**Burn a point**« og »**Burn a point with a message**« (som beder om en tekst) koster {cost} kanalpoint hver, nok til at se, hvordan en spam forløber.",
   "spam_support_try": "Prøv på DropsAlerts",
-  "spam_balance": "Kanalpointsaldo: {points}",
   "spam_balance_unlimited": "Ubegrænsede kanalpoint: Twitch tager ingen point på din egen kanal",
   "spam_balance_changed": "opdateret {updatedTime}",
   "spam_balance_live_hint": "Læses igen hvert {seconds}. sekund, mens siden er åben. Tidspunktet er saldoens seneste ændring.",
@@ -2269,6 +2267,16 @@
   "follow_sync_badge": "Følges",
   "points_balance": "Kanalpointsaldo: {points}",
   "points_earned_hint": "Kanalpoint optjent siden {appName} startede",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Seerstime: {streak} livestream i træk",
+        "countPlural=*": "Seerstime: {streak} livestreams i træk"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Tilføjet, fordi denne konto følger den på Twitch. Den forlader listen, hvis du holder op med at følge den.",
   "follow_sync_removal_note": "»{setting}« sætter den ikke på listen igen.",
   "follow_sync_removal_note_many": "»{setting}« sætter dem ikke på listen igen.",

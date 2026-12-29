@@ -237,7 +237,6 @@
   "streamer_predictions_gap": "Écart intelligent (%)",
   "streamer_predictions_stealth": "Discret : rester sous la mise la plus haute",
   "streamer_predictions_warning": "Des points de chaîne peuvent être perdus. Gardez une mise faible.",
-  "streamer_streak": "Série {streakCount}",
   "streamer_watching": "En visionnage",
   "streamer_excluded": "Chaîne exclue",
   "streamer_excluded_hint": "Elle est dans vos chaînes exclues : elle n’est jamais regardée.",
@@ -1903,7 +1902,6 @@
   "spam_support_title": "Essayez sur DropsAlerts",
   "spam_support_text": "Cette page dépense les points de chaîne vite et facilement. Pour l’essayer, utilisez DropsAlerts : suivre la chaîne donne {points} points de chaîne, et ses récompenses « **Burn a point** » et « **Burn a point with a message** » (qui demande un texte) coûtent {cost} point de chaîne chacune, de quoi voir comment se passe un spam.",
   "spam_support_try": "Essayer sur DropsAlerts",
-  "spam_balance": "Solde de points de chaîne : {points}",
   "spam_balance_unlimited": "Points de chaîne illimités : Twitch n’en prend aucun sur votre propre chaîne",
   "spam_balance_changed": "mis à jour {updatedTime}",
   "spam_balance_live_hint": "Relu toutes les {seconds} s tant que cette page est ouverte. L’heure est celle du dernier changement du solde.",
@@ -2423,6 +2421,16 @@
   "follow_sync_badge": "Suivie",
   "points_balance": "Solde de points de chaîne : {points}",
   "points_earned_hint": "Points de chaîne gagnés depuis le démarrage de {appName}",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Série de visionnage : {streak} live d’affilée",
+        "countPlural=*": "Série de visionnage : {streak} lives d’affilée"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Ajoutée parce que ce compte la suit sur Twitch. Elle quitte la liste si vous ne la suivez plus.",
   "follow_sync_removal_note": "« {setting} » ne la remettra pas dans la liste.",
   "follow_sync_removal_note_many": "« {setting} » ne les remettra pas dans la liste.",

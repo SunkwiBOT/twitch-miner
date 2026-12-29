@@ -237,7 +237,6 @@
   "streamer_predictions_gap": "Умна разлика (%)",
   "streamer_predictions_stealth": "Незабележимо: оставай под най-големия залог",
   "streamer_predictions_warning": "Точките на канала могат да бъдат загубени. Дръжте залога малък.",
-  "streamer_streak": "Серия {streakCount}",
   "streamer_watching": "Гледа се",
   "streamer_excluded": "Изключен канал",
   "streamer_excluded_hint": "Той е сред изключените ви канали: никога не се гледа.",
@@ -1903,7 +1902,6 @@
   "spam_support_title": "Пробвайте в DropsAlerts",
   "spam_support_text": "Тази страница харчи точки на канала бързо и лесно. За да я пробвате, използвайте DropsAlerts: следването на канала дава {points} точки на канала, а наградите му „**Burn a point**“ и „**Burn a point with a message**“ (която иска текст) струват по {cost} точка на канала, достатъчно, за да видите как върви един спам.",
   "spam_support_try": "Пробвай в DropsAlerts",
-  "spam_balance": "Баланс на точките на канала: {points}",
   "spam_balance_unlimited": "Неограничени точки на канала: Twitch не взема точки в собствения ви канал",
   "spam_balance_changed": "обновен {updatedTime}",
   "spam_balance_live_hint": "Прочита се отново на всеки {seconds} с, докато страницата е отворена. Часът е на последната промяна на баланса.",
@@ -2423,6 +2421,16 @@
   "follow_sync_badge": "Следван",
   "points_balance": "Баланс на точките на канала: {points}",
   "points_earned_hint": "Точки на канала, спечелени от стартирането на {appName}",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Серия гледания: {streak} поредно излъчване",
+        "countPlural=*": "Серия гледания: {streak} поредни излъчвания"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Добавен, защото този акаунт го следва в Twitch. Излиза от списъка, ако спрете да го следвате.",
   "follow_sync_removal_note": "„{setting}“ няма да го върне в списъка.",
   "follow_sync_removal_note_many": "„{setting}“ няма да ги върне в списъка.",

@@ -237,7 +237,6 @@
   "streamer_predictions_gap": "Smart-Abstand (%)",
   "streamer_predictions_stealth": "Unauffällig: unter der höchsten Wette bleiben",
   "streamer_predictions_warning": "Kanalpunkte können verloren gehen. Halten Sie den Einsatz klein.",
-  "streamer_streak": "Serie {streakCount}",
   "streamer_watching": "Schaut",
   "streamer_excluded": "Ausgeschlossener Kanal",
   "streamer_excluded_hint": "Er gehört zu Ihren ausgeschlossenen Kanälen: Er wird nie geschaut.",
@@ -1899,7 +1898,6 @@
   "spam_support_title": "Auf DropsAlerts ausprobieren",
   "spam_support_text": "Diese Seite gibt Kanalpunkte schnell und einfach aus. Zum Ausprobieren nutzen Sie DropsAlerts: Dem Kanal zu folgen gibt {points} Kanalpunkte, und seine Belohnungen „**Burn a point**“ und „**Burn a point with a message**“ (die einen Text verlangt) kosten je {cost} Kanalpunkt, genug, um zu sehen, wie ein Spam läuft.",
   "spam_support_try": "Auf DropsAlerts ausprobieren",
-  "spam_balance": "Kanalpunkte-Guthaben: {points}",
   "spam_balance_unlimited": "Unbegrenzte Kanalpunkte: Auf Ihrem eigenen Kanal zieht Twitch keine Punkte ab",
   "spam_balance_changed": "aktualisiert {updatedTime}",
   "spam_balance_live_hint": "Wird alle {seconds} s neu gelesen, solange diese Seite offen ist. Die Zeit ist die der letzten Änderung des Guthabens.",
@@ -2419,6 +2417,16 @@
   "follow_sync_badge": "Gefolgt",
   "points_balance": "Kanalpunkte-Guthaben: {points}",
   "points_earned_hint": "Kanalpunkte, verdient seit dem Start von {appName}",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Zuschauerserie: {streak} Stream in Folge",
+        "countPlural=*": "Zuschauerserie: {streak} Streams in Folge"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Hinzugefügt, weil dieses Konto ihm auf Twitch folgt. Er verlässt die Liste, wenn Sie ihm nicht mehr folgen.",
   "follow_sync_removal_note": "„{setting}“ fügt ihn nicht wieder zur Liste hinzu.",
   "follow_sync_removal_note_many": "„{setting}“ fügt sie nicht wieder zur Liste hinzu.",

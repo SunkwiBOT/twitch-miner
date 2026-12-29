@@ -237,7 +237,6 @@
   "streamer_predictions_gap": "Smart marginal (%)",
   "streamer_predictions_stealth": "Diskret: håll dig under den största insatsen",
   "streamer_predictions_warning": "Kanalpoäng kan gå förlorade. Håll insatsen liten.",
-  "streamer_streak": "Svit {streakCount}",
   "streamer_watching": "Tittar",
   "streamer_excluded": "Utesluten kanal",
   "streamer_excluded_hint": "Den finns bland dina uteslutna kanaler: den ses aldrig.",
@@ -1778,7 +1777,6 @@
   "spam_support_title": "Prova på DropsAlerts",
   "spam_support_text": "Den här sidan spenderar kanalpoäng snabbt och enkelt. För att prova den, använd DropsAlerts: att följa kanalen ger {points} kanalpoäng, och dess belöningar ”**Burn a point**” och ”**Burn a point with a message**” (som ber om en text) kostar {cost} kanalpoäng var, nog för att se hur en spam går.",
   "spam_support_try": "Prova på DropsAlerts",
-  "spam_balance": "Saldo i kanalpoäng: {points}",
   "spam_balance_unlimited": "Obegränsade kanalpoäng: Twitch drar inga poäng på din egen kanal",
   "spam_balance_changed": "uppdaterad {updatedTime}",
   "spam_balance_live_hint": "Läses om var {seconds} s medan sidan är öppen. Tiden är saldots senaste ändring.",
@@ -2298,6 +2296,16 @@
   "follow_sync_badge": "Följs",
   "points_balance": "Saldo i kanalpoäng: {points}",
   "points_earned_hint": "Kanalpoäng som tjänats sedan {appName} startade",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Tittarsvit: {streak} livesändning i rad",
+        "countPlural=*": "Tittarsvit: {streak} livesändningar i rad"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Tillagd eftersom det här kontot följer den på Twitch. Den lämnar listan om du slutar följa den.",
   "follow_sync_removal_note": "”{setting}” lägger inte tillbaka den i listan.",
   "follow_sync_removal_note_many": "”{setting}” lägger inte tillbaka dem i listan.",

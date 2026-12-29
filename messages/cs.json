@@ -245,7 +245,6 @@
   "streamer_predictions_gap": "Chytrý rozdíl (%)",
   "streamer_predictions_stealth": "Nenápadně: zůstat pod nejvyšší sázkou",
   "streamer_predictions_warning": "O body kanálu lze přijít. Sázejte málo.",
-  "streamer_streak": "Série {streakCount}",
   "streamer_watching": "Sleduje se",
   "streamer_excluded": "Vyloučený kanál",
   "streamer_excluded_hint": "Je mezi vašimi vyloučenými kanály: nikdy se nesleduje.",
@@ -1968,7 +1967,6 @@
   "spam_support_title": "Vyzkoušejte to na DropsAlerts",
   "spam_support_text": "Tato stránka utrácí body kanálu rychle a snadno. Pro vyzkoušení použijte DropsAlerts: sledování kanálu dává {points} bodů kanálu a jeho odměny „**Burn a point**“ a „**Burn a point with a message**“ (která žádá text) stojí každá {cost} bod kanálu, dost na to, abyste viděli, jak spam probíhá.",
   "spam_support_try": "Vyzkoušet na DropsAlerts",
-  "spam_balance": "Zůstatek bodů kanálu: {points}",
   "spam_balance_unlimited": "Neomezené body kanálu: na vlastním kanálu si Twitch žádné body nebere",
   "spam_balance_changed": "aktualizováno {updatedTime}",
   "spam_balance_live_hint": "Načítá se znovu každé {seconds} s, dokud je stránka otevřená. Uvedený čas odpovídá poslední změně zůstatku.",
@@ -2499,6 +2497,17 @@
   "follow_sync_badge": "Sledovaný",
   "points_balance": "Zůstatek bodů kanálu: {points}",
   "points_earned_hint": "Body kanálu získané od spuštění {appName}",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Série sledování: {streak} vysílání v řadě",
+        "countPlural=few": "Série sledování: {streak} vysílání v řadě",
+        "countPlural=*": "Série sledování: {streak} vysílání v řadě"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Přidán, protože ho tento účet sleduje na Twitchi. Ze seznamu zmizí, když ho přestanete sledovat.",
   "follow_sync_removal_note": "„{setting}“ ho do seznamu nevrátí.",
   "follow_sync_removal_note_many": "„{setting}“ je do seznamu nevrátí.",

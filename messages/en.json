@@ -237,7 +237,6 @@
   "streamer_predictions_gap": "Smart gap (%)",
   "streamer_predictions_stealth": "Stealth: stay under the top bet",
   "streamer_predictions_warning": "Channel points can be lost. Keep the stake small.",
-  "streamer_streak": "Streak {streakCount}",
   "streamer_watching": "Watching",
   "streamer_excluded": "Excluded channel",
   "streamer_excluded_hint": "It is one of your excluded channels: it is never watched.",
@@ -1939,7 +1938,6 @@
   "spam_support_title": "Try it on DropsAlerts",
   "spam_support_text": "This page spends channel points quickly and easily. To try it, use DropsAlerts: following the channel gives {points} channel points, and its rewards “**Burn a point**” and “**Burn a point with a message**” (which asks for a text) cost {cost} channel point each, enough to see how a spam goes.",
   "spam_support_try": "Try on DropsAlerts",
-  "spam_balance": "Channel points balance: {points}",
   "spam_balance_unlimited": "Unlimited channel points: Twitch takes none on your own channel",
   "spam_balance_changed": "updated {updatedTime}",
   "spam_balance_live_hint": "Read again every {seconds} s while this page is open. The time is the balance's last change.",
@@ -2420,6 +2418,16 @@
   "follow_sync_badge": "Followed",
   "points_balance": "Channel points balance: {points}",
   "points_earned_hint": "Channel points earned since {appName} started",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Watch streak: {streak} stream in a row",
+        "countPlural=*": "Watch streak: {streak} streams in a row"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Added because this account follows it on Twitch. It leaves the list if you stop following it.",
   "follow_sync_removal_note": "“{setting}” will not put it back in the list.",
   "follow_sync_removal_note_many": "“{setting}” will not put them back in the list.",

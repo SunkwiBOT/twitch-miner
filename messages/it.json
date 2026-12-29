@@ -237,7 +237,6 @@
   "streamer_predictions_gap": "Scarto smart (%)",
   "streamer_predictions_stealth": "Discreto: resta sotto la puntata più alta",
   "streamer_predictions_warning": "I punti canale possono andare persi. Mantieni una puntata bassa.",
-  "streamer_streak": "Serie {streakCount}",
   "streamer_watching": "In visione",
   "streamer_excluded": "Canale escluso",
   "streamer_excluded_hint": "È tra i tuoi canali esclusi: non viene mai guardato.",
@@ -1903,7 +1902,6 @@
   "spam_support_title": "Provalo su DropsAlerts",
   "spam_support_text": "Questa pagina spende i punti canale in modo rapido e facile. Per provarla, usa DropsAlerts: seguire il canale dà {points} punti canale, e le sue ricompense «**Burn a point**» e «**Burn a point with a message**» (che chiede un testo) costano {cost} punto canale ciascuna, abbastanza per vedere come va uno spam.",
   "spam_support_try": "Prova su DropsAlerts",
-  "spam_balance": "Saldo punti canale: {points}",
   "spam_balance_unlimited": "Punti canale illimitati: Twitch non ne scala nessuno sul tuo canale",
   "spam_balance_changed": "aggiornato {updatedTime}",
   "spam_balance_live_hint": "Riletto ogni {seconds} s finché questa pagina è aperta. L'ora è quella dell'ultima variazione del saldo.",
@@ -2423,6 +2421,16 @@
   "follow_sync_badge": "Seguito",
   "points_balance": "Saldo punti canale: {points}",
   "points_earned_hint": "Punti canale guadagnati dall'avvio di {appName}",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Serie: {streak} diretta di fila",
+        "countPlural=*": "Serie: {streak} dirette di fila"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Aggiunto perché questo account lo segue su Twitch. Esce dalla lista se smetti di seguirlo.",
   "follow_sync_removal_note": "«{setting}» non lo rimetterà nella lista.",
   "follow_sync_removal_note_many": "«{setting}» non li rimetterà nella lista.",

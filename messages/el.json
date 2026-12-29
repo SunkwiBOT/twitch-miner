@@ -237,7 +237,6 @@
   "streamer_predictions_gap": "Έξυπνη διαφορά (%)",
   "streamer_predictions_stealth": "Διακριτικά: παραμονή κάτω από το μεγαλύτερο στοίχημα",
   "streamer_predictions_warning": "Οι πόντοι καναλιού μπορεί να χαθούν. Κρατήστε το ποντάρισμα μικρό.",
-  "streamer_streak": "Σερί {streakCount}",
   "streamer_watching": "Παρακολούθηση",
   "streamer_excluded": "Εξαιρούμενο κανάλι",
   "streamer_excluded_hint": "Είναι στα εξαιρούμενα κανάλια σας: δεν παρακολουθείται ποτέ.",
@@ -1903,7 +1902,6 @@
   "spam_support_title": "Δοκίμασέ το στο DropsAlerts",
   "spam_support_text": "Αυτή η σελίδα ξοδεύει πόντους καναλιού γρήγορα και εύκολα. Για να τη δοκιμάσεις, χρησιμοποίησε το DropsAlerts: αν ακολουθήσεις το κανάλι παίρνεις {points} πόντους καναλιού, και οι ανταμοιβές του «**Burn a point**» και «**Burn a point with a message**» (που ζητά κείμενο) κοστίζουν {cost} πόντο καναλιού η καθεμία, αρκετά για να δεις πώς πάει ένα spam.",
   "spam_support_try": "Δοκιμή στο DropsAlerts",
-  "spam_balance": "Υπόλοιπο πόντων καναλιού: {points}",
   "spam_balance_unlimited": "Απεριόριστοι πόντοι καναλιού: το Twitch δεν παίρνει πόντους στο δικό σας κανάλι",
   "spam_balance_changed": "ενημέρωση {updatedTime}",
   "spam_balance_live_hint": "Διαβάζεται ξανά κάθε {seconds} δευτ. όσο η σελίδα είναι ανοιχτή. Η ώρα είναι της τελευταίας αλλαγής του υπολοίπου.",
@@ -2423,6 +2421,16 @@
   "follow_sync_badge": "Ακολουθείται",
   "points_balance": "Υπόλοιπο πόντων καναλιού: {points}",
   "points_earned_hint": "Πόντοι καναλιού που κερδήθηκαν από την εκκίνηση του {appName}",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Σερί παρακολούθησης: {streak} μετάδοση στη σειρά",
+        "countPlural=*": "Σερί παρακολούθησης: {streak} μεταδόσεις στη σειρά"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Προστέθηκε επειδή αυτός ο λογαριασμός το ακολουθεί στο Twitch. Φεύγει από τη λίστα αν πάψετε να το ακολουθείτε.",
   "follow_sync_removal_note": "Το «{setting}» δεν θα το ξαναβάλει στη λίστα.",
   "follow_sync_removal_note_many": "Το «{setting}» δεν θα τα ξαναβάλει στη λίστα.",

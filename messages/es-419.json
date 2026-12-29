@@ -237,7 +237,6 @@
   "streamer_predictions_gap": "Margen inteligente (%)",
   "streamer_predictions_stealth": "Discreto: quedarse por debajo de la apuesta más alta",
   "streamer_predictions_warning": "Se pueden perder puntos del canal. Mantén una apuesta pequeña.",
-  "streamer_streak": "Racha {streakCount}",
   "streamer_watching": "Viendo",
   "streamer_excluded": "Canal excluido",
   "streamer_excluded_hint": "Está entre tus canales excluidos: nunca se mira.",
@@ -1902,7 +1901,6 @@
   "spam_support_title": "Pruébalo en DropsAlerts",
   "spam_support_text": "Esta página gasta puntos del canal rápido y fácil. Para probarla, usa DropsAlerts: seguir el canal da {points} puntos del canal, y sus recompensas \"**Burn a point**\" y \"**Burn a point with a message**\" (que pide un texto) cuestan {cost} punto de canal cada una, suficiente para ver cómo va un spam.",
   "spam_support_try": "Probar en DropsAlerts",
-  "spam_balance": "Saldo de puntos del canal: {points}",
   "spam_balance_unlimited": "Puntos del canal ilimitados: Twitch no cobra puntos en tu propio canal",
   "spam_balance_changed": "actualizado {updatedTime}",
   "spam_balance_live_hint": "Se vuelve a leer cada {seconds} s mientras esta página está abierta. La hora es la del último cambio del saldo.",
@@ -2422,6 +2420,16 @@
   "follow_sync_badge": "Seguido",
   "points_balance": "Saldo de puntos del canal: {points}",
   "points_earned_hint": "Puntos del canal ganados desde que se inició {appName}",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Racha: {streak} stream seguido",
+        "countPlural=*": "Racha: {streak} streams seguidos"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Agregado porque esta cuenta lo sigue en Twitch. Sale de la lista si dejas de seguirlo.",
   "follow_sync_removal_note": "\"{setting}\" no lo volverá a poner en la lista.",
   "follow_sync_removal_note_many": "\"{setting}\" no los volverá a poner en la lista.",

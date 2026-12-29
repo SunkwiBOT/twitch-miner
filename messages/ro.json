@@ -246,7 +246,6 @@
   "streamer_predictions_gap": "Diferență inteligentă (%)",
   "streamer_predictions_stealth": "Discret: rămâi sub cel mai mare pariu",
   "streamer_predictions_warning": "Punctele de canal pot fi pierdute. Păstrează miza mică.",
-  "streamer_streak": "Serie {streakCount}",
   "streamer_watching": "Se vizionează",
   "streamer_excluded": "Canal exclus",
   "streamer_excluded_hint": "E printre canalele tale excluse: nu e urmărit niciodată.",
@@ -1950,7 +1949,6 @@
   "spam_support_title": "Încearcă pe DropsAlerts",
   "spam_support_text": "Această pagină cheltuie puncte de canal repede și ușor. Ca s-o încerci, folosește DropsAlerts: urmărirea canalului dă {points} de puncte de canal, iar recompensele „**Burn a point**” și „**Burn a point with a message**” (care cere un text) costă câte {cost} punct de canal, destul cât să vezi cum merge un spam.",
   "spam_support_try": "Încearcă pe DropsAlerts",
-  "spam_balance": "Soldul punctelor de canal: {points}",
   "spam_balance_unlimited": "Puncte de canal nelimitate: pe propriul tău canal, Twitch nu ia niciun punct",
   "spam_balance_changed": "actualizat {updatedTime}",
   "spam_balance_live_hint": "Recitit la fiecare {seconds} s cât timp pagina e deschisă. Ora este cea a ultimei schimbări a soldului.",
@@ -2481,6 +2479,17 @@
   "follow_sync_badge": "Urmărit",
   "points_balance": "Soldul punctelor de canal: {points}",
   "points_earned_hint": "Puncte de canal câștigate de la pornirea {appName}",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Seria de vizionare: {streak} transmisiune la rând",
+        "countPlural=few": "Seria de vizionare: {streak} transmisiuni la rând",
+        "countPlural=*": "Seria de vizionare: {streak} de transmisiuni la rând"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Adăugat pentru că acest cont îl urmărește pe Twitch. Iese din listă dacă nu-l mai urmărești.",
   "follow_sync_removal_note": "„{setting}” nu îl va pune la loc în listă.",
   "follow_sync_removal_note_many": "„{setting}” nu le va pune la loc în listă.",

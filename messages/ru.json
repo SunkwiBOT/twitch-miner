@@ -265,7 +265,6 @@
   "streamer_predictions_gap": "Умный разрыв (%)",
   "streamer_predictions_stealth": "Скрытность: не превышать крупнейшую ставку",
   "streamer_predictions_warning": "Баллы канала можно потерять. Держите ставку небольшой.",
-  "streamer_streak": "Серия {streakCount}",
   "streamer_watching": "Просмотр",
   "streamer_excluded": "Исключённый канал",
   "streamer_excluded_hint": "Он среди ваших исключённых каналов: он никогда не смотрится.",
@@ -1848,7 +1847,6 @@
   "spam_support_title": "Попробуйте на DropsAlerts",
   "spam_support_text": "Эта страница тратит баллы канала быстро и легко. Чтобы попробовать, используйте DropsAlerts: подписка на канал даёт {points} баллов канала, а его награды «**Burn a point**» и «**Burn a point with a message**» (которая просит текст) стоят по {cost} баллу канала, этого хватит, чтобы увидеть, как идёт спам.",
   "spam_support_try": "Попробовать на DropsAlerts",
-  "spam_balance": "Баланс баллов канала: {points}",
   "spam_balance_unlimited": "Баллы канала без ограничений: на своём канале Twitch не списывает баллы",
   "spam_balance_changed": "обновлён {updatedTime}",
   "spam_balance_live_hint": "Перечитывается каждые {seconds} с, пока страница открыта. Время показывает последнее изменение баланса.",
@@ -2379,6 +2377,17 @@
   "follow_sync_badge": "Отслеживается",
   "points_balance": "Баланс баллов канала: {points}",
   "points_earned_hint": "Баллы канала, полученные с запуска {appName}",
+  "streamer_streak_hint": [
+    {
+      "declarations": ["input count", "input streak", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Серия просмотров: {streak} эфир подряд",
+        "countPlural=few": "Серия просмотров: {streak} эфира подряд",
+        "countPlural=*": "Серия просмотров: {streak} эфиров подряд"
+      }
+    }
+  ],
   "follow_sync_badge_hint": "Добавлен, потому что этот аккаунт отслеживает его на Twitch. Он исчезнет из списка, если вы перестанете его отслеживать.",
   "follow_sync_removal_note": "«{setting}» не вернёт его в список.",
   "follow_sync_removal_note_many": "«{setting}» не вернёт их в список.",
