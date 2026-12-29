@@ -10,6 +10,7 @@ Every release of Twitch Miner, newest first, with the same notes as its GitHub r
 
 ### Fixes
 - A Twitch quest that gives an item, such as Minecraft's, is no longer called a badge: it now says “Quests”, on the overview, the Home page and in the Journal. Lines already in the Journal keep “Badges”. “Farm badges” is now “Farm badges & quests”, as it turns both on.
+- On a Mac, remote access now also looks for `cloudflared` and Tailscale where Homebrew, MacPorts and the Tailscale app put them. Opened from the Finder, the app used to say they were not installed.
 
 ## v2.3.0
 
