@@ -1275,7 +1275,6 @@
   "journal_mining_type": "Tipo di mining",
   "journal_mining_type_all": "Tutti i tipi",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Badge",
   "journal_filter_points": "Punti canale",
   "journal_filter_other": "Altro",
   "journal_col_time": "Data",
@@ -1532,6 +1531,8 @@
   "dashboard_ended_ago": "Terminata {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Badge",
+  "badge_mining_quests": "Missioni",
+  "badges_and_quests": "Badge & missioni",
   "badge_mining_drops_badges": "Drops & badge",
   "badge_mining_points": "Punti canale",
   "import_entry_missing": "Non trovato su Twitch",
@@ -1544,6 +1545,8 @@
   "import_summary": "Trovati: {found} · Non trovati: {missing}",
   "badge_hint_mining_drops": "Guarda un canale per una campagna di Drops",
   "badge_hint_mining_badges": "Guarda un canale per un badge",
+  "badge_hint_mining_quests": "Guarda un canale per una missione",
+  "badge_hint_mining_badges_and_quests": "Guarda un canale per un badge o una missione",
   "badge_hint_mining_points": "Guarda i canali per i punti canale",
   "badge_hint_paused": "Non guarda nulla",
   "badge_hint_login_required": "Twitch ha chiuso la sessione. Accedi di nuovo.",
@@ -2818,7 +2821,7 @@
   "farm_row_switch": "Farma: {row}",
   "farm_master_drops": "Farma i Drops",
   "farm_master_drops_hint": "Gli oggetti, le emote e le altre ricompense delle campagne Drops. Una campagna che dà anche un badge si farma ancora per il suo badge.",
-  "farm_master_badges": "Farma i badge",
+  "farm_master_badges": "Farma badge & missioni",
   "farm_master_badges_hint": "I badge e le missioni Twitch. Una campagna che dà anche oggetti si farma ancora per i suoi oggetti.",
   "farm_master_creator_badges": "Farma i badge dei creator",
   "farm_master_creator_badges_hint": "I badge che i canali danno a chi li guarda durante un evento: i canali di «{list}» e di «{followed}».",
@@ -2905,8 +2908,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Il badge in corso occupa questo slot: una missione badge richiede una visione reale, che occupa l’unico canale che Twitch accredita.",
-        "countPlural=*": "Il badge in corso occupa questo slot: una missione badge richiede una visione reale, che conta tra i {formattedCount} canali che Twitch accredita."
+        "countPlural=one": "Il badge o la missione in corso occupa questo slot: richiede una visione reale, che occupa l’unico canale che Twitch accredita.",
+        "countPlural=*": "Il badge o la missione in corso occupa questo slot: richiede una visione reale, che conta tra i {formattedCount} canali che Twitch accredita."
       }
     }
   ],
@@ -2935,7 +2938,7 @@
   ],
   "overview_places_one_waiting": "Un solo slot, per i punti canale finché una campagna non ha un canale in diretta.",
   "overview_places_one_drop": "Un solo slot, occupato da un Drop: nessuno per i punti canale finché avanza.",
-  "overview_places_one_badge": "Un solo slot, occupato da un badge: nessuno per i punti canale finché avanza.",
+  "overview_places_one_badge": "Un solo slot, occupato da un badge o una missione: nessuno per i punti canale finché avanza.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2948,8 +2951,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Questo account farma un Drop accanto a un canale per i punti canale.",
         "campaign=drop, countPlural=*": "Questo account farma un Drop accanto a {formattedCount} canali per i punti canale.",
-        "campaign=badge, countPlural=one": "Questo account farma un badge accanto a un canale per i punti canale.",
-        "campaign=badge, countPlural=*": "Questo account farma un badge accanto a {formattedCount} canali per i punti canale."
+        "campaign=badge, countPlural=one": "Questo account farma un badge o una missione accanto a un canale per i punti canale.",
+        "campaign=badge, countPlural=*": "Questo account farma un badge o una missione accanto a {formattedCount} canali per i punti canale."
       }
     }
   ],
@@ -2968,8 +2971,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Un badge occupa lo slot.",
-        "countPlural=*": "Un badge occupa uno dei {formattedCount} slot, l’altro va ai punti canale."
+        "countPlural=one": "Un badge o una missione occupa lo slot.",
+        "countPlural=*": "Un badge o una missione occupa uno dei {formattedCount} slot, l’altro va ai punti canale."
       }
     }
   ],
@@ -3082,7 +3085,7 @@
   "overview_idle_unread": "Non è stato possibile leggere nulla su Twitch. Le campagne e i canali in diretta di questo account appariranno qui appena Twitch risponderà.",
   "overview_farm_off": "«{drops}», «{badges}» e «{creators}» sono disattivati. Questo account non farma nessuna campagna.",
   "overview_farm_drops_only": "«{setting}» è disattivato: qui arrivano solo i Drops.",
-  "overview_farm_badges_only": "«{setting}» è disattivato: qui arrivano solo i badge.",
+  "overview_farm_badges_only": "«{setting}» è disattivato: qui arrivano solo badge e missioni.",
   "overview_site_unreachable": "{site} non è raggiungibile per ora. Questo account vi riappare appena risponde.",
   "overview_site_revoked": "L’accesso di Twitch Miner a {site} è stato revocato. Questo account non vi appare più.",
   "overview_site_signed_out": "Twitch Miner non ha effettuato l’accesso a {site}. Questo account non vi appare.",
@@ -3104,10 +3107,9 @@
   "exclusions_change_removed": "Esclusione rimossa",
   "exclusions_change_removed_detail": "L'esclusione di {name} è stata rimossa per {account}.",
   "exclusions_side_drops": "Drop",
-  "exclusions_side_badges": "Badge",
   "exclusions_side_channel_points": "Punti canale",
   "exclusions_remove_from_drops": "Rimuovi dai drop",
-  "exclusions_remove_from_badges": "Rimuovi dai badge",
+  "exclusions_remove_from_badges": "Rimuovi da badge & missioni",
   "exclusions_remove_from_channel_points": "Rimuovi dai punti canale",
   "exclusions_kind_campaign": "Campagna",
   "exclusions_kind_drop": "Oggetto",
@@ -3116,11 +3118,11 @@
   "exclusions_text_category_b": "i suoi badge e le sue missioni non vengono più farmati",
   "exclusions_text_category_db": "le sue campagne drop, i suoi badge e le sue missioni non vengono più farmati",
   "exclusions_text_word_d": "le campagne e gli oggetti il cui nome contiene questa parola non vengono più farmati",
-  "exclusions_text_word_b": "i badge il cui nome contiene questa parola non vengono più farmati",
+  "exclusions_text_word_b": "i badge e le missioni il cui nome contiene questa parola non vengono più farmati",
   "exclusions_text_word_db": "le campagne, gli oggetti e i badge il cui nome contiene questa parola non vengono più farmati",
   "exclusions_text_campaign_d": "i suoi drop non vengono più farmati",
-  "exclusions_text_campaign_b": "il suo badge non viene più farmato",
-  "exclusions_text_campaign_db": "i suoi drop e il suo badge non vengono più farmati",
+  "exclusions_text_campaign_b": "il suo badge o la sua missione non viene più farmato",
+  "exclusions_text_campaign_db": "i suoi drop e il suo badge o la sua missione non vengono più farmati",
   "exclusions_text_drop_d": "questo oggetto non viene più farmato",
   "exclusions_text_drop_b": "il badge della sua campagna non viene più farmato",
   "exclusions_text_drop_db": "questo oggetto e il badge della sua campagna non vengono più farmati",
@@ -3172,7 +3174,7 @@
   "farm_sort_hint": "Tra le campagne di una stessa riga.",
   "farm_pinned_choice": "{row}: quali",
   "farm_pinned_all_campaigns": "Tutte queste campagne",
-  "farm_pinned_all_badges": "Tutti i badge",
+  "farm_pinned_all_badges": "Tutti i badge & le missioni",
   "farm_pinned_only_campaigns": "Solo le mie campagne fissate",
   "farm_pinned_only_campaigns_hint": "Farma solo le campagne che hai fissato. Una campagna messa a mano ma non fissata aspetta.",
   "pin_rule": "Una campagna fissata viene farmata anche se la sua riga è disattivata. Un'esclusione ha sempre la precedenza.",
@@ -3183,8 +3185,8 @@
   "pinned_notice_title": "Quello che farmano le campagne fissate è cambiato",
   "pinned_notice_narrowed": "«{setting}» ora vale anche per gli oggetti di gioco, le emote e le campagne posizionate a mano: vengono farmate solo quelle fissate.",
   "pinned_notice_farmed": "Campagne fissate ora farmate anche se la loro riga è disattivata: {count}.",
-  "farm_pinned_only_badges": "Solo i miei badge fissati",
-  "farm_pinned_only_badges_hint": "Farma solo i badge che hai fissato.",
+  "farm_pinned_only_badges": "Solo i miei badge & missioni fissati",
+  "farm_pinned_only_badges_hint": "Farma solo i badge e le missioni che hai fissato.",
   "farm_priority_count": "Categorie nella tua lista: {count}.",
   "farm_priority_steam_owned": "Posseduto anche su Steam",
   "farm_farmed_both": "Drop + badge",

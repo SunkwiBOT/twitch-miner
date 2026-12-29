@@ -215,6 +215,16 @@ impl Quest {
         self.starts_at <= now && now < self.ends_at
     }
 
+    // ! A sitewide quest gives a badge even when Twitch does not name it.
+    pub fn gives_badge(&self) -> bool {
+        self.sitewide
+            || self
+                .groups
+                .iter()
+                .flat_map(|group| &group.rewards)
+                .any(|reward| !reward.badges.is_empty())
+    }
+
     // ! The watch groups of a quest are lanes (a track the viewer picks on
     // Twitch): once one is in progress, only that one counts. A subscription
     // group and the badge of a whole collection stand apart. On a Twitch track,

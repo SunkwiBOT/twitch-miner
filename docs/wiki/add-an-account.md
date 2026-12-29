@@ -12,7 +12,7 @@ your [Twitch settings](https://www.twitch.tv/settings/connections).
 ## Accounts
 
 - **As many accounts as you want in one app.** Each account farms on its own what its switches
-  leave on: “Farm Drops”, “Farm badges” and “Farm creator badges” on its Drops & badges page,
+  leave on: “Farm Drops”, “Farm badges & quests” and “Farm creator badges” on its Drops & badges page,
   “Farm channel points” at the top of its Channel points page; with all of them off, it farms
   nothing and stays signed in.
   With “1 campaign + 2 channels for channel points”, the default choice of its “Channels watched

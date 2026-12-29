@@ -1326,7 +1326,6 @@
   "journal_mining_type": "Typ těžby",
   "journal_mining_type_all": "Všechny typy",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Odznaky",
   "journal_filter_points": "Body kanálu",
   "journal_filter_other": "Ostatní",
   "journal_col_time": "Datum",
@@ -1590,6 +1589,8 @@
   "dashboard_ended_ago": "Skončila {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Odznaky",
+  "badge_mining_quests": "Úkoly",
+  "badges_and_quests": "Odznaky & úkoly",
   "badge_mining_drops_badges": "Drops & odznaky",
   "badge_mining_points": "Body kanálu",
   "import_entry_missing": "Na Twitchi nenalezeno",
@@ -1602,6 +1603,8 @@
   "import_summary": "Nalezeno: {found} · Nenalezeno: {missing}",
   "badge_hint_mining_drops": "Sleduje kanál kvůli kampani Drops",
   "badge_hint_mining_badges": "Sleduje kanál kvůli odznaku",
+  "badge_hint_mining_quests": "Sleduje kanál kvůli úkolu",
+  "badge_hint_mining_badges_and_quests": "Sleduje kanál kvůli odznaku nebo úkolu",
   "badge_hint_mining_points": "Sleduje kanály kvůli bodům kanálu",
   "badge_hint_paused": "Nic nesleduje",
   "badge_hint_login_required": "Twitch ukončil relaci. Přihlaste se znovu.",
@@ -2896,7 +2899,7 @@
   "farm_row_switch": "Farmit: {row}",
   "farm_master_drops": "Farmit Drops",
   "farm_master_drops_hint": "Předměty, emotikony a další odměny z kampaní Drops. Kampaň, která dává i odznak, se dál farmí kvůli odznaku.",
-  "farm_master_badges": "Farmit odznaky",
+  "farm_master_badges": "Farmit odznaky & úkoly",
   "farm_master_badges_hint": "Odznaky a úkoly na Twitchi. Kampaň, která dává i předměty, se dál farmí kvůli předmětům.",
   "farm_master_creator_badges": "Farmit odznaky tvůrců",
   "farm_master_creator_badges_hint": "Odznaky, které kanály dávají za sledování během události: kanály ze seznamů „{list}“ a „{followed}“.",
@@ -2984,9 +2987,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Probíhající odznak zabírá toto místo: úkol na odznak potřebuje skutečné sledování, které zabírá jediný kanál, který Twitch započítává.",
-        "countPlural=few": "Probíhající odznak zabírá toto místo: úkol na odznak potřebuje skutečné sledování, které se počítá mezi {formattedCount} kanály, které Twitch započítává.",
-        "countPlural=*": "Probíhající odznak zabírá toto místo: úkol na odznak potřebuje skutečné sledování, které se počítá mezi {formattedCount} kanálů, které Twitch započítává."
+        "countPlural=one": "Probíhající odznak nebo úkol zabírá toto místo: potřebuje skutečné sledování, které zabírá jediný kanál, který Twitch započítává.",
+        "countPlural=few": "Probíhající odznak nebo úkol zabírá toto místo: potřebuje skutečné sledování, které se počítá mezi {formattedCount} kanály, které Twitch započítává.",
+        "countPlural=*": "Probíhající odznak nebo úkol zabírá toto místo: potřebuje skutečné sledování, které se počítá mezi {formattedCount} kanálů, které Twitch započítává."
       }
     }
   ],
@@ -3016,7 +3019,7 @@
   ],
   "overview_places_one_waiting": "Jediné místo, pro body kanálu, dokud některá kampaň nemá kanál naživo.",
   "overview_places_one_drop": "Jediné místo, obsazené dropem: žádné pro body kanálu, dokud postupuje.",
-  "overview_places_one_badge": "Jediné místo, obsazené odznakem: žádné pro body kanálu, dokud postupuje.",
+  "overview_places_one_badge": "Jediné místo, obsazené odznakem nebo úkolem: žádné pro body kanálu, dokud postupuje.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -3030,9 +3033,9 @@
         "campaign=drop, countPlural=one": "Tento účet farmí drop vedle jednoho kanálu pro body kanálu.",
         "campaign=drop, countPlural=few": "Tento účet farmí drop vedle {formattedCount} kanálů pro body kanálu.",
         "campaign=drop, countPlural=*": "Tento účet farmí drop vedle {formattedCount} kanálů pro body kanálu.",
-        "campaign=badge, countPlural=one": "Tento účet farmí odznak vedle jednoho kanálu pro body kanálu.",
-        "campaign=badge, countPlural=few": "Tento účet farmí odznak vedle {formattedCount} kanálů pro body kanálu.",
-        "campaign=badge, countPlural=*": "Tento účet farmí odznak vedle {formattedCount} kanálů pro body kanálu."
+        "campaign=badge, countPlural=one": "Tento účet farmí odznak nebo úkol vedle jednoho kanálu pro body kanálu.",
+        "campaign=badge, countPlural=few": "Tento účet farmí odznak nebo úkol vedle {formattedCount} kanálů pro body kanálu.",
+        "campaign=badge, countPlural=*": "Tento účet farmí odznak nebo úkol vedle {formattedCount} kanálů pro body kanálu."
       }
     }
   ],
@@ -3052,9 +3055,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Odznak zabírá místo.",
-        "countPlural=few": "Odznak zabírá jedno z {formattedCount} míst, druhé připadá bodům kanálu.",
-        "countPlural=*": "Odznak zabírá jedno z {formattedCount} míst, druhé připadá bodům kanálu."
+        "countPlural=one": "Odznak nebo úkol zabírá místo.",
+        "countPlural=few": "Odznak nebo úkol zabírá jedno z {formattedCount} míst, druhé připadá bodům kanálu.",
+        "countPlural=*": "Odznak nebo úkol zabírá jedno z {formattedCount} míst, druhé připadá bodům kanálu."
       }
     }
   ],
@@ -3176,7 +3179,7 @@
   "overview_idle_unread": "Na Twitchi se nepodařilo nic přečíst. Kampaně a živé kanály tohoto účtu se tu zobrazí, jakmile Twitch odpoví.",
   "overview_farm_off": "„{drops}“, „{badges}“ a „{creators}“ jsou vypnuté. Tento účet nefarmí žádnou kampaň.",
   "overview_farm_drops_only": "„{setting}“ je vypnuto: sem přicházejí jen dropy.",
-  "overview_farm_badges_only": "„{setting}“ je vypnuto: sem přicházejí jen odznaky.",
+  "overview_farm_badges_only": "„{setting}“ je vypnuto: sem přicházejí jen odznaky a úkoly.",
   "overview_site_unreachable": "{site} je momentálně nedostupný. Tento účet se tam znovu zobrazí, jakmile odpoví.",
   "overview_site_revoked": "Přihlášení Twitch Miner k {site} bylo odvoláno. Tento účet se tam už nezobrazuje.",
   "overview_site_signed_out": "Twitch Miner není přihlášen k {site}. Tento účet se tam nezobrazuje.",
@@ -3198,10 +3201,9 @@
   "exclusions_change_removed": "Vyloučení odebráno",
   "exclusions_change_removed_detail": "Vyloučení {name} bylo pro {account} odebráno.",
   "exclusions_side_drops": "Dropy",
-  "exclusions_side_badges": "Odznaky",
   "exclusions_side_channel_points": "Body kanálu",
   "exclusions_remove_from_drops": "Odebrat z dropů",
-  "exclusions_remove_from_badges": "Odebrat z odznak",
+  "exclusions_remove_from_badges": "Odebrat z odznaků & úkolů",
   "exclusions_remove_from_channel_points": "Odebrat z bodů kanálu",
   "exclusions_kind_campaign": "Kampaň",
   "exclusions_kind_drop": "Předmět",
@@ -3210,11 +3212,11 @@
   "exclusions_text_category_b": "její odznaky a úkoly se už nefarmí",
   "exclusions_text_category_db": "její kampaně dropů, odznaky a úkoly se už nefarmí",
   "exclusions_text_word_d": "kampaně a předměty, jejichž název obsahuje toto slovo, se už nefarmí",
-  "exclusions_text_word_b": "odznaky, jejichž název obsahuje toto slovo, se už nefarmí",
+  "exclusions_text_word_b": "odznaky a úkoly, jejichž název obsahuje toto slovo, se už nefarmí",
   "exclusions_text_word_db": "kampaně, předměty a odznaky, jejichž název obsahuje toto slovo, se už nefarmí",
   "exclusions_text_campaign_d": "její dropy se už nefarmí",
-  "exclusions_text_campaign_b": "její odznak se už nefarmí",
-  "exclusions_text_campaign_db": "její dropy a odznak se už nefarmí",
+  "exclusions_text_campaign_b": "její odznak nebo úkol se už nefarmí",
+  "exclusions_text_campaign_db": "její dropy a odznak nebo úkol se už nefarmí",
   "exclusions_text_drop_d": "tento předmět se už nefarmí",
   "exclusions_text_drop_b": "odznak jeho kampaně se už nefarmí",
   "exclusions_text_drop_db": "tento předmět a odznak jeho kampaně se už nefarmí",
@@ -3266,7 +3268,7 @@
   "farm_sort_hint": "Mezi kampaněmi jednoho řádku.",
   "farm_pinned_choice": "{row}: které",
   "farm_pinned_all_campaigns": "Všechny tyto kampaně",
-  "farm_pinned_all_badges": "Všechny odznaky",
+  "farm_pinned_all_badges": "Všechny odznaky & úkoly",
   "farm_pinned_only_campaigns": "Jen mé připnuté kampaně",
   "farm_pinned_only_campaigns_hint": "Farmí jen kampaně, které jste připnuli. Kampaň zařazená ručně, ale nepřipnutá, čeká.",
   "pin_rule": "Připnutá kampaň se farmí, i když je její řádek vypnutý. Vyloučení má vždy přednost.",
@@ -3277,8 +3279,8 @@
   "pinned_notice_title": "Změnilo se, co farmí připnuté kampaně",
   "pinned_notice_narrowed": "„{setting}“ teď platí i pro herní předměty, emotikony a ručně zařazené kampaně: farmí se jen připnuté.",
   "pinned_notice_farmed": "Připnuté kampaně, které se teď farmí, i když je jejich řádek vypnutý: {count}.",
-  "farm_pinned_only_badges": "Jen mé připnuté odznaky",
-  "farm_pinned_only_badges_hint": "Farmí jen odznaky, které jste připnuli.",
+  "farm_pinned_only_badges": "Jen mé připnuté odznaky & úkoly",
+  "farm_pinned_only_badges_hint": "Farmí jen odznaky a úkoly, které jste připnuli.",
   "farm_priority_count": "Kategorie ve vašem seznamu: {count}.",
   "farm_priority_steam_owned": "Také vlastněná na Steamu",
   "farm_farmed_both": "Drop + odznak",

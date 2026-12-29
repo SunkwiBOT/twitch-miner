@@ -1237,7 +1237,6 @@
   "journal_mining_type": "Louhintatyyppi",
   "journal_mining_type_all": "Kaikki tyypit",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Merkit",
   "journal_filter_points": "Kanavapisteet",
   "journal_filter_other": "Muut",
   "journal_col_time": "Päivämäärä",
@@ -1494,6 +1493,8 @@
   "dashboard_ended_ago": "Päättyi {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Merkit",
+  "badge_mining_quests": "Questit",
+  "badges_and_quests": "Merkit & questit",
   "badge_mining_drops_badges": "Dropsit & merkit",
   "badge_mining_points": "Kanavapisteet",
   "import_entry_missing": "Ei löytynyt Twitchistä",
@@ -1506,6 +1507,8 @@
   "import_summary": "Löytyi: {found} · Ei löytynyt: {missing}",
   "badge_hint_mining_drops": "Katsoo kanavaa Drops-kampanjaa varten",
   "badge_hint_mining_badges": "Katsoo kanavaa merkin vuoksi",
+  "badge_hint_mining_quests": "Katsoo kanavaa questin vuoksi",
+  "badge_hint_mining_badges_and_quests": "Katsoo kanavaa merkin tai questin vuoksi",
   "badge_hint_mining_points": "Katsoo kanavia kanavapisteiden vuoksi",
   "badge_hint_paused": "Ei katso mitään",
   "badge_hint_login_required": "Twitch päätti istunnon. Kirjaudu uudelleen.",
@@ -2780,7 +2783,7 @@
   "farm_row_switch": "Kerää: {row}",
   "farm_master_drops": "Kerää Dropsit",
   "farm_master_drops_hint": "Drops-kampanjoiden esineet, hymiöt ja muut palkinnot. Kampanjaa, joka antaa myös merkin, kerätään yhä sen merkin vuoksi.",
-  "farm_master_badges": "Kerää merkit",
+  "farm_master_badges": "Kerää merkit & questit",
   "farm_master_badges_hint": "Twitch-merkit ja -questit. Kampanjaa, joka antaa myös esineitä, kerätään yhä esineiden vuoksi.",
   "farm_master_creator_badges": "Kerää tekijämerkit",
   "farm_master_creator_badges_hint": "Merkit, joita kanavat antavat katsomisesta tapahtuman aikana: listojen ”{list}” ja ”{followed}” kanavat.",
@@ -2876,8 +2879,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Käynnissä oleva merkki vie tämän paikan: merkkitehtävä vaatii oikeaa katselua, joka vie ainoan kanavan, jonka Twitch laskee.",
-        "countPlural=*": "Käynnissä oleva merkki vie tämän paikan: merkkitehtävä vaatii oikeaa katselua, joka lasketaan niihin {formattedCount} kanavaan, jotka Twitch laskee."
+        "countPlural=one": "Käynnissä oleva merkki tai questi vie tämän paikan: se vaatii oikeaa katselua, joka vie ainoan kanavan, jonka Twitch laskee.",
+        "countPlural=*": "Käynnissä oleva merkki tai questi vie tämän paikan: se vaatii oikeaa katselua, joka lasketaan niihin {formattedCount} kanavaan, jotka Twitch laskee."
       }
     }
   ],
@@ -2906,7 +2909,7 @@
   ],
   "overview_places_one_waiting": "Yksi ainoa paikka, kanavapisteille, kunnes jollakin kampanjalla on livekanava.",
   "overview_places_one_drop": "Yksi ainoa paikka, jonka drop vie: ei yhtään kanavapisteille, niin kauan kuin se etenee.",
-  "overview_places_one_badge": "Yksi ainoa paikka, jonka merkki vie: ei yhtään kanavapisteille, niin kauan kuin se etenee.",
+  "overview_places_one_badge": "Yksi ainoa paikka, jonka merkki tai questi vie: ei yhtään kanavapisteille, niin kauan kuin se etenee.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2919,8 +2922,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Tämä tili kerää dropia yhden kanavapistekanavan rinnalla.",
         "campaign=drop, countPlural=*": "Tämä tili kerää dropia {formattedCount} kanavapistekanavan rinnalla.",
-        "campaign=badge, countPlural=one": "Tämä tili kerää merkkiä yhden kanavapistekanavan rinnalla.",
-        "campaign=badge, countPlural=*": "Tämä tili kerää merkkiä {formattedCount} kanavapistekanavan rinnalla."
+        "campaign=badge, countPlural=one": "Tämä tili kerää merkkiä tai questia yhden kanavapistekanavan rinnalla.",
+        "campaign=badge, countPlural=*": "Tämä tili kerää merkkiä tai questia {formattedCount} kanavapistekanavan rinnalla."
       }
     }
   ],
@@ -2939,8 +2942,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Merkki vie paikan.",
-        "countPlural=*": "Merkki vie yhden {formattedCount} paikasta, toinen menee kanavapisteille."
+        "countPlural=one": "Merkki tai questi vie paikan.",
+        "countPlural=*": "Merkki tai questi vie yhden {formattedCount} paikasta, toinen menee kanavapisteille."
       }
     }
   ],
@@ -3053,7 +3056,7 @@
   "overview_idle_unread": "Twitchistä ei saatu luettua mitään. Tämän tilin kampanjat ja livekanavat näkyvät täällä heti, kun Twitch vastaa.",
   "overview_farm_off": "”{drops}”, ”{badges}” ja ”{creators}” ovat pois. Tämä tili ei kerää yhtään kampanjaa.",
   "overview_farm_drops_only": "”{setting}” on pois: tänne tulevat vain dropsit.",
-  "overview_farm_badges_only": "”{setting}” on pois: tänne tulevat vain merkit.",
+  "overview_farm_badges_only": "”{setting}” on pois: tänne tulevat vain merkit ja questit.",
   "overview_site_unreachable": "{site} ei ole juuri nyt tavoitettavissa. Tili näkyy siellä taas heti, kun se vastaa.",
   "overview_site_revoked": "Twitch Minerin kirjautuminen palveluun {site} on peruttu. Tili ei enää näy siellä.",
   "overview_site_signed_out": "Twitch Miner ei ole kirjautunut palveluun {site}. Tili ei näy siellä.",
@@ -3075,10 +3078,9 @@
   "exclusions_change_removed": "Poissulku poistettu",
   "exclusions_change_removed_detail": "Kohteen {name} poissulku on poistettu tililtä {account}.",
   "exclusions_side_drops": "Dropsit",
-  "exclusions_side_badges": "Merkit",
   "exclusions_side_channel_points": "Kanavapisteet",
   "exclusions_remove_from_drops": "Poista Dropseista",
-  "exclusions_remove_from_badges": "Poista merkeistä",
+  "exclusions_remove_from_badges": "Poista merkeistä & questeista",
   "exclusions_remove_from_channel_points": "Poista kanavapisteistä",
   "exclusions_kind_campaign": "Kampanja",
   "exclusions_kind_drop": "Esine",
@@ -3087,11 +3089,11 @@
   "exclusions_text_category_b": "sen merkkejä ja questeja ei enää kerätä",
   "exclusions_text_category_db": "sen Drops-kampanjoita, merkkejä ja questeja ei enää kerätä",
   "exclusions_text_word_d": "kampanjoita ja esineitä, joiden nimessä on tämä sana, ei enää kerätä",
-  "exclusions_text_word_b": "merkkejä, joiden nimessä on tämä sana, ei enää kerätä",
+  "exclusions_text_word_b": "merkkejä ja questeja, joiden nimessä on tämä sana, ei enää kerätä",
   "exclusions_text_word_db": "kampanjoita, esineitä ja merkkejä, joiden nimessä on tämä sana, ei enää kerätä",
   "exclusions_text_campaign_d": "sen Dropseja ei enää kerätä",
-  "exclusions_text_campaign_b": "sen merkkiä ei enää kerätä",
-  "exclusions_text_campaign_db": "sen Dropseja ja merkkiä ei enää kerätä",
+  "exclusions_text_campaign_b": "sen merkkiä tai questia ei enää kerätä",
+  "exclusions_text_campaign_db": "sen Dropseja ja merkkiä tai questia ei enää kerätä",
   "exclusions_text_drop_d": "tätä esinettä ei enää kerätä",
   "exclusions_text_drop_b": "sen kampanjan merkkiä ei enää kerätä",
   "exclusions_text_drop_db": "tätä esinettä ja sen kampanjan merkkiä ei enää kerätä",
@@ -3143,7 +3145,7 @@
   "farm_sort_hint": "Saman rivin kampanjoiden välillä.",
   "farm_pinned_choice": "{row}: mitkä",
   "farm_pinned_all_campaigns": "Kaikki nämä kampanjat",
-  "farm_pinned_all_badges": "Kaikki merkit",
+  "farm_pinned_all_badges": "Kaikki merkit & questit",
   "farm_pinned_only_campaigns": "Vain kiinnittämäni kampanjat",
   "farm_pinned_only_campaigns_hint": "Kerää vain kampanjat, jotka olet kiinnittänyt. Käsin asetettu mutta kiinnittämätön kampanja odottaa.",
   "pin_rule": "Kiinnitetty kampanja kerätään, vaikka sen rivi olisi pois päältä. Poissulkeminen menee aina edelle.",
@@ -3154,8 +3156,8 @@
   "pinned_notice_title": "Kiinnitettyjen kampanjoiden keräys on muuttunut",
   "pinned_notice_narrowed": "”{setting}” koskee nyt myös pelin esineitä, hymiöitä ja itse sijoitettuja kampanjoita: vain kiinnitetyt kerätään.",
   "pinned_notice_farmed": "Kiinnitetyt kampanjat, joita kerätään nyt, vaikka niiden rivi on pois päältä: {count}.",
-  "farm_pinned_only_badges": "Vain kiinnittämäni merkit",
-  "farm_pinned_only_badges_hint": "Kerää vain merkit, jotka olet kiinnittänyt.",
+  "farm_pinned_only_badges": "Vain kiinnittämäni merkit & questit",
+  "farm_pinned_only_badges_hint": "Kerää vain merkit ja questit, jotka olet kiinnittänyt.",
   "farm_priority_count": "Kategorioita listallasi: {count}.",
   "farm_priority_steam_owned": "Myös Steamissa",
   "farm_farmed_both": "Drop + merkki",

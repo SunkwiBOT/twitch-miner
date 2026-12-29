@@ -5,7 +5,7 @@ import { MinerKind } from "../lib/bindings/MinerKind";
 import type { MinerEventType } from "../lib/bindings/MinerEventType";
 import { pointsEarnedIcon } from "../lib/events/event-reasons.utils";
 import { TwitchPointsReason } from "../lib/events/events.constants";
-import type { MiningTypeFilterViewType } from "../lib/events/labels.utils";
+import type { MiningOfType, MiningTypeFilterViewType } from "../lib/events/labels.utils";
 import { t } from "../lib/i18n/i18n.svelte";
 import { IconName } from "../lib/icons.constants";
 import { BadgeMeaning } from "../lib/badge-meanings.constants";
@@ -33,20 +33,35 @@ export const PLATFORM_EVENT_KIND_LABELS = {
   [EventKind.CREATOR_BADGE_LOST]: () => t.event_kind_creator_badge_lost(),
 };
 
+// ! « Farm badges & quests » on, an account farms both; one watch or event is a badge's or a quest's.
+const farmsQuests = (of: MiningOfType): boolean => of.settings?.farm.masters.badges === true;
+
 export const PLATFORM_MINER_TEXTS = {
-  [MinerKind.BADGES]: () => t.badge_mining_badges(),
+  [MinerKind.BADGES]: (of: MiningOfType): string => {
+    if (of.badgeless_quest) {
+      return t.badge_mining_quests();
+    }
+
+    return farmsQuests(of) ? t.badges_and_quests() : t.badge_mining_badges();
+  },
 };
 
 export const PLATFORM_CAMPAIGN_MINERS_TEXT = (): string => t.badge_mining_drops_badges();
 
 export const PLATFORM_MINER_HINTS = {
-  [MinerKind.BADGES]: () => t.badge_hint_mining_badges(),
+  [MinerKind.BADGES]: (of: MiningOfType): string => {
+    if (of.badgeless_quest) {
+      return t.badge_hint_mining_quests();
+    }
+
+    return farmsQuests(of) ? t.badge_hint_mining_badges_and_quests() : t.badge_hint_mining_badges();
+  },
 };
 
 export const PLATFORM_MINING_TYPE_FILTERS_AFTER_DROPS: MiningTypeFilterViewType[] = [
   {
     value: EventCategory.BADGES,
-    label: () => t.journal_filter_badges(),
+    label: () => t.badges_and_quests(),
     icon: IconName.AWARD,
     meaning: BadgeMeaning.BADGES,
   },

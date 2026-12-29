@@ -1308,7 +1308,6 @@
   "journal_mining_type": "Tip de minare",
   "journal_mining_type_all": "Toate tipurile",
   "journal_filter_drops": "Dropuri",
-  "journal_filter_badges": "Embleme",
   "journal_filter_points": "Puncte de canal",
   "journal_filter_other": "Altele",
   "journal_col_time": "Dată",
@@ -1572,6 +1571,8 @@
   "dashboard_ended_ago": "Încheiată {endedTime}",
   "badge_mining_drops": "Dropuri",
   "badge_mining_badges": "Embleme",
+  "badge_mining_quests": "Misiuni",
+  "badges_and_quests": "Embleme & misiuni",
   "badge_mining_drops_badges": "Dropuri & embleme",
   "badge_mining_points": "Puncte de canal",
   "import_entry_missing": "Negăsit pe Twitch",
@@ -1584,6 +1585,8 @@
   "import_summary": "Găsite: {found} · Negăsite: {missing}",
   "badge_hint_mining_drops": "Vizionează un canal pentru o campanie de Dropuri",
   "badge_hint_mining_badges": "Vizionează un canal pentru o emblemă",
+  "badge_hint_mining_quests": "Vizionează un canal pentru o misiune",
+  "badge_hint_mining_badges_and_quests": "Vizionează un canal pentru o emblemă sau o misiune",
   "badge_hint_mining_points": "Vizionează canale pentru puncte de canal",
   "badge_hint_paused": "Nu vizionează nimic",
   "badge_hint_login_required": "Twitch a închis sesiunea. Autentifică-te din nou.",
@@ -2878,7 +2881,7 @@
   "farm_row_switch": "Colectează: {row}",
   "farm_master_drops": "Colectează Dropuri",
   "farm_master_drops_hint": "Obiectele, emoticoanele și celelalte recompense ale campaniilor de Dropuri. O campanie care dă și o emblemă se colectează în continuare pentru emblemă.",
-  "farm_master_badges": "Colectează embleme",
+  "farm_master_badges": "Colectează embleme & misiuni",
   "farm_master_badges_hint": "Emblemele și misiunile Twitch. O campanie care dă și obiecte se colectează în continuare pentru obiecte.",
   "farm_master_creator_badges": "Colectează emblemele de creator",
   "farm_master_creator_badges_hint": "Emblemele pe care canalele le dau celor care le urmăresc în timpul unui eveniment: canalele din „{list}” și din „{followed}”.",
@@ -2975,9 +2978,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Emblema în curs ocupă acest loc: o misiune de emblemă are nevoie de o vizionare reală, care ocupă singurul canal pe care îl contorizează Twitch.",
-        "countPlural=few": "Emblema în curs ocupă acest loc: o misiune de emblemă are nevoie de o vizionare reală, care se numără printre cele {formattedCount} canale pe care le contorizează Twitch.",
-        "countPlural=*": "Emblema în curs ocupă acest loc: o misiune de emblemă are nevoie de o vizionare reală, care se numără printre cele {formattedCount} de canale pe care le contorizează Twitch."
+        "countPlural=one": "Emblema sau misiunea în curs ocupă acest loc: are nevoie de o vizionare reală, care ocupă singurul canal pe care îl contorizează Twitch.",
+        "countPlural=few": "Emblema sau misiunea în curs ocupă acest loc: are nevoie de o vizionare reală, care se numără printre cele {formattedCount} canale pe care le contorizează Twitch.",
+        "countPlural=*": "Emblema sau misiunea în curs ocupă acest loc: are nevoie de o vizionare reală, care se numără printre cele {formattedCount} de canale pe care le contorizează Twitch."
       }
     }
   ],
@@ -3007,7 +3010,7 @@
   ],
   "overview_places_one_waiting": "Un singur loc, pentru puncte de canal până când o campanie are un canal live.",
   "overview_places_one_drop": "Un singur loc, ocupat de un drop: niciunul pentru puncte de canal cât timp avansează.",
-  "overview_places_one_badge": "Un singur loc, ocupat de o emblemă: niciunul pentru puncte de canal cât timp avansează.",
+  "overview_places_one_badge": "Un singur loc, ocupat de o emblemă sau o misiune: niciunul pentru puncte de canal cât timp avansează.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -3021,9 +3024,9 @@
         "campaign=drop, countPlural=one": "Acest cont colectează un drop alături de un canal pentru puncte de canal.",
         "campaign=drop, countPlural=few": "Acest cont colectează un drop alături de {formattedCount} canale pentru puncte de canal.",
         "campaign=drop, countPlural=*": "Acest cont colectează un drop alături de {formattedCount} de canale pentru puncte de canal.",
-        "campaign=badge, countPlural=one": "Acest cont colectează o emblemă alături de un canal pentru puncte de canal.",
-        "campaign=badge, countPlural=few": "Acest cont colectează o emblemă alături de {formattedCount} canale pentru puncte de canal.",
-        "campaign=badge, countPlural=*": "Acest cont colectează o emblemă alături de {formattedCount} de canale pentru puncte de canal."
+        "campaign=badge, countPlural=one": "Acest cont colectează o emblemă sau o misiune alături de un canal pentru puncte de canal.",
+        "campaign=badge, countPlural=few": "Acest cont colectează o emblemă sau o misiune alături de {formattedCount} canale pentru puncte de canal.",
+        "campaign=badge, countPlural=*": "Acest cont colectează o emblemă sau o misiune alături de {formattedCount} de canale pentru puncte de canal."
       }
     }
   ],
@@ -3043,9 +3046,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "O emblemă ocupă locul.",
-        "countPlural=few": "O emblemă ocupă unul dintre cele {formattedCount} locuri, celălalt revine punctelor de canal.",
-        "countPlural=*": "O emblemă ocupă unul dintre cele {formattedCount} de locuri, celălalt revine punctelor de canal."
+        "countPlural=one": "O emblemă sau o misiune ocupă locul.",
+        "countPlural=few": "O emblemă sau o misiune ocupă unul dintre cele {formattedCount} locuri, celălalt revine punctelor de canal.",
+        "countPlural=*": "O emblemă sau o misiune ocupă unul dintre cele {formattedCount} de locuri, celălalt revine punctelor de canal."
       }
     }
   ],
@@ -3167,7 +3170,7 @@
   "overview_idle_unread": "Nu s-a putut citi nimic pe Twitch. Campaniile și canalele live ale acestui cont vor apărea aici de îndată ce Twitch răspunde.",
   "overview_farm_off": "„{drops}”, „{badges}” și „{creators}” sunt dezactivate. Acest cont nu colectează nicio campanie.",
   "overview_farm_drops_only": "„{setting}” este dezactivat: aici ajung doar Dropuri.",
-  "overview_farm_badges_only": "„{setting}” este dezactivat: aici ajung doar embleme.",
+  "overview_farm_badges_only": "„{setting}” este dezactivat: aici ajung doar embleme și misiuni.",
   "overview_site_unreachable": "{site} nu poate fi contactat deocamdată. Acest cont reapare acolo imediat ce răspunde.",
   "overview_site_revoked": "Autentificarea Twitch Miner pe {site} a fost revocată. Acest cont nu mai apare acolo.",
   "overview_site_signed_out": "Twitch Miner nu este autentificat pe {site}. Acest cont nu apare acolo.",
@@ -3189,10 +3192,9 @@
   "exclusions_change_removed": "Excludere eliminată",
   "exclusions_change_removed_detail": "Excluderea lui {name} a fost eliminată pentru {account}.",
   "exclusions_side_drops": "Dropuri",
-  "exclusions_side_badges": "Embleme",
   "exclusions_side_channel_points": "Puncte de canal",
   "exclusions_remove_from_drops": "Elimină din Dropuri",
-  "exclusions_remove_from_badges": "Elimină din embleme",
+  "exclusions_remove_from_badges": "Elimină din embleme & misiuni",
   "exclusions_remove_from_channel_points": "Elimină din punctele de canal",
   "exclusions_kind_campaign": "Campanie",
   "exclusions_kind_drop": "Obiect",
@@ -3201,11 +3203,11 @@
   "exclusions_text_category_b": "emblemele și misiunile ei nu mai sunt colectate",
   "exclusions_text_category_db": "campaniile ei de Dropuri, emblemele și misiunile nu mai sunt colectate",
   "exclusions_text_word_d": "campaniile și obiectele al căror nume conține acest cuvânt nu mai sunt colectate",
-  "exclusions_text_word_b": "emblemele al căror nume conține acest cuvânt nu mai sunt colectate",
+  "exclusions_text_word_b": "emblemele și misiunile al căror nume conține acest cuvânt nu mai sunt colectate",
   "exclusions_text_word_db": "campaniile, obiectele și emblemele al căror nume conține acest cuvânt nu mai sunt colectate",
   "exclusions_text_campaign_d": "Dropurile ei nu mai sunt colectate",
-  "exclusions_text_campaign_b": "emblema ei nu mai este colectată",
-  "exclusions_text_campaign_db": "Dropurile și emblema ei nu mai sunt colectate",
+  "exclusions_text_campaign_b": "emblema sau misiunea ei nu mai este colectată",
+  "exclusions_text_campaign_db": "Dropurile și emblema sau misiunea ei nu mai sunt colectate",
   "exclusions_text_drop_d": "acest obiect nu mai este colectat",
   "exclusions_text_drop_b": "emblema campaniei lui nu mai este colectată",
   "exclusions_text_drop_db": "acest obiect și emblema campaniei lui nu mai sunt colectate",
@@ -3257,7 +3259,7 @@
   "farm_sort_hint": "Între campaniile aceluiași rând.",
   "farm_pinned_choice": "{row}: care",
   "farm_pinned_all_campaigns": "Toate aceste campanii",
-  "farm_pinned_all_badges": "Toate emblemele",
+  "farm_pinned_all_badges": "Toate emblemele & misiunile",
   "farm_pinned_only_campaigns": "Doar campaniile mele fixate",
   "farm_pinned_only_campaigns_hint": "Colectează doar campaniile pe care le-ai fixat. O campanie plasată manual, dar nefixată, așteaptă.",
   "pin_rule": "O campanie fixată se colectează chiar dacă rândul ei e dezactivat. O excludere are mereu prioritate.",
@@ -3268,8 +3270,8 @@
   "pinned_notice_title": "S-a schimbat ce colectează campaniile fixate",
   "pinned_notice_narrowed": "„{setting}” se aplică acum și obiectelor din joc, emoticoanelor și campaniilor așezate manual: se colectează doar cele fixate.",
   "pinned_notice_farmed": "Campanii fixate care se colectează acum deși rândul lor e dezactivat: {count}.",
-  "farm_pinned_only_badges": "Doar emblemele mele fixate",
-  "farm_pinned_only_badges_hint": "Colectează doar emblemele pe care le-ai fixat.",
+  "farm_pinned_only_badges": "Doar emblemele & misiunile mele fixate",
+  "farm_pinned_only_badges_hint": "Colectează doar emblemele și misiunile pe care le-ai fixat.",
   "farm_priority_count": "Categorii în lista ta: {count}.",
   "farm_priority_steam_owned": "Deținut și pe Steam",
   "farm_farmed_both": "Drop + emblemă",

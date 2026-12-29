@@ -18,7 +18,7 @@ export const PLATFORM_EXCLUSION_SIDES: readonly ExclusionSideViewType[] = [
     side: ExclusionSide.BADGES,
     key: "badges",
     icon: IconName.AWARD,
-    label: () => t.exclusions_side_badges(),
+    label: () => t.badges_and_quests(),
     removeLabel: () => t.exclusions_remove_from_badges(),
   },
   {

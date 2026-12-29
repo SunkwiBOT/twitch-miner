@@ -20,6 +20,7 @@ export type EventContextType = {
   account_nickname?: string;
   account_chosen_avatar?: ChosenAvatarType;
   miner?: MinerKind;
+  badgeless_quest?: boolean;
   account_avatar?: string;
   channel?: string;
   channel_name?: string;

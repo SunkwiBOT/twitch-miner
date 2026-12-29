@@ -1254,7 +1254,6 @@
   "journal_mining_type": "Тип майнинга",
   "journal_mining_type_all": "Все типы",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Значки",
   "journal_filter_points": "Баллы канала",
   "journal_filter_other": "Другое",
   "journal_col_time": "Дата",
@@ -1495,6 +1494,8 @@
   "dashboard_ended_ago": "Завершена {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Значки",
+  "badge_mining_quests": "Задания",
+  "badges_and_quests": "Значки & задания",
   "badge_mining_drops_badges": "Drops & значки",
   "badge_mining_points": "Баллы канала",
   "import_entry_missing": "Не найден на Twitch",
@@ -1507,6 +1508,8 @@
   "import_summary": "Найдено: {found} · Не найдено: {missing}",
   "badge_hint_mining_drops": "Смотрит канал ради кампании Drops",
   "badge_hint_mining_badges": "Смотрит канал ради значка",
+  "badge_hint_mining_quests": "Смотрит канал ради задания",
+  "badge_hint_mining_badges_and_quests": "Смотрит канал ради значка или задания",
   "badge_hint_mining_points": "Смотрит каналы ради баллов канала",
   "badge_hint_paused": "Ничего не смотрит",
   "badge_hint_login_required": "Twitch завершил сессию. Войдите снова.",
@@ -2767,7 +2770,7 @@
   "farm_row_switch": "Фармить: {row}",
   "farm_master_drops": "Фармить Drops",
   "farm_master_drops_hint": "Предметы, смайлики и другие награды кампаний Drops. Кампания, которая даёт и значок, продолжает фармиться ради значка.",
-  "farm_master_badges": "Фармить значки",
+  "farm_master_badges": "Фармить значки & задания",
   "farm_master_badges_hint": "Значки и задания Twitch. Кампания, которая даёт и предметы, продолжает фармиться ради предметов.",
   "farm_master_creator_badges": "Фармить значки авторов",
   "farm_master_creator_badges_hint": "Значки, которые каналы дают за просмотр во время события: каналы из «{list}» и «{followed}».",
@@ -2864,9 +2867,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Текущий значок занимает это место: задание на значок требует настоящего просмотра, который занимает единственный канал, засчитываемый Twitch.",
-        "countPlural=few": "Текущий значок занимает это место: задание на значок требует настоящего просмотра, который входит в {formattedCount} канала, засчитываемых Twitch.",
-        "countPlural=*": "Текущий значок занимает это место: задание на значок требует настоящего просмотра, который входит в {formattedCount} каналов, засчитываемых Twitch."
+        "countPlural=one": "Текущий значок или задание занимает это место: для этого нужен настоящий просмотр, который занимает единственный канал, засчитываемый Twitch.",
+        "countPlural=few": "Текущий значок или задание занимает это место: для этого нужен настоящий просмотр, который входит в {formattedCount} канала, засчитываемых Twitch.",
+        "countPlural=*": "Текущий значок или задание занимает это место: для этого нужен настоящий просмотр, который входит в {formattedCount} каналов, засчитываемых Twitch."
       }
     }
   ],
@@ -2896,7 +2899,7 @@
   ],
   "overview_places_one_waiting": "Одно место для баллов канала, пока у какой-нибудь кампании не появится канал в эфире.",
   "overview_places_one_drop": "Одно место, занятое Drop: ни одного для баллов канала, пока он продвигается.",
-  "overview_places_one_badge": "Одно место, занятое значком: ни одного для баллов канала, пока он продвигается.",
+  "overview_places_one_badge": "Одно место, занятое значком или заданием: ни одного для баллов канала, пока оно идёт.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2910,9 +2913,9 @@
         "campaign=drop, countPlural=one": "Этот аккаунт фармит Drop рядом с одним каналом для баллов канала.",
         "campaign=drop, countPlural=few": "Этот аккаунт фармит Drop рядом с {formattedCount} каналами для баллов канала.",
         "campaign=drop, countPlural=*": "Этот аккаунт фармит Drop рядом с {formattedCount} каналами для баллов канала.",
-        "campaign=badge, countPlural=one": "Этот аккаунт фармит значок рядом с одним каналом для баллов канала.",
-        "campaign=badge, countPlural=few": "Этот аккаунт фармит значок рядом с {formattedCount} каналами для баллов канала.",
-        "campaign=badge, countPlural=*": "Этот аккаунт фармит значок рядом с {formattedCount} каналами для баллов канала."
+        "campaign=badge, countPlural=one": "Этот аккаунт фармит значок или задание рядом с одним каналом для баллов канала.",
+        "campaign=badge, countPlural=few": "Этот аккаунт фармит значок или задание рядом с {formattedCount} каналами для баллов канала.",
+        "campaign=badge, countPlural=*": "Этот аккаунт фармит значок или задание рядом с {formattedCount} каналами для баллов канала."
       }
     }
   ],
@@ -2932,9 +2935,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Значок занимает место.",
-        "countPlural=few": "Значок занимает одно из {formattedCount} мест, второе отдаётся баллам канала.",
-        "countPlural=*": "Значок занимает одно из {formattedCount} мест, второе отдаётся баллам канала."
+        "countPlural=one": "Значок или задание занимает место.",
+        "countPlural=few": "Значок или задание занимает одно из {formattedCount} мест, второе отдаётся баллам канала.",
+        "countPlural=*": "Значок или задание занимает одно из {formattedCount} мест, второе отдаётся баллам канала."
       }
     }
   ],
@@ -3056,7 +3059,7 @@
   "overview_idle_unread": "На Twitch ничего не удалось прочитать. Кампании и каналы в эфире этого аккаунта появятся здесь, как только Twitch ответит.",
   "overview_farm_off": "«{drops}», «{badges}» и «{creators}» выключены. Этот аккаунт не фармит ни одной кампании.",
   "overview_farm_drops_only": "«{setting}» выключено: сюда попадают только Drops.",
-  "overview_farm_badges_only": "«{setting}» выключено: сюда попадают только значки.",
+  "overview_farm_badges_only": "«{setting}» выключено: сюда попадают только значки и задания.",
   "overview_site_unreachable": "{site} пока недоступен. Этот аккаунт снова появится там, как только он ответит.",
   "overview_site_revoked": "Вход Twitch Miner на {site} был отозван. Этот аккаунт там больше не отображается.",
   "overview_site_signed_out": "Twitch Miner не вошёл на {site}. Этот аккаунт там не отображается.",
@@ -3078,10 +3081,9 @@
   "exclusions_change_removed": "Исключение удалено",
   "exclusions_change_removed_detail": "Исключение {name} удалено для {account}.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Значки",
   "exclusions_side_channel_points": "Баллы канала",
   "exclusions_remove_from_drops": "Убрать из Drops",
-  "exclusions_remove_from_badges": "Убрать из значков",
+  "exclusions_remove_from_badges": "Убрать из значков & заданий",
   "exclusions_remove_from_channel_points": "Убрать из баллов канала",
   "exclusions_kind_campaign": "Кампания",
   "exclusions_kind_drop": "Предмет",
@@ -3090,11 +3092,11 @@
   "exclusions_text_category_b": "её значки и задания больше не фармятся",
   "exclusions_text_category_db": "её кампании Drops, значки и задания больше не фармятся",
   "exclusions_text_word_d": "кампании и предметы, в названии которых есть это слово, больше не фармятся",
-  "exclusions_text_word_b": "значки, в названии которых есть это слово, больше не фармятся",
+  "exclusions_text_word_b": "значки и задания, в названии которых есть это слово, больше не фармятся",
   "exclusions_text_word_db": "кампании, предметы и значки, в названии которых есть это слово, больше не фармятся",
   "exclusions_text_campaign_d": "её Drops больше не фармятся",
-  "exclusions_text_campaign_b": "её значок больше не фармится",
-  "exclusions_text_campaign_db": "её Drops и значок больше не фармятся",
+  "exclusions_text_campaign_b": "её значок или задание больше не фармится",
+  "exclusions_text_campaign_db": "её Drops и значок или задание больше не фармятся",
   "exclusions_text_drop_d": "этот предмет больше не фармится",
   "exclusions_text_drop_b": "значок его кампании больше не фармится",
   "exclusions_text_drop_db": "этот предмет и значок его кампании больше не фармятся",
@@ -3146,7 +3148,7 @@
   "farm_sort_hint": "Между кампаниями одной строки.",
   "farm_pinned_choice": "{row}: какие",
   "farm_pinned_all_campaigns": "Все эти кампании",
-  "farm_pinned_all_badges": "Все значки",
+  "farm_pinned_all_badges": "Все значки & задания",
   "farm_pinned_only_campaigns": "Только мои закреплённые кампании",
   "farm_pinned_only_campaigns_hint": "Фармит только закреплённые вами кампании. Кампания, поставленная вручную, но не закреплённая, ждёт.",
   "pin_rule": "Закреплённая кампания фармится, даже если её строка выключена. Исключение всегда важнее.",
@@ -3157,8 +3159,8 @@
   "pinned_notice_title": "Изменилось то, что фармят закреплённые кампании",
   "pinned_notice_narrowed": "«{setting}» теперь действует и для игровых предметов, эмоутов и кампаний, поставленных вручную: фармятся только закреплённые.",
   "pinned_notice_farmed": "Закреплённые кампании, которые теперь фармятся, хотя их строка выключена: {count}.",
-  "farm_pinned_only_badges": "Только мои закреплённые значки",
-  "farm_pinned_only_badges_hint": "Фармит только закреплённые вами значки.",
+  "farm_pinned_only_badges": "Только мои закреплённые значки & задания",
+  "farm_pinned_only_badges_hint": "Фармит только закреплённые вами значки и задания.",
   "farm_priority_count": "Категорий в вашем списке: {count}.",
   "farm_priority_steam_owned": "Также есть в Steam",
   "farm_farmed_both": "Drop + значок",

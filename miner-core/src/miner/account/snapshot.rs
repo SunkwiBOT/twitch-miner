@@ -84,6 +84,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     purpose: slot.purpose.clone(),
                     signals: slot.signals,
                     miner: miner_of(&slot.purpose, &self.campaigns),
+                    badgeless_quest: self.badgeless_watch(&slot.purpose).is_some(),
                     since: slot.since,
                     last_beacon_at: slot.last_beacon_at,
                     segments_requested: slot

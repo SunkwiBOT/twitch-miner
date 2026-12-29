@@ -1057,7 +1057,6 @@
   "journal_mining_type": "挖掘类型",
   "journal_mining_type_all": "所有类型",
   "journal_filter_drops": "掉宝",
-  "journal_filter_badges": "徽章",
   "journal_filter_points": "频道点数",
   "journal_filter_other": "其他",
   "journal_col_time": "日期",
@@ -1253,6 +1252,8 @@
   "dashboard_ended_ago": "{endedTime}结束",
   "badge_mining_drops": "掉宝",
   "badge_mining_badges": "徽章",
+  "badge_mining_quests": "任务",
+  "badges_and_quests": "徽章和任务",
   "badge_mining_drops_badges": "掉宝和徽章",
   "badge_mining_points": "频道点数",
   "import_entry_missing": "在 Twitch 上找不到",
@@ -1265,6 +1266,8 @@
   "import_summary": "找到：{found} · 未找到：{missing}",
   "badge_hint_mining_drops": "正在为掉宝活动观看频道",
   "badge_hint_mining_badges": "正在为徽章观看频道",
+  "badge_hint_mining_quests": "正在为任务观看频道",
+  "badge_hint_mining_badges_and_quests": "正在为徽章或任务观看频道",
   "badge_hint_mining_points": "正在为频道点数观看频道",
   "badge_hint_paused": "不观看任何内容",
   "badge_hint_login_required": "Twitch 已结束会话。请重新登录。",
@@ -2295,7 +2298,7 @@
   "farm_row_switch": "刷取：{row}",
   "farm_master_drops": "刷取掉宝",
   "farm_master_drops_hint": "掉宝活动的物品、表情和其他奖励。同时给徽章的活动仍会为了徽章继续刷取。",
-  "farm_master_badges": "刷取徽章",
+  "farm_master_badges": "刷取徽章和任务",
   "farm_master_badges_hint": "Twitch 徽章和任务。同时给物品的活动仍会为了物品继续刷取。",
   "farm_master_creator_badges": "刷取创作者徽章",
   "farm_master_creator_badges_hint": "频道在活动期间赠予观众的徽章：包括“{list}”和“{followed}”中的频道。",
@@ -2381,7 +2384,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "进行中的徽章占用了这个位置：徽章任务需要真实观看，计入 Twitch 统计的 {formattedCount} 个频道之中。"
+        "countPlural=*": "进行中的徽章或任务占用了这个位置：它需要真实观看，计入 Twitch 统计的 {formattedCount} 个频道之中。"
       }
     }
   ],
@@ -2409,7 +2412,7 @@
   ],
   "overview_places_one_waiting": "只有一个位置，在有活动出现直播频道之前用于频道点数。",
   "overview_places_one_drop": "只有一个位置，被掉宝占用：在它推进期间没有位置用于频道点数。",
-  "overview_places_one_badge": "只有一个位置，被徽章占用：在它推进期间没有位置用于频道点数。",
+  "overview_places_one_badge": "只有一个位置，被徽章或任务占用：在它推进期间没有位置用于频道点数。",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2421,7 +2424,7 @@
       "selectors": ["campaign", "countPlural"],
       "match": {
         "campaign=drop, countPlural=*": "此账号在 {formattedCount} 个频道点数频道之外同时刷取一个掉宝。",
-        "campaign=badge, countPlural=*": "此账号在 {formattedCount} 个频道点数频道之外同时刷取一个徽章。"
+        "campaign=badge, countPlural=*": "此账号在 {formattedCount} 个频道点数频道之外同时刷取一个徽章或任务。"
       }
     }
   ],
@@ -2439,7 +2442,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "一个徽章占用了 {formattedCount} 个位置中的一个，另一个用于频道点数。"
+        "countPlural=*": "一个徽章或任务占用了 {formattedCount} 个位置中的一个，另一个用于频道点数。"
       }
     }
   ],
@@ -2543,7 +2546,7 @@
   "overview_idle_unread": "无法从 Twitch 读取任何内容。Twitch 恢复响应后，此账号的活动和直播中的频道会显示在这里。",
   "overview_farm_off": "“{drops}”、“{badges}”和“{creators}”已关闭。此账号不刷取任何活动。",
   "overview_farm_drops_only": "“{setting}”已关闭：这里只有掉宝。",
-  "overview_farm_badges_only": "“{setting}”已关闭：这里只有徽章。",
+  "overview_farm_badges_only": "“{setting}”已关闭：这里只有徽章和任务。",
   "overview_site_unreachable": "目前无法连接 {site}。它一恢复响应，此账号就会重新显示在那里。",
   "overview_site_revoked": "Twitch Miner 在 {site} 的登录已被撤销。此账号不再显示在那里。",
   "overview_site_signed_out": "Twitch Miner 未登录 {site}。此账号不会显示在那里。",
@@ -2565,10 +2568,9 @@
   "exclusions_change_removed": "已移除排除",
   "exclusions_change_removed_detail": "已在 {account} 上移除 {name} 的排除。",
   "exclusions_side_drops": "掉宝",
-  "exclusions_side_badges": "徽章",
   "exclusions_side_channel_points": "频道点数",
   "exclusions_remove_from_drops": "从掉宝中移除",
-  "exclusions_remove_from_badges": "从徽章中移除",
+  "exclusions_remove_from_badges": "从徽章和任务中移除",
   "exclusions_remove_from_channel_points": "从频道点数中移除",
   "exclusions_kind_campaign": "活动",
   "exclusions_kind_drop": "物品",
@@ -2577,11 +2579,11 @@
   "exclusions_text_category_b": "其徽章和任务不再刷取",
   "exclusions_text_category_db": "其掉宝活动、徽章和任务不再刷取",
   "exclusions_text_word_d": "名称包含此词的活动和物品不再刷取",
-  "exclusions_text_word_b": "名称包含此词的徽章不再刷取",
+  "exclusions_text_word_b": "名称包含此词的徽章和任务不再刷取",
   "exclusions_text_word_db": "名称包含此词的活动、物品和徽章不再刷取",
   "exclusions_text_campaign_d": "其掉宝不再刷取",
-  "exclusions_text_campaign_b": "其徽章不再刷取",
-  "exclusions_text_campaign_db": "其掉宝和徽章不再刷取",
+  "exclusions_text_campaign_b": "其徽章或任务不再刷取",
+  "exclusions_text_campaign_db": "其掉宝和徽章或任务不再刷取",
   "exclusions_text_drop_d": "此物品不再刷取",
   "exclusions_text_drop_b": "其活动的徽章不再刷取",
   "exclusions_text_drop_db": "此物品及其活动的徽章不再刷取",
@@ -2633,7 +2635,7 @@
   "farm_sort_hint": "同一行内活动之间的顺序。",
   "farm_pinned_choice": "{row}：哪些",
   "farm_pinned_all_campaigns": "所有这些活动",
-  "farm_pinned_all_badges": "所有徽章",
+  "farm_pinned_all_badges": "所有徽章和任务",
   "farm_pinned_only_campaigns": "仅我固定的活动",
   "farm_pinned_only_campaigns_hint": "只刷取你固定的活动。手动放入但未固定的活动会等待。",
   "pin_rule": "已固定的活动即使所在行已关闭也会刷取。排除始终优先。",
@@ -2644,8 +2646,8 @@
   "pinned_notice_title": "固定活动的刷取方式已改变",
   "pinned_notice_narrowed": "“{setting}”现在也适用于游戏内物品、表情和手动排好的活动：只刷取已固定的活动。",
   "pinned_notice_farmed": "所在行已关闭但现在会刷取的已固定活动：{count}",
-  "farm_pinned_only_badges": "仅我固定的徽章",
-  "farm_pinned_only_badges_hint": "只刷取你固定的徽章。",
+  "farm_pinned_only_badges": "仅我固定的徽章和任务",
+  "farm_pinned_only_badges_hint": "只刷取你固定的徽章和任务。",
   "farm_priority_count": "列表中的类别：{count}。",
   "farm_priority_steam_owned": "在 Steam 上也拥有",
   "farm_farmed_both": "掉宝 + 徽章",

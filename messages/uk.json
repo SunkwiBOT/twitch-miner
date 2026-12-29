@@ -1254,7 +1254,6 @@
   "journal_mining_type": "Тип майнінгу",
   "journal_mining_type_all": "Усі типи",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Бейджі",
   "journal_filter_points": "Бали каналу",
   "journal_filter_other": "Інше",
   "journal_col_time": "Дата",
@@ -1495,6 +1494,8 @@
   "dashboard_ended_ago": "Завершено {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Бейджі",
+  "badge_mining_quests": "Завдання",
+  "badges_and_quests": "Бейджі & завдання",
   "badge_mining_drops_badges": "Drops & бейджі",
   "badge_mining_points": "Бали каналу",
   "import_entry_missing": "Не знайдено на Twitch’і",
@@ -1507,6 +1508,8 @@
   "import_summary": "Знайдено: {found} · Не знайдено: {missing}",
   "badge_hint_mining_drops": "Дивиться канал заради кампанії Drops",
   "badge_hint_mining_badges": "Дивиться канал заради бейджа",
+  "badge_hint_mining_quests": "Дивиться канал заради завдання",
+  "badge_hint_mining_badges_and_quests": "Дивиться канал заради бейджа або завдання",
   "badge_hint_mining_points": "Дивиться канали заради балів каналу",
   "badge_hint_paused": "Нічого не дивиться",
   "badge_hint_login_required": "Twitch завершив сесію. Увійдіть знову.",
@@ -2767,7 +2770,7 @@
   "farm_row_switch": "Фармити: {row}",
   "farm_master_drops": "Фармити Drops",
   "farm_master_drops_hint": "Предмети, смайлики та інші нагороди кампаній Drops. Кампанія, яка дає ще й бейдж, далі фармиться заради бейджа.",
-  "farm_master_badges": "Фармити бейджі",
+  "farm_master_badges": "Фармити бейджі & завдання",
   "farm_master_badges_hint": "Бейджі та завдання Twitch. Кампанія, яка дає ще й предмети, далі фармиться заради предметів.",
   "farm_master_creator_badges": "Фармити бейджі авторів",
   "farm_master_creator_badges_hint": "Бейджі, які канали дають за перегляд під час події: канали з «{list}» і «{followed}».",
@@ -2864,9 +2867,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Поточний бейдж займає це місце: завдання на бейдж потребує справжнього перегляду, який займає єдиний канал, що його зараховує Twitch.",
-        "countPlural=few": "Поточний бейдж займає це місце: завдання на бейдж потребує справжнього перегляду, який входить до {formattedCount} каналів, що їх зараховує Twitch.",
-        "countPlural=*": "Поточний бейдж займає це місце: завдання на бейдж потребує справжнього перегляду, який входить до {formattedCount} каналів, що їх зараховує Twitch."
+        "countPlural=one": "Поточний бейдж або завдання займає це місце: воно потребує справжнього перегляду, який займає єдиний канал, що його зараховує Twitch.",
+        "countPlural=few": "Поточний бейдж або завдання займає це місце: воно потребує справжнього перегляду, який входить до {formattedCount} каналів, що їх зараховує Twitch.",
+        "countPlural=*": "Поточний бейдж або завдання займає це місце: воно потребує справжнього перегляду, який входить до {formattedCount} каналів, що їх зараховує Twitch."
       }
     }
   ],
@@ -2896,7 +2899,7 @@
   ],
   "overview_places_one_waiting": "Одне місце для балів каналу, доки в якоїсь кампанії не з’явиться канал в ефірі.",
   "overview_places_one_drop": "Одне місце, зайняте Drop: жодного для балів каналу, доки він просувається.",
-  "overview_places_one_badge": "Одне місце, зайняте бейджем: жодного для балів каналу, доки він просувається.",
+  "overview_places_one_badge": "Одне місце, зайняте бейджем або завданням: жодного для балів каналу, доки воно триває.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2910,9 +2913,9 @@
         "campaign=drop, countPlural=one": "Цей акаунт фармить Drop поруч з одним каналом для балів каналу.",
         "campaign=drop, countPlural=few": "Цей акаунт фармить Drop поруч із {formattedCount} каналами для балів каналу.",
         "campaign=drop, countPlural=*": "Цей акаунт фармить Drop поруч із {formattedCount} каналами для балів каналу.",
-        "campaign=badge, countPlural=one": "Цей акаунт фармить бейдж поруч з одним каналом для балів каналу.",
-        "campaign=badge, countPlural=few": "Цей акаунт фармить бейдж поруч із {formattedCount} каналами для балів каналу.",
-        "campaign=badge, countPlural=*": "Цей акаунт фармить бейдж поруч із {formattedCount} каналами для балів каналу."
+        "campaign=badge, countPlural=one": "Цей акаунт фармить бейдж або завдання поруч з одним каналом для балів каналу.",
+        "campaign=badge, countPlural=few": "Цей акаунт фармить бейдж або завдання поруч із {formattedCount} каналами для балів каналу.",
+        "campaign=badge, countPlural=*": "Цей акаунт фармить бейдж або завдання поруч із {formattedCount} каналами для балів каналу."
       }
     }
   ],
@@ -2932,9 +2935,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Бейдж займає місце.",
-        "countPlural=few": "Бейдж займає одне з {formattedCount} місць, друге віддається балам каналу.",
-        "countPlural=*": "Бейдж займає одне з {formattedCount} місць, друге віддається балам каналу."
+        "countPlural=one": "Бейдж або завдання займає місце.",
+        "countPlural=few": "Бейдж або завдання займає одне з {formattedCount} місць, друге віддається балам каналу.",
+        "countPlural=*": "Бейдж або завдання займає одне з {formattedCount} місць, друге віддається балам каналу."
       }
     }
   ],
@@ -3056,7 +3059,7 @@
   "overview_idle_unread": "На Twitch’і нічого не вдалося прочитати. Кампанії та канали в ефірі цього акаунта з’являться тут, щойно Twitch відповість.",
   "overview_farm_off": "«{drops}», «{badges}» і «{creators}» вимкнено. Цей акаунт не фармить жодної кампанії.",
   "overview_farm_drops_only": "«{setting}» вимкнено: сюди потрапляють лише Drops.",
-  "overview_farm_badges_only": "«{setting}» вимкнено: сюди потрапляють лише бейджі.",
+  "overview_farm_badges_only": "«{setting}» вимкнено: сюди потрапляють лише бейджі та завдання.",
   "overview_site_unreachable": "{site} наразі недоступний. Цей акаунт знову з’явиться там, щойно він відповість.",
   "overview_site_revoked": "Вхід Twitch Miner на {site} було відкликано. Цей акаунт там більше не показується.",
   "overview_site_signed_out": "Twitch Miner не ввійшов на {site}. Цей акаунт там не показується.",
@@ -3078,10 +3081,9 @@
   "exclusions_change_removed": "Виключення прибрано",
   "exclusions_change_removed_detail": "Виключення {name} прибрано для {account}.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Бейджі",
   "exclusions_side_channel_points": "Бали каналу",
   "exclusions_remove_from_drops": "Прибрати з Drops",
-  "exclusions_remove_from_badges": "Прибрати з бейджів",
+  "exclusions_remove_from_badges": "Прибрати з бейджів & завдань",
   "exclusions_remove_from_channel_points": "Прибрати з балів каналу",
   "exclusions_kind_campaign": "Кампанія",
   "exclusions_kind_drop": "Предмет",
@@ -3090,11 +3092,11 @@
   "exclusions_text_category_b": "її бейджі та завдання більше не фармляться",
   "exclusions_text_category_db": "її кампанії Drops, бейджі та завдання більше не фармляться",
   "exclusions_text_word_d": "кампанії та предмети, у назві яких є це слово, більше не фармляться",
-  "exclusions_text_word_b": "бейджі, у назві яких є це слово, більше не фармляться",
+  "exclusions_text_word_b": "бейджі та завдання, у назві яких є це слово, більше не фармляться",
   "exclusions_text_word_db": "кампанії, предмети та бейджі, у назві яких є це слово, більше не фармляться",
   "exclusions_text_campaign_d": "її Drops більше не фармляться",
-  "exclusions_text_campaign_b": "її бейдж більше не фармиться",
-  "exclusions_text_campaign_db": "її Drops і бейдж більше не фармляться",
+  "exclusions_text_campaign_b": "її бейдж або завдання більше не фармиться",
+  "exclusions_text_campaign_db": "її Drops і бейдж або завдання більше не фармляться",
   "exclusions_text_drop_d": "цей предмет більше не фармиться",
   "exclusions_text_drop_b": "бейдж його кампанії більше не фармиться",
   "exclusions_text_drop_db": "цей предмет і бейдж його кампанії більше не фармляться",
@@ -3146,7 +3148,7 @@
   "farm_sort_hint": "Між кампаніями одного рядка.",
   "farm_pinned_choice": "{row}: які",
   "farm_pinned_all_campaigns": "Усі ці кампанії",
-  "farm_pinned_all_badges": "Усі бейджі",
+  "farm_pinned_all_badges": "Усі бейджі & завдання",
   "farm_pinned_only_campaigns": "Лише мої закріплені кампанії",
   "farm_pinned_only_campaigns_hint": "Фармить лише закріплені вами кампанії. Кампанія, поставлена вручну, але не закріплена, чекає.",
   "pin_rule": "Закріплена кампанія фармиться, навіть якщо її рядок вимкнено. Виняток завжди важливіший.",
@@ -3157,8 +3159,8 @@
   "pinned_notice_title": "Змінилося те, що фармлять закріплені кампанії",
   "pinned_notice_narrowed": "«{setting}» тепер діє й для ігрових предметів, емоутів і кампаній, поставлених вручну: фармляться лише закріплені.",
   "pinned_notice_farmed": "Закріплені кампанії, які тепер фармляться, хоча їхній рядок вимкнено: {count}.",
-  "farm_pinned_only_badges": "Лише мої закріплені бейджі",
-  "farm_pinned_only_badges_hint": "Фармить лише закріплені вами бейджі.",
+  "farm_pinned_only_badges": "Лише мої закріплені бейджі & завдання",
+  "farm_pinned_only_badges_hint": "Фармить лише закріплені вами бейджі та завдання.",
   "farm_priority_count": "Категорій у вашому списку: {count}.",
   "farm_priority_steam_owned": "Також є в Steam",
   "farm_farmed_both": "Drop + бейдж",

@@ -1275,7 +1275,6 @@
   "journal_mining_type": "Tipo de mineração",
   "journal_mining_type_all": "Todos os tipos",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Insígnias",
   "journal_filter_points": "Pontos do canal",
   "journal_filter_other": "Outros",
   "journal_col_time": "Data",
@@ -1532,6 +1531,8 @@
   "dashboard_ended_ago": "Terminou {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Insígnias",
+  "badge_mining_quests": "Missões",
+  "badges_and_quests": "Insígnias & missões",
   "badge_mining_drops_badges": "Drops & insígnias",
   "badge_mining_points": "Pontos do canal",
   "import_entry_missing": "Não encontrado na Twitch",
@@ -1544,6 +1545,8 @@
   "import_summary": "Encontrados: {found} · Não encontrados: {missing}",
   "badge_hint_mining_drops": "Assiste a um canal para uma campanha de Drops",
   "badge_hint_mining_badges": "Assiste a um canal para ganhar uma insígnia",
+  "badge_hint_mining_quests": "Assiste a um canal para uma missão",
+  "badge_hint_mining_badges_and_quests": "Assiste a um canal para uma insígnia ou missão",
   "badge_hint_mining_points": "Assiste a canais para ganhar pontos do canal",
   "badge_hint_paused": "Não assiste a nada",
   "badge_hint_login_required": "A Twitch encerrou a sessão. Faça login de novo.",
@@ -2818,7 +2821,7 @@
   "farm_row_switch": "Farmar: {row}",
   "farm_master_drops": "Farmar Drops",
   "farm_master_drops_hint": "Os itens, emotes e outras recompensas das campanhas de Drops. Uma campanha que também dá uma insígnia continua sendo farmada pela insígnia.",
-  "farm_master_badges": "Farmar insígnias",
+  "farm_master_badges": "Farmar insígnias & missões",
   "farm_master_badges_hint": "As insígnias e missões da Twitch. Uma campanha que também dá itens continua sendo farmada pelos itens.",
   "farm_master_creator_badges": "Farmar insígnias de criador",
   "farm_master_creator_badges_hint": "As insígnias que os canais dão a quem os assiste durante um evento: os canais de “{list}” e de “{followed}”.",
@@ -2914,8 +2917,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "A insígnia em andamento ocupa esta vaga: uma missão de insígnia precisa de uma visualização real, que ocupa o único canal que a Twitch conta.",
-        "countPlural=*": "A insígnia em andamento ocupa esta vaga: uma missão de insígnia precisa de uma visualização real, que conta entre os {formattedCount} canais que a Twitch conta."
+        "countPlural=one": "A insígnia ou missão em andamento ocupa esta vaga: ela precisa de uma visualização real, que ocupa o único canal que a Twitch conta.",
+        "countPlural=*": "A insígnia ou missão em andamento ocupa esta vaga: ela precisa de uma visualização real, que conta entre os {formattedCount} canais que a Twitch conta."
       }
     }
   ],
@@ -2944,7 +2947,7 @@
   ],
   "overview_places_one_waiting": "Uma só vaga, para pontos do canal até uma campanha ter um canal ao vivo.",
   "overview_places_one_drop": "Uma só vaga, ocupada por um Drop: nenhuma para pontos do canal enquanto ele avança.",
-  "overview_places_one_badge": "Uma só vaga, ocupada por uma insígnia: nenhuma para pontos do canal enquanto ela avança.",
+  "overview_places_one_badge": "Uma só vaga, ocupada por uma insígnia ou missão: nenhuma para pontos do canal enquanto ela avança.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2957,8 +2960,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Esta conta farma um Drop ao lado de um canal para pontos do canal.",
         "campaign=drop, countPlural=*": "Esta conta farma um Drop ao lado de {formattedCount} canais para pontos do canal.",
-        "campaign=badge, countPlural=one": "Esta conta farma uma insígnia ao lado de um canal para pontos do canal.",
-        "campaign=badge, countPlural=*": "Esta conta farma uma insígnia ao lado de {formattedCount} canais para pontos do canal."
+        "campaign=badge, countPlural=one": "Esta conta farma uma insígnia ou missão ao lado de um canal para pontos do canal.",
+        "campaign=badge, countPlural=*": "Esta conta farma uma insígnia ou missão ao lado de {formattedCount} canais para pontos do canal."
       }
     }
   ],
@@ -2977,8 +2980,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Uma insígnia ocupa a vaga.",
-        "countPlural=*": "Uma insígnia ocupa uma das {formattedCount} vagas, a outra vai para os pontos do canal."
+        "countPlural=one": "Uma insígnia ou missão ocupa a vaga.",
+        "countPlural=*": "Uma insígnia ou missão ocupa uma das {formattedCount} vagas, a outra vai para os pontos do canal."
       }
     }
   ],
@@ -3091,7 +3094,7 @@
   "overview_idle_unread": "Não foi possível ler nada na Twitch. As campanhas e os canais ao vivo desta conta vão aparecer aqui assim que a Twitch responder.",
   "overview_farm_off": "“{drops}”, “{badges}” e “{creators}” estão desativados. Esta conta não farma nenhuma campanha.",
   "overview_farm_drops_only": "“{setting}” está desativado: aqui só chegam Drops.",
-  "overview_farm_badges_only": "“{setting}” está desativado: aqui só chegam insígnias.",
+  "overview_farm_badges_only": "“{setting}” está desativado: aqui só chegam insígnias e missões.",
   "overview_site_unreachable": "{site} está inacessível por enquanto. Esta conta volta a aparecer lá assim que ele responder.",
   "overview_site_revoked": "O login do Twitch Miner em {site} foi revogado. Esta conta não aparece mais lá.",
   "overview_site_signed_out": "O Twitch Miner não está conectado a {site}. Esta conta não aparece lá.",
@@ -3113,10 +3116,9 @@
   "exclusions_change_removed": "Exclusão removida",
   "exclusions_change_removed_detail": "A exclusão de {name} foi removida para {account}.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Insígnias",
   "exclusions_side_channel_points": "Pontos do canal",
   "exclusions_remove_from_drops": "Remover dos Drops",
-  "exclusions_remove_from_badges": "Remover das insígnias",
+  "exclusions_remove_from_badges": "Remover das insígnias & missões",
   "exclusions_remove_from_channel_points": "Remover dos pontos do canal",
   "exclusions_kind_campaign": "Campanha",
   "exclusions_kind_drop": "Item",
@@ -3125,11 +3127,11 @@
   "exclusions_text_category_b": "suas insígnias e missões não são mais farmadas",
   "exclusions_text_category_db": "suas campanhas de Drops, insígnias e missões não são mais farmadas",
   "exclusions_text_word_d": "as campanhas e os itens cujo nome contém esta palavra não são mais farmados",
-  "exclusions_text_word_b": "as insígnias cujo nome contém esta palavra não são mais farmadas",
+  "exclusions_text_word_b": "as insígnias e missões cujo nome contém esta palavra não são mais farmadas",
   "exclusions_text_word_db": "as campanhas, os itens e as insígnias cujo nome contém esta palavra não são mais farmados",
   "exclusions_text_campaign_d": "seus Drops não são mais farmados",
-  "exclusions_text_campaign_b": "sua insígnia não é mais farmada",
-  "exclusions_text_campaign_db": "seus Drops e sua insígnia não são mais farmados",
+  "exclusions_text_campaign_b": "sua insígnia ou missão não é mais farmada",
+  "exclusions_text_campaign_db": "seus Drops e sua insígnia ou missão não são mais farmados",
   "exclusions_text_drop_d": "este item não é mais farmado",
   "exclusions_text_drop_b": "a insígnia da sua campanha não é mais farmada",
   "exclusions_text_drop_db": "este item e a insígnia da sua campanha não são mais farmados",
@@ -3181,7 +3183,7 @@
   "farm_sort_hint": "Entre as campanhas de uma mesma linha.",
   "farm_pinned_choice": "{row}: quais",
   "farm_pinned_all_campaigns": "Todas essas campanhas",
-  "farm_pinned_all_badges": "Todas as insígnias",
+  "farm_pinned_all_badges": "Todas as insígnias & missões",
   "farm_pinned_only_campaigns": "Só minhas campanhas fixadas",
   "farm_pinned_only_campaigns_hint": "Farma só as campanhas que você fixou. Uma campanha colocada à mão, mas não fixada, espera.",
   "pin_rule": "Uma campanha fixada é farmada mesmo com a linha desativada. Uma exclusão sempre vem primeiro.",
@@ -3192,8 +3194,8 @@
   "pinned_notice_title": "O que suas campanhas fixadas farmam mudou",
   "pinned_notice_narrowed": "“{setting}” agora também vale para itens do jogo, emotes e campanhas posicionadas à mão: só as fixadas são farmadas.",
   "pinned_notice_farmed": "Campanhas fixadas agora farmadas mesmo com a linha desativada: {count}.",
-  "farm_pinned_only_badges": "Só minhas insígnias fixadas",
-  "farm_pinned_only_badges_hint": "Farma só as insígnias que você fixou.",
+  "farm_pinned_only_badges": "Só minhas insígnias & missões fixadas",
+  "farm_pinned_only_badges_hint": "Farma só as insígnias e missões que você fixou.",
   "farm_priority_count": "Categorias na sua lista: {count}.",
   "farm_priority_steam_owned": "Também possuído na Steam",
   "farm_farmed_both": "Drop + insígnia",

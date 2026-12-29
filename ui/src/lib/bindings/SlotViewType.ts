@@ -11,6 +11,7 @@ export type SlotViewType = {
   purpose: SlotPurposeType;
   signals: WatchSignals;
   miner: MinerKind;
+  badgeless_quest?: boolean;
   since: string;
   last_beacon_at?: string;
   segments_requested: number;

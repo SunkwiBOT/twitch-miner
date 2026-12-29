@@ -1173,7 +1173,6 @@
   "journal_mining_type": "Miningtype",
   "journal_mining_type_all": "Alle typer",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Badges",
   "journal_filter_points": "Kanalpoint",
   "journal_filter_other": "Andet",
   "journal_col_time": "Dato",
@@ -1401,6 +1400,8 @@
   "dashboard_ended_ago": "Sluttede {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Badges",
+  "badge_mining_quests": "Quests",
+  "badges_and_quests": "Badges & quests",
   "badge_mining_drops_badges": "Drops & badges",
   "badge_mining_points": "Kanalpoint",
   "import_entry_missing": "Ikke fundet på Twitch",
@@ -1413,6 +1414,8 @@
   "import_summary": "Fundet: {found} · Ikke fundet: {missing}",
   "badge_hint_mining_drops": "Ser en kanal for en Drops-kampagne",
   "badge_hint_mining_badges": "Ser en kanal for et badge",
+  "badge_hint_mining_quests": "Ser en kanal for en quest",
+  "badge_hint_mining_badges_and_quests": "Ser en kanal for et badge eller en quest",
   "badge_hint_mining_points": "Ser kanaler for kanalpoint",
   "badge_hint_paused": "Ser intet",
   "badge_hint_login_required": "Twitch har afsluttet sessionen. Log ind igen.",
@@ -2655,7 +2658,7 @@
   "farm_row_switch": "Farm: {row}",
   "farm_master_drops": "Farm Drops",
   "farm_master_drops_hint": "Genstande, emotes og andre belønninger fra Drops-kampagner. En kampagne, der også giver et badge, farmes stadig for sit badge.",
-  "farm_master_badges": "Farm badges",
+  "farm_master_badges": "Farm badges & quests",
   "farm_master_badges_hint": "Twitch-badges og -quests. En kampagne, der også giver genstande, farmes stadig for sine genstande.",
   "farm_master_creator_badges": "Farm creator-badges",
   "farm_master_creator_badges_hint": "De badges, kanaler giver for at se dem under et event: kanalerne på »{list}« og »{followed}«.",
@@ -2751,8 +2754,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Det igangværende badge optager denne plads: en badge-quest kræver rigtig visning, som optager den eneste kanal, Twitch tæller med.",
-        "countPlural=*": "Det igangværende badge optager denne plads: en badge-quest kræver rigtig visning, som tæller med blandt de {formattedCount} kanaler, Twitch tæller med."
+        "countPlural=one": "Det badge eller den quest, der er i gang, optager denne plads: det kræver rigtig visning, som optager den eneste kanal, Twitch tæller med.",
+        "countPlural=*": "Det badge eller den quest, der er i gang, optager denne plads: det kræver rigtig visning, som tæller med blandt de {formattedCount} kanaler, Twitch tæller med."
       }
     }
   ],
@@ -2781,7 +2784,7 @@
   ],
   "overview_places_one_waiting": "Én enkelt plads, til kanalpoint indtil en kampagne har en livekanal.",
   "overview_places_one_drop": "Én enkelt plads, optaget af et Drop: ingen til kanalpoint, mens det skrider frem.",
-  "overview_places_one_badge": "Én enkelt plads, optaget af et badge: ingen til kanalpoint, mens det skrider frem.",
+  "overview_places_one_badge": "Én enkelt plads, optaget af et badge eller en quest: ingen til kanalpoint, mens det skrider frem.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2794,8 +2797,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Denne konto farmer et Drop ved siden af én kanal til kanalpoint.",
         "campaign=drop, countPlural=*": "Denne konto farmer et Drop ved siden af {formattedCount} kanaler til kanalpoint.",
-        "campaign=badge, countPlural=one": "Denne konto farmer et badge ved siden af én kanal til kanalpoint.",
-        "campaign=badge, countPlural=*": "Denne konto farmer et badge ved siden af {formattedCount} kanaler til kanalpoint."
+        "campaign=badge, countPlural=one": "Denne konto farmer et badge eller en quest ved siden af én kanal til kanalpoint.",
+        "campaign=badge, countPlural=*": "Denne konto farmer et badge eller en quest ved siden af {formattedCount} kanaler til kanalpoint."
       }
     }
   ],
@@ -2814,8 +2817,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Et badge optager pladsen.",
-        "countPlural=*": "Et badge optager en af de {formattedCount} pladser, den anden går til kanalpoint."
+        "countPlural=one": "Et badge eller en quest optager pladsen.",
+        "countPlural=*": "Et badge eller en quest optager en af de {formattedCount} pladser, den anden går til kanalpoint."
       }
     }
   ],
@@ -2928,7 +2931,7 @@
   "overview_idle_unread": "Intet kunne læses på Twitch. Kontoens kampagner og livekanaler vises her, så snart Twitch svarer.",
   "overview_farm_off": "»{drops}«, »{badges}« og »{creators}« er slået fra. Denne konto farmer ingen kampagne.",
   "overview_farm_drops_only": "»{setting}« er slået fra: her kommer kun Drops.",
-  "overview_farm_badges_only": "»{setting}« er slået fra: her kommer kun badges.",
+  "overview_farm_badges_only": "»{setting}« er slået fra: her kommer kun badges og quests.",
   "overview_site_unreachable": "{site} kan ikke nås lige nu. Kontoen vises der igen, så snart den svarer.",
   "overview_site_revoked": "Twitch Miners login på {site} er blevet tilbagekaldt. Kontoen vises ikke længere der.",
   "overview_site_signed_out": "Twitch Miner er ikke logget ind på {site}. Kontoen vises ikke der.",
@@ -2950,10 +2953,9 @@
   "exclusions_change_removed": "Udelukkelse fjernet",
   "exclusions_change_removed_detail": "Udelukkelsen af {name} er fjernet for {account}.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Badges",
   "exclusions_side_channel_points": "Kanalpoint",
   "exclusions_remove_from_drops": "Fjern fra Drops",
-  "exclusions_remove_from_badges": "Fjern fra badges",
+  "exclusions_remove_from_badges": "Fjern fra badges & quests",
   "exclusions_remove_from_channel_points": "Fjern fra kanalpoint",
   "exclusions_kind_campaign": "Kampagne",
   "exclusions_kind_drop": "Genstand",
@@ -2962,11 +2964,11 @@
   "exclusions_text_category_b": "dens badges og quests farmes ikke længere",
   "exclusions_text_category_db": "dens Drops-kampagner, badges og quests farmes ikke længere",
   "exclusions_text_word_d": "kampagner og genstande, hvis navn indeholder ordet, farmes ikke længere",
-  "exclusions_text_word_b": "badges, hvis navn indeholder ordet, farmes ikke længere",
+  "exclusions_text_word_b": "badges og quests, hvis navn indeholder ordet, farmes ikke længere",
   "exclusions_text_word_db": "kampagner, genstande og badges, hvis navn indeholder ordet, farmes ikke længere",
   "exclusions_text_campaign_d": "dens Drops farmes ikke længere",
-  "exclusions_text_campaign_b": "dens badge farmes ikke længere",
-  "exclusions_text_campaign_db": "dens Drops og dens badge farmes ikke længere",
+  "exclusions_text_campaign_b": "dens badge eller quest farmes ikke længere",
+  "exclusions_text_campaign_db": "dens Drops og dens badge eller quest farmes ikke længere",
   "exclusions_text_drop_d": "denne genstand farmes ikke længere",
   "exclusions_text_drop_b": "dens kampagnes badge farmes ikke længere",
   "exclusions_text_drop_db": "denne genstand og dens kampagnes badge farmes ikke længere",
@@ -3018,7 +3020,7 @@
   "farm_sort_hint": "Mellem kampagnerne i samme række.",
   "farm_pinned_choice": "{row}: hvilke",
   "farm_pinned_all_campaigns": "Alle disse kampagner",
-  "farm_pinned_all_badges": "Alle badges",
+  "farm_pinned_all_badges": "Alle badges & quests",
   "farm_pinned_only_campaigns": "Kun mine fastgjorte kampagner",
   "farm_pinned_only_campaigns_hint": "Farmer kun de kampagner, du har fastgjort. En kampagne, der er placeret manuelt, men ikke fastgjort, venter.",
   "pin_rule": "En fastgjort kampagne farmes, selvom dens række er slået fra. En udelukkelse går altid forud.",
@@ -3029,8 +3031,8 @@
   "pinned_notice_title": "Det, dine fastgjorte kampagner farmer, er ændret",
   "pinned_notice_narrowed": "»{setting}« gælder nu også genstande i spillet, emotes og kampagner, du selv har placeret: kun fastgjorte farmes.",
   "pinned_notice_farmed": "Fastgjorte kampagner, der nu farmes, selvom deres række er slået fra: {count}.",
-  "farm_pinned_only_badges": "Kun mine fastgjorte badges",
-  "farm_pinned_only_badges_hint": "Farmer kun de badges, du har fastgjort.",
+  "farm_pinned_only_badges": "Kun mine fastgjorte badges & quests",
+  "farm_pinned_only_badges_hint": "Farmer kun de badges og quests, du har fastgjort.",
   "farm_priority_count": "Kategorier på din liste: {count}.",
   "farm_priority_steam_owned": "Også ejet på Steam",
   "farm_farmed_both": "Drop + badge",

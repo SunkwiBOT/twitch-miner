@@ -1073,18 +1073,49 @@ impl<T: TwitchApi> AccountMiner<T> {
                     event.context.drop_id.as_deref(),
                 )),
                 _ if event.kind.generic() => None,
-                _ => event
-                    .context
-                    .channel
-                    .as_deref()
-                    .and_then(|login| self.slots.iter().find(|s| s.channel.login == login))
-                    .map(|slot| miner_of(&slot.purpose, &self.campaigns))
-                    .or_else(|| event.kind.miner()),
+                _ => {
+                    let watched = event
+                        .context
+                        .channel
+                        .as_deref()
+                        .and_then(|login| self.slots.iter().find(|s| s.channel.login == login));
+
+                    event.context.badgeless_quest =
+                        watched.and_then(|slot| self.badgeless_watch(&slot.purpose));
+
+                    watched
+                        .map(|slot| miner_of(&slot.purpose, &self.campaigns))
+                        .or_else(|| event.kind.miner())
+                }
             };
+        }
+
+        if event.context.miner == Some(MinerKind::Badges) && event.context.badgeless_quest.is_none()
+        {
+            event.context.badgeless_quest = event
+                .context
+                .campaign_id
+                .as_deref()
+                .and_then(|id| self.badgeless_quest(id));
         }
 
         event.categorize();
         record_event(&self.context.store, &self.context.events, event);
+    }
+
+    // ! `Some(true)` or nothing, as `EventContext::badgeless_quest`.
+    fn badgeless_quest(&self, campaign_id: &str) -> Option<bool> {
+        self.quests
+            .iter()
+            .any(|quest| quest.id == campaign_id && !quest.gives_badge())
+            .then_some(true)
+    }
+
+    fn badgeless_watch(&self, purpose: &SlotPurpose) -> Option<bool> {
+        match purpose {
+            SlotPurpose::Drop { campaign_id, .. } => self.badgeless_quest(campaign_id),
+            SlotPurpose::Points { .. } => None,
+        }
     }
 
     fn on_mention(&mut self, mention: ChatMention) {
@@ -1501,6 +1532,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 )
                 .context(EventContext {
                     miner: Some(miner_of(&purpose, &self.campaigns)),
+                    badgeless_quest: self.badgeless_watch(&purpose),
                     ..EventContext::channel(&channel.login)
                 });
             stopped.at = sleep.from;

@@ -1054,7 +1054,6 @@
   "journal_mining_type": "마이닝 유형",
   "journal_mining_type_all": "모든 유형",
   "journal_filter_drops": "드롭스",
-  "journal_filter_badges": "배지",
   "journal_filter_points": "채널 포인트",
   "journal_filter_other": "기타",
   "journal_col_time": "날짜",
@@ -1250,6 +1249,8 @@
   "dashboard_ended_ago": "{endedTime} 종료",
   "badge_mining_drops": "드롭스",
   "badge_mining_badges": "배지",
+  "badge_mining_quests": "퀘스트",
+  "badges_and_quests": "배지와 퀘스트",
   "badge_mining_drops_badges": "드롭스와 배지",
   "badge_mining_points": "채널 포인트",
   "import_entry_missing": "Twitch에서 찾을 수 없음",
@@ -1262,6 +1263,8 @@
   "import_summary": "찾음: {found} · 못 찾음: {missing}",
   "badge_hint_mining_drops": "드롭스 캠페인을 위해 채널 시청 중",
   "badge_hint_mining_badges": "배지를 위해 채널 시청 중",
+  "badge_hint_mining_quests": "퀘스트를 위해 채널 시청 중",
+  "badge_hint_mining_badges_and_quests": "배지나 퀘스트를 위해 채널 시청 중",
   "badge_hint_mining_points": "채널 포인트를 위해 채널 시청 중",
   "badge_hint_paused": "아무것도 시청하지 않음",
   "badge_hint_login_required": "Twitch가 세션을 종료함. 다시 로그인하세요.",
@@ -2295,7 +2298,7 @@
   "farm_row_switch": "파밍: {row}",
   "farm_master_drops": "드롭스 파밍",
   "farm_master_drops_hint": "드롭스 캠페인의 아이템, 이모티콘 등 보상이에요. 배지도 주는 캠페인은 배지를 위해 계속 파밍해요.",
-  "farm_master_badges": "배지 파밍",
+  "farm_master_badges": "배지와 퀘스트 파밍",
   "farm_master_badges_hint": "Twitch 배지와 퀘스트예요. 아이템도 주는 캠페인은 아이템을 위해 계속 파밍해요.",
   "farm_master_creator_badges": "크리에이터 배지 파밍",
   "farm_master_creator_badges_hint": "이벤트 중인 채널을 시청하면 주는 배지예요. \"{list}\" 및 \"{followed}\"의 채널이 대상이에요.",
@@ -2381,7 +2384,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "진행 중인 배지가 이 자리를 쓰고 있어요. 배지 퀘스트에는 실제 시청이 필요하고, Twitch가 인정하는 채널 {formattedCount}개에 포함돼요."
+        "countPlural=*": "진행 중인 배지나 퀘스트가 이 자리를 쓰고 있어요. 여기에는 실제 시청이 필요하고, Twitch가 인정하는 채널 {formattedCount}개에 포함돼요."
       }
     }
   ],
@@ -2409,7 +2412,7 @@
   ],
   "overview_places_one_waiting": "자리는 하나뿐이고, 캠페인에 라이브 채널이 생길 때까지 채널 포인트에 쓰여요.",
   "overview_places_one_drop": "자리는 하나뿐이고 드롭스가 쓰고 있어요. 진행되는 동안 채널 포인트용 자리는 없어요.",
-  "overview_places_one_badge": "자리는 하나뿐이고 배지가 쓰고 있어요. 진행되는 동안 채널 포인트용 자리는 없어요.",
+  "overview_places_one_badge": "자리는 하나뿐이고 배지나 퀘스트가 쓰고 있어요. 진행되는 동안 채널 포인트용 자리는 없어요.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2421,7 +2424,7 @@
       "selectors": ["campaign", "countPlural"],
       "match": {
         "campaign=drop, countPlural=*": "이 계정은 채널 포인트용 채널 {formattedCount}개와 함께 드롭스를 파밍해요.",
-        "campaign=badge, countPlural=*": "이 계정은 채널 포인트용 채널 {formattedCount}개와 함께 배지를 파밍해요."
+        "campaign=badge, countPlural=*": "이 계정은 채널 포인트용 채널 {formattedCount}개와 함께 배지나 퀘스트를 파밍해요."
       }
     }
   ],
@@ -2439,7 +2442,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "배지가 자리 {formattedCount}개 중 하나를 쓰고, 다른 하나는 채널 포인트에 쓰여요."
+        "countPlural=*": "배지나 퀘스트가 자리 {formattedCount}개 중 하나를 쓰고, 다른 하나는 채널 포인트에 쓰여요."
       }
     }
   ],
@@ -2543,7 +2546,7 @@
   "overview_idle_unread": "Twitch에서 아무것도 읽지 못했어요. Twitch가 응답하는 대로 이 계정의 캠페인과 라이브 채널이 여기에 표시돼요.",
   "overview_farm_off": "\"{drops}\", \"{badges}\", \"{creators}\"이(가) 꺼져 있어요. 이 계정은 캠페인을 파밍하지 않아요.",
   "overview_farm_drops_only": "\"{setting}\"이(가) 꺼져 있어요. 여기에는 드롭스만 와요.",
-  "overview_farm_badges_only": "\"{setting}\"이(가) 꺼져 있어요. 여기에는 배지만 와요.",
+  "overview_farm_badges_only": "\"{setting}\"이(가) 꺼져 있어요. 여기에는 배지와 퀘스트만 와요.",
   "overview_site_unreachable": "지금은 {site}에 연결할 수 없어요. 응답하는 대로 이 계정이 다시 표시돼요.",
   "overview_site_revoked": "Twitch Miner의 {site} 로그인이 취소됐어요. 이 계정은 더 이상 표시되지 않아요.",
   "overview_site_signed_out": "Twitch Miner가 {site}에 로그인하지 않았어요. 이 계정은 표시되지 않아요.",
@@ -2565,10 +2568,9 @@
   "exclusions_change_removed": "제외 해제됨",
   "exclusions_change_removed_detail": "{account}에서 {name} 제외가 해제되었습니다.",
   "exclusions_side_drops": "드롭스",
-  "exclusions_side_badges": "배지",
   "exclusions_side_channel_points": "채널 포인트",
   "exclusions_remove_from_drops": "드롭스에서 빼기",
-  "exclusions_remove_from_badges": "배지에서 빼기",
+  "exclusions_remove_from_badges": "배지와 퀘스트에서 빼기",
   "exclusions_remove_from_channel_points": "채널 포인트에서 빼기",
   "exclusions_kind_campaign": "캠페인",
   "exclusions_kind_drop": "아이템",
@@ -2577,11 +2579,11 @@
   "exclusions_text_category_b": "해당 배지와 퀘스트는 더 이상 파밍하지 않습니다",
   "exclusions_text_category_db": "해당 드롭스 캠페인, 배지, 퀘스트는 더 이상 파밍하지 않습니다",
   "exclusions_text_word_d": "이름에 이 단어가 들어간 캠페인과 아이템은 더 이상 파밍하지 않습니다",
-  "exclusions_text_word_b": "이름에 이 단어가 들어간 배지는 더 이상 파밍하지 않습니다",
+  "exclusions_text_word_b": "이름에 이 단어가 들어간 배지와 퀘스트는 더 이상 파밍하지 않습니다",
   "exclusions_text_word_db": "이름에 이 단어가 들어간 캠페인, 아이템, 배지는 더 이상 파밍하지 않습니다",
   "exclusions_text_campaign_d": "해당 드롭스는 더 이상 파밍하지 않습니다",
-  "exclusions_text_campaign_b": "해당 배지는 더 이상 파밍하지 않습니다",
-  "exclusions_text_campaign_db": "해당 드롭스와 배지는 더 이상 파밍하지 않습니다",
+  "exclusions_text_campaign_b": "해당 배지나 퀘스트는 더 이상 파밍하지 않습니다",
+  "exclusions_text_campaign_db": "해당 드롭스와 배지 또는 퀘스트는 더 이상 파밍하지 않습니다",
   "exclusions_text_drop_d": "이 아이템은 더 이상 파밍하지 않습니다",
   "exclusions_text_drop_b": "해당 캠페인의 배지는 더 이상 파밍하지 않습니다",
   "exclusions_text_drop_db": "이 아이템과 해당 캠페인의 배지는 더 이상 파밍하지 않습니다",
@@ -2633,7 +2635,7 @@
   "farm_sort_hint": "같은 행의 캠페인 사이의 순서입니다.",
   "farm_pinned_choice": "{row}: 대상",
   "farm_pinned_all_campaigns": "이 캠페인 모두",
-  "farm_pinned_all_badges": "모든 배지",
+  "farm_pinned_all_badges": "모든 배지와 퀘스트",
   "farm_pinned_only_campaigns": "고정한 캠페인만",
   "farm_pinned_only_campaigns_hint": "고정한 캠페인만 파밍합니다. 직접 배치했더라도 고정하지 않은 캠페인은 대기합니다.",
   "pin_rule": "고정한 캠페인은 해당 행이 꺼져 있어도 파밍돼요. 제외 설정이 항상 우선이에요.",
@@ -2644,8 +2646,8 @@
   "pinned_notice_title": "고정한 캠페인의 파밍 방식이 바뀌었어요",
   "pinned_notice_narrowed": "이제 ‘{setting}’ 설정이 게임 내 아이템, 이모티콘, 직접 배치한 캠페인에도 적용돼요. 고정한 것만 파밍해요.",
   "pinned_notice_farmed": "행이 꺼져 있어도 이제 파밍되는 고정 캠페인: {count}",
-  "farm_pinned_only_badges": "고정한 배지만",
-  "farm_pinned_only_badges_hint": "고정한 배지만 파밍합니다.",
+  "farm_pinned_only_badges": "고정한 배지와 퀘스트만",
+  "farm_pinned_only_badges_hint": "고정한 배지와 퀘스트만 파밍합니다.",
   "farm_priority_count": "목록의 카테고리: {count}.",
   "farm_priority_steam_owned": "Steam에도 보유 중",
   "farm_farmed_both": "드롭스 + 배지",

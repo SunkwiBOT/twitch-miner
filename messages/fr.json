@@ -1275,7 +1275,6 @@
   "journal_mining_type": "Type de minage",
   "journal_mining_type_all": "Tous",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Badges",
   "journal_filter_points": "Points de chaîne",
   "journal_filter_other": "Autres",
   "journal_col_time": "Date",
@@ -1532,6 +1531,8 @@
   "dashboard_ended_ago": "Terminée {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Badges",
+  "badge_mining_quests": "Quêtes",
+  "badges_and_quests": "Badges & quêtes",
   "badge_mining_drops_badges": "Drops & badges",
   "badge_mining_points": "Points de chaîne",
   "import_entry_missing": "Introuvable sur Twitch",
@@ -1544,6 +1545,8 @@
   "import_summary": "Trouvés : {found} · Introuvables : {missing}",
   "badge_hint_mining_drops": "Regarde une chaîne pour une campagne Drops",
   "badge_hint_mining_badges": "Regarde une chaîne pour un badge",
+  "badge_hint_mining_quests": "Regarde une chaîne pour une quête",
+  "badge_hint_mining_badges_and_quests": "Regarde une chaîne pour un badge ou une quête",
   "badge_hint_mining_points": "Regarde des chaînes pour les points de chaîne",
   "badge_hint_paused": "Ne regarde rien",
   "badge_hint_login_required": "Twitch a fermé la session. Reconnectez-vous.",
@@ -2818,7 +2821,7 @@
   "farm_row_switch": "Farmer : {row}",
   "farm_master_drops": "Farmer les Drops",
   "farm_master_drops_hint": "Les objets, emotes et autres récompenses des campagnes Drops. Une campagne qui donne aussi un badge se farme encore pour son badge.",
-  "farm_master_badges": "Farmer les badges",
+  "farm_master_badges": "Farmer les badges & quêtes",
   "farm_master_badges_hint": "Les badges et les quêtes Twitch. Une campagne qui donne aussi des objets se farme encore pour ses objets.",
   "farm_master_creator_badges": "Farmer les badges de créateur",
   "farm_master_creator_badges_hint": "Les badges que les chaînes donnent pendant un événement à qui les regarde : celles de « {list} » et de « {followed} ».",
@@ -2914,8 +2917,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Le badge en cours prend cette place : une quête de badge a besoin d’un vrai visionnage, qui prend la seule chaîne que Twitch crédite.",
-        "countPlural=*": "Le badge en cours prend cette place : une quête de badge a besoin d’un vrai visionnage, qui compte parmi les {formattedCount} chaînes que Twitch crédite."
+        "countPlural=one": "Le badge ou la quête en cours prend cette place : il faut un vrai visionnage, qui prend la seule chaîne que Twitch crédite.",
+        "countPlural=*": "Le badge ou la quête en cours prend cette place : il faut un vrai visionnage, qui compte parmi les {formattedCount} chaînes que Twitch crédite."
       }
     }
   ],
@@ -2944,7 +2947,7 @@
   ],
   "overview_places_one_waiting": "Une seule place, aux points de chaîne en attendant qu’une campagne ait une chaîne en direct.",
   "overview_places_one_drop": "Une seule place, prise par un Drop : aucune pour les points de chaîne tant qu’il avance.",
-  "overview_places_one_badge": "Une seule place, prise par un badge : aucune pour les points de chaîne tant qu’il avance.",
+  "overview_places_one_badge": "Une seule place, prise par un badge ou une quête : aucune pour les points de chaîne en attendant.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2957,8 +2960,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Ce compte peut farmer en parallèle d’un Drop {formattedCount} chaîne pour les points de chaîne.",
         "campaign=drop, countPlural=*": "Ce compte peut farmer en parallèle d’un Drop {formattedCount} chaînes pour les points de chaîne.",
-        "campaign=badge, countPlural=one": "Ce compte peut farmer en parallèle d’un badge {formattedCount} chaîne pour les points de chaîne.",
-        "campaign=badge, countPlural=*": "Ce compte peut farmer en parallèle d’un badge {formattedCount} chaînes pour les points de chaîne."
+        "campaign=badge, countPlural=one": "Ce compte peut farmer en parallèle d’un badge ou d’une quête {formattedCount} chaîne pour les points de chaîne.",
+        "campaign=badge, countPlural=*": "Ce compte peut farmer en parallèle d’un badge ou d’une quête {formattedCount} chaînes pour les points de chaîne."
       }
     }
   ],
@@ -2977,8 +2980,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Un badge prend la place.",
-        "countPlural=*": "Un badge prend une des {formattedCount} places, l’autre va aux points de chaîne."
+        "countPlural=one": "Un badge ou une quête prend la place.",
+        "countPlural=*": "Un badge ou une quête prend une des {formattedCount} places, l’autre va aux points de chaîne."
       }
     }
   ],
@@ -3091,7 +3094,7 @@
   "overview_idle_unread": "Rien n’a pu être lu sur Twitch. Les campagnes et les chaînes en direct de ce compte s’afficheront ici dès que Twitch répondra.",
   "overview_farm_off": "« {drops} », « {badges} » et « {creators} » sont désactivés. Ce compte ne farme aucune campagne.",
   "overview_farm_drops_only": "« {setting} » est désactivé : seuls les Drops passent ici.",
-  "overview_farm_badges_only": "« {setting} » est désactivé : seuls les badges passent ici.",
+  "overview_farm_badges_only": "« {setting} » est désactivé : seuls les badges et les quêtes passent ici.",
   "overview_site_unreachable": "{site} est injoignable pour l’instant. Ce compte s’y affiche de nouveau dès qu’il répond.",
   "overview_site_revoked": "La connexion de Twitch Miner à {site} a été révoquée. Ce compte ne s’y affiche plus.",
   "overview_site_signed_out": "Twitch Miner n’est pas connecté à {site}. Ce compte ne s’y affiche pas.",
@@ -3113,10 +3116,9 @@
   "exclusions_change_removed": "Exclusion retirée",
   "exclusions_change_removed_detail": "L’exclusion de {name} est retirée pour {account}.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Badges",
   "exclusions_side_channel_points": "Points de chaîne",
   "exclusions_remove_from_drops": "Retirer des Drops",
-  "exclusions_remove_from_badges": "Retirer des badges",
+  "exclusions_remove_from_badges": "Retirer des badges & quêtes",
   "exclusions_remove_from_channel_points": "Retirer des points de chaîne",
   "exclusions_kind_campaign": "Campagne",
   "exclusions_kind_drop": "Objet",
@@ -3125,11 +3127,11 @@
   "exclusions_text_category_b": "ses badges et ses quêtes ne sont plus farmés",
   "exclusions_text_category_db": "ses campagnes Drops, ses badges et ses quêtes ne sont plus farmés",
   "exclusions_text_word_d": "les campagnes et les objets dont le nom contient ce mot ne sont plus farmés",
-  "exclusions_text_word_b": "les badges dont le nom contient ce mot ne sont plus farmés",
+  "exclusions_text_word_b": "les badges et les quêtes dont le nom contient ce mot ne sont plus farmés",
   "exclusions_text_word_db": "les campagnes, les objets et les badges dont le nom contient ce mot ne sont plus farmés",
   "exclusions_text_campaign_d": "ses Drops ne sont plus farmés",
-  "exclusions_text_campaign_b": "son badge n’est plus farmé",
-  "exclusions_text_campaign_db": "ses Drops et son badge ne sont plus farmés",
+  "exclusions_text_campaign_b": "son badge ou sa quête n’est plus farmé",
+  "exclusions_text_campaign_db": "ses Drops et son badge ou sa quête ne sont plus farmés",
   "exclusions_text_drop_d": "cet objet n’est plus farmé",
   "exclusions_text_drop_b": "le badge de sa campagne n’est plus farmé",
   "exclusions_text_drop_db": "cet objet et le badge de sa campagne ne sont plus farmés",
@@ -3181,7 +3183,7 @@
   "farm_sort_hint": "Entre les campagnes d’une même ligne.",
   "farm_pinned_choice": "{row} : lesquelles",
   "farm_pinned_all_campaigns": "Toutes ces campagnes",
-  "farm_pinned_all_badges": "Tous les badges",
+  "farm_pinned_all_badges": "Tous les badges & quêtes",
   "farm_pinned_only_campaigns": "Seulement mes campagnes épinglées",
   "farm_pinned_only_campaigns_hint": "Ne farme que les campagnes que vous avez épinglées. Une campagne placée à la main mais non épinglée attend.",
   "pin_rule": "Une campagne épinglée est farmée même si sa ligne est désactivée. Une exclusion passe toujours avant.",
@@ -3192,8 +3194,8 @@
   "pinned_notice_title": "Ce que vos épingles farment a changé",
   "pinned_notice_narrowed": "« {setting} » vaut maintenant aussi pour les objets en jeu, les emotes et les campagnes placées à la main : seules celles qui sont épinglées sont farmées.",
   "pinned_notice_farmed": "Campagnes épinglées désormais farmées alors que leur ligne est désactivée : {count}.",
-  "farm_pinned_only_badges": "Seulement mes badges épinglés",
-  "farm_pinned_only_badges_hint": "Ne farme que les badges que vous avez épinglés.",
+  "farm_pinned_only_badges": "Seulement mes badges & quêtes épinglés",
+  "farm_pinned_only_badges_hint": "Ne farme que les badges et les quêtes que vous avez épinglés.",
   "farm_priority_count": "Catégories dans votre liste : {count}.",
   "farm_priority_steam_owned": "Aussi possédé sur Steam",
   "farm_farmed_both": "Drop + badge",

@@ -1054,7 +1054,6 @@
   "journal_mining_type": "Loại đào",
   "journal_mining_type_all": "Tất cả loại",
   "journal_filter_drops": "Quà tặng",
-  "journal_filter_badges": "Huy hiệu",
   "journal_filter_points": "Điểm kênh",
   "journal_filter_other": "Khác",
   "journal_col_time": "Ngày",
@@ -1250,6 +1249,8 @@
   "dashboard_ended_ago": "Đã kết thúc {endedTime}",
   "badge_mining_drops": "Quà tặng",
   "badge_mining_badges": "Huy hiệu",
+  "badge_mining_quests": "Nhiệm vụ",
+  "badges_and_quests": "Huy hiệu & nhiệm vụ",
   "badge_mining_drops_badges": "Quà tặng & huy hiệu",
   "badge_mining_points": "Điểm kênh",
   "import_entry_missing": "Không tìm thấy trên Twitch",
@@ -1262,6 +1263,8 @@
   "import_summary": "Tìm thấy: {found} · Không tìm thấy: {missing}",
   "badge_hint_mining_drops": "Đang xem một kênh cho chiến dịch Quà tặng",
   "badge_hint_mining_badges": "Đang xem một kênh để lấy huy hiệu",
+  "badge_hint_mining_quests": "Đang xem một kênh để làm nhiệm vụ",
+  "badge_hint_mining_badges_and_quests": "Đang xem một kênh vì huy hiệu hoặc nhiệm vụ",
   "badge_hint_mining_points": "Đang xem kênh để lấy điểm kênh",
   "badge_hint_paused": "Không xem gì",
   "badge_hint_login_required": "Twitch đã kết thúc phiên. Đăng nhập lại.",
@@ -2295,7 +2298,7 @@
   "farm_row_switch": "Farm: {row}",
   "farm_master_drops": "Farm Quà tặng",
   "farm_master_drops_hint": "Vật phẩm, biểu tượng cảm xúc và phần thưởng khác của chiến dịch Quà tặng. Chiến dịch có kèm huy hiệu vẫn được farm vì huy hiệu đó.",
-  "farm_master_badges": "Farm huy hiệu",
+  "farm_master_badges": "Farm huy hiệu & nhiệm vụ",
   "farm_master_badges_hint": "Huy hiệu và nhiệm vụ Twitch. Chiến dịch có kèm vật phẩm vẫn được farm vì vật phẩm đó.",
   "farm_master_creator_badges": "Farm huy hiệu nhà sáng tạo",
   "farm_master_creator_badges_hint": "Huy hiệu mà các kênh tặng người xem trong một sự kiện: các kênh trong \"{list}\" và \"{followed}\".",
@@ -2381,7 +2384,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "Huy hiệu đang thực hiện chiếm chỗ này: nhiệm vụ huy hiệu cần xem thật, được tính trong {formattedCount} kênh mà Twitch ghi nhận."
+        "countPlural=*": "Huy hiệu hoặc nhiệm vụ đang thực hiện chiếm chỗ này: cần xem thật, được tính trong {formattedCount} kênh mà Twitch ghi nhận."
       }
     }
   ],
@@ -2409,7 +2412,7 @@
   ],
   "overview_places_one_waiting": "Chỉ một chỗ, dành cho điểm kênh cho đến khi một chiến dịch có kênh đang phát.",
   "overview_places_one_drop": "Chỉ một chỗ, do một Drop chiếm: không có chỗ nào cho điểm kênh trong lúc nó tiến triển.",
-  "overview_places_one_badge": "Chỉ một chỗ, do một huy hiệu chiếm: không có chỗ nào cho điểm kênh trong lúc nó tiến triển.",
+  "overview_places_one_badge": "Chỉ một chỗ, do một huy hiệu hoặc nhiệm vụ chiếm: không có chỗ nào cho điểm kênh trong lúc nó tiến triển.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2421,7 +2424,7 @@
       "selectors": ["campaign", "countPlural"],
       "match": {
         "campaign=drop, countPlural=*": "Tài khoản này farm một Drop bên cạnh {formattedCount} kênh cho điểm kênh.",
-        "campaign=badge, countPlural=*": "Tài khoản này farm một huy hiệu bên cạnh {formattedCount} kênh cho điểm kênh."
+        "campaign=badge, countPlural=*": "Tài khoản này farm một huy hiệu hoặc nhiệm vụ bên cạnh {formattedCount} kênh cho điểm kênh."
       }
     }
   ],
@@ -2439,7 +2442,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "Một huy hiệu chiếm một trong {formattedCount} chỗ, chỗ còn lại dành cho điểm kênh."
+        "countPlural=*": "Một huy hiệu hoặc nhiệm vụ chiếm một trong {formattedCount} chỗ, chỗ còn lại dành cho điểm kênh."
       }
     }
   ],
@@ -2543,7 +2546,7 @@
   "overview_idle_unread": "Không đọc được gì trên Twitch. Các chiến dịch và kênh đang phát trực tiếp của tài khoản này sẽ hiện ở đây ngay khi Twitch phản hồi.",
   "overview_farm_off": "\"{drops}\", \"{badges}\" và \"{creators}\" đang tắt. Tài khoản này không farm chiến dịch nào.",
   "overview_farm_drops_only": "\"{setting}\" đang tắt: ở đây chỉ có Quà tặng.",
-  "overview_farm_badges_only": "\"{setting}\" đang tắt: ở đây chỉ có huy hiệu.",
+  "overview_farm_badges_only": "\"{setting}\" đang tắt: ở đây chỉ có huy hiệu và nhiệm vụ.",
   "overview_site_unreachable": "Hiện không kết nối được {site}. Tài khoản này sẽ hiện lại ở đó ngay khi {site} phản hồi.",
   "overview_site_revoked": "Lần đăng nhập của Twitch Miner vào {site} đã bị thu hồi. Tài khoản này không còn hiện ở đó.",
   "overview_site_signed_out": "Twitch Miner chưa đăng nhập vào {site}. Tài khoản này không hiện ở đó.",
@@ -2565,10 +2568,9 @@
   "exclusions_change_removed": "Đã gỡ loại trừ",
   "exclusions_change_removed_detail": "Đã gỡ loại trừ {name} cho {account}.",
   "exclusions_side_drops": "Quà tặng",
-  "exclusions_side_badges": "Huy hiệu",
   "exclusions_side_channel_points": "Điểm kênh",
   "exclusions_remove_from_drops": "Gỡ khỏi Quà tặng",
-  "exclusions_remove_from_badges": "Gỡ khỏi huy hiệu",
+  "exclusions_remove_from_badges": "Gỡ khỏi huy hiệu & nhiệm vụ",
   "exclusions_remove_from_channel_points": "Gỡ khỏi điểm kênh",
   "exclusions_kind_campaign": "Chiến dịch",
   "exclusions_kind_drop": "Vật phẩm",
@@ -2577,11 +2579,11 @@
   "exclusions_text_category_b": "huy hiệu và nhiệm vụ của nó không còn được farm",
   "exclusions_text_category_db": "các chiến dịch Quà tặng, huy hiệu và nhiệm vụ của nó không còn được farm",
   "exclusions_text_word_d": "các chiến dịch và vật phẩm có tên chứa từ này không còn được farm",
-  "exclusions_text_word_b": "các huy hiệu có tên chứa từ này không còn được farm",
+  "exclusions_text_word_b": "các huy hiệu và nhiệm vụ có tên chứa từ này không còn được farm",
   "exclusions_text_word_db": "các chiến dịch, vật phẩm và huy hiệu có tên chứa từ này không còn được farm",
   "exclusions_text_campaign_d": "Quà tặng của nó không còn được farm",
-  "exclusions_text_campaign_b": "huy hiệu của nó không còn được farm",
-  "exclusions_text_campaign_db": "Quà tặng và huy hiệu của nó không còn được farm",
+  "exclusions_text_campaign_b": "huy hiệu hoặc nhiệm vụ của nó không còn được farm",
+  "exclusions_text_campaign_db": "Quà tặng và huy hiệu hoặc nhiệm vụ của nó không còn được farm",
   "exclusions_text_drop_d": "vật phẩm này không còn được farm",
   "exclusions_text_drop_b": "huy hiệu của chiến dịch không còn được farm",
   "exclusions_text_drop_db": "vật phẩm này và huy hiệu của chiến dịch không còn được farm",
@@ -2633,7 +2635,7 @@
   "farm_sort_hint": "Giữa các chiến dịch của cùng một hàng.",
   "farm_pinned_choice": "{row}: những cái nào",
   "farm_pinned_all_campaigns": "Tất cả các chiến dịch này",
-  "farm_pinned_all_badges": "Tất cả huy hiệu",
+  "farm_pinned_all_badges": "Tất cả huy hiệu & nhiệm vụ",
   "farm_pinned_only_campaigns": "Chỉ các chiến dịch tôi đã ghim",
   "farm_pinned_only_campaigns_hint": "Chỉ farm các chiến dịch bạn đã ghim. Chiến dịch được đặt thủ công nhưng chưa ghim sẽ chờ.",
   "pin_rule": "Chiến dịch đã ghim vẫn được farm dù dòng của nó đang tắt. Mục loại trừ luôn được ưu tiên.",
@@ -2644,8 +2646,8 @@
   "pinned_notice_title": "Cách farm chiến dịch đã ghim đã thay đổi",
   "pinned_notice_narrowed": "\"{setting}\" giờ cũng áp dụng cho vật phẩm trong game, biểu tượng cảm xúc và chiến dịch bạn tự sắp xếp: chỉ farm chiến dịch đã ghim.",
   "pinned_notice_farmed": "Chiến dịch đã ghim nay được farm dù dòng của chúng đang tắt: {count}.",
-  "farm_pinned_only_badges": "Chỉ các huy hiệu tôi đã ghim",
-  "farm_pinned_only_badges_hint": "Chỉ farm các huy hiệu bạn đã ghim.",
+  "farm_pinned_only_badges": "Chỉ huy hiệu & nhiệm vụ tôi đã ghim",
+  "farm_pinned_only_badges_hint": "Chỉ farm các huy hiệu và nhiệm vụ bạn đã ghim.",
   "farm_priority_count": "Danh mục trong danh sách của bạn: {count}.",
   "farm_priority_steam_owned": "Cũng sở hữu trên Steam",
   "farm_farmed_both": "Quà tặng + huy hiệu",

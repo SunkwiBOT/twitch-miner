@@ -1173,7 +1173,6 @@
   "journal_mining_type": "Miningtyp",
   "journal_mining_type_all": "Alla typer",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Emblem",
   "journal_filter_points": "Kanalpoäng",
   "journal_filter_other": "Övrigt",
   "journal_col_time": "Datum",
@@ -1430,6 +1429,8 @@
   "dashboard_ended_ago": "Slutade {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Emblem",
+  "badge_mining_quests": "Quests",
+  "badges_and_quests": "Emblem & quests",
   "badge_mining_drops_badges": "Drops & emblem",
   "badge_mining_points": "Kanalpoäng",
   "import_entry_missing": "Hittades inte på Twitch",
@@ -1442,6 +1443,8 @@
   "import_summary": "Hittade: {found} · Hittades inte: {missing}",
   "badge_hint_mining_drops": "Tittar på en kanal för en Drops-kampanj",
   "badge_hint_mining_badges": "Tittar på en kanal för ett emblem",
+  "badge_hint_mining_quests": "Tittar på en kanal för en quest",
+  "badge_hint_mining_badges_and_quests": "Tittar på en kanal för ett emblem eller en quest",
   "badge_hint_mining_points": "Tittar på kanaler för kanalpoäng",
   "badge_hint_paused": "Tittar inte på något",
   "badge_hint_login_required": "Twitch avslutade sessionen. Logga in igen.",
@@ -2684,7 +2687,7 @@
   "farm_row_switch": "Farmning: {row}",
   "farm_master_drops": "Farma Drops",
   "farm_master_drops_hint": "Föremålen, emotes och andra belöningar i Drops-kampanjer. En kampanj som också ger ett emblem farmas fortfarande för sitt emblem.",
-  "farm_master_badges": "Farma emblem",
+  "farm_master_badges": "Farma emblem & quests",
   "farm_master_badges_hint": "Twitch-emblem och -quests. En kampanj som också ger föremål farmas fortfarande för sina föremål.",
   "farm_master_creator_badges": "Farma kreatörsemblem",
   "farm_master_creator_badges_hint": "Emblemen som kanaler ger för att man tittar under ett event: kanalerna från ”{list}” och ”{followed}”.",
@@ -2780,8 +2783,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Det pågående emblemet tar den här platsen: ett emblemuppdrag kräver riktigt tittande, som tar den enda kanal som Twitch räknar.",
-        "countPlural=*": "Det pågående emblemet tar den här platsen: ett emblemuppdrag kräver riktigt tittande, som räknas bland de {formattedCount} kanaler som Twitch räknar."
+        "countPlural=one": "Emblemet eller questen som pågår tar den här platsen: det kräver riktigt tittande, som tar den enda kanal som Twitch räknar.",
+        "countPlural=*": "Emblemet eller questen som pågår tar den här platsen: det kräver riktigt tittande, som räknas bland de {formattedCount} kanaler som Twitch räknar."
       }
     }
   ],
@@ -2810,7 +2813,7 @@
   ],
   "overview_places_one_waiting": "En enda plats, för kanalpoäng tills en kampanj har en livekanal.",
   "overview_places_one_drop": "En enda plats, tagen av en Drop: ingen för kanalpoäng medan den avancerar.",
-  "overview_places_one_badge": "En enda plats, tagen av ett emblem: ingen för kanalpoäng medan det avancerar.",
+  "overview_places_one_badge": "En enda plats, tagen av ett emblem eller en quest: ingen för kanalpoäng medan det avancerar.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2823,8 +2826,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Det här kontot farmar en Drop bredvid en kanal för kanalpoäng.",
         "campaign=drop, countPlural=*": "Det här kontot farmar en Drop bredvid {formattedCount} kanaler för kanalpoäng.",
-        "campaign=badge, countPlural=one": "Det här kontot farmar ett emblem bredvid en kanal för kanalpoäng.",
-        "campaign=badge, countPlural=*": "Det här kontot farmar ett emblem bredvid {formattedCount} kanaler för kanalpoäng."
+        "campaign=badge, countPlural=one": "Det här kontot farmar ett emblem eller en quest bredvid en kanal för kanalpoäng.",
+        "campaign=badge, countPlural=*": "Det här kontot farmar ett emblem eller en quest bredvid {formattedCount} kanaler för kanalpoäng."
       }
     }
   ],
@@ -2843,8 +2846,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Ett emblem tar platsen.",
-        "countPlural=*": "Ett emblem tar en av de {formattedCount} platserna, den andra går till kanalpoäng."
+        "countPlural=one": "Ett emblem eller en quest tar platsen.",
+        "countPlural=*": "Ett emblem eller en quest tar en av de {formattedCount} platserna, den andra går till kanalpoäng."
       }
     }
   ],
@@ -2957,7 +2960,7 @@
   "overview_idle_unread": "Inget kunde läsas på Twitch. Kontots kampanjer och livekanaler visas här så snart Twitch svarar.",
   "overview_farm_off": "”{drops}”, ”{badges}” och ”{creators}” är av. Det här kontot farmar ingen kampanj.",
   "overview_farm_drops_only": "”{setting}” är av: hit kommer bara Drops.",
-  "overview_farm_badges_only": "”{setting}” är av: hit kommer bara emblem.",
+  "overview_farm_badges_only": "”{setting}” är av: hit kommer bara emblem och quests.",
   "overview_site_unreachable": "{site} går inte att nå just nu. Kontot visas där igen så snart den svarar.",
   "overview_site_revoked": "Twitch Miners inloggning på {site} har återkallats. Kontot visas inte längre där.",
   "overview_site_signed_out": "Twitch Miner är inte inloggad på {site}. Kontot visas inte där.",
@@ -2979,10 +2982,9 @@
   "exclusions_change_removed": "Uteslutning borttagen",
   "exclusions_change_removed_detail": "Uteslutningen av {name} är borttagen för {account}.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Märken",
   "exclusions_side_channel_points": "Kanalpoäng",
   "exclusions_remove_from_drops": "Ta bort från drops",
-  "exclusions_remove_from_badges": "Ta bort från märken",
+  "exclusions_remove_from_badges": "Ta bort från emblem & quests",
   "exclusions_remove_from_channel_points": "Ta bort från kanalpoäng",
   "exclusions_kind_campaign": "Kampanj",
   "exclusions_kind_drop": "Föremål",
@@ -2991,11 +2993,11 @@
   "exclusions_text_category_b": "dess märken och uppdrag farmas inte längre",
   "exclusions_text_category_db": "dess dropskampanjer, märken och uppdrag farmas inte längre",
   "exclusions_text_word_d": "kampanjer och föremål vars namn innehåller ordet farmas inte längre",
-  "exclusions_text_word_b": "märken vars namn innehåller ordet farmas inte längre",
+  "exclusions_text_word_b": "emblem och quests vars namn innehåller ordet farmas inte längre",
   "exclusions_text_word_db": "kampanjer, föremål och märken vars namn innehåller ordet farmas inte längre",
   "exclusions_text_campaign_d": "dess drops farmas inte längre",
-  "exclusions_text_campaign_b": "dess märke farmas inte längre",
-  "exclusions_text_campaign_db": "dess drops och dess märke farmas inte längre",
+  "exclusions_text_campaign_b": "dess emblem eller quest farmas inte längre",
+  "exclusions_text_campaign_db": "dess drops och dess emblem eller quest farmas inte längre",
   "exclusions_text_drop_d": "det här föremålet farmas inte längre",
   "exclusions_text_drop_b": "märket för dess kampanj farmas inte längre",
   "exclusions_text_drop_db": "det här föremålet och märket för dess kampanj farmas inte längre",
@@ -3047,7 +3049,7 @@
   "farm_sort_hint": "Mellan kampanjerna på samma rad.",
   "farm_pinned_choice": "{row}: vilka",
   "farm_pinned_all_campaigns": "Alla dessa kampanjer",
-  "farm_pinned_all_badges": "Alla märken",
+  "farm_pinned_all_badges": "Alla emblem & quests",
   "farm_pinned_only_campaigns": "Bara mina fästa kampanjer",
   "farm_pinned_only_campaigns_hint": "Farmar bara kampanjerna du har fäst. En kampanj som placerats för hand men inte fästs väntar.",
   "pin_rule": "En fäst kampanj farmas även om dess rad är avstängd. En uteslutning går alltid före.",
@@ -3058,8 +3060,8 @@
   "pinned_notice_title": "Vad dina fästa kampanjer farmar har ändrats",
   "pinned_notice_narrowed": "”{setting}” gäller nu även föremål i spelet, emotes och kampanjer du placerat själv: bara fästa farmas.",
   "pinned_notice_farmed": "Fästa kampanjer som nu farmas fast deras rad är avstängd: {count}.",
-  "farm_pinned_only_badges": "Bara mina fästa märken",
-  "farm_pinned_only_badges_hint": "Farmar bara märkena du har fäst.",
+  "farm_pinned_only_badges": "Bara mina fästa emblem & quests",
+  "farm_pinned_only_badges_hint": "Farmar bara de emblem och quests du har fäst.",
   "farm_priority_count": "Kategorier i din lista: {count}.",
   "farm_priority_steam_owned": "Även ägd på Steam",
   "farm_farmed_both": "Drop + märke",

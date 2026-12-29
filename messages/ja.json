@@ -1054,7 +1054,6 @@
   "journal_mining_type": "マイニングの種類",
   "journal_mining_type_all": "すべての種類",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "バッジ",
   "journal_filter_points": "チャンネルポイント",
   "journal_filter_other": "その他",
   "journal_col_time": "日時",
@@ -1250,6 +1249,8 @@
   "dashboard_ended_ago": "{endedTime} に終了",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "バッジ",
+  "badge_mining_quests": "クエスト",
+  "badges_and_quests": "バッジとクエスト",
   "badge_mining_drops_badges": "Drops とバッジ",
   "badge_mining_points": "チャンネルポイント",
   "import_entry_missing": "Twitch で見つかりません",
@@ -1262,6 +1263,8 @@
   "import_summary": "見つかりました：{found} · 見つかりません：{missing}",
   "badge_hint_mining_drops": "Drops キャンペーンのためにチャンネルを視聴中",
   "badge_hint_mining_badges": "バッジのためにチャンネルを視聴中",
+  "badge_hint_mining_quests": "クエストのためにチャンネルを視聴中",
+  "badge_hint_mining_badges_and_quests": "バッジまたはクエストのためにチャンネルを視聴中",
   "badge_hint_mining_points": "チャンネルポイントのためにチャンネルを視聴中",
   "badge_hint_paused": "何も視聴していません",
   "badge_hint_login_required": "Twitch がセッションを終了しました。再度サインインしてください。",
@@ -2295,7 +2298,7 @@
   "farm_row_switch": "獲得：{row}",
   "farm_master_drops": "Drops を獲得する",
   "farm_master_drops_hint": "Drops キャンペーンのアイテム、スタンプ、その他の報酬。バッジももらえるキャンペーンは、バッジのために引き続き獲得します。",
-  "farm_master_badges": "バッジを獲得する",
+  "farm_master_badges": "バッジとクエストを獲得する",
   "farm_master_badges_hint": "Twitch のバッジとクエスト。アイテムももらえるキャンペーンは、アイテムのために引き続き獲得します。",
   "farm_master_creator_badges": "クリエイターバッジを獲得する",
   "farm_master_creator_badges_hint": "イベント中のチャンネルを視聴するともらえるバッジです。対象は「{list}」と「{followed}」のチャンネルです。",
@@ -2381,7 +2384,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "進行中のバッジがこの枠を使っています。バッジのクエストには実際の視聴が必要で、Twitch が数える {formattedCount} チャンネルのひとつに含まれます。"
+        "countPlural=*": "進行中のバッジまたはクエストがこの枠を使っています。これには実際の視聴が必要で、Twitch が数える {formattedCount} チャンネルのひとつに含まれます。"
       }
     }
   ],
@@ -2409,7 +2412,7 @@
   ],
   "overview_places_one_waiting": "枠はひとつだけで、キャンペーンに配信中のチャンネルが出るまではチャンネルポイントに使われます。",
   "overview_places_one_drop": "枠はひとつだけで、Drop が使っています。進行中はチャンネルポイント用の枠はありません。",
-  "overview_places_one_badge": "枠はひとつだけで、バッジが使っています。進行中はチャンネルポイント用の枠はありません。",
+  "overview_places_one_badge": "枠はひとつだけで、バッジまたはクエストが使っています。進行中はチャンネルポイント用の枠はありません。",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2421,7 +2424,7 @@
       "selectors": ["campaign", "countPlural"],
       "match": {
         "campaign=drop, countPlural=*": "このアカウントは、チャンネルポイント用の {formattedCount} チャンネルと並行して Drop を獲得しています。",
-        "campaign=badge, countPlural=*": "このアカウントは、チャンネルポイント用の {formattedCount} チャンネルと並行してバッジを獲得しています。"
+        "campaign=badge, countPlural=*": "このアカウントは、チャンネルポイント用の {formattedCount} チャンネルと並行してバッジまたはクエストを獲得しています。"
       }
     }
   ],
@@ -2439,7 +2442,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "バッジが {formattedCount} つの枠のひとつを使い、もうひとつはチャンネルポイントに使われます。"
+        "countPlural=*": "バッジまたはクエストが {formattedCount} つの枠のひとつを使い、もうひとつはチャンネルポイントに使われます。"
       }
     }
   ],
@@ -2543,7 +2546,7 @@
   "overview_idle_unread": "Twitch から何も読み取れませんでした。Twitch が応答すると、このアカウントのキャンペーンと配信中のチャンネルがここに表示されます。",
   "overview_farm_off": "「{drops}」「{badges}」「{creators}」がオフです。このアカウントはキャンペーンを獲得しません。",
   "overview_farm_drops_only": "「{setting}」がオフです。ここには Drops だけが入ります。",
-  "overview_farm_badges_only": "「{setting}」がオフです。ここにはバッジだけが入ります。",
+  "overview_farm_badges_only": "「{setting}」がオフです。ここにはバッジとクエストだけが入ります。",
   "overview_site_unreachable": "現在 {site} に接続できません。応答があり次第、このアカウントは再び表示されます。",
   "overview_site_revoked": "Twitch Miner の {site} へのログインが取り消されました。このアカウントはもう表示されません。",
   "overview_site_signed_out": "Twitch Miner は {site} にログインしていません。このアカウントは表示されません。",
@@ -2565,10 +2568,9 @@
   "exclusions_change_removed": "除外を解除しました",
   "exclusions_change_removed_detail": "{account} で {name} の除外を解除しました。",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "バッジ",
   "exclusions_side_channel_points": "チャンネルポイント",
   "exclusions_remove_from_drops": "Drops から外す",
-  "exclusions_remove_from_badges": "バッジから外す",
+  "exclusions_remove_from_badges": "バッジとクエストから外す",
   "exclusions_remove_from_channel_points": "チャンネルポイントから外す",
   "exclusions_kind_campaign": "キャンペーン",
   "exclusions_kind_drop": "アイテム",
@@ -2577,11 +2579,11 @@
   "exclusions_text_category_b": "そのバッジとクエストは獲得しなくなります",
   "exclusions_text_category_db": "その Drops キャンペーン、バッジ、クエストは獲得しなくなります",
   "exclusions_text_word_d": "名前にこの語を含むキャンペーンとアイテムは獲得しなくなります",
-  "exclusions_text_word_b": "名前にこの語を含むバッジは獲得しなくなります",
+  "exclusions_text_word_b": "名前にこの語を含むバッジとクエストは獲得しなくなります",
   "exclusions_text_word_db": "名前にこの語を含むキャンペーン、アイテム、バッジは獲得しなくなります",
   "exclusions_text_campaign_d": "その Drops は獲得しなくなります",
-  "exclusions_text_campaign_b": "そのバッジは獲得しなくなります",
-  "exclusions_text_campaign_db": "その Drops とバッジは獲得しなくなります",
+  "exclusions_text_campaign_b": "そのバッジまたはクエストは獲得しなくなります",
+  "exclusions_text_campaign_db": "その Drops とバッジまたはクエストは獲得しなくなります",
   "exclusions_text_drop_d": "このアイテムは獲得しなくなります",
   "exclusions_text_drop_b": "そのキャンペーンのバッジは獲得しなくなります",
   "exclusions_text_drop_db": "このアイテムとそのキャンペーンのバッジは獲得しなくなります",
@@ -2633,7 +2635,7 @@
   "farm_sort_hint": "同じ行のキャンペーン同士の順番です。",
   "farm_pinned_choice": "{row}：対象",
   "farm_pinned_all_campaigns": "これらのキャンペーンすべて",
-  "farm_pinned_all_badges": "すべてのバッジ",
+  "farm_pinned_all_badges": "すべてのバッジとクエスト",
   "farm_pinned_only_campaigns": "ピン留めしたキャンペーンのみ",
   "farm_pinned_only_campaigns_hint": "ピン留めしたキャンペーンだけを獲得します。手動で配置しても、ピン留めしていないキャンペーンは待機します。",
   "pin_rule": "ピン留めしたキャンペーンは、その行がオフでも獲得されます。除外は常に優先されます。",
@@ -2644,8 +2646,8 @@
   "pinned_notice_title": "ピン留めで獲得されるものが変わりました",
   "pinned_notice_narrowed": "「{setting}」は、ゲーム内アイテム、エモート、自分で置いたキャンペーンにも適用されるようになりました。ピン留めしたものだけを獲得します。",
   "pinned_notice_farmed": "行がオフでも獲得されるようになったピン留めキャンペーン：{count}",
-  "farm_pinned_only_badges": "ピン留めしたバッジのみ",
-  "farm_pinned_only_badges_hint": "ピン留めしたバッジだけを獲得します。",
+  "farm_pinned_only_badges": "ピン留めしたバッジとクエストのみ",
+  "farm_pinned_only_badges_hint": "ピン留めしたバッジとクエストだけを獲得します。",
   "farm_priority_count": "リスト内のカテゴリー：{count}。",
   "farm_priority_steam_owned": "Steamでも所有",
   "farm_farmed_both": "Drop + バッジ",

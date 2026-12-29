@@ -1142,7 +1142,7 @@ fn history_export_from(store: &Store, query: &HistoryExportQuery) -> Result<Hist
             mining_type: event
                 .context
                 .miner
-                .map(MinerKind::export_name)
+                .map(|miner| miner.export_name(event.context.badgeless_quest == Some(true)))
                 .unwrap_or_default(),
         })
         .collect();

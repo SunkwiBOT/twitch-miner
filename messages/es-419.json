@@ -1274,7 +1274,6 @@
   "journal_mining_type": "Tipo de minado",
   "journal_mining_type_all": "Todos los tipos",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Emblemas",
   "journal_filter_points": "Puntos del canal",
   "journal_filter_other": "Otros",
   "journal_col_time": "Fecha",
@@ -1531,6 +1530,8 @@
   "dashboard_ended_ago": "Terminó {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Emblemas",
+  "badge_mining_quests": "Misiones",
+  "badges_and_quests": "Emblemas & misiones",
   "badge_mining_drops_badges": "Drops & emblemas",
   "badge_mining_points": "Puntos del canal",
   "import_entry_missing": "No encontrado en Twitch",
@@ -1543,6 +1544,8 @@
   "import_summary": "Encontrados: {found} · No encontrados: {missing}",
   "badge_hint_mining_drops": "Ve un canal para una campaña de Drops",
   "badge_hint_mining_badges": "Ve un canal para conseguir un emblema",
+  "badge_hint_mining_quests": "Ve un canal para una misión",
+  "badge_hint_mining_badges_and_quests": "Ve un canal para un emblema o una misión",
   "badge_hint_mining_points": "Ve canales para conseguir puntos del canal",
   "badge_hint_paused": "No ve nada",
   "badge_hint_login_required": "Twitch cerró la sesión. Vuelve a iniciarla.",
@@ -2817,7 +2820,7 @@
   "farm_row_switch": "Farmear: {row}",
   "farm_master_drops": "Farmear Drops",
   "farm_master_drops_hint": "Los objetos, emotes y demás recompensas de las campañas de Drops. Una campaña que también da un emblema se sigue farmeando por su emblema.",
-  "farm_master_badges": "Farmear emblemas",
+  "farm_master_badges": "Farmear emblemas & misiones",
   "farm_master_badges_hint": "Los emblemas y misiones de Twitch. Una campaña que también da objetos se sigue farmeando por sus objetos.",
   "farm_master_creator_badges": "Farmear emblemas de creador",
   "farm_master_creator_badges_hint": "Los emblemas que los canales dan por verlos durante un evento: los canales de \"{list}\" y de \"{followed}\".",
@@ -2913,8 +2916,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "El emblema en curso ocupa este espacio: una misión de emblema necesita una visualización real, que ocupa el único canal que Twitch cuenta.",
-        "countPlural=*": "El emblema en curso ocupa este espacio: una misión de emblema necesita una visualización real, que cuenta entre los {formattedCount} canales que Twitch cuenta."
+        "countPlural=one": "El emblema o la misión en curso ocupa este espacio: necesita una visualización real, que ocupa el único canal que Twitch cuenta.",
+        "countPlural=*": "El emblema o la misión en curso ocupa este espacio: necesita una visualización real, que cuenta entre los {formattedCount} canales que Twitch cuenta."
       }
     }
   ],
@@ -2943,7 +2946,7 @@
   ],
   "overview_places_one_waiting": "Un solo espacio, para puntos del canal hasta que una campaña tenga un canal en vivo.",
   "overview_places_one_drop": "Un solo espacio, ocupado por un Drop: ninguno para puntos del canal mientras avanza.",
-  "overview_places_one_badge": "Un solo espacio, ocupado por un emblema: ninguno para puntos del canal mientras avanza.",
+  "overview_places_one_badge": "Un solo espacio, ocupado por un emblema o una misión: ninguno para puntos del canal mientras avanza.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2956,8 +2959,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Esta cuenta farmea un Drop junto a un canal para puntos del canal.",
         "campaign=drop, countPlural=*": "Esta cuenta farmea un Drop junto a {formattedCount} canales para puntos del canal.",
-        "campaign=badge, countPlural=one": "Esta cuenta farmea un emblema junto a un canal para puntos del canal.",
-        "campaign=badge, countPlural=*": "Esta cuenta farmea un emblema junto a {formattedCount} canales para puntos del canal."
+        "campaign=badge, countPlural=one": "Esta cuenta farmea un emblema o una misión junto a un canal para puntos del canal.",
+        "campaign=badge, countPlural=*": "Esta cuenta farmea un emblema o una misión junto a {formattedCount} canales para puntos del canal."
       }
     }
   ],
@@ -2976,8 +2979,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Un emblema ocupa el espacio.",
-        "countPlural=*": "Un emblema ocupa uno de los {formattedCount} espacios; el otro va a los puntos del canal."
+        "countPlural=one": "Un emblema o una misión ocupa el espacio.",
+        "countPlural=*": "Un emblema o una misión ocupa uno de los {formattedCount} espacios; el otro va a los puntos del canal."
       }
     }
   ],
@@ -3090,7 +3093,7 @@
   "overview_idle_unread": "No se pudo leer nada en Twitch. Las campañas y los canales en vivo de esta cuenta aparecerán aquí en cuanto Twitch responda.",
   "overview_farm_off": "\"{drops}\", \"{badges}\" y \"{creators}\" están desactivados. Esta cuenta no farmea ninguna campaña.",
   "overview_farm_drops_only": "\"{setting}\" está desactivado: aquí solo llegan Drops.",
-  "overview_farm_badges_only": "\"{setting}\" está desactivado: aquí solo llegan emblemas.",
+  "overview_farm_badges_only": "\"{setting}\" está desactivado: aquí solo llegan emblemas y misiones.",
   "overview_site_unreachable": "No se puede contactar con {site} por ahora. Esta cuenta volverá a aparecer ahí en cuanto responda.",
   "overview_site_revoked": "Se revocó el inicio de sesión de Twitch Miner en {site}. Esta cuenta ya no aparece ahí.",
   "overview_site_signed_out": "Twitch Miner no inició sesión en {site}. Esta cuenta no aparece ahí.",
@@ -3112,10 +3115,9 @@
   "exclusions_change_removed": "Exclusión quitada",
   "exclusions_change_removed_detail": "La exclusión de {name} se quitó para {account}.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Emblemas",
   "exclusions_side_channel_points": "Puntos del canal",
   "exclusions_remove_from_drops": "Quitar de los Drops",
-  "exclusions_remove_from_badges": "Quitar de los emblemas",
+  "exclusions_remove_from_badges": "Quitar de los emblemas & misiones",
   "exclusions_remove_from_channel_points": "Quitar de los puntos del canal",
   "exclusions_kind_campaign": "Campaña",
   "exclusions_kind_drop": "Objeto",
@@ -3124,11 +3126,11 @@
   "exclusions_text_category_b": "sus emblemas y misiones ya no se farmean",
   "exclusions_text_category_db": "sus campañas de Drops, emblemas y misiones ya no se farmean",
   "exclusions_text_word_d": "las campañas y los objetos cuyo nombre contiene esta palabra ya no se farmean",
-  "exclusions_text_word_b": "los emblemas cuyo nombre contiene esta palabra ya no se farmean",
+  "exclusions_text_word_b": "los emblemas y misiones cuyo nombre contiene esta palabra ya no se farmean",
   "exclusions_text_word_db": "las campañas, los objetos y los emblemas cuyo nombre contiene esta palabra ya no se farmean",
   "exclusions_text_campaign_d": "sus Drops ya no se farmean",
-  "exclusions_text_campaign_b": "su emblema ya no se farmea",
-  "exclusions_text_campaign_db": "sus Drops y su emblema ya no se farmean",
+  "exclusions_text_campaign_b": "su emblema o misión ya no se farmea",
+  "exclusions_text_campaign_db": "sus Drops y su emblema o misión ya no se farmean",
   "exclusions_text_drop_d": "este objeto ya no se farmea",
   "exclusions_text_drop_b": "el emblema de su campaña ya no se farmea",
   "exclusions_text_drop_db": "este objeto y el emblema de su campaña ya no se farmean",
@@ -3180,7 +3182,7 @@
   "farm_sort_hint": "Entre las campañas de una misma fila.",
   "farm_pinned_choice": "{row}: cuáles",
   "farm_pinned_all_campaigns": "Todas estas campañas",
-  "farm_pinned_all_badges": "Todos los emblemas",
+  "farm_pinned_all_badges": "Todos los emblemas & misiones",
   "farm_pinned_only_campaigns": "Solo mis campañas fijadas",
   "farm_pinned_only_campaigns_hint": "Solo farmea las campañas que fijaste. Una campaña colocada a mano pero no fijada espera.",
   "pin_rule": "Una campaña fijada se farmea aunque su fila esté desactivada. Una exclusión siempre tiene prioridad.",
@@ -3191,8 +3193,8 @@
   "pinned_notice_title": "Ha cambiado lo que farmean tus campañas fijadas",
   "pinned_notice_narrowed": "\"{setting}\" ahora también vale para los objetos del juego, los emotes y las campañas colocadas a mano: solo se farmean las fijadas.",
   "pinned_notice_farmed": "Campañas fijadas que ahora se farmean aunque su fila esté desactivada: {count}.",
-  "farm_pinned_only_badges": "Solo mis emblemas fijados",
-  "farm_pinned_only_badges_hint": "Solo farmea los emblemas que fijaste.",
+  "farm_pinned_only_badges": "Solo mis emblemas & misiones fijados",
+  "farm_pinned_only_badges_hint": "Solo farmea los emblemas y misiones que fijaste.",
   "farm_priority_count": "Categorías en tu lista: {count}.",
   "farm_priority_steam_owned": "También en tu Steam",
   "farm_farmed_both": "Drop + emblema",

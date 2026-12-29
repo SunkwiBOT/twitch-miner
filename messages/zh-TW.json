@@ -1057,7 +1057,6 @@
   "journal_mining_type": "挖掘類型",
   "journal_mining_type_all": "所有類型",
   "journal_filter_drops": "掉寶",
-  "journal_filter_badges": "徽章",
   "journal_filter_points": "忠誠點數",
   "journal_filter_other": "其他",
   "journal_col_time": "日期",
@@ -1253,6 +1252,8 @@
   "dashboard_ended_ago": "{endedTime} 結束",
   "badge_mining_drops": "掉寶",
   "badge_mining_badges": "徽章",
+  "badge_mining_quests": "任務",
+  "badges_and_quests": "徽章與任務",
   "badge_mining_drops_badges": "掉寶與徽章",
   "badge_mining_points": "忠誠點數",
   "import_entry_missing": "在 Twitch 上找不到",
@@ -1265,6 +1266,8 @@
   "import_summary": "找到：{found} · 找不到：{missing}",
   "badge_hint_mining_drops": "為掉寶活動觀看頻道中",
   "badge_hint_mining_badges": "為徽章觀看頻道中",
+  "badge_hint_mining_quests": "為任務觀看頻道中",
+  "badge_hint_mining_badges_and_quests": "為徽章或任務觀看頻道中",
   "badge_hint_mining_points": "為忠誠點數觀看頻道中",
   "badge_hint_paused": "不觀看任何內容",
   "badge_hint_login_required": "Twitch 已結束工作階段。請重新登入。",
@@ -2295,7 +2298,7 @@
   "farm_row_switch": "領取：{row}",
   "farm_master_drops": "領取掉寶",
   "farm_master_drops_hint": "掉寶活動的物品、表情符號與其他獎勵。同時給徽章的活動仍會為了徽章繼續領取。",
-  "farm_master_badges": "領取徽章",
+  "farm_master_badges": "領取徽章與任務",
   "farm_master_badges_hint": "Twitch 徽章與任務。同時給物品的活動仍會為了物品繼續領取。",
   "farm_master_creator_badges": "領取創作者徽章",
   "farm_master_creator_badges_hint": "頻道在活動期間送給觀眾的徽章：包括「{list}」和「{followed}」中的頻道。",
@@ -2381,7 +2384,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "進行中的徽章占用了這個位置：徽章任務需要真實觀看，計入 Twitch 計算的 {formattedCount} 個頻道之中。"
+        "countPlural=*": "進行中的徽章或任務占用了這個位置：它需要真實觀看，計入 Twitch 計算的 {formattedCount} 個頻道之中。"
       }
     }
   ],
@@ -2409,7 +2412,7 @@
   ],
   "overview_places_one_waiting": "只有一個位置，在有活動出現直播頻道之前用於忠誠點數。",
   "overview_places_one_drop": "只有一個位置，被掉寶占用：在它推進期間沒有位置用於忠誠點數。",
-  "overview_places_one_badge": "只有一個位置，被徽章占用：在它推進期間沒有位置用於忠誠點數。",
+  "overview_places_one_badge": "只有一個位置，被徽章或任務占用：在它推進期間沒有位置用於忠誠點數。",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2421,7 +2424,7 @@
       "selectors": ["campaign", "countPlural"],
       "match": {
         "campaign=drop, countPlural=*": "此帳號在 {formattedCount} 個忠誠點數頻道之外同時領取一個掉寶。",
-        "campaign=badge, countPlural=*": "此帳號在 {formattedCount} 個忠誠點數頻道之外同時領取一個徽章。"
+        "campaign=badge, countPlural=*": "此帳號在 {formattedCount} 個忠誠點數頻道之外同時領取一個徽章或任務。"
       }
     }
   ],
@@ -2439,7 +2442,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "一個徽章占用了 {formattedCount} 個位置中的一個，另一個用於忠誠點數。"
+        "countPlural=*": "一個徽章或任務占用了 {formattedCount} 個位置中的一個，另一個用於忠誠點數。"
       }
     }
   ],
@@ -2543,7 +2546,7 @@
   "overview_idle_unread": "無法從 Twitch 讀取任何內容。Twitch 恢復回應後，此帳號的活動和直播中的頻道會顯示在這裡。",
   "overview_farm_off": "「{drops}」、「{badges}」和「{creators}」已關閉。此帳號不領取任何活動。",
   "overview_farm_drops_only": "「{setting}」已關閉：這裡只有掉寶。",
-  "overview_farm_badges_only": "「{setting}」已關閉：這裡只有徽章。",
+  "overview_farm_badges_only": "「{setting}」已關閉：這裡只有徽章與任務。",
   "overview_site_unreachable": "目前無法連線到 {site}。它一恢復回應，此帳號就會重新顯示在那裡。",
   "overview_site_revoked": "Twitch Miner 在 {site} 的登入已被撤銷。此帳號不再顯示在那裡。",
   "overview_site_signed_out": "Twitch Miner 未登入 {site}。此帳號不會顯示在那裡。",
@@ -2565,10 +2568,9 @@
   "exclusions_change_removed": "已移除排除",
   "exclusions_change_removed_detail": "已在 {account} 上移除 {name} 的排除。",
   "exclusions_side_drops": "掉寶",
-  "exclusions_side_badges": "徽章",
   "exclusions_side_channel_points": "忠誠點數",
   "exclusions_remove_from_drops": "從掉寶中移除",
-  "exclusions_remove_from_badges": "從徽章中移除",
+  "exclusions_remove_from_badges": "從徽章與任務中移除",
   "exclusions_remove_from_channel_points": "從忠誠點數中移除",
   "exclusions_kind_campaign": "活動",
   "exclusions_kind_drop": "物品",
@@ -2577,11 +2579,11 @@
   "exclusions_text_category_b": "其徽章與任務不再領取",
   "exclusions_text_category_db": "其掉寶活動、徽章與任務不再領取",
   "exclusions_text_word_d": "名稱包含此詞的活動與物品不再領取",
-  "exclusions_text_word_b": "名稱包含此詞的徽章不再領取",
+  "exclusions_text_word_b": "名稱包含此詞的徽章與任務不再領取",
   "exclusions_text_word_db": "名稱包含此詞的活動、物品與徽章不再領取",
   "exclusions_text_campaign_d": "其掉寶不再領取",
-  "exclusions_text_campaign_b": "其徽章不再領取",
-  "exclusions_text_campaign_db": "其掉寶與徽章不再領取",
+  "exclusions_text_campaign_b": "其徽章或任務不再領取",
+  "exclusions_text_campaign_db": "其掉寶與徽章或任務不再領取",
   "exclusions_text_drop_d": "此物品不再領取",
   "exclusions_text_drop_b": "其活動的徽章不再領取",
   "exclusions_text_drop_db": "此物品及其活動的徽章不再領取",
@@ -2633,7 +2635,7 @@
   "farm_sort_hint": "同一列內活動之間的順序。",
   "farm_pinned_choice": "{row}：哪些",
   "farm_pinned_all_campaigns": "所有這些活動",
-  "farm_pinned_all_badges": "所有徽章",
+  "farm_pinned_all_badges": "所有徽章與任務",
   "farm_pinned_only_campaigns": "僅我釘選的活動",
   "farm_pinned_only_campaigns_hint": "只領取你釘選的活動。手動排入但未釘選的活動會等待。",
   "pin_rule": "已釘選的活動即使所在列已關閉也會領取。排除一律優先。",
@@ -2644,8 +2646,8 @@
   "pinned_notice_title": "釘選活動的領取方式已改變",
   "pinned_notice_narrowed": "「{setting}」現在也適用於遊戲內物品、表情符號和手動排好的活動：只領取已釘選的活動。",
   "pinned_notice_farmed": "所在列已關閉但現在會領取的已釘選活動：{count}",
-  "farm_pinned_only_badges": "僅我釘選的徽章",
-  "farm_pinned_only_badges_hint": "只領取你釘選的徽章。",
+  "farm_pinned_only_badges": "僅我釘選的徽章與任務",
+  "farm_pinned_only_badges_hint": "只領取你釘選的徽章與任務。",
   "farm_priority_count": "清單中的分類：{count}。",
   "farm_priority_steam_owned": "在 Steam 上也擁有",
   "farm_farmed_both": "掉寶 + 徽章",

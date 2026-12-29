@@ -5,7 +5,7 @@ and what an account's error messages mean.
 
 - **A journal of everything, and every request.** The Journal has two tabs. **Activity**
   keeps every event: drops, channel points earned and spent, chests, bets, raids, streams
-  going live… Filter it by account, by level, by mining type (Drops, Badges, Channel
+  going live… Filter it by account, by level, by mining type (Drops, Badges & quests, Channel
   points, Other) and by type, each line in your language. **Technical logs** adds the
   app's logs and every request sent to Twitch and to other services, with its result and
   how long it took. None of it contains a token or secret: “Copy” copies what the list

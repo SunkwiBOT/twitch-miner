@@ -1081,7 +1081,6 @@
   "journal_mining_type": "ประเภทการขุด",
   "journal_mining_type_all": "ทุกประเภท",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "ยศ",
   "journal_filter_points": "แต้มช่อง",
   "journal_filter_other": "อื่น ๆ",
   "journal_col_time": "วันที่",
@@ -1277,6 +1276,8 @@
   "dashboard_ended_ago": "สิ้นสุด {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "ยศ",
+  "badge_mining_quests": "เควสต์",
+  "badges_and_quests": "ยศและเควสต์",
   "badge_mining_drops_badges": "Drops และยศ",
   "badge_mining_points": "แต้มช่อง",
   "import_entry_missing": "ไม่พบใน Twitch",
@@ -1289,6 +1290,8 @@
   "import_summary": "พบ: {found} · ไม่พบ: {missing}",
   "badge_hint_mining_drops": "กำลังดูช่องสำหรับแคมเปญ Drops",
   "badge_hint_mining_badges": "กำลังดูช่องเพื่อรับยศ",
+  "badge_hint_mining_quests": "กำลังดูช่องเพื่อทำเควสต์",
+  "badge_hint_mining_badges_and_quests": "กำลังดูช่องเพื่อรับยศหรือทำเควสต์",
   "badge_hint_mining_points": "กำลังดูช่องเพื่อรับแต้มช่อง",
   "badge_hint_paused": "ไม่ได้ดูอะไร",
   "badge_hint_login_required": "Twitch ปิดเซสชันแล้ว เข้าสู่ระบบใหม่",
@@ -2322,7 +2325,7 @@
   "farm_row_switch": "ฟาร์ม: {row}",
   "farm_master_drops": "ฟาร์ม Drops",
   "farm_master_drops_hint": "ไอเทม อีโมต และรางวัลอื่นของแคมเปญ Drops แคมเปญที่ให้ยศด้วยจะยังฟาร์มต่อเพื่อยศนั้น",
-  "farm_master_badges": "ฟาร์มยศ",
+  "farm_master_badges": "ฟาร์มยศและเควสต์",
   "farm_master_badges_hint": "ยศและเควสต์ของ Twitch แคมเปญที่ให้ไอเทมด้วยจะยังฟาร์มต่อเพื่อไอเทมนั้น",
   "farm_master_creator_badges": "ฟาร์มยศครีเอเตอร์",
   "farm_master_creator_badges_hint": "ยศที่ช่องต่าง ๆ ให้เมื่อรับชมระหว่างกิจกรรม: ช่องจาก \"{list}\" และ \"{followed}\"",
@@ -2408,7 +2411,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "ยศที่กำลังดำเนินอยู่ใช้ที่นี้อยู่: ภารกิจยศต้องการการรับชมจริง ซึ่งนับเป็นหนึ่งใน {formattedCount} ช่องที่ Twitch นับ"
+        "countPlural=*": "ยศหรือเควสต์ที่กำลังดำเนินอยู่ใช้ที่นี้อยู่: ต้องการการรับชมจริง ซึ่งนับเป็นหนึ่งใน {formattedCount} ช่องที่ Twitch นับ"
       }
     }
   ],
@@ -2436,7 +2439,7 @@
   ],
   "overview_places_one_waiting": "มีที่เดียว ใช้สำหรับแต้มช่องจนกว่าแคมเปญจะมีช่องที่ถ่ายทอดสด",
   "overview_places_one_drop": "มีที่เดียว ถูก Drop ใช้อยู่: ไม่มีที่สำหรับแต้มช่องระหว่างที่ดำเนินอยู่",
-  "overview_places_one_badge": "มีที่เดียว ถูกยศใช้อยู่: ไม่มีที่สำหรับแต้มช่องระหว่างที่ดำเนินอยู่",
+  "overview_places_one_badge": "มีที่เดียว ถูกยศหรือเควสต์ใช้อยู่: ไม่มีที่สำหรับแต้มช่องระหว่างที่ดำเนินอยู่",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2448,7 +2451,7 @@
       "selectors": ["campaign", "countPlural"],
       "match": {
         "campaign=drop, countPlural=*": "บัญชีนี้ฟาร์ม Drop ควบคู่กับ {formattedCount} ช่องสำหรับแต้มช่อง",
-        "campaign=badge, countPlural=*": "บัญชีนี้ฟาร์มยศควบคู่กับ {formattedCount} ช่องสำหรับแต้มช่อง"
+        "campaign=badge, countPlural=*": "บัญชีนี้ฟาร์มยศหรือเควสต์ควบคู่กับ {formattedCount} ช่องสำหรับแต้มช่อง"
       }
     }
   ],
@@ -2466,7 +2469,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "ยศใช้หนึ่งใน {formattedCount} ที่ อีกที่หนึ่งใช้สำหรับแต้มช่อง"
+        "countPlural=*": "ยศหรือเควสต์ใช้หนึ่งใน {formattedCount} ที่ อีกที่หนึ่งใช้สำหรับแต้มช่อง"
       }
     }
   ],
@@ -2570,7 +2573,7 @@
   "overview_idle_unread": "อ่านข้อมูลบน Twitch ไม่ได้เลย แคมเปญและช่องที่กำลังไลฟ์ของบัญชีนี้จะแสดงที่นี่ทันทีที่ Twitch ตอบสนอง",
   "overview_farm_off": "\"{drops}\", \"{badges}\" และ \"{creators}\" ปิดอยู่ บัญชีนี้ไม่ฟาร์มแคมเปญใด",
   "overview_farm_drops_only": "\"{setting}\" ปิดอยู่: ที่นี่มีแค่ Drops",
-  "overview_farm_badges_only": "\"{setting}\" ปิดอยู่: ที่นี่มีแค่ยศ",
+  "overview_farm_badges_only": "\"{setting}\" ปิดอยู่: ที่นี่มีแค่ยศและเควสต์",
   "overview_site_unreachable": "ตอนนี้ไม่สามารถเชื่อมต่อ {site} ได้ บัญชีนี้จะแสดงที่นั่นอีกครั้งทันทีที่ตอบกลับ",
   "overview_site_revoked": "การเข้าสู่ระบบ {site} ของ Twitch Miner ถูกเพิกถอนแล้ว บัญชีนี้ไม่แสดงที่นั่นอีกต่อไป",
   "overview_site_signed_out": "Twitch Miner ไม่ได้เข้าสู่ระบบ {site} บัญชีนี้ไม่แสดงที่นั่น",
@@ -2592,10 +2595,9 @@
   "exclusions_change_removed": "นำการยกเว้นออกแล้ว",
   "exclusions_change_removed_detail": "นำการยกเว้น {name} ออกสำหรับ {account} แล้ว",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "ยศ",
   "exclusions_side_channel_points": "แต้มช่อง",
   "exclusions_remove_from_drops": "นำออกจาก Drops",
-  "exclusions_remove_from_badges": "นำออกจากยศ",
+  "exclusions_remove_from_badges": "นำออกจากยศและเควสต์",
   "exclusions_remove_from_channel_points": "นำออกจากแต้มช่อง",
   "exclusions_kind_campaign": "แคมเปญ",
   "exclusions_kind_drop": "ไอเท็ม",
@@ -2604,11 +2606,11 @@
   "exclusions_text_category_b": "ยศและเควสต์ของหมวดนี้จะไม่ถูกฟาร์มอีก",
   "exclusions_text_category_db": "แคมเปญ Drops ยศ และเควสต์ของหมวดนี้จะไม่ถูกฟาร์มอีก",
   "exclusions_text_word_d": "แคมเปญและไอเท็มที่ชื่อมีคำนี้จะไม่ถูกฟาร์มอีก",
-  "exclusions_text_word_b": "ยศที่ชื่อมีคำนี้จะไม่ถูกฟาร์มอีก",
+  "exclusions_text_word_b": "ยศและเควสต์ที่ชื่อมีคำนี้จะไม่ถูกฟาร์มอีก",
   "exclusions_text_word_db": "แคมเปญ ไอเท็ม และยศที่ชื่อมีคำนี้จะไม่ถูกฟาร์มอีก",
   "exclusions_text_campaign_d": "Drops ของแคมเปญนี้จะไม่ถูกฟาร์มอีก",
-  "exclusions_text_campaign_b": "ยศของแคมเปญนี้จะไม่ถูกฟาร์มอีก",
-  "exclusions_text_campaign_db": "Drops และยศของแคมเปญนี้จะไม่ถูกฟาร์มอีก",
+  "exclusions_text_campaign_b": "ยศหรือเควสต์ของแคมเปญนี้จะไม่ถูกฟาร์มอีก",
+  "exclusions_text_campaign_db": "Drops และยศหรือเควสต์ของแคมเปญนี้จะไม่ถูกฟาร์มอีก",
   "exclusions_text_drop_d": "ไอเท็มนี้จะไม่ถูกฟาร์มอีก",
   "exclusions_text_drop_b": "ยศของแคมเปญนี้จะไม่ถูกฟาร์มอีก",
   "exclusions_text_drop_db": "ไอเท็มนี้และยศของแคมเปญจะไม่ถูกฟาร์มอีก",
@@ -2660,7 +2662,7 @@
   "farm_sort_hint": "ระหว่างแคมเปญในแถวเดียวกัน",
   "farm_pinned_choice": "{row}: อันไหน",
   "farm_pinned_all_campaigns": "แคมเปญทั้งหมดนี้",
-  "farm_pinned_all_badges": "ยศทั้งหมด",
+  "farm_pinned_all_badges": "ยศและเควสต์ทั้งหมด",
   "farm_pinned_only_campaigns": "เฉพาะแคมเปญที่ปักหมุด",
   "farm_pinned_only_campaigns_hint": "ฟาร์มเฉพาะแคมเปญที่คุณปักหมุด แคมเปญที่จัดลำดับด้วยตนเองแต่ไม่ได้ปักหมุดจะรอ",
   "pin_rule": "แคมเปญที่ปักหมุดจะถูกฟาร์มแม้แถวของมันจะปิดอยู่ การยกเว้นมาก่อนเสมอ",
@@ -2671,8 +2673,8 @@
   "pinned_notice_title": "สิ่งที่แคมเปญปักหมุดฟาร์มเปลี่ยนไปแล้ว",
   "pinned_notice_narrowed": "ตอนนี้ \"{setting}\" ใช้กับไอเทมในเกม อีโมต และแคมเปญที่คุณวางเองด้วย: ฟาร์มเฉพาะที่ปักหมุดไว้",
   "pinned_notice_farmed": "แคมเปญที่ปักหมุดซึ่งตอนนี้ถูกฟาร์มแม้แถวจะปิดอยู่: {count}",
-  "farm_pinned_only_badges": "เฉพาะยศที่ปักหมุด",
-  "farm_pinned_only_badges_hint": "ฟาร์มเฉพาะยศที่คุณปักหมุด",
+  "farm_pinned_only_badges": "เฉพาะยศและเควสต์ที่ปักหมุด",
+  "farm_pinned_only_badges_hint": "ฟาร์มเฉพาะยศและเควสต์ที่คุณปักหมุด",
   "farm_priority_count": "หมวดหมู่ในรายการของคุณ: {count}",
   "farm_priority_steam_owned": "เป็นเจ้าของใน Steam ด้วย",
   "farm_farmed_both": "Drop + ยศ",

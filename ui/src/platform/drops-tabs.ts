@@ -45,12 +45,12 @@ export const PLATFORM_ACCOUNT_DROPS_TABS: DropsPlatformTabType[] = [
 // carries Kick's, so an account with both platforms never confuses the two.
 export const PLATFORM_INVENTORY_ICON = IconName.TWITCH;
 
-// ! Each campaign is a Drops one or a badges one: one giving a badge, a quest or a campaign with
-// both is a badges one. A channel's own badge event is neither: its badge shows in its chat only.
+// ! Each campaign is a Drops one or a badges & quests one: a quest, one giving a badge or a campaign
+// with both is of the second kind. A channel's own badge event is neither: its badge shows in its chat only.
 export const PLATFORM_CAMPAIGN_KINDS: CampaignKindType[] = [
   {
     value: "badges",
-    label: () => t.nav_kind_badges(),
+    label: () => t.badges_and_quests(),
     icon: IconName.AWARD,
     matches: (campaign) => campaign.creator === undefined && campaignGivesBadge(campaign),
   },

@@ -1275,7 +1275,6 @@
   "journal_mining_type": "Τύπος mining",
   "journal_mining_type_all": "Όλοι οι τύποι",
   "journal_filter_drops": "Drop",
-  "journal_filter_badges": "Σήματα",
   "journal_filter_points": "Πόντοι καναλιού",
   "journal_filter_other": "Άλλα",
   "journal_col_time": "Ημερομηνία",
@@ -1532,6 +1531,8 @@
   "dashboard_ended_ago": "Έληξε {endedTime}",
   "badge_mining_drops": "Drop",
   "badge_mining_badges": "Σήματα",
+  "badge_mining_quests": "Αποστολές",
+  "badges_and_quests": "Σήματα & αποστολές",
   "badge_mining_drops_badges": "Drop & σήματα",
   "badge_mining_points": "Πόντοι καναλιού",
   "import_entry_missing": "Δεν βρέθηκε στο Twitch",
@@ -1544,6 +1545,8 @@
   "import_summary": "Βρέθηκαν: {found} · Δεν βρέθηκαν: {missing}",
   "badge_hint_mining_drops": "Παρακολουθεί κανάλι για καμπάνια Drop",
   "badge_hint_mining_badges": "Παρακολουθεί κανάλι για σήμα",
+  "badge_hint_mining_quests": "Παρακολουθεί κανάλι για αποστολή",
+  "badge_hint_mining_badges_and_quests": "Παρακολουθεί κανάλι για σήμα ή αποστολή",
   "badge_hint_mining_points": "Παρακολουθεί κανάλια για πόντους καναλιού",
   "badge_hint_paused": "Δεν παρακολουθεί τίποτα",
   "badge_hint_login_required": "Το Twitch τερμάτισε τη συνεδρία. Συνδεθείτε ξανά.",
@@ -2818,7 +2821,7 @@
   "farm_row_switch": "Μάζεμα: {row}",
   "farm_master_drops": "Μάζεμα Drop",
   "farm_master_drops_hint": "Τα αντικείμενα, τα emote και οι άλλες ανταμοιβές των καμπανιών Drop. Μια καμπάνια που δίνει και σήμα μαζεύεται ακόμη για το σήμα της.",
-  "farm_master_badges": "Μάζεμα σημάτων",
+  "farm_master_badges": "Μάζεμα σημάτων & αποστολών",
   "farm_master_badges_hint": "Τα σήματα και οι αποστολές του Twitch. Μια καμπάνια που δίνει και αντικείμενα μαζεύεται ακόμη για τα αντικείμενά της.",
   "farm_master_creator_badges": "Μάζεμα σημάτων δημιουργών",
   "farm_master_creator_badges_hint": "Τα σήματα που δίνουν τα κανάλια σε όσους τα βλέπουν σε μια εκδήλωση: τα κανάλια των «{list}» και «{followed}».",
@@ -2914,8 +2917,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Το τρέχον σήμα πιάνει αυτή τη θέση: μια αποστολή σήματος χρειάζεται πραγματική παρακολούθηση, που πιάνει το μόνο κανάλι που μετρά το Twitch.",
-        "countPlural=*": "Το τρέχον σήμα πιάνει αυτή τη θέση: μια αποστολή σήματος χρειάζεται πραγματική παρακολούθηση, που μετρά στα {formattedCount} κανάλια που μετρά το Twitch."
+        "countPlural=one": "Το τρέχον σήμα ή η τρέχουσα αποστολή πιάνει αυτή τη θέση: χρειάζεται πραγματική παρακολούθηση, που πιάνει το μόνο κανάλι που μετρά το Twitch.",
+        "countPlural=*": "Το τρέχον σήμα ή η τρέχουσα αποστολή πιάνει αυτή τη θέση: χρειάζεται πραγματική παρακολούθηση, που μετρά στα {formattedCount} κανάλια που μετρά το Twitch."
       }
     }
   ],
@@ -2944,7 +2947,7 @@
   ],
   "overview_places_one_waiting": "Μία μόνο θέση, για πόντους καναλιού μέχρι μια καμπάνια να έχει ζωντανό κανάλι.",
   "overview_places_one_drop": "Μία μόνο θέση, πιασμένη από ένα Drop: καμία για πόντους καναλιού όσο προχωρά.",
-  "overview_places_one_badge": "Μία μόνο θέση, πιασμένη από ένα σήμα: καμία για πόντους καναλιού όσο προχωρά.",
+  "overview_places_one_badge": "Μία μόνο θέση, πιασμένη από ένα σήμα ή μια αποστολή: καμία για πόντους καναλιού όσο προχωρά.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2957,8 +2960,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Αυτός ο λογαριασμός μαζεύει ένα Drop δίπλα σε ένα κανάλι για πόντους καναλιού.",
         "campaign=drop, countPlural=*": "Αυτός ο λογαριασμός μαζεύει ένα Drop δίπλα σε {formattedCount} κανάλια για πόντους καναλιού.",
-        "campaign=badge, countPlural=one": "Αυτός ο λογαριασμός μαζεύει ένα σήμα δίπλα σε ένα κανάλι για πόντους καναλιού.",
-        "campaign=badge, countPlural=*": "Αυτός ο λογαριασμός μαζεύει ένα σήμα δίπλα σε {formattedCount} κανάλια για πόντους καναλιού."
+        "campaign=badge, countPlural=one": "Αυτός ο λογαριασμός μαζεύει ένα σήμα ή μια αποστολή δίπλα σε ένα κανάλι για πόντους καναλιού.",
+        "campaign=badge, countPlural=*": "Αυτός ο λογαριασμός μαζεύει ένα σήμα ή μια αποστολή δίπλα σε {formattedCount} κανάλια για πόντους καναλιού."
       }
     }
   ],
@@ -2977,8 +2980,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Ένα σήμα πιάνει τη θέση.",
-        "countPlural=*": "Ένα σήμα πιάνει μία από τις {formattedCount} θέσεις, η άλλη πηγαίνει στους πόντους καναλιού."
+        "countPlural=one": "Ένα σήμα ή μια αποστολή πιάνει τη θέση.",
+        "countPlural=*": "Ένα σήμα ή μια αποστολή πιάνει μία από τις {formattedCount} θέσεις, η άλλη πηγαίνει στους πόντους καναλιού."
       }
     }
   ],
@@ -3091,7 +3094,7 @@
   "overview_idle_unread": "Δεν ήταν δυνατή καμία ανάγνωση στο Twitch. Οι καμπάνιες και τα ζωντανά κανάλια αυτού του λογαριασμού θα εμφανιστούν εδώ μόλις απαντήσει το Twitch.",
   "overview_farm_off": "Τα «{drops}», «{badges}» και «{creators}» είναι απενεργοποιημένα. Αυτός ο λογαριασμός δεν μαζεύει καμία καμπάνια.",
   "overview_farm_drops_only": "Το «{setting}» είναι απενεργοποιημένο: εδώ έρχονται μόνο Drop.",
-  "overview_farm_badges_only": "Το «{setting}» είναι απενεργοποιημένο: εδώ έρχονται μόνο σήματα.",
+  "overview_farm_badges_only": "Το «{setting}» είναι απενεργοποιημένο: εδώ έρχονται μόνο σήματα και αποστολές.",
   "overview_site_unreachable": "Το {site} δεν είναι προσβάσιμο προς το παρόν. Αυτός ο λογαριασμός θα εμφανιστεί ξανά εκεί μόλις απαντήσει.",
   "overview_site_revoked": "Η σύνδεση του Twitch Miner στο {site} ανακλήθηκε. Αυτός ο λογαριασμός δεν εμφανίζεται πια εκεί.",
   "overview_site_signed_out": "Το Twitch Miner δεν είναι συνδεδεμένο στο {site}. Αυτός ο λογαριασμός δεν εμφανίζεται εκεί.",
@@ -3113,10 +3116,9 @@
   "exclusions_change_removed": "Η εξαίρεση αφαιρέθηκε",
   "exclusions_change_removed_detail": "Η εξαίρεση του {name} αφαιρέθηκε για το {account}.",
   "exclusions_side_drops": "Drop",
-  "exclusions_side_badges": "Σήματα",
   "exclusions_side_channel_points": "Πόντοι καναλιού",
   "exclusions_remove_from_drops": "Αφαίρεση από τα Drop",
-  "exclusions_remove_from_badges": "Αφαίρεση από τα σήματα",
+  "exclusions_remove_from_badges": "Αφαίρεση από σήματα & αποστολές",
   "exclusions_remove_from_channel_points": "Αφαίρεση από τους πόντους καναλιού",
   "exclusions_kind_campaign": "Καμπάνια",
   "exclusions_kind_drop": "Αντικείμενο",
@@ -3125,11 +3127,11 @@
   "exclusions_text_category_b": "τα σήματα και οι αποστολές της δεν μαζεύονται πια",
   "exclusions_text_category_db": "οι καμπάνιες Drop, τα σήματα και οι αποστολές της δεν μαζεύονται πια",
   "exclusions_text_word_d": "οι καμπάνιες και τα αντικείμενα με αυτή τη λέξη στο όνομα δεν μαζεύονται πια",
-  "exclusions_text_word_b": "τα σήματα με αυτή τη λέξη στο όνομα δεν μαζεύονται πια",
+  "exclusions_text_word_b": "τα σήματα και οι αποστολές με αυτή τη λέξη στο όνομα δεν μαζεύονται πια",
   "exclusions_text_word_db": "οι καμπάνιες, τα αντικείμενα και τα σήματα με αυτή τη λέξη στο όνομα δεν μαζεύονται πια",
   "exclusions_text_campaign_d": "τα Drop της δεν μαζεύονται πια",
-  "exclusions_text_campaign_b": "το σήμα της δεν μαζεύεται πια",
-  "exclusions_text_campaign_db": "τα Drop και το σήμα της δεν μαζεύονται πια",
+  "exclusions_text_campaign_b": "το σήμα ή η αποστολή της δεν μαζεύεται πια",
+  "exclusions_text_campaign_db": "τα Drop και το σήμα ή η αποστολή της δεν μαζεύονται πια",
   "exclusions_text_drop_d": "αυτό το αντικείμενο δεν μαζεύεται πια",
   "exclusions_text_drop_b": "το σήμα της καμπάνιας του δεν μαζεύεται πια",
   "exclusions_text_drop_db": "αυτό το αντικείμενο και το σήμα της καμπάνιας του δεν μαζεύονται πια",
@@ -3181,7 +3183,7 @@
   "farm_sort_hint": "Ανάμεσα στις καμπάνιες μιας γραμμής.",
   "farm_pinned_choice": "{row}: ποιες",
   "farm_pinned_all_campaigns": "Όλες αυτές οι καμπάνιες",
-  "farm_pinned_all_badges": "Όλα τα σήματα",
+  "farm_pinned_all_badges": "Όλα τα σήματα & αποστολές",
   "farm_pinned_only_campaigns": "Μόνο οι καρφιτσωμένες καμπάνιες μου",
   "farm_pinned_only_campaigns_hint": "Μαζεύει μόνο τις καμπάνιες που καρφίτσωσες. Μια καμπάνια που τοποθετήθηκε χειροκίνητα αλλά δεν είναι καρφιτσωμένη περιμένει.",
   "pin_rule": "Μια καρφιτσωμένη καμπάνια μαζεύεται ακόμα κι αν η γραμμή της είναι ανενεργή. Μια εξαίρεση προηγείται πάντα.",
@@ -3192,8 +3194,8 @@
   "pinned_notice_title": "Άλλαξε τι μαζεύουν οι καρφιτσωμένες καμπάνιες",
   "pinned_notice_narrowed": "Το «{setting}» ισχύει πλέον και για τα αντικείμενα παιχνιδιού, τα emotes και τις καμπάνιες που βάλατε με το χέρι: μαζεύονται μόνο οι καρφιτσωμένες.",
   "pinned_notice_farmed": "Καρφιτσωμένες καμπάνιες που μαζεύονται πλέον αν και η γραμμή τους είναι ανενεργή: {count}.",
-  "farm_pinned_only_badges": "Μόνο τα καρφιτσωμένα σήματά μου",
-  "farm_pinned_only_badges_hint": "Μαζεύει μόνο τα σήματα που καρφίτσωσες.",
+  "farm_pinned_only_badges": "Μόνο τα καρφιτσωμένα μου σήματα & αποστολές",
+  "farm_pinned_only_badges_hint": "Μαζεύει μόνο τα σήματα και τις αποστολές που καρφίτσωσες.",
   "farm_priority_count": "Κατηγορίες στη λίστα σου: {count}.",
   "farm_priority_steam_owned": "Επίσης στο Steam",
   "farm_farmed_both": "Drop + σήμα",

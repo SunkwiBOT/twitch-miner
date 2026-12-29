@@ -78,7 +78,7 @@ One device for the miner, and one per Twitch account under it.
 |---|---|
 | Status | Starting, Farming, Idle, Paused or Signed out |
 | Problem | On while the miner reports a problem for the account; `code` names it (like `session_expired`, `integrity_check_failed`), and when it is a read that keeps failing, `reading` says which one (`session`, `inventory` or `channels`), with `since`, `last_try` and `next_try`. A failure that passes within a few minutes is not reported |
-| Watched channel | The first channel watched; `channels` lists every one, with its category, viewers and what it is farmed for |
+| Watched channel | The first channel watched; `channels` lists every one, with its category, viewers and what it is farmed for (`mining`: `drops`, `badges` or `points`; `badgeless_quest` is on for a Twitch quest that gives no badge, which stays in `badges`) |
 | Category | The watched channel's category |
 | Channel points | Points held across every followed channel |
 | *Channel* points | One per channel among the account's richest (5 by default), with its watch streak and what this session earned; `paused_for_exclusion` is on while the channel is left unwatched because an exclusion covers it or its stream. One whose channel leaves them, or your list, goes at the next start, and comes back as you had set it when the channel does |

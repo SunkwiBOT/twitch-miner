@@ -1172,6 +1172,11 @@ The event names are the journal's own kinds: `INFO`, `ERROR`,
 `LOSE`, `REFUND`). Without it, no result ever came for a bet on a channel
 with a loss limit: its stake (`context.staked`) counts as lost.
 
+A Twitch quest is of the `BADGES` mining type whether it gives a badge or not. One that gives none,
+a game item for example, also has `context.badgeless_quest` `true` on its events, and
+`slots[].badgeless_quest` `true` in the snapshot while a channel is watched for it. The field is
+absent for everything else, and from the lines older versions wrote in the journal.
+
 A creator badge, given by a channel during its own event, can be seen and used
 only on that channel, not on all of Twitch: it is not one of `owned_badges`.
 Every event about one has `context.creator_badge` `true`, with the channel in

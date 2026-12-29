@@ -81,6 +81,7 @@ def _watched_attributes(_: MinerData, account: Account) -> dict[str, Any]:
                 "category": (slot["channel"].get("category") or {}).get("name"),
                 "viewers": slot["channel"].get("viewers"),
                 "mining": slot["miner"].lower(),
+                "badgeless_quest": slot.get("badgeless_quest", False),
             }
             for slot in account.get("slots", [])
         ]

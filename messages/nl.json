@@ -1271,7 +1271,6 @@
   "journal_mining_type": "Soort mining",
   "journal_mining_type_all": "Alle soorten",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Badges",
   "journal_filter_points": "Kanaalpunten",
   "journal_filter_other": "Overig",
   "journal_col_time": "Datum",
@@ -1528,6 +1527,8 @@
   "dashboard_ended_ago": "Afgelopen {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Badges",
+  "badge_mining_quests": "Quests",
+  "badges_and_quests": "Badges & quests",
   "badge_mining_drops_badges": "Drops & badges",
   "badge_mining_points": "Kanaalpunten",
   "import_entry_missing": "Niet gevonden op Twitch",
@@ -1540,6 +1541,8 @@
   "import_summary": "Gevonden: {found} · Niet gevonden: {missing}",
   "badge_hint_mining_drops": "Kijkt naar een kanaal voor een Drops-campagne",
   "badge_hint_mining_badges": "Kijkt naar een kanaal voor een badge",
+  "badge_hint_mining_quests": "Kijkt naar een kanaal voor een quest",
+  "badge_hint_mining_badges_and_quests": "Kijkt naar een kanaal voor een badge of quest",
   "badge_hint_mining_points": "Kijkt naar kanalen voor kanaalpunten",
   "badge_hint_paused": "Kijkt nergens naar",
   "badge_hint_login_required": "Twitch heeft de sessie beëindigd. Log opnieuw in.",
@@ -2814,7 +2817,7 @@
   "farm_row_switch": "Farmen: {row}",
   "farm_master_drops": "Drops farmen",
   "farm_master_drops_hint": "De items, emotes en andere beloningen van Drops-campagnes. Een campagne die ook een badge geeft, wordt nog gefarmd voor haar badge.",
-  "farm_master_badges": "Badges farmen",
+  "farm_master_badges": "Badges & quests farmen",
   "farm_master_badges_hint": "Twitch-badges en -quests. Een campagne die ook items geeft, wordt nog gefarmd voor haar items.",
   "farm_master_creator_badges": "Creatorbadges farmen",
   "farm_master_creator_badges_hint": "De badges die kanalen tijdens een evenement geven aan wie kijkt: de kanalen van \"{list}\" en \"{followed}\".",
@@ -2910,8 +2913,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "De lopende badge neemt deze plek in: een badge-quest vraagt echt kijken, dat het enige kanaal inneemt dat Twitch meetelt.",
-        "countPlural=*": "De lopende badge neemt deze plek in: een badge-quest vraagt echt kijken, dat meetelt bij de {formattedCount} kanalen die Twitch meetelt."
+        "countPlural=one": "De lopende badge of quest neemt deze plek in: die vraagt echt kijken, dat het enige kanaal inneemt dat Twitch meetelt.",
+        "countPlural=*": "De lopende badge of quest neemt deze plek in: die vraagt echt kijken, dat meetelt bij de {formattedCount} kanalen die Twitch meetelt."
       }
     }
   ],
@@ -2940,7 +2943,7 @@
   ],
   "overview_places_one_waiting": "Eén plek, voor kanaalpunten tot een campagne een live kanaal heeft.",
   "overview_places_one_drop": "Eén plek, ingenomen door een Drop: geen voor kanaalpunten zolang hij loopt.",
-  "overview_places_one_badge": "Eén plek, ingenomen door een badge: geen voor kanaalpunten zolang hij loopt.",
+  "overview_places_one_badge": "Eén plek, ingenomen door een badge of quest: geen voor kanaalpunten zolang hij loopt.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2953,8 +2956,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Dit account farmt een Drop naast één kanaal voor kanaalpunten.",
         "campaign=drop, countPlural=*": "Dit account farmt een Drop naast {formattedCount} kanalen voor kanaalpunten.",
-        "campaign=badge, countPlural=one": "Dit account farmt een badge naast één kanaal voor kanaalpunten.",
-        "campaign=badge, countPlural=*": "Dit account farmt een badge naast {formattedCount} kanalen voor kanaalpunten."
+        "campaign=badge, countPlural=one": "Dit account farmt een badge of quest naast één kanaal voor kanaalpunten.",
+        "campaign=badge, countPlural=*": "Dit account farmt een badge of quest naast {formattedCount} kanalen voor kanaalpunten."
       }
     }
   ],
@@ -2973,8 +2976,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Een badge neemt de plek in.",
-        "countPlural=*": "Een badge neemt een van de {formattedCount} plekken in, de andere gaat naar kanaalpunten."
+        "countPlural=one": "Een badge of quest neemt de plek in.",
+        "countPlural=*": "Een badge of quest neemt een van de {formattedCount} plekken in, de andere gaat naar kanaalpunten."
       }
     }
   ],
@@ -3087,7 +3090,7 @@
   "overview_idle_unread": "Er kon niets op Twitch worden gelezen. De campagnes en livekanalen van dit account verschijnen hier zodra Twitch antwoordt.",
   "overview_farm_off": "\"{drops}\", \"{badges}\" en \"{creators}\" staan uit. Dit account farmt geen campagne.",
   "overview_farm_drops_only": "\"{setting}\" staat uit: hier komen alleen Drops.",
-  "overview_farm_badges_only": "\"{setting}\" staat uit: hier komen alleen badges.",
+  "overview_farm_badges_only": "\"{setting}\" staat uit: hier komen alleen badges en quests.",
   "overview_site_unreachable": "{site} is nu niet bereikbaar. Dit account verschijnt daar weer zodra het antwoordt.",
   "overview_site_revoked": "De aanmelding van Twitch Miner bij {site} is ingetrokken. Dit account verschijnt daar niet meer.",
   "overview_site_signed_out": "Twitch Miner is niet aangemeld bij {site}. Dit account verschijnt daar niet.",
@@ -3109,10 +3112,9 @@
   "exclusions_change_removed": "Uitsluiting verwijderd",
   "exclusions_change_removed_detail": "De uitsluiting van {name} is verwijderd voor {account}.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Badges",
   "exclusions_side_channel_points": "Kanaalpunten",
   "exclusions_remove_from_drops": "Uit de Drops verwijderen",
-  "exclusions_remove_from_badges": "Uit de badges verwijderen",
+  "exclusions_remove_from_badges": "Uit de badges & quests verwijderen",
   "exclusions_remove_from_channel_points": "Uit de kanaalpunten verwijderen",
   "exclusions_kind_campaign": "Campagne",
   "exclusions_kind_drop": "Item",
@@ -3121,11 +3123,11 @@
   "exclusions_text_category_b": "de badges en quests ervan worden niet meer gefarmd",
   "exclusions_text_category_db": "de Drops-campagnes, badges en quests ervan worden niet meer gefarmd",
   "exclusions_text_word_d": "de campagnes en items waarvan de naam dit woord bevat, worden niet meer gefarmd",
-  "exclusions_text_word_b": "de badges waarvan de naam dit woord bevat, worden niet meer gefarmd",
+  "exclusions_text_word_b": "de badges en quests waarvan de naam dit woord bevat, worden niet meer gefarmd",
   "exclusions_text_word_db": "de campagnes, items en badges waarvan de naam dit woord bevat, worden niet meer gefarmd",
   "exclusions_text_campaign_d": "de Drops ervan worden niet meer gefarmd",
-  "exclusions_text_campaign_b": "de badge ervan wordt niet meer gefarmd",
-  "exclusions_text_campaign_db": "de Drops en de badge ervan worden niet meer gefarmd",
+  "exclusions_text_campaign_b": "de badge of quest ervan wordt niet meer gefarmd",
+  "exclusions_text_campaign_db": "de Drops en de badge of quest ervan worden niet meer gefarmd",
   "exclusions_text_drop_d": "dit item wordt niet meer gefarmd",
   "exclusions_text_drop_b": "de badge van de campagne ervan wordt niet meer gefarmd",
   "exclusions_text_drop_db": "dit item en de badge van de campagne ervan worden niet meer gefarmd",
@@ -3177,7 +3179,7 @@
   "farm_sort_hint": "Tussen de campagnes van één rij.",
   "farm_pinned_choice": "{row}: welke",
   "farm_pinned_all_campaigns": "Al deze campagnes",
-  "farm_pinned_all_badges": "Alle badges",
+  "farm_pinned_all_badges": "Alle badges & quests",
   "farm_pinned_only_campaigns": "Alleen mijn vastgezette campagnes",
   "farm_pinned_only_campaigns_hint": "Farmt alleen de campagnes die je hebt vastgezet. Een campagne die met de hand is geplaatst maar niet is vastgezet, wacht.",
   "pin_rule": "Een vastgezette campagne wordt gefarmd, ook als haar rij uit staat. Een uitsluiting gaat altijd voor.",
@@ -3188,8 +3190,8 @@
   "pinned_notice_title": "Wat je vastgezette campagnes farmen is veranderd",
   "pinned_notice_narrowed": "\"{setting}\" geldt nu ook voor in-game-items, emotes en met de hand geplaatste campagnes: alleen vastgezette worden gefarmd.",
   "pinned_notice_farmed": "Vastgezette campagnes die nu gefarmd worden terwijl hun rij uit staat: {count}.",
-  "farm_pinned_only_badges": "Alleen mijn vastgezette badges",
-  "farm_pinned_only_badges_hint": "Farmt alleen de badges die je hebt vastgezet.",
+  "farm_pinned_only_badges": "Alleen mijn vastgezette badges & quests",
+  "farm_pinned_only_badges_hint": "Farmt alleen de badges en quests die je hebt vastgezet.",
   "farm_priority_count": "Categorieën in je lijst: {count}.",
   "farm_priority_steam_owned": "Ook in bezit op Steam",
   "farm_farmed_both": "Drop + badge",

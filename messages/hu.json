@@ -1058,7 +1058,6 @@
   "journal_mining_type": "Bányászat típusa",
   "journal_mining_type_all": "Minden típus",
   "journal_filter_drops": "Dropok",
-  "journal_filter_badges": "Jelvények",
   "journal_filter_points": "Csatornapontok",
   "journal_filter_other": "Egyéb",
   "journal_col_time": "Dátum",
@@ -1272,6 +1271,8 @@
   "dashboard_ended_ago": "Véget ért {endedTime}",
   "badge_mining_drops": "Dropok",
   "badge_mining_badges": "Jelvények",
+  "badge_mining_quests": "Küldetések",
+  "badges_and_quests": "Jelvények & küldetések",
   "badge_mining_drops_badges": "Dropok & jelvények",
   "badge_mining_points": "Csatornapontok",
   "import_entry_missing": "Nem található a Twitchen",
@@ -1284,6 +1285,8 @@
   "import_summary": "Megtalálva: {found} · Nem található: {missing}",
   "badge_hint_mining_drops": "Csatornát néz egy Dropkampányhoz",
   "badge_hint_mining_badges": "Csatornát néz egy jelvényért",
+  "badge_hint_mining_quests": "Csatornát néz egy küldetésért",
+  "badge_hint_mining_badges_and_quests": "Csatornát néz egy jelvényért vagy küldetésért",
   "badge_hint_mining_points": "Csatornákat néz csatornapontokért",
   "badge_hint_paused": "Semmit sem néz",
   "badge_hint_login_required": "A Twitch lezárta a munkamenetet. Jelentkezz be újra.",
@@ -2323,7 +2326,7 @@
   "farm_row_switch": "Gyűjtés: {row}",
   "farm_master_drops": "Dropok gyűjtése",
   "farm_master_drops_hint": "A Drop-kampányok tárgyai, hangulatjelei és egyéb jutalmai. Egy jelvényt is adó kampány a jelvénye miatt továbbra is gyűjthető.",
-  "farm_master_badges": "Jelvények gyűjtése",
+  "farm_master_badges": "Jelvények & küldetések gyűjtése",
   "farm_master_badges_hint": "A Twitch-jelvények és -küldetések. Egy tárgyakat is adó kampány a tárgyai miatt továbbra is gyűjthető.",
   "farm_master_creator_badges": "Alkotói jelvények gyűjtése",
   "farm_master_creator_badges_hint": "A jelvények, amelyeket a csatornák egy esemény alatt a nézésért adnak: a(z) „{list}” és a(z) „{followed}” csatornái.",
@@ -2410,8 +2413,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "A folyamatban lévő jelvény foglalja ezt a helyet: egy jelvényküldetéshez valódi nézés kell, amely elfoglalja az egyetlen csatornát, amelyet a Twitch beszámít.",
-        "countPlural=*": "A folyamatban lévő jelvény foglalja ezt a helyet: egy jelvényküldetéshez valódi nézés kell, amely beleszámít abba a(z) {formattedCount} csatornába, amelyet a Twitch beszámít."
+        "countPlural=one": "A folyamatban lévő jelvény vagy küldetés foglalja ezt a helyet: ehhez valódi nézés kell, amely elfoglalja az egyetlen csatornát, amelyet a Twitch beszámít.",
+        "countPlural=*": "A folyamatban lévő jelvény vagy küldetés foglalja ezt a helyet: ehhez valódi nézés kell, amely beleszámít abba a(z) {formattedCount} csatornába, amelyet a Twitch beszámít."
       }
     }
   ],
@@ -2440,7 +2443,7 @@
   ],
   "overview_places_one_waiting": "Egyetlen hely, a csatornapontoké, amíg egy kampánynak nem lesz élő csatornája.",
   "overview_places_one_drop": "Egyetlen hely, amelyet egy drop foglal: egy sem a csatornapontokhoz, amíg halad.",
-  "overview_places_one_badge": "Egyetlen hely, amelyet egy jelvény foglal: egy sem a csatornapontokhoz, amíg halad.",
+  "overview_places_one_badge": "Egyetlen hely, amelyet egy jelvény vagy küldetés foglal: egy sem a csatornapontokhoz, amíg halad.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2453,8 +2456,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Ez a fiók egy dropot gyűjt egy csatorna mellett a csatornapontokhoz.",
         "campaign=drop, countPlural=*": "Ez a fiók egy dropot gyűjt {formattedCount} csatorna mellett a csatornapontokhoz.",
-        "campaign=badge, countPlural=one": "Ez a fiók egy jelvényt gyűjt egy csatorna mellett a csatornapontokhoz.",
-        "campaign=badge, countPlural=*": "Ez a fiók egy jelvényt gyűjt {formattedCount} csatorna mellett a csatornapontokhoz."
+        "campaign=badge, countPlural=one": "Ez a fiók egy jelvényt vagy küldetést gyűjt egy csatorna mellett a csatornapontokhoz.",
+        "campaign=badge, countPlural=*": "Ez a fiók egy jelvényt vagy küldetést gyűjt {formattedCount} csatorna mellett a csatornapontokhoz."
       }
     }
   ],
@@ -2473,8 +2476,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Egy jelvény foglalja a helyet.",
-        "countPlural=*": "Egy jelvény a(z) {formattedCount} hely egyikét foglalja, a másik a csatornapontoké."
+        "countPlural=one": "Egy jelvény vagy küldetés foglalja a helyet.",
+        "countPlural=*": "Egy jelvény vagy küldetés a(z) {formattedCount} hely egyikét foglalja, a másik a csatornapontoké."
       }
     }
   ],
@@ -2587,7 +2590,7 @@
   "overview_idle_unread": "A Twitchen semmit sem sikerült beolvasni. A fiók kampányai és élő csatornái itt jelennek meg, amint a Twitch válaszol.",
   "overview_farm_off": "A(z) „{drops}”, a(z) „{badges}” és a(z) „{creators}” ki van kapcsolva. Ez a fiók egyetlen kampányt sem gyűjt.",
   "overview_farm_drops_only": "A(z) „{setting}” ki van kapcsolva: ide csak dropok kerülnek.",
-  "overview_farm_badges_only": "A(z) „{setting}” ki van kapcsolva: ide csak jelvények kerülnek.",
+  "overview_farm_badges_only": "A(z) „{setting}” ki van kapcsolva: ide csak jelvények és küldetések kerülnek.",
   "overview_site_unreachable": "A(z) {site} jelenleg nem érhető el. Ez a fiók újra megjelenik ott, amint válaszol.",
   "overview_site_revoked": "A Twitch Miner bejelentkezését a(z) {site} oldalon visszavonták. Ez a fiók már nem jelenik meg ott.",
   "overview_site_signed_out": "A Twitch Miner nincs bejelentkezve a(z) {site} oldalon. Ez a fiók nem jelenik meg ott.",
@@ -2609,10 +2612,9 @@
   "exclusions_change_removed": "Kizárás eltávolítva",
   "exclusions_change_removed_detail": "{name} kizárása eltávolítva ennél: {account}.",
   "exclusions_side_drops": "Dropok",
-  "exclusions_side_badges": "Jelvények",
   "exclusions_side_channel_points": "Csatornapontok",
   "exclusions_remove_from_drops": "Eltávolítás a Dropokból",
-  "exclusions_remove_from_badges": "Eltávolítás a jelvényekből",
+  "exclusions_remove_from_badges": "Eltávolítás a jelvényekből & küldetésekből",
   "exclusions_remove_from_channel_points": "Eltávolítás a csatornapontokból",
   "exclusions_kind_campaign": "Kampány",
   "exclusions_kind_drop": "Tárgy",
@@ -2621,11 +2623,11 @@
   "exclusions_text_category_b": "a jelvényeit és küldetéseit már nem gyűjti",
   "exclusions_text_category_db": "a Drop-kampányait, jelvényeit és küldetéseit már nem gyűjti",
   "exclusions_text_word_d": "a kampányokat és tárgyakat, amelyek nevében ez a szó szerepel, már nem gyűjti",
-  "exclusions_text_word_b": "a jelvényeket, amelyek nevében ez a szó szerepel, már nem gyűjti",
+  "exclusions_text_word_b": "a jelvényeket és küldetéseket, amelyek nevében ez a szó szerepel, már nem gyűjti",
   "exclusions_text_word_db": "a kampányokat, tárgyakat és jelvényeket, amelyek nevében ez a szó szerepel, már nem gyűjti",
   "exclusions_text_campaign_d": "a Dropjait már nem gyűjti",
-  "exclusions_text_campaign_b": "a jelvényét már nem gyűjti",
-  "exclusions_text_campaign_db": "a Dropjait és a jelvényét már nem gyűjti",
+  "exclusions_text_campaign_b": "a jelvényét vagy küldetését már nem gyűjti",
+  "exclusions_text_campaign_db": "a Dropjait és a jelvényét vagy küldetését már nem gyűjti",
   "exclusions_text_drop_d": "ezt a tárgyat már nem gyűjti",
   "exclusions_text_drop_b": "a kampánya jelvényét már nem gyűjti",
   "exclusions_text_drop_db": "ezt a tárgyat és a kampánya jelvényét már nem gyűjti",
@@ -2677,7 +2679,7 @@
   "farm_sort_hint": "Egy sor kampányai között.",
   "farm_pinned_choice": "{row}: melyek",
   "farm_pinned_all_campaigns": "Mindezek a kampányok",
-  "farm_pinned_all_badges": "Minden jelvény",
+  "farm_pinned_all_badges": "Minden jelvény & küldetés",
   "farm_pinned_only_campaigns": "Csak a kitűzött kampányaim",
   "farm_pinned_only_campaigns_hint": "Csak a kitűzött kampányokat gyűjti. A kézzel elhelyezett, de ki nem tűzött kampány vár.",
   "pin_rule": "A kitűzött kampányt akkor is gyűjti, ha a sora ki van kapcsolva. A kizárás mindig előbbre való.",
@@ -2688,8 +2690,8 @@
   "pinned_notice_title": "Megváltozott, mit gyűjtenek a kitűzött kampányok",
   "pinned_notice_narrowed": "A(z) „{setting}” mostantól a játékbeli tárgyakra, a hangulatjelekre és a kézzel elhelyezett kampányokra is érvényes: csak a kitűzötteket gyűjti.",
   "pinned_notice_farmed": "Kitűzött kampányok, amelyeket most kikapcsolt sor mellett is gyűjt: {count}.",
-  "farm_pinned_only_badges": "Csak a kitűzött jelvényeim",
-  "farm_pinned_only_badges_hint": "Csak a kitűzött jelvényeket gyűjti.",
+  "farm_pinned_only_badges": "Csak a kitűzött jelvényeim & küldetéseim",
+  "farm_pinned_only_badges_hint": "Csak a kitűzött jelvényeket és küldetéseket gyűjti.",
   "farm_priority_count": "Kategóriák a listádban: {count}.",
   "farm_priority_steam_owned": "A Steamen is megvan",
   "farm_farmed_both": "Drop + jelvény",

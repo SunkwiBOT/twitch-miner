@@ -1054,7 +1054,6 @@
   "journal_mining_type": "Jenis penambangan",
   "journal_mining_type_all": "Semua jenis",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Lencana",
   "journal_filter_points": "Poin channel",
   "journal_filter_other": "Lainnya",
   "journal_col_time": "Tanggal",
@@ -1250,6 +1249,8 @@
   "dashboard_ended_ago": "Berakhir {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Lencana",
+  "badge_mining_quests": "Quest",
+  "badges_and_quests": "Lencana & quest",
   "badge_mining_drops_badges": "Drops & lencana",
   "badge_mining_points": "Poin channel",
   "import_entry_missing": "Tidak ditemukan di Twitch",
@@ -1262,6 +1263,8 @@
   "import_summary": "Ditemukan: {found} · Tidak ditemukan: {missing}",
   "badge_hint_mining_drops": "Menonton channel untuk kampanye Drops",
   "badge_hint_mining_badges": "Menonton channel untuk lencana",
+  "badge_hint_mining_quests": "Menonton channel untuk quest",
+  "badge_hint_mining_badges_and_quests": "Menonton channel untuk lencana atau quest",
   "badge_hint_mining_points": "Menonton channel untuk poin channel",
   "badge_hint_paused": "Tidak menonton apa pun",
   "badge_hint_login_required": "Twitch mengakhiri sesi. Masuk lagi.",
@@ -2295,7 +2298,7 @@
   "farm_row_switch": "Farm: {row}",
   "farm_master_drops": "Farm Drops",
   "farm_master_drops_hint": "Item, emote, dan hadiah lain dari kampanye Drops. Kampanye yang juga memberi lencana tetap di-farm demi lencananya.",
-  "farm_master_badges": "Farm lencana",
+  "farm_master_badges": "Farm lencana & quest",
   "farm_master_badges_hint": "Lencana dan quest Twitch. Kampanye yang juga memberi item tetap di-farm demi itemnya.",
   "farm_master_creator_badges": "Farm lencana kreator",
   "farm_master_creator_badges_hint": "Lencana yang diberikan channel kepada penontonnya selama sebuah event: channel dari \"{list}\" dan \"{followed}\".",
@@ -2381,7 +2384,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "Lencana yang sedang berjalan memakai slot ini: misi lencana butuh tontonan sungguhan, yang dihitung di antara {formattedCount} channel yang dihitung Twitch."
+        "countPlural=*": "Lencana atau quest yang sedang berjalan memakai slot ini: butuh tontonan sungguhan, yang dihitung di antara {formattedCount} channel yang dihitung Twitch."
       }
     }
   ],
@@ -2409,7 +2412,7 @@
   ],
   "overview_places_one_waiting": "Hanya satu slot, untuk poin channel sampai ada kampanye dengan channel siaran langsung.",
   "overview_places_one_drop": "Hanya satu slot, dipakai oleh Drop: tidak ada untuk poin channel selama Drop berjalan.",
-  "overview_places_one_badge": "Hanya satu slot, dipakai oleh lencana: tidak ada untuk poin channel selama lencana berjalan.",
+  "overview_places_one_badge": "Hanya satu slot, dipakai oleh lencana atau quest: tidak ada untuk poin channel selama masih berjalan.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2421,7 +2424,7 @@
       "selectors": ["campaign", "countPlural"],
       "match": {
         "campaign=drop, countPlural=*": "Akun ini mem-farm Drop di samping {formattedCount} channel untuk poin channel.",
-        "campaign=badge, countPlural=*": "Akun ini mem-farm lencana di samping {formattedCount} channel untuk poin channel."
+        "campaign=badge, countPlural=*": "Akun ini mem-farm lencana atau quest di samping {formattedCount} channel untuk poin channel."
       }
     }
   ],
@@ -2439,7 +2442,7 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=*": "Sebuah lencana memakai salah satu dari {formattedCount} slot, slot lainnya untuk poin channel."
+        "countPlural=*": "Sebuah lencana atau quest memakai salah satu dari {formattedCount} slot, slot lainnya untuk poin channel."
       }
     }
   ],
@@ -2543,7 +2546,7 @@
   "overview_idle_unread": "Tidak ada yang bisa dibaca di Twitch. Kampanye dan channel live akun ini akan tampil di sini begitu Twitch menjawab.",
   "overview_farm_off": "\"{drops}\", \"{badges}\", dan \"{creators}\" dimatikan. Akun ini tidak mem-farm kampanye apa pun.",
   "overview_farm_drops_only": "\"{setting}\" dimatikan: di sini hanya ada Drops.",
-  "overview_farm_badges_only": "\"{setting}\" dimatikan: di sini hanya ada lencana.",
+  "overview_farm_badges_only": "\"{setting}\" dimatikan: di sini hanya ada lencana dan quest.",
   "overview_site_unreachable": "{site} tidak dapat dihubungi saat ini. Akun ini muncul lagi di sana begitu {site} merespons.",
   "overview_site_revoked": "Login Twitch Miner di {site} dicabut. Akun ini tidak lagi muncul di sana.",
   "overview_site_signed_out": "Twitch Miner belum login di {site}. Akun ini tidak muncul di sana.",
@@ -2565,10 +2568,9 @@
   "exclusions_change_removed": "Pengecualian dihapus",
   "exclusions_change_removed_detail": "Pengecualian {name} dihapus untuk {account}.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Lencana",
   "exclusions_side_channel_points": "Poin channel",
   "exclusions_remove_from_drops": "Hapus dari Drops",
-  "exclusions_remove_from_badges": "Hapus dari lencana",
+  "exclusions_remove_from_badges": "Hapus dari lencana & quest",
   "exclusions_remove_from_channel_points": "Hapus dari poin channel",
   "exclusions_kind_campaign": "Kampanye",
   "exclusions_kind_drop": "Item",
@@ -2577,11 +2579,11 @@
   "exclusions_text_category_b": "lencana dan quest-nya tidak di-farm lagi",
   "exclusions_text_category_db": "kampanye Drops, lencana, dan quest-nya tidak di-farm lagi",
   "exclusions_text_word_d": "kampanye dan item yang namanya mengandung kata ini tidak di-farm lagi",
-  "exclusions_text_word_b": "lencana yang namanya mengandung kata ini tidak di-farm lagi",
+  "exclusions_text_word_b": "lencana dan quest yang namanya mengandung kata ini tidak di-farm lagi",
   "exclusions_text_word_db": "kampanye, item, dan lencana yang namanya mengandung kata ini tidak di-farm lagi",
   "exclusions_text_campaign_d": "Drops-nya tidak di-farm lagi",
-  "exclusions_text_campaign_b": "lencananya tidak di-farm lagi",
-  "exclusions_text_campaign_db": "Drops dan lencananya tidak di-farm lagi",
+  "exclusions_text_campaign_b": "lencana atau quest-nya tidak di-farm lagi",
+  "exclusions_text_campaign_db": "Drops dan lencana atau quest-nya tidak di-farm lagi",
   "exclusions_text_drop_d": "item ini tidak di-farm lagi",
   "exclusions_text_drop_b": "lencana kampanyenya tidak di-farm lagi",
   "exclusions_text_drop_db": "item ini dan lencana kampanyenya tidak di-farm lagi",
@@ -2633,7 +2635,7 @@
   "farm_sort_hint": "Di antara kampanye dalam satu baris.",
   "farm_pinned_choice": "{row}: yang mana",
   "farm_pinned_all_campaigns": "Semua kampanye ini",
-  "farm_pinned_all_badges": "Semua lencana",
+  "farm_pinned_all_badges": "Semua lencana & quest",
   "farm_pinned_only_campaigns": "Hanya kampanye yang saya sematkan",
   "farm_pinned_only_campaigns_hint": "Hanya mem-farm kampanye yang kamu sematkan. Kampanye yang ditempatkan manual tetapi tidak disematkan akan menunggu.",
   "pin_rule": "Kampanye yang disematkan tetap di-farm meski barisnya dimatikan. Pengecualian selalu didahulukan.",
@@ -2644,8 +2646,8 @@
   "pinned_notice_title": "Yang di-farm oleh kampanye tersemat telah berubah",
   "pinned_notice_narrowed": "\"{setting}\" kini juga berlaku untuk item dalam game, emote, dan kampanye yang Anda tempatkan sendiri: hanya yang disematkan yang di-farm.",
   "pinned_notice_farmed": "Kampanye tersemat yang kini di-farm meski barisnya dimatikan: {count}.",
-  "farm_pinned_only_badges": "Hanya lencana yang saya sematkan",
-  "farm_pinned_only_badges_hint": "Hanya mem-farm lencana yang kamu sematkan.",
+  "farm_pinned_only_badges": "Hanya lencana & quest yang saya sematkan",
+  "farm_pinned_only_badges_hint": "Hanya mem-farm lencana dan quest yang kamu sematkan.",
   "farm_priority_count": "Kategori di daftarmu: {count}.",
   "farm_priority_steam_owned": "Juga dimiliki di Steam",
   "farm_farmed_both": "Drop + lencana",

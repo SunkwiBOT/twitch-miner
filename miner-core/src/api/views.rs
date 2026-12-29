@@ -105,8 +105,12 @@ pub struct SlotView {
     pub purpose: SlotPurpose,
     #[serde(default)]
     pub signals: WatchSignals,
-    // ! A Drops slot watching for a badge says Badges.
+    // ! A Drops slot watching for a badge or a quest says Badges.
     pub miner: MinerKind,
+    // ! Watching for a quest that gives no badge.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub badgeless_quest: bool,
     pub since: Timestamp,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]

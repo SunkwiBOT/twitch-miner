@@ -246,6 +246,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     .context(EventContext {
                         avatar: slot.channel.avatar_url.clone(),
                         miner: Some(miner_of(&slot.purpose, &self.campaigns)),
+                        badgeless_quest: self.badgeless_watch(&slot.purpose),
                         ..EventContext::channel(&slot.channel.login)
                     });
 
@@ -683,30 +684,30 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) async fn stop_all_slots(&mut self, reason: &str) {
-        let stopped: Vec<(String, String, MinerKind)> = self
+        let stopped: Vec<(String, EventContext)> = self
             .slots
             .iter()
             .map(|s| {
                 (
-                    s.channel.login.clone(),
                     s.channel.display_name.clone(),
-                    miner_of(&s.purpose, &self.campaigns),
+                    EventContext {
+                        miner: Some(miner_of(&s.purpose, &self.campaigns)),
+                        badgeless_quest: self.badgeless_watch(&s.purpose),
+                        ..EventContext::channel(&s.channel.login)
+                    },
                 )
             })
             .collect();
 
         self.slots.clear();
 
-        for (login, name, miner) in stopped {
+        for (name, context) in stopped {
             let event = self
                 .emit(
                     EventKind::WatchStopped,
                     format!("Stopped watching {name} ({reason})"),
                 )
-                .context(EventContext {
-                    miner: Some(miner),
-                    ..EventContext::channel(login)
-                });
+                .context(context);
 
             self.publish(event);
         }

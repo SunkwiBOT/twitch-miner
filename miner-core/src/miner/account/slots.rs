@@ -190,6 +190,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .context(EventContext {
                             avatar: slot.channel.avatar_url.clone(),
                             miner: Some(miner_of(&slot.purpose, &self.campaigns)),
+                            badgeless_quest: self.badgeless_watch(&slot.purpose),
                             ..EventContext::channel(&slot.channel.login)
                         });
 

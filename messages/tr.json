@@ -1058,7 +1058,6 @@
   "journal_mining_type": "Madencilik türü",
   "journal_mining_type_all": "Tüm türler",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Rozetler",
   "journal_filter_points": "Kanal Puanları",
   "journal_filter_other": "Diğer",
   "journal_col_time": "Tarih",
@@ -1272,6 +1271,8 @@
   "dashboard_ended_ago": "{endedTime} bitti",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Rozetler",
+  "badge_mining_quests": "Görevler",
+  "badges_and_quests": "Rozetler & görevler",
   "badge_mining_drops_badges": "Drops & rozetler",
   "badge_mining_points": "Kanal Puanı",
   "import_entry_missing": "Twitch'te bulunamadı",
@@ -1284,6 +1285,8 @@
   "import_summary": "Bulunan: {found} · Bulunamayan: {missing}",
   "badge_hint_mining_drops": "Bir Drops kampanyası için kanal izliyor",
   "badge_hint_mining_badges": "Bir rozet için kanal izliyor",
+  "badge_hint_mining_quests": "Bir görev için kanal izliyor",
+  "badge_hint_mining_badges_and_quests": "Bir rozet veya görev için kanal izliyor",
   "badge_hint_mining_points": "Kanal Puanları için kanalları izliyor",
   "badge_hint_paused": "Hiçbir şey izlemiyor",
   "badge_hint_login_required": "Twitch oturumu kapattı. Yeniden giriş yapın.",
@@ -2323,7 +2326,7 @@
   "farm_row_switch": "Topla: {row}",
   "farm_master_drops": "Drops topla",
   "farm_master_drops_hint": "Drops kampanyalarının eşyaları, ifadeleri ve diğer ödülleri. Rozet de veren bir kampanya, rozeti için toplanmaya devam eder.",
-  "farm_master_badges": "Rozet topla",
+  "farm_master_badges": "Rozet & görev topla",
   "farm_master_badges_hint": "Twitch rozetleri ve görevleri. Eşya da veren bir kampanya, eşyaları için toplanmaya devam eder.",
   "farm_master_creator_badges": "İçerik üreticisi rozetlerini topla",
   "farm_master_creator_badges_hint": "Kanalların bir etkinlik sırasında izleyenlere verdiği rozetler: “{list}” ve “{followed}” kanalları.",
@@ -2419,8 +2422,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Devam eden rozet bu yeri tutuyor: bir rozet görevi gerçek izleme ister ve bu, Twitch'in saydığı tek kanalı tutar.",
-        "countPlural=*": "Devam eden rozet bu yeri tutuyor: bir rozet görevi gerçek izleme ister ve bu, Twitch'in saydığı {formattedCount} kanaldan biri sayılır."
+        "countPlural=one": "Devam eden rozet veya görev bu yeri tutuyor: gerçek izleme ister ve bu, Twitch'in saydığı tek kanalı tutar.",
+        "countPlural=*": "Devam eden rozet veya görev bu yeri tutuyor: gerçek izleme ister ve bu, Twitch'in saydığı {formattedCount} kanaldan biri sayılır."
       }
     }
   ],
@@ -2449,7 +2452,7 @@
   ],
   "overview_places_one_waiting": "Tek bir yer, bir kampanyanın canlı kanalı olana kadar Kanal Puanları için.",
   "overview_places_one_drop": "Tek bir yer, bir Drop tarafından tutuluyor: o ilerlerken Kanal Puanları için hiçbiri yok.",
-  "overview_places_one_badge": "Tek bir yer, bir rozet tarafından tutuluyor: o ilerlerken Kanal Puanları için hiçbiri yok.",
+  "overview_places_one_badge": "Tek bir yer, bir rozet veya görev tarafından tutuluyor: o ilerlerken Kanal Puanları için hiçbiri yok.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2462,8 +2465,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Bu hesap bir Drop'u Kanal Puanları için bir kanalın yanında topluyor.",
         "campaign=drop, countPlural=*": "Bu hesap bir Drop'u Kanal Puanları için {formattedCount} kanalın yanında topluyor.",
-        "campaign=badge, countPlural=one": "Bu hesap bir rozeti Kanal Puanları için bir kanalın yanında topluyor.",
-        "campaign=badge, countPlural=*": "Bu hesap bir rozeti Kanal Puanları için {formattedCount} kanalın yanında topluyor."
+        "campaign=badge, countPlural=one": "Bu hesap bir rozeti veya görevi Kanal Puanları için bir kanalın yanında topluyor.",
+        "campaign=badge, countPlural=*": "Bu hesap bir rozeti veya görevi Kanal Puanları için {formattedCount} kanalın yanında topluyor."
       }
     }
   ],
@@ -2482,8 +2485,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Bir rozet yeri tutuyor.",
-        "countPlural=*": "Bir rozet {formattedCount} yerden birini tutuyor, diğeri Kanal Puanlarına gidiyor."
+        "countPlural=one": "Bir rozet veya görev yeri tutuyor.",
+        "countPlural=*": "Bir rozet veya görev {formattedCount} yerden birini tutuyor, diğeri Kanal Puanlarına gidiyor."
       }
     }
   ],
@@ -2596,7 +2599,7 @@
   "overview_idle_unread": "Twitch’te hiçbir şey okunamadı. Twitch yanıt verir vermez bu hesabın kampanyaları ve canlı kanalları burada görünecek.",
   "overview_farm_off": "“{drops}”, “{badges}” ve “{creators}” kapalı. Bu hesap hiçbir kampanya toplamıyor.",
   "overview_farm_drops_only": "“{setting}” kapalı: buraya yalnızca Drops geliyor.",
-  "overview_farm_badges_only": "“{setting}” kapalı: buraya yalnızca rozetler geliyor.",
+  "overview_farm_badges_only": "“{setting}” kapalı: buraya yalnızca rozetler ve görevler geliyor.",
   "overview_site_unreachable": "{site} şu anda erişilemiyor. Bu hesap, {site} yanıt verir vermez orada yeniden görünür.",
   "overview_site_revoked": "Twitch Miner'ın {site} oturumu iptal edildi. Bu hesap artık orada görünmüyor.",
   "overview_site_signed_out": "Twitch Miner {site} sitesinde oturum açmamış. Bu hesap orada görünmüyor.",
@@ -2618,10 +2621,9 @@
   "exclusions_change_removed": "Hariç tutma kaldırıldı",
   "exclusions_change_removed_detail": "{name} için hariç tutma, {account} hesabında kaldırıldı.",
   "exclusions_side_drops": "Drop'lar",
-  "exclusions_side_badges": "Rozetler",
   "exclusions_side_channel_points": "Kanal Puanı",
   "exclusions_remove_from_drops": "Drop'lardan kaldır",
-  "exclusions_remove_from_badges": "Rozetlerden kaldır",
+  "exclusions_remove_from_badges": "Rozetlerden & görevlerden kaldır",
   "exclusions_remove_from_channel_points": "Kanal Puanından kaldır",
   "exclusions_kind_campaign": "Kampanya",
   "exclusions_kind_drop": "Eşya",
@@ -2630,11 +2632,11 @@
   "exclusions_text_category_b": "rozetleri ve görevleri artık toplanmıyor",
   "exclusions_text_category_db": "Drop kampanyaları, rozetleri ve görevleri artık toplanmıyor",
   "exclusions_text_word_d": "adında bu kelime geçen kampanyalar ve eşyalar artık toplanmıyor",
-  "exclusions_text_word_b": "adında bu kelime geçen rozetler artık toplanmıyor",
+  "exclusions_text_word_b": "adında bu kelime geçen rozetler ve görevler artık toplanmıyor",
   "exclusions_text_word_db": "adında bu kelime geçen kampanyalar, eşyalar ve rozetler artık toplanmıyor",
   "exclusions_text_campaign_d": "Drop'ları artık toplanmıyor",
-  "exclusions_text_campaign_b": "rozeti artık toplanmıyor",
-  "exclusions_text_campaign_db": "Drop'ları ve rozeti artık toplanmıyor",
+  "exclusions_text_campaign_b": "rozeti veya görevi artık toplanmıyor",
+  "exclusions_text_campaign_db": "Drop'ları ve rozeti veya görevi artık toplanmıyor",
   "exclusions_text_drop_d": "bu eşya artık toplanmıyor",
   "exclusions_text_drop_b": "kampanyasının rozeti artık toplanmıyor",
   "exclusions_text_drop_db": "bu eşya ve kampanyasının rozeti artık toplanmıyor",
@@ -2686,7 +2688,7 @@
   "farm_sort_hint": "Aynı satırdaki kampanyalar arasında.",
   "farm_pinned_choice": "{row}: hangileri",
   "farm_pinned_all_campaigns": "Tüm bu kampanyalar",
-  "farm_pinned_all_badges": "Tüm rozetler",
+  "farm_pinned_all_badges": "Tüm rozetler & görevler",
   "farm_pinned_only_campaigns": "Yalnızca sabitlediğim kampanyalar",
   "farm_pinned_only_campaigns_hint": "Yalnızca sabitlediğin kampanyaları toplar. Elle yerleştirilen ama sabitlenmeyen bir kampanya bekler.",
   "pin_rule": "Sabitlenmiş bir kampanya, satırı kapalı olsa da toplanır. Hariç tutma her zaman önce gelir.",
@@ -2697,8 +2699,8 @@
   "pinned_notice_title": "Sabitlenmiş kampanyaların topladıkları değişti",
   "pinned_notice_narrowed": "“{setting}” artık oyun içi eşyalar, ifadeler ve elle yerleştirilen kampanyalar için de geçerli: yalnızca sabitlenmiş olanlar toplanır.",
   "pinned_notice_farmed": "Satırı kapalı olduğu halde artık toplanan sabitlenmiş kampanyalar: {count}.",
-  "farm_pinned_only_badges": "Yalnızca sabitlediğim rozetler",
-  "farm_pinned_only_badges_hint": "Yalnızca sabitlediğin rozetleri toplar.",
+  "farm_pinned_only_badges": "Yalnızca sabitlediğim rozetler & görevler",
+  "farm_pinned_only_badges_hint": "Yalnızca sabitlediğin rozetleri ve görevleri toplar.",
   "farm_priority_count": "Listendeki kategoriler: {count}.",
   "farm_priority_steam_owned": "Steam'de de sahip olunan",
   "farm_farmed_both": "Drop + rozet",

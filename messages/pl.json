@@ -1218,7 +1218,6 @@
   "journal_mining_type": "Rodzaj kopania",
   "journal_mining_type_all": "Wszystkie rodzaje",
   "journal_filter_drops": "Dropy",
-  "journal_filter_badges": "Odznaki",
   "journal_filter_points": "Punkty kanału",
   "journal_filter_other": "Inne",
   "journal_col_time": "Data",
@@ -1451,6 +1450,8 @@
   "dashboard_ended_ago": "Zakończona {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Odznaki",
+  "badge_mining_quests": "Zadania",
+  "badges_and_quests": "Odznaki & zadania",
   "badge_mining_drops_badges": "Dropy & odznaki",
   "badge_mining_points": "Punkty kanału",
   "import_entry_missing": "Nie znaleziono na Twitchu",
@@ -1463,6 +1464,8 @@
   "import_summary": "Znalezione: {found} · Nieznalezione: {missing}",
   "badge_hint_mining_drops": "Ogląda kanał w ramach kampanii Drops",
   "badge_hint_mining_badges": "Ogląda kanał, aby zdobyć odznakę",
+  "badge_hint_mining_quests": "Ogląda kanał, aby wykonać zadanie",
+  "badge_hint_mining_badges_and_quests": "Ogląda kanał dla odznaki lub zadania",
   "badge_hint_mining_points": "Ogląda kanały, zbierając punkty kanału",
   "badge_hint_paused": "Nic nie ogląda",
   "badge_hint_login_required": "Twitch zakończył sesję. Zaloguj się ponownie.",
@@ -2713,7 +2716,7 @@
   "farm_row_switch": "Farmienie: {row}",
   "farm_master_drops": "Farm dropów",
   "farm_master_drops_hint": "Przedmioty, emotki i inne nagrody z kampanii Drops. Kampania, która daje też odznakę, jest dalej farmiona dla odznaki.",
-  "farm_master_badges": "Farm odznak",
+  "farm_master_badges": "Farm odznak & zadań",
   "farm_master_badges_hint": "Odznaki i zadania Twitcha. Kampania, która daje też przedmioty, jest dalej farmiona dla przedmiotów.",
   "farm_master_creator_badges": "Farm odznak twórców",
   "farm_master_creator_badges_hint": "Odznaki, które kanały dają za oglądanie podczas wydarzenia: kanały z list „{list}” i „{followed}”.",
@@ -2801,9 +2804,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Odznaka w toku zajmuje to miejsce: misja odznaki wymaga prawdziwego oglądania, które zajmuje jedyny kanał liczony przez Twitch.",
-        "countPlural=few": "Odznaka w toku zajmuje to miejsce: misja odznaki wymaga prawdziwego oglądania, które liczy się do {formattedCount} kanałów liczonych przez Twitch.",
-        "countPlural=*": "Odznaka w toku zajmuje to miejsce: misja odznaki wymaga prawdziwego oglądania, które liczy się do {formattedCount} kanałów liczonych przez Twitch."
+        "countPlural=one": "Odznaka lub zadanie w toku zajmuje to miejsce: wymaga prawdziwego oglądania, które zajmuje jedyny kanał liczony przez Twitch.",
+        "countPlural=few": "Odznaka lub zadanie w toku zajmuje to miejsce: wymaga prawdziwego oglądania, które liczy się do {formattedCount} kanałów liczonych przez Twitch.",
+        "countPlural=*": "Odznaka lub zadanie w toku zajmuje to miejsce: wymaga prawdziwego oglądania, które liczy się do {formattedCount} kanałów liczonych przez Twitch."
       }
     }
   ],
@@ -2833,7 +2836,7 @@
   ],
   "overview_places_one_waiting": "Jedno miejsce, dla punktów kanału, dopóki żadna kampania nie ma kanału na żywo.",
   "overview_places_one_drop": "Jedno miejsce, zajęte przez dropa: żadnego dla punktów kanału, dopóki postępuje.",
-  "overview_places_one_badge": "Jedno miejsce, zajęte przez odznakę: żadnego dla punktów kanału, dopóki postępuje.",
+  "overview_places_one_badge": "Jedno miejsce, zajęte przez odznakę lub zadanie: żadnego dla punktów kanału, dopóki trwa.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2847,9 +2850,9 @@
         "campaign=drop, countPlural=one": "To konto farmi dropa obok jednego kanału dla punktów kanału.",
         "campaign=drop, countPlural=few": "To konto farmi dropa obok {formattedCount} kanałów dla punktów kanału.",
         "campaign=drop, countPlural=*": "To konto farmi dropa obok {formattedCount} kanałów dla punktów kanału.",
-        "campaign=badge, countPlural=one": "To konto farmi odznakę obok jednego kanału dla punktów kanału.",
-        "campaign=badge, countPlural=few": "To konto farmi odznakę obok {formattedCount} kanałów dla punktów kanału.",
-        "campaign=badge, countPlural=*": "To konto farmi odznakę obok {formattedCount} kanałów dla punktów kanału."
+        "campaign=badge, countPlural=one": "To konto farmi odznakę lub zadanie obok jednego kanału dla punktów kanału.",
+        "campaign=badge, countPlural=few": "To konto farmi odznakę lub zadanie obok {formattedCount} kanałów dla punktów kanału.",
+        "campaign=badge, countPlural=*": "To konto farmi odznakę lub zadanie obok {formattedCount} kanałów dla punktów kanału."
       }
     }
   ],
@@ -2869,9 +2872,9 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Odznaka zajmuje miejsce.",
-        "countPlural=few": "Odznaka zajmuje jedno z {formattedCount} miejsc, drugie przypada punktom kanału.",
-        "countPlural=*": "Odznaka zajmuje jedno z {formattedCount} miejsc, drugie przypada punktom kanału."
+        "countPlural=one": "Odznaka lub zadanie zajmuje miejsce.",
+        "countPlural=few": "Odznaka lub zadanie zajmuje jedno z {formattedCount} miejsc, drugie przypada punktom kanału.",
+        "countPlural=*": "Odznaka lub zadanie zajmuje jedno z {formattedCount} miejsc, drugie przypada punktom kanału."
       }
     }
   ],
@@ -2993,7 +2996,7 @@
   "overview_idle_unread": "Nie udało się niczego odczytać na Twitchu. Kampanie i kanały na żywo tego konta pojawią się tutaj, gdy tylko Twitch odpowie.",
   "overview_farm_off": "„{drops}”, „{badges}” i „{creators}” są wyłączone. To konto nie farmi żadnej kampanii.",
   "overview_farm_drops_only": "„{setting}” jest wyłączone: trafiają tu tylko dropy.",
-  "overview_farm_badges_only": "„{setting}” jest wyłączone: trafiają tu tylko odznaki.",
+  "overview_farm_badges_only": "„{setting}” jest wyłączone: trafiają tu tylko odznaki i zadania.",
   "overview_site_unreachable": "{site} jest na razie nieosiągalne. To konto pojawi się tam ponownie, gdy tylko odpowie.",
   "overview_site_revoked": "Logowanie Twitch Miner w {site} zostało cofnięte. To konto już się tam nie pojawia.",
   "overview_site_signed_out": "Twitch Miner nie jest zalogowany w {site}. To konto się tam nie pojawia.",
@@ -3015,10 +3018,9 @@
   "exclusions_change_removed": "Wykluczenie usunięte",
   "exclusions_change_removed_detail": "Wykluczenie {name} zostało usunięte dla {account}.",
   "exclusions_side_drops": "Dropy",
-  "exclusions_side_badges": "Odznaki",
   "exclusions_side_channel_points": "Punkty kanału",
   "exclusions_remove_from_drops": "Usuń z dropów",
-  "exclusions_remove_from_badges": "Usuń z odznak",
+  "exclusions_remove_from_badges": "Usuń z odznak & zadań",
   "exclusions_remove_from_channel_points": "Usuń z punktów kanału",
   "exclusions_kind_campaign": "Kampania",
   "exclusions_kind_drop": "Przedmiot",
@@ -3027,11 +3029,11 @@
   "exclusions_text_category_b": "jej odznaki i zadania nie są już farmione",
   "exclusions_text_category_db": "jej kampanie dropów, odznaki i zadania nie są już farmione",
   "exclusions_text_word_d": "kampanie i przedmioty, których nazwa zawiera to słowo, nie są już farmione",
-  "exclusions_text_word_b": "odznaki, których nazwa zawiera to słowo, nie są już farmione",
+  "exclusions_text_word_b": "odznaki i zadania, których nazwa zawiera to słowo, nie są już farmione",
   "exclusions_text_word_db": "kampanie, przedmioty i odznaki, których nazwa zawiera to słowo, nie są już farmione",
   "exclusions_text_campaign_d": "jej dropy nie są już farmione",
-  "exclusions_text_campaign_b": "jej odznaka nie jest już farmiona",
-  "exclusions_text_campaign_db": "jej dropy i odznaka nie są już farmione",
+  "exclusions_text_campaign_b": "jej odznaka lub zadanie nie jest już farmione",
+  "exclusions_text_campaign_db": "jej dropy i odznaka lub zadanie nie są już farmione",
   "exclusions_text_drop_d": "ten przedmiot nie jest już farmiony",
   "exclusions_text_drop_b": "odznaka jego kampanii nie jest już farmiona",
   "exclusions_text_drop_db": "ten przedmiot i odznaka jego kampanii nie są już farmione",
@@ -3083,7 +3085,7 @@
   "farm_sort_hint": "Między kampaniami jednego wiersza.",
   "farm_pinned_choice": "{row}: które",
   "farm_pinned_all_campaigns": "Wszystkie te kampanie",
-  "farm_pinned_all_badges": "Wszystkie odznaki",
+  "farm_pinned_all_badges": "Wszystkie odznaki & zadania",
   "farm_pinned_only_campaigns": "Tylko moje przypięte kampanie",
   "farm_pinned_only_campaigns_hint": "Farmi tylko kampanie, które przypiąłeś. Kampania ustawiona ręcznie, ale nieprzypięta, czeka.",
   "pin_rule": "Przypięta kampania jest farmiona, nawet gdy jej wiersz jest wyłączony. Wykluczenie zawsze ma pierwszeństwo.",
@@ -3094,8 +3096,8 @@
   "pinned_notice_title": "Zmieniło się to, co farmią przypięte kampanie",
   "pinned_notice_narrowed": "„{setting}” obejmuje teraz też przedmioty w grze, emotki i kampanie ustawione ręcznie: farmione są tylko przypięte.",
   "pinned_notice_farmed": "Przypięte kampanie farmione teraz mimo wyłączonego wiersza: {count}.",
-  "farm_pinned_only_badges": "Tylko moje przypięte odznaki",
-  "farm_pinned_only_badges_hint": "Farmi tylko odznaki, które przypiąłeś.",
+  "farm_pinned_only_badges": "Tylko moje przypięte odznaki & zadania",
+  "farm_pinned_only_badges_hint": "Farmi tylko odznaki i zadania, które przypiąłeś.",
   "farm_priority_count": "Kategorie na Twojej liście: {count}.",
   "farm_priority_steam_owned": "Posiadane też na Steam",
   "farm_farmed_both": "Drop + odznaka",

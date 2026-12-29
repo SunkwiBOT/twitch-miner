@@ -1271,7 +1271,6 @@
   "journal_mining_type": "Mining-Art",
   "journal_mining_type_all": "Alle Arten",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Abzeichen",
   "journal_filter_points": "Kanalpunkte",
   "journal_filter_other": "Sonstiges",
   "journal_col_time": "Datum",
@@ -1528,6 +1527,8 @@
   "dashboard_ended_ago": "Beendet {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Abzeichen",
+  "badge_mining_quests": "Quests",
+  "badges_and_quests": "Abzeichen & Quests",
   "badge_mining_drops_badges": "Drops & Abzeichen",
   "badge_mining_points": "Kanalpunkte",
   "import_entry_missing": "Auf Twitch nicht gefunden",
@@ -1540,6 +1541,8 @@
   "import_summary": "Gefunden: {found} · Nicht gefunden: {missing}",
   "badge_hint_mining_drops": "Schaut einen Kanal für eine Drops-Kampagne",
   "badge_hint_mining_badges": "Schaut einen Kanal für ein Abzeichen",
+  "badge_hint_mining_quests": "Schaut einen Kanal für eine Quest",
+  "badge_hint_mining_badges_and_quests": "Schaut einen Kanal für ein Abzeichen oder eine Quest",
   "badge_hint_mining_points": "Schaut Kanäle für Kanalpunkte",
   "badge_hint_paused": "Schaut nichts",
   "badge_hint_login_required": "Twitch hat die Sitzung beendet. Melden Sie sich erneut an.",
@@ -2814,7 +2817,7 @@
   "farm_row_switch": "Sammeln: {row}",
   "farm_master_drops": "Drops sammeln",
   "farm_master_drops_hint": "Die Gegenstände, Emotes und anderen Belohnungen der Drops-Kampagnen. Eine Kampagne, die auch ein Abzeichen gibt, wird weiter für ihr Abzeichen gesammelt.",
-  "farm_master_badges": "Abzeichen sammeln",
+  "farm_master_badges": "Abzeichen & Quests sammeln",
   "farm_master_badges_hint": "Die Twitch-Abzeichen und -Quests. Eine Kampagne, die auch Gegenstände gibt, wird weiter für ihre Gegenstände gesammelt.",
   "farm_master_creator_badges": "Creator-Abzeichen sammeln",
   "farm_master_creator_badges_hint": "Die Abzeichen, die Kanäle während eines Events fürs Zuschauen vergeben: die Kanäle aus „{list}“ und „{followed}“.",
@@ -2910,8 +2913,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Das laufende Abzeichen belegt diesen Platz: Eine Abzeichen-Quest braucht echtes Zuschauen, das den einzigen Kanal belegt, den Twitch anrechnet.",
-        "countPlural=*": "Das laufende Abzeichen belegt diesen Platz: Eine Abzeichen-Quest braucht echtes Zuschauen, das zu den {formattedCount} Kanälen zählt, die Twitch anrechnet."
+        "countPlural=one": "Das laufende Abzeichen oder die laufende Quest belegt diesen Platz: Dafür braucht es echtes Zuschauen, das den einzigen Kanal belegt, den Twitch anrechnet.",
+        "countPlural=*": "Das laufende Abzeichen oder die laufende Quest belegt diesen Platz: Dafür braucht es echtes Zuschauen, das zu den {formattedCount} Kanälen zählt, die Twitch anrechnet."
       }
     }
   ],
@@ -2940,7 +2943,7 @@
   ],
   "overview_places_one_waiting": "Ein einziger Platz, für Kanalpunkte, bis eine Kampagne einen Live-Kanal hat.",
   "overview_places_one_drop": "Ein einziger Platz, von einem Drop belegt: keiner für Kanalpunkte, solange er läuft.",
-  "overview_places_one_badge": "Ein einziger Platz, von einem Abzeichen belegt: keiner für Kanalpunkte, solange es läuft.",
+  "overview_places_one_badge": "Ein einziger Platz, von einem Abzeichen oder einer Quest belegt: keiner für Kanalpunkte, solange es läuft.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2953,8 +2956,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Dieses Konto sammelt einen Drop neben einem Kanal für Kanalpunkte.",
         "campaign=drop, countPlural=*": "Dieses Konto sammelt einen Drop neben {formattedCount} Kanälen für Kanalpunkte.",
-        "campaign=badge, countPlural=one": "Dieses Konto sammelt ein Abzeichen neben einem Kanal für Kanalpunkte.",
-        "campaign=badge, countPlural=*": "Dieses Konto sammelt ein Abzeichen neben {formattedCount} Kanälen für Kanalpunkte."
+        "campaign=badge, countPlural=one": "Dieses Konto sammelt ein Abzeichen oder eine Quest neben einem Kanal für Kanalpunkte.",
+        "campaign=badge, countPlural=*": "Dieses Konto sammelt ein Abzeichen oder eine Quest neben {formattedCount} Kanälen für Kanalpunkte."
       }
     }
   ],
@@ -2973,8 +2976,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Ein Abzeichen belegt den Platz.",
-        "countPlural=*": "Ein Abzeichen belegt einen der {formattedCount} Plätze, der andere geht an die Kanalpunkte."
+        "countPlural=one": "Ein Abzeichen oder eine Quest belegt den Platz.",
+        "countPlural=*": "Ein Abzeichen oder eine Quest belegt einen der {formattedCount} Plätze, der andere geht an die Kanalpunkte."
       }
     }
   ],
@@ -3087,7 +3090,7 @@
   "overview_idle_unread": "Auf Twitch konnte nichts gelesen werden. Die Kampagnen und die Livekanäle dieses Kontos erscheinen hier, sobald Twitch antwortet.",
   "overview_farm_off": "„{drops}“, „{badges}“ und „{creators}“ sind aus. Dieses Konto sammelt keine Kampagne.",
   "overview_farm_drops_only": "„{setting}“ ist aus: Hier kommen nur Drops an.",
-  "overview_farm_badges_only": "„{setting}“ ist aus: Hier kommen nur Abzeichen an.",
+  "overview_farm_badges_only": "„{setting}“ ist aus: Hier kommen nur Abzeichen und Quests an.",
   "overview_site_unreachable": "{site} ist gerade nicht erreichbar. Dieses Konto erscheint dort wieder, sobald es antwortet.",
   "overview_site_revoked": "Die Anmeldung von Twitch Miner bei {site} wurde widerrufen. Dieses Konto erscheint dort nicht mehr.",
   "overview_site_signed_out": "Twitch Miner ist bei {site} nicht angemeldet. Dieses Konto erscheint dort nicht.",
@@ -3109,10 +3112,9 @@
   "exclusions_change_removed": "Ausschluss entfernt",
   "exclusions_change_removed_detail": "Der Ausschluss von {name} ist für {account} entfernt.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Abzeichen",
   "exclusions_side_channel_points": "Kanalpunkte",
   "exclusions_remove_from_drops": "Aus den Drops entfernen",
-  "exclusions_remove_from_badges": "Aus den Abzeichen entfernen",
+  "exclusions_remove_from_badges": "Aus den Abzeichen & Quests entfernen",
   "exclusions_remove_from_channel_points": "Aus den Kanalpunkten entfernen",
   "exclusions_kind_campaign": "Kampagne",
   "exclusions_kind_drop": "Gegenstand",
@@ -3121,11 +3123,11 @@
   "exclusions_text_category_b": "ihre Abzeichen und Quests werden nicht mehr gesammelt",
   "exclusions_text_category_db": "ihre Drops-Kampagnen, Abzeichen und Quests werden nicht mehr gesammelt",
   "exclusions_text_word_d": "Kampagnen und Gegenstände, deren Name dieses Wort enthält, werden nicht mehr gesammelt",
-  "exclusions_text_word_b": "Abzeichen, deren Name dieses Wort enthält, werden nicht mehr gesammelt",
+  "exclusions_text_word_b": "Abzeichen und Quests, deren Name dieses Wort enthält, werden nicht mehr gesammelt",
   "exclusions_text_word_db": "Kampagnen, Gegenstände und Abzeichen, deren Name dieses Wort enthält, werden nicht mehr gesammelt",
   "exclusions_text_campaign_d": "ihre Drops werden nicht mehr gesammelt",
-  "exclusions_text_campaign_b": "ihr Abzeichen wird nicht mehr gesammelt",
-  "exclusions_text_campaign_db": "ihre Drops und ihr Abzeichen werden nicht mehr gesammelt",
+  "exclusions_text_campaign_b": "ihr Abzeichen oder ihre Quest wird nicht mehr gesammelt",
+  "exclusions_text_campaign_db": "ihre Drops und ihr Abzeichen oder ihre Quest werden nicht mehr gesammelt",
   "exclusions_text_drop_d": "dieser Gegenstand wird nicht mehr gesammelt",
   "exclusions_text_drop_b": "das Abzeichen seiner Kampagne wird nicht mehr gesammelt",
   "exclusions_text_drop_db": "dieser Gegenstand und das Abzeichen seiner Kampagne werden nicht mehr gesammelt",
@@ -3177,7 +3179,7 @@
   "farm_sort_hint": "Zwischen den Kampagnen derselben Zeile.",
   "farm_pinned_choice": "{row}: welche",
   "farm_pinned_all_campaigns": "Alle diese Kampagnen",
-  "farm_pinned_all_badges": "Alle Abzeichen",
+  "farm_pinned_all_badges": "Alle Abzeichen & Quests",
   "farm_pinned_only_campaigns": "Nur meine angehefteten Kampagnen",
   "farm_pinned_only_campaigns_hint": "Sammelt nur die Kampagnen, die Sie angeheftet haben. Eine von Hand eingereihte, aber nicht angeheftete Kampagne wartet.",
   "pin_rule": "Eine angeheftete Kampagne wird gesammelt, auch wenn ihre Zeile ausgeschaltet ist. Ein Ausschluss geht immer vor.",
@@ -3188,8 +3190,8 @@
   "pinned_notice_title": "Was Ihre angehefteten Kampagnen sammeln, hat sich geändert",
   "pinned_notice_narrowed": "„{setting}“ gilt jetzt auch für In-Game-Gegenstände, Emotes und von Hand platzierte Kampagnen: Nur angeheftete werden gesammelt.",
   "pinned_notice_farmed": "Angeheftete Kampagnen, die jetzt trotz ausgeschalteter Zeile gesammelt werden: {count}.",
-  "farm_pinned_only_badges": "Nur meine angehefteten Abzeichen",
-  "farm_pinned_only_badges_hint": "Sammelt nur die Abzeichen, die Sie angeheftet haben.",
+  "farm_pinned_only_badges": "Nur meine angehefteten Abzeichen & Quests",
+  "farm_pinned_only_badges_hint": "Sammelt nur die Abzeichen und Quests, die Sie angeheftet haben.",
   "farm_priority_count": "Kategorien in Ihrer Liste: {count}.",
   "farm_priority_steam_owned": "Auch auf Steam vorhanden",
   "farm_farmed_both": "Drop + Abzeichen",

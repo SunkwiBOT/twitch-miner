@@ -276,9 +276,10 @@ pub enum MinerKind {
 
 impl MinerKind {
     // ! The CSV export's English column value, as the dashboard's chip reads in English.
-    pub fn export_name(self) -> &'static str {
+    pub fn export_name(self, badgeless_quest: bool) -> &'static str {
         match self {
             Self::Drops => "Drops",
+            Self::Badges if badgeless_quest => "Quests",
             Self::Badges => "Badges",
             Self::Points => "Points",
         }
@@ -376,6 +377,9 @@ pub struct EventContext {
     pub account_chosen_avatar: Option<ChosenAvatar>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub miner: Option<MinerKind>,
+    // ! `true` only for a quest that gives no badge, whose `miner` stays `BADGES`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub badgeless_quest: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub account_avatar: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

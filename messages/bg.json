@@ -1275,7 +1275,6 @@
   "journal_mining_type": "Вид майнинг",
   "journal_mining_type_all": "Всички видове",
   "journal_filter_drops": "Drops",
-  "journal_filter_badges": "Значки",
   "journal_filter_points": "Точки на канала",
   "journal_filter_other": "Други",
   "journal_col_time": "Дата",
@@ -1532,6 +1531,8 @@
   "dashboard_ended_ago": "Приключила {endedTime}",
   "badge_mining_drops": "Drops",
   "badge_mining_badges": "Значки",
+  "badge_mining_quests": "Мисии",
+  "badges_and_quests": "Значки & мисии",
   "badge_mining_drops_badges": "Drops & значки",
   "badge_mining_points": "Точки на канала",
   "import_entry_missing": "Не е намерен в Twitch",
@@ -1544,6 +1545,8 @@
   "import_summary": "Намерени: {found} · Ненамерени: {missing}",
   "badge_hint_mining_drops": "Гледа канал за кампания за Drops",
   "badge_hint_mining_badges": "Гледа канал за значка",
+  "badge_hint_mining_quests": "Гледа канал за мисия",
+  "badge_hint_mining_badges_and_quests": "Гледа канал за значка или мисия",
   "badge_hint_mining_points": "Гледа канали за точки на канала",
   "badge_hint_paused": "Не гледа нищо",
   "badge_hint_login_required": "Twitch прекрати сесията. Влезте отново.",
@@ -2818,7 +2821,7 @@
   "farm_row_switch": "Събирай: {row}",
   "farm_master_drops": "Събирай Drops",
   "farm_master_drops_hint": "Предметите, емотиконите и другите награди от кампаниите за Drops. Кампания, която дава и значка, продължава да се събира заради значката.",
-  "farm_master_badges": "Събирай значки",
+  "farm_master_badges": "Събирай значки & мисии",
   "farm_master_badges_hint": "Значките и мисиите на Twitch. Кампания, която дава и предмети, продължава да се събира заради предметите.",
   "farm_master_creator_badges": "Събирай значки на създатели",
   "farm_master_creator_badges_hint": "Значките, които каналите дават за гледане по време на събитие: каналите от „{list}“ и от „{followed}“.",
@@ -2914,8 +2917,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Текущата значка заема това място: мисия за значка изисква истинско гледане, което заема единствения канал, който Twitch отчита.",
-        "countPlural=*": "Текущата значка заема това място: мисия за значка изисква истинско гледане, което се брои сред {formattedCount} канала, които Twitch отчита."
+        "countPlural=one": "Текущата значка или мисия заема това място: тя изисква истинско гледане, което заема единствения канал, който Twitch отчита.",
+        "countPlural=*": "Текущата значка или мисия заема това място: тя изисква истинско гледане, което се брои сред {formattedCount} канала, които Twitch отчита."
       }
     }
   ],
@@ -2944,7 +2947,7 @@
   ],
   "overview_places_one_waiting": "Едно-единствено място за точки на канала, докато някоя кампания има канал на живо.",
   "overview_places_one_drop": "Едно-единствено място, заето от Drop: нито едно за точки на канала, докато той напредва.",
-  "overview_places_one_badge": "Едно-единствено място, заето от значка: нито едно за точки на канала, докато тя напредва.",
+  "overview_places_one_badge": "Едно-единствено място, заето от значка или мисия: нито едно за точки на канала, докато тя напредва.",
   "overview_places_beside": [
     {
       "declarations": [
@@ -2957,8 +2960,8 @@
       "match": {
         "campaign=drop, countPlural=one": "Този акаунт събира Drop до един канал за точки на канала.",
         "campaign=drop, countPlural=*": "Този акаунт събира Drop до {formattedCount} канала за точки на канала.",
-        "campaign=badge, countPlural=one": "Този акаунт събира значка до един канал за точки на канала.",
-        "campaign=badge, countPlural=*": "Този акаунт събира значка до {formattedCount} канала за точки на канала."
+        "campaign=badge, countPlural=one": "Този акаунт събира значка или мисия до един канал за точки на канала.",
+        "campaign=badge, countPlural=*": "Този акаунт събира значка или мисия до {formattedCount} канала за точки на канала."
       }
     }
   ],
@@ -2977,8 +2980,8 @@
       "declarations": ["input count", "input formattedCount", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Значка заема мястото.",
-        "countPlural=*": "Значка заема едно от {formattedCount} места, другото отива за точки на канала."
+        "countPlural=one": "Значка или мисия заема мястото.",
+        "countPlural=*": "Значка или мисия заема едно от {formattedCount} места, другото отива за точки на канала."
       }
     }
   ],
@@ -3091,7 +3094,7 @@
   "overview_idle_unread": "Нищо не можа да бъде прочетено от Twitch. Кампаниите и каналите на живо на този акаунт ще се покажат тук, щом Twitch отговори.",
   "overview_farm_off": "„{drops}“, „{badges}“ и „{creators}“ са изключени. Този акаунт не събира нито една кампания.",
   "overview_farm_drops_only": "„{setting}“ е изключено: тук идват само Drops.",
-  "overview_farm_badges_only": "„{setting}“ е изключено: тук идват само значки.",
+  "overview_farm_badges_only": "„{setting}“ е изключено: тук идват само значки и мисии.",
   "overview_site_unreachable": "{site} засега е недостъпен. Този акаунт ще се появи там отново, щом отговори.",
   "overview_site_revoked": "Влизането на Twitch Miner в {site} е отменено. Този акаунт вече не се показва там.",
   "overview_site_signed_out": "Twitch Miner не е влязъл в {site}. Този акаунт не се показва там.",
@@ -3113,10 +3116,9 @@
   "exclusions_change_removed": "Изключването е премахнато",
   "exclusions_change_removed_detail": "Изключването на {name} е премахнато за {account}.",
   "exclusions_side_drops": "Drops",
-  "exclusions_side_badges": "Значки",
   "exclusions_side_channel_points": "Точки на канала",
   "exclusions_remove_from_drops": "Премахни от Drops",
-  "exclusions_remove_from_badges": "Премахни от значките",
+  "exclusions_remove_from_badges": "Премахни от значките & мисиите",
   "exclusions_remove_from_channel_points": "Премахни от точките на канала",
   "exclusions_kind_campaign": "Кампания",
   "exclusions_kind_drop": "Предмет",
@@ -3125,11 +3127,11 @@
   "exclusions_text_category_b": "нейните значки и мисии вече не се събират",
   "exclusions_text_category_db": "нейните кампании с Drops, значки и мисии вече не се събират",
   "exclusions_text_word_d": "кампаниите и предметите, чието име съдържа тази дума, вече не се събират",
-  "exclusions_text_word_b": "значките, чието име съдържа тази дума, вече не се събират",
+  "exclusions_text_word_b": "значките и мисиите, чието име съдържа тази дума, вече не се събират",
   "exclusions_text_word_db": "кампаниите, предметите и значките, чието име съдържа тази дума, вече не се събират",
   "exclusions_text_campaign_d": "нейните Drops вече не се събират",
-  "exclusions_text_campaign_b": "нейната значка вече не се събира",
-  "exclusions_text_campaign_db": "нейните Drops и значка вече не се събират",
+  "exclusions_text_campaign_b": "нейната значка или мисия вече не се събира",
+  "exclusions_text_campaign_db": "нейните Drops и нейната значка или мисия вече не се събират",
   "exclusions_text_drop_d": "този предмет вече не се събира",
   "exclusions_text_drop_b": "значката на неговата кампания вече не се събира",
   "exclusions_text_drop_db": "този предмет и значката на неговата кампания вече не се събират",
@@ -3181,7 +3183,7 @@
   "farm_sort_hint": "Между кампаниите на един ред.",
   "farm_pinned_choice": "{row}: кои",
   "farm_pinned_all_campaigns": "Всички тези кампании",
-  "farm_pinned_all_badges": "Всички значки",
+  "farm_pinned_all_badges": "Всички значки & мисии",
   "farm_pinned_only_campaigns": "Само закачените ми кампании",
   "farm_pinned_only_campaigns_hint": "Събира само кампаниите, които си закачил. Кампания, поставена ръчно, но незакачена, чака.",
   "pin_rule": "Закачена кампания се събира дори когато редът ѝ е изключен. Изключението винаги е с предимство.",
@@ -3192,8 +3194,8 @@
   "pinned_notice_title": "Промени се какво събират закачените кампании",
   "pinned_notice_narrowed": "„{setting}“ вече важи и за предметите в играта, емоутите и ръчно подредените кампании: събират се само закачените.",
   "pinned_notice_farmed": "Закачени кампании, които вече се събират, макар редът им да е изключен: {count}.",
-  "farm_pinned_only_badges": "Само закачените ми значки",
-  "farm_pinned_only_badges_hint": "Събира само значките, които си закачил.",
+  "farm_pinned_only_badges": "Само закачените ми значки & мисии",
+  "farm_pinned_only_badges_hint": "Събира само значките и мисиите, които си закачил.",
   "farm_priority_count": "Категории в списъка ти: {count}.",
   "farm_priority_steam_owned": "Също притежавана в Steam",
   "farm_farmed_both": "Drop + значка",

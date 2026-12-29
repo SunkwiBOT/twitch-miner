@@ -20,7 +20,7 @@ The catalogue of every campaign and badge, each account's farm list, exclusions,
   Drag the rows into your order, switch one off, or keep only your pinned campaigns or badges
   in a row: a campaign not pinned then waits, even placed by hand, and says so, unless it is
   one of your priority categories, Steam games or subscription campaigns. Campaigns you place by hand stay on top; then, within a row, the soonest end or
-  the fewest minutes left goes first. “Farm Drops”, “Farm badges” and “Farm creator badges” turn
+  the fewest minutes left goes first. “Farm Drops”, “Farm badges & quests” and “Farm creator badges” turn
   each side off at once, and a campaign that gives both Drops and a badge keeps the side still on.
   “In-game items” and “Emotes” take every campaign where one is still to earn, whatever rewards come
   before it. Every change saves at once, with “Apply to other accounts”.
@@ -155,12 +155,12 @@ button that opens it. Pin it from there when a row keeps it out, or farm again o
 account's **Overview** lists the first six campaigns to come the same way, with the skipped ones
 among them. The **Campaigns** tab's **Blocked** group lists them all. What holds a campaign back: a
 row of “What to farm, in order” switched off or keeping only pinned campaigns, “Farm Drops” or
-“Farm badges” off, an exclusion (and which side), because it cannot finish in time, or because all
+“Farm badges & quests” off, an exclusion (and which side), because it cannot finish in time, or because all
 the rewards it has left need a subscription. A reward that needs a subscription waits until you
 subscribe or gift a subscription during the campaign, on a channel in the category (a subscription
 already running, a Prime subscription or a renewal does not count), a badge watched every day waits
 for its next day, nothing is farmed before its campaign starts, and a Drop that follows another one
-waits until the first is done. With “Farm Drops”, “Farm badges” and “Farm creator badges” all off,
+waits until the first is done. With “Farm Drops”, “Farm badges & quests” and “Farm creator badges” all off,
 Twitch Miner picks no campaign. Placing a campaign by hand, from its details or the queue, puts it
 above every row, and pins it when placed from its details; an ignored campaign comes back from the
 **Exclusions** tab. In a campaign's details or the queue, “Ignore” offers two choices: “Ignore this

@@ -2,6 +2,11 @@
 
 Every release of Twitch Miner, newest first, with the same notes as its GitHub release. After an update, the dashboard's “What's new” window lists the releases after the version the user had before.
 
+## Unreleased
+
+### Fixes
+- A Twitch quest that gives an item, such as Minecraft's, is no longer called a badge: it now says “Quests”, on the overview, the Home page and in the Journal. Lines already in the Journal keep “Badges”. “Farm badges” is now “Farm badges & quests”, as it turns both on.
+
 ## v2.3.0
 
 ### Features
