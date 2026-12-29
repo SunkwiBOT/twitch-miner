@@ -7,6 +7,7 @@ use ts_rs::TS;
 
 use super::channels::LOOKUP_BATCH;
 use super::creator_badges::channel_badge;
+use super::drops::claim_id;
 use super::operations::Operation;
 use super::{count, gql_error, note_left_out, parse_time, text, values, TwitchClient};
 use crate::domain::{
@@ -330,7 +331,7 @@ impl Quest {
     pub fn claim_instance(&self, user_id: &str, group: &QuestGroup) -> String {
         let campaign = group.progress_campaign_id.as_deref().unwrap_or(&self.id);
 
-        format!("{user_id}#{campaign}#{}", group.id)
+        claim_id(user_id, campaign, &group.id)
     }
 
     pub fn to_campaign(&self, user_id: &str, now: Timestamp) -> Option<Campaign> {

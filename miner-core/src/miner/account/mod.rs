@@ -17,6 +17,7 @@ mod points;
 mod profile;
 mod quest_offers;
 mod ready;
+mod refused_inventory;
 mod registry;
 mod session;
 mod setaside;
@@ -32,6 +33,7 @@ mod unlinked;
 
 pub(crate) use inventory::kept_claims_key;
 pub(crate) use ready::store_key as ready_drops_key;
+pub(crate) use refused_inventory::kept_inventory_key;
 pub(crate) use streak_saves::store_key as streak_saves_key;
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -468,10 +470,13 @@ struct AccountMiner<T> {
     // inventory reads, never counted or claimed again before that.
     unchecked_claims: Vec<claims::UncheckedClaim>,
     badges_read_at: Option<Timestamp>,
+    // ! What the account shows of its Drops is no older than this.
     inventory_read_at: Option<Timestamp>,
+    inventory_answered_at: Option<Timestamp>,
     inventory_at: Option<tokio::time::Instant>,
     session_retry: ReadRetry,
     inventory_retry: ReadRetry,
+    refused_inventory: refused_inventory::RefusedInventory,
     drop_session_at: Option<tokio::time::Instant>,
     // ! Campaigns whose current Drop watch already earned a minute, or that
     // Twitch credited on another watched channel: a stall there is no sign
@@ -759,6 +764,10 @@ impl<T: TwitchApi> AccountMiner<T> {
         let mut claims = ClaimRegistry::default();
 
         claims.kept = kept.read(&inventory::kept_claims_key(&record.id), "the claimed Drops");
+        let refused_inventory = refused_inventory::RefusedInventory::new(
+            kept.read(&kept_inventory_key(&record.id), "the last Drops inventory"),
+        );
+
         claims.journal = context
             .store
             .journal_claims(&record.id)
@@ -800,9 +809,11 @@ impl<T: TwitchApi> AccountMiner<T> {
             unchecked_claims: Vec::new(),
             badges_read_at: None,
             inventory_read_at: None,
+            inventory_answered_at: None,
             inventory_at: None,
             session_retry: ReadRetry::default(),
             inventory_retry: ReadRetry::default(),
+            refused_inventory,
             drop_session_at: None,
             stall_explained: HashSet::new(),
             session_elsewhere: None,
@@ -1751,7 +1762,15 @@ impl<T: TwitchApi> AccountMiner<T> {
         match &read {
             Ok(_) => {
                 self.inventory_at = (!self.awaits_a_delivery()).then_some(now);
-                self.inventory_read_at = Some(Timestamp::now());
+                let answered_at = Some(Timestamp::now());
+
+                self.inventory_answered_at = answered_at;
+
+                if self.inventory_read_at.is_none() || !self.shows_unanswered() {
+                    self.inventory_read_at = answered_at;
+                }
+
+                self.keep_inventory(now);
                 let lasted = self.inventory_retry.succeeded(now);
 
                 self.tell_answered_again(AccountRead::Inventory, lasted);
@@ -1806,7 +1825,7 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     fn next_inventory_refresh_at(&self) -> Option<Timestamp> {
-        self.inventory_read_at
+        self.inventory_answered_at
             .and_then(|at| at.checked_add(INVENTORY_MANUAL_GAP).ok())
     }
 

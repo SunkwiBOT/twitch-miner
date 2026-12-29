@@ -47,6 +47,8 @@ pub(super) struct KeptClaims {
     // ! How many times each reward of a known campaign was awarded, at the last read; none before
     // the first one.
     pub awards: Option<BTreeMap<String, u32>>,
+    // ! A repeated Drops reward claimed here, until the inventory counts it.
+    pub periods: HashMap<String, Award>,
 }
 
 impl KeptClaims {
@@ -110,8 +112,6 @@ pub(super) struct ClaimRegistry {
     // ! The Drops the Journal says claimed here, read at start.
     pub journal: HashSet<String>,
     pub kept: KeptClaims,
-    // ! A repeated Drops reward claimed here, until the inventory counts it.
-    pub periods: HashMap<String, Award>,
     // ! A quest group repeats on rolling windows: a claim or refusal holds for its window, named by the grant count.
     windows: HashMap<String, u32>,
     refused_windows: HashMap<String, u32>,
@@ -133,6 +133,10 @@ pub(super) struct ClaimRegistry {
 impl ClaimRegistry {
     pub fn was_claimed(&self, drop_id: &str) -> bool {
         self.kept.claimed.contains_key(drop_id) || self.journal.contains(drop_id)
+    }
+
+    pub fn kept_claimed(&self, drop_id: &str) -> bool {
+        self.kept.claimed.contains_key(drop_id)
     }
 
     pub fn keep_claimed(&mut self, drop_id: &str, ends_at: Timestamp) {
@@ -234,7 +238,7 @@ impl ClaimRegistry {
         if let Some(grant) = quest_grant {
             self.windows.insert(drop_id.to_owned(), grant);
         } else if let Some(done) = periods_done {
-            self.periods.insert(
+            self.kept.periods.insert(
                 drop_id.to_owned(),
                 Award {
                     at: now,

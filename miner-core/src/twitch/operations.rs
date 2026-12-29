@@ -8,6 +8,7 @@ pub const FOLLOWS_PAGE: usize = 100;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Operation {
     Inventory,
+    DropProgress,
     GameDirectory,
     StreamInfo,
     PlaybackAccessToken,
@@ -63,6 +64,9 @@ const QUEST_CAMPAIGN_PROGRESS_QUERY: &str = "query QuestCampaignProgress($id: ID
 // ! A Drops campaign's reward groups (a time-based drop's id is its group's) with the kind of
 // requirement the inventory does not tell: only `EVENT_TRIGGERED` changes how a drop is read.
 const DROP_GROUP_TYPES_QUERY: &str = "query DropGroupTypes($id: ID!) { dropsCampaign(id: $id) { id rewardGroups { id progressCriteria { requirementType } } } }";
+
+// ! What the account has of one campaign: Twitch answers it while it refuses the whole inventory.
+const DROP_PROGRESS_QUERY: &str = "query DropProgress($id: ID!) { dropsCampaign(id: $id) { id rewardGroups { id self { status currentMinutesWatched currentSubs } } } }";
 
 const QUEST_TRACKS_QUERY: &str = "query QuestTracks($id: ID!) { dropsCampaign(id: $id) { id rewardGroups { id track lane progressCriteria { repeatableConfig { repeatableTimes resetIntervalSeconds } } rewards { id distributionType } } } }";
 
@@ -157,19 +161,26 @@ const SEARCH_SUGGESTIONS_QUERY: &str = "query SearchTray_SearchSuggestions($quer
 
 impl Operation {
     // ! The answer still says who the viewer is and what they completed, the only trace of a reward
-    // given: the progress Twitch failed to read is asked for another way (`TwitchClient::quests`).
-    // Any other part lost would show an earned campaign as one to begin.
+    // given: the progress Twitch failed to read is asked for another way (`TwitchClient::quests`,
+    // `AccountMiner::read_by_campaign`). Any other part lost would show an earned campaign as one
+    // to begin.
     pub(super) fn kept_beside(self, body: &Value) -> bool {
         let inventory = &body["data"]["currentUser"]["inventory"];
 
-        self == Self::QuestProgress
-            && inventory["viewerRewardDropCampaignsInProgress"].is_null()
-            && inventory["completedRewardCampaigns"].is_array()
+        match self {
+            Self::Inventory => inventory["gameEventDrops"].is_array(),
+            Self::QuestProgress => {
+                inventory["viewerRewardDropCampaignsInProgress"].is_null()
+                    && inventory["completedRewardCampaigns"].is_array()
+            }
+            _ => false,
+        }
     }
 
     pub fn name(self) -> &'static str {
         match self {
             Self::Inventory => "Inventory",
+            Self::DropProgress => "DropProgress",
             Self::GameDirectory => "DirectoryPage_Game",
             Self::StreamInfo => "VideoPlayerStreamInfoOverlayChannel",
             Self::PlaybackAccessToken => "PlaybackAccessToken",
@@ -215,6 +226,7 @@ impl Operation {
 
     fn text(self) -> Option<&'static str> {
         match self {
+            Self::DropProgress => Some(DROP_PROGRESS_QUERY),
             Self::Quests => Some(QUESTS_QUERY),
             Self::QuestProgress => Some(QUEST_PROGRESS_QUERY),
             Self::QuestCampaignProgress => Some(QUEST_CAMPAIGN_PROGRESS_QUERY),
@@ -338,7 +350,8 @@ impl Operation {
             Self::RedeemCustomReward => {
                 "d56249a7adb4978898ea3412e196688d4ac3cea1c0c2dfd65561d229ea5dcc42"
             }
-            Self::Quests
+            Self::DropProgress
+            | Self::Quests
             | Self::QuestProgress
             | Self::QuestCampaignProgress
             | Self::OwnedBadges

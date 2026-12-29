@@ -671,6 +671,16 @@ impl Campaign {
         before(self, drop, self.drops.len())
     }
 
+    // ! Claimed, it no longer holds back the rewards that wait for it: what Twitch last said of
+    // them is over, and `open` looks at the rewards they name.
+    pub fn open_after(&mut self, drop_id: &str) {
+        for drop in &mut self.drops {
+            if drop.precondition_drop_ids.iter().any(|id| id == drop_id) {
+                drop.preconditions_met = None;
+            }
+        }
+    }
+
     // ! A watch moves it now: started, not earned for its period, the rewards before it earned.
     fn open(&self, drop: &TimedDrop, now: Timestamp, excluded: &[String]) -> bool {
         !drop.earned_for_now(now)

@@ -34,6 +34,11 @@ pub(crate) trait TwitchApi {
 
     async fn inventory(&self) -> Result<Inventory>;
 
+    async fn drop_progress(
+        &self,
+        campaign_ids: &[String],
+    ) -> Result<HashMap<String, Option<EventProgress>>>;
+
     async fn claim_drop(&self, instance_id: &str) -> Result<ClaimOutcome>;
 
     async fn drop_session(&self, channel_id: &str) -> Result<Option<DropSession>>;
@@ -164,6 +169,13 @@ impl TwitchApi for TwitchClient {
 
     async fn inventory(&self) -> Result<Inventory> {
         TwitchClient::inventory(self).await
+    }
+
+    async fn drop_progress(
+        &self,
+        campaign_ids: &[String],
+    ) -> Result<HashMap<String, Option<EventProgress>>> {
+        TwitchClient::drop_progress(self, campaign_ids).await
     }
 
     async fn claim_drop(&self, instance_id: &str) -> Result<ClaimOutcome> {

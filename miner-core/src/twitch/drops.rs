@@ -1,10 +1,15 @@
 use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use super::creator_badges::{parse_event_progress, EventProgress};
 use super::operations::Operation;
-use super::{gql_error, note_left_out, parse_time, saturated, text, values, TwitchClient};
+use super::{
+    gql_error, item_refusal, note_left_out, parse_time, saturated, text, values, TwitchClient,
+    SERVICE_ERRORS,
+};
 use crate::domain::{
     counted_minutes, Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus, Category,
     ChannelRef, Repeat, TimedDrop,
@@ -13,7 +18,7 @@ use crate::error::{Error, Result};
 
 const EVENT_TRIGGERED: &str = "EVENT_TRIGGERED";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Award {
     pub at: Timestamp,
     pub count: u32,
@@ -25,6 +30,21 @@ pub struct Inventory {
     pub awards: HashMap<String, Award>,
     // ! The reward's own name, by id: what dates a badge once its campaign is gone.
     pub names: HashMap<String, String>,
+    // ! Twitch refused the list: `campaigns` are the only ones this read tells of, and one missing
+    // from them may be under way all the same.
+    pub partial: bool,
+}
+
+pub(crate) fn inventory_refused() -> Error {
+    Error::Gql {
+        operation: Operation::Inventory.name(),
+        code: SERVICE_ERRORS[0].to_owned(),
+    }
+}
+
+// ! The id Twitch gives a finished reward to claim.
+pub fn claim_id(user_id: &str, campaign_id: &str, drop_id: &str) -> String {
+    format!("{user_id}#{campaign_id}#{drop_id}")
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,12 +71,7 @@ pub struct DropSession {
 impl TwitchClient {
     pub async fn inventory(&self) -> Result<Inventory> {
         let response = self.gql(Operation::Inventory, Value::Null).await?;
-        let inventory = response
-            .pointer("/data/currentUser/inventory")
-            .filter(|v| v.is_object())
-            .ok_or_else(|| Error::InvalidResponse("currentUser.inventory missing".into()))?;
-
-        let mut inventory = parse_inventory(inventory);
+        let mut inventory = parse_inventory_answer(&response)?;
 
         self.mark_event_drops(&mut inventory.campaigns).await?;
 
@@ -103,6 +118,22 @@ impl TwitchClient {
                 Ok(())
             }
         }
+    }
+
+    // ! By reward group (a time-based drop's id is its group's), one request for all these
+    // campaigns. A group missing from the answer was not read.
+    pub async fn drop_progress(
+        &self,
+        campaign_ids: &[String],
+    ) -> Result<HashMap<String, Option<EventProgress>>> {
+        let answers = self
+            .gql_batch(
+                Operation::DropProgress,
+                campaign_ids.iter().map(|id| json!({ "id": id })),
+            )
+            .await?;
+
+        Ok(parse_event_progress(&answers))
     }
 
     pub async fn claim_drop(&self, instance_id: &str) -> Result<ClaimOutcome> {
@@ -171,6 +202,32 @@ pub(crate) fn parse_drop_session(response: &Value) -> Result<Option<DropSession>
     }))
 }
 
+pub(crate) fn parse_inventory_answer(response: &Value) -> Result<Inventory> {
+    let given = response
+        .pointer("/data/currentUser/inventory")
+        .filter(|v| v.is_object())
+        .ok_or_else(|| Error::InvalidResponse("currentUser.inventory missing".into()))?;
+    let mut inventory = parse_inventory(given);
+
+    if item_refusal(response).is_some() {
+        // ! A drop without its progress may be what Twitch failed to read.
+        let whole: HashSet<&str> = values(&given["dropCampaignsInProgress"])
+            .filter(|record| {
+                record["timeBasedDrops"].is_array()
+                    && values(&record["timeBasedDrops"]).all(|drop| drop["self"].is_object())
+            })
+            .filter_map(|record| record["id"].as_str())
+            .collect();
+
+        inventory
+            .campaigns
+            .retain(|campaign| whole.contains(campaign.id.as_str()));
+        inventory.partial = true;
+    }
+
+    Ok(inventory)
+}
+
 // ! `totalCount` and `lastAwardedAt` cover every award of the reward id, in any
 // campaign: Twitch reuses an id across the campaigns of a game.
 pub fn parse_inventory(inventory: &Value) -> Inventory {
@@ -200,6 +257,7 @@ pub fn parse_inventory(inventory: &Value) -> Inventory {
         campaigns,
         awards,
         names,
+        partial: false,
     }
 }
 

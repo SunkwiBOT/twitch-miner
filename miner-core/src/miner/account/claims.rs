@@ -383,6 +383,8 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                     return Ok(Delivery::Reached);
                 }
+                // ! Refused again a few seconds later: the next pass asks campaign by campaign.
+                Ok(inventory) if inventory.partial => return Ok(Delivery::Awaited),
                 Ok(_) => {
                     let Some(&wait) = waits.next() else {
                         return Ok(Delivery::Awaited);
@@ -434,7 +436,16 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) fn awaits_a_delivery(&self) -> bool {
-        self.unchecked_claims.iter().any(|claim| claim.accepted)
+        self.unchecked_claims
+            .iter()
+            .any(|claim| claim.accepted && (claim.on_its_way() || !self.unanswered(claim)))
+    }
+
+    // ! Neither the list nor its campaign's own answer says whether it arrived.
+    fn unanswered(&self, claim: &UncheckedClaim) -> bool {
+        self.refused_inventory
+            .unanswered()
+            .contains(&claim.campaign_id)
     }
 
     // ! With the inventory read that settles them, before its merge.
@@ -458,6 +469,32 @@ impl<T: TwitchApi> AccountMiner<T> {
             .collect()
     }
 
+    // ! The rewards received come whole beside the list Twitch refused: a claim they show arrived,
+    // the others wait for a read that tells of their campaign.
+    pub(super) fn settle_awarded_claims(&mut self, refused: &crate::twitch::drops::Inventory) {
+        let (reached, waiting): (Vec<_>, Vec<_>) = self
+            .checked_claims(refused)
+            .into_iter()
+            .partition(|(_, reached)| *reached);
+
+        self.unchecked_claims
+            .extend(waiting.into_iter().map(|(claim, _)| claim));
+
+        for (claim, _) in &reached {
+            if let Some(drop) = self
+                .campaigns
+                .get(&claim.campaign_id)
+                .and_then(|c| c.drops.iter().find(|d| d.id == claim.drop_id))
+            {
+                self.claims
+                    .kept
+                    .see_awards(drop.benefits.iter(), &refused.awards);
+            }
+        }
+
+        self.settle_checked_claims(reached);
+    }
+
     pub(super) fn settle_checked_claims(&mut self, checked: Vec<(UncheckedClaim, bool)>) {
         for (claim, reached) in checked {
             if reached {
@@ -468,7 +505,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     &claim.drop_id,
                     &claim.drop_name,
                 );
-            } else if claim.on_its_way() {
+            } else if claim.on_its_way() || (claim.accepted && self.unanswered(&claim)) {
                 self.hold_unchecked(claim);
             } else if claim.accepted {
                 self.claim_unconfirmed(&claim.campaign_id, &claim.drop_id, &claim.drop_name);
@@ -545,6 +582,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             self.inventory_at = None;
         }
 
+        if let Some(campaign) = self.campaigns.get_mut(campaign_id) {
+            campaign.open_after(drop_id);
+        }
+
         if let Some(drop) = self
             .campaigns
             .get_mut(campaign_id)
@@ -578,8 +619,11 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         if let Some(ends_at) = ends_at {
             self.claims.keep_claimed(drop_id, ends_at);
-            self.store_kept_claims();
+        } else if !self.claims.kept.periods.contains_key(drop_id) {
+            return;
         }
+
+        self.store_kept_claims();
     }
 
     pub(super) fn tell_claimed(

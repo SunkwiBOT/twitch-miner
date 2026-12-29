@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use jiff::Timestamp;
 use serde_json::{json, Value};
 
+use super::drops::claim_id;
 use super::operations::Operation;
 use super::quests::{parse_badge, QuestStatus};
 use super::{count, note_left_out, parse_time, text, values, TwitchClient};
@@ -132,7 +133,7 @@ impl EventBadge {
             current_subs: state.subs,
             current_minutes: counted_minutes(state.minutes, self.required_minutes),
             instance_id: (state.status == QuestStatus::Claimable)
-                .then(|| format!("{user_id}#{}#{}", event.id, self.group_id)),
+                .then(|| claim_id(user_id, &event.id, &self.group_id)),
             claimed: state.status == QuestStatus::Claimed,
             preconditions_met: None,
             precondition_drop_ids: Vec::new(),

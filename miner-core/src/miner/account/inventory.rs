@@ -20,7 +20,6 @@ const QUESTS_BESIDE_MAX: Duration = Duration::from_secs(10);
 
 pub(super) struct Merged {
     pub campaigns: HashMap<String, Campaign>,
-    pub claimed_periods: HashMap<String, Award>,
     // ! Listed as claimed, or gone from the list as its reward's count rose.
     pub granted: HashSet<String>,
     pub drop_dates: HashMap<String, Timestamp>,
@@ -45,10 +44,21 @@ impl<T: TwitchApi> AccountMiner<T> {
         &mut self,
         quests_asked: bool,
     ) -> Result<Option<Error>> {
-        let mut inventory = match self.client.inventory().await {
+        let read = match self.client.inventory().await {
+            Ok(inventory) if inventory.partial => self.read_by_campaign(inventory).await,
+            read => {
+                if read.is_ok() {
+                    self.refused_inventory.answered_whole();
+                }
+
+                read
+            }
+        };
+        let mut inventory = match read {
             Ok(inventory) => inventory,
             Err(Error::Unauthorized) => return Err(Error::Unauthorized),
             Err(error) => {
+                self.stand_on_last_read().await;
                 self.read_beside(&error, quests_asked).await?;
 
                 return Err(error);
@@ -77,7 +87,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .map(|drop| drop.id.clone()),
         );
 
-        let catalog = self.context.catalog.read().await.campaigns.clone();
+        let mut catalog = self.context.catalog.read().await.campaigns.clone();
+
+        catalog.retain(|campaign| self.refused_inventory.known(campaign));
+
         let badges = self.context.badges.read().await;
         self.context
             .box_arts
@@ -106,10 +119,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             &merged.awards,
             &names,
         );
-        self.claims.periods = merged.claimed_periods;
 
         if self.claims.kept != merged.kept {
             self.claims.kept = merged.kept;
+            self.refused_inventory.keep_again();
             self.store_kept_claims();
         }
 
@@ -170,6 +183,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         };
 
         unread.extend(self.creators.untold_since(creators_asked_at));
+        unread.extend(self.refused_inventory.unanswered().iter().cloned());
 
         let mut newly_set_aside_classic: Vec<(String, String)> = Vec::new();
 
@@ -794,8 +808,25 @@ pub(super) fn merge_inventory(
         .iter()
         .flat_map(|c| c.drops.iter().map(|d| d.id.clone()))
         .collect();
+    let partial = inventory.partial;
+    // ! Missing from a list Twitch refused, a campaign under way still is.
+    let untold: Vec<Campaign> = held
+        .campaigns
+        .values()
+        .filter(|campaign| {
+            partial
+                && campaign.kind == CampaignKind::Drops
+                && campaign.in_inventory
+                && campaign.ends_at > now
+                && !inventory
+                    .campaigns
+                    .iter()
+                    .any(|told| told.id == campaign.id)
+        })
+        .cloned()
+        .collect();
 
-    for campaign in inventory.campaigns {
+    for campaign in inventory.campaigns.into_iter().chain(untold) {
         match merged.get_mut(&campaign.id) {
             Some(existing) => {
                 existing.linked = campaign.linked.or(existing.linked);
@@ -813,6 +844,8 @@ pub(super) fn merge_inventory(
                         if target.repeat.is_some() {
                             target.current_minutes = drop.current_minutes;
                             target.claimed = drop.claimed;
+                            target.periods_done = drop.periods_done;
+                            target.next_period_at = drop.next_period_at;
                         } else {
                             target.current_minutes =
                                 target.current_minutes.max(drop.current_minutes);
@@ -867,6 +900,7 @@ pub(super) fn merge_inventory(
                     .map(|award| periods_held(drop, repeat, *award));
                 let claimed = held
                     .claims
+                    .kept
                     .periods
                     .get(&drop.id)
                     .filter(|claimed| award.is_none_or(|award| award.count < claimed.count));
@@ -913,7 +947,16 @@ pub(super) fn merge_inventory(
         campaign.linked = linked_games.get(&campaign.category.id).copied();
     }
 
-    let (kept, granted) = settle_claims(&mut merged, &from_inventory, &inventory.awards, held, now);
+    let (mut kept, granted) = settle_claims(
+        &mut merged,
+        &from_inventory,
+        partial,
+        &inventory.awards,
+        held,
+        now,
+    );
+
+    kept.periods = claimed_periods;
 
     for campaign in merged.values().filter(|c| c.kind != CampaignKind::Quest) {
         for drop in campaign.drops.iter().filter(|d| d.claimed) {
@@ -929,7 +972,6 @@ pub(super) fn merge_inventory(
 
     Merged {
         campaigns: merged,
-        claimed_periods,
         granted,
         drop_dates,
         awards: inventory.awards,
@@ -938,12 +980,14 @@ pub(super) fn merge_inventory(
 }
 
 // ! Which Drops the account holds. Twitch's list decides for those it names, a claim made here
-// aside (the list can be late). For the others: what was claimed before, then the awards. An award
-// names a reward, which Twitch gives again and again, in any campaign: only its count rising since
-// the last read tells of a claim, and of one Drop only when no other can be the one.
+// aside (the list can be late). For the others, and for all of a `partial` read: what was claimed
+// before, then the awards. An award names a reward, which Twitch gives again and again, in any
+// campaign: only its count rising since the last read tells of a claim, and of one Drop only when no
+// other can be the one.
 fn settle_claims(
     campaigns: &mut HashMap<String, Campaign>,
     listed: &HashSet<String>,
+    partial: bool,
     awards: &HashMap<String, Award>,
     held: &Held,
     now: Timestamp,
@@ -968,8 +1012,8 @@ fn settle_claims(
             }
 
             if drop.repeat.is_none() {
-                drop.claimed |=
-                    claims.drops.contains(&drop.id) || (kept && !listed.contains(&drop.id));
+                drop.claimed |= claims.drops.contains(&drop.id)
+                    || (kept && (partial || !listed.contains(&drop.id)));
             }
 
             let left = !drop.claimed && !listed.contains(&drop.id) && was_open(known, drop);
