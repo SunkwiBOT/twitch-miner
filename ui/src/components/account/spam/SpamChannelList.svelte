@@ -183,7 +183,7 @@
                   >
                     <PointsIcon login={e.login} /><Icon name={IconName.INFINITY} size={16} />
                   </span>{:else if e.balance !== undefined}<span class="shrink-0 text-hint">
-                    <PointsAmount text={number(e.balance)} login={e.login} />
+                    <PointsAmount text={number(e.balance)} login={e.login} named />
                   </span>{/if}
               </button>
               {#if !e.in_points}

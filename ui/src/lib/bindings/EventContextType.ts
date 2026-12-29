@@ -56,6 +56,7 @@ export type EventContextType = {
   goal?: string;
   chatter?: string;
   points?: number;
+  points_name?: string;
   outcome?: string;
   bet_result?: BetResult;
   skip?: PredictionSkip;

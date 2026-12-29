@@ -23,6 +23,7 @@ import { campaignPicture, tilePicture } from "../catalogue/campaign-picture.util
 import { textCategory } from "../catalogue/categories.utils";
 import { POINTS_EARNED_REASON_TEXT, reasonLabel } from "./event-reasons.utils";
 import { number, points } from "../format.utils";
+import { namedPoints, pointsAmount } from "../points/points.utils";
 import { STREAK_SAVE_TEXTS } from "../points/streak-save.constants";
 import { reasonsLabel } from "../spam/spam.utils";
 import { t } from "../i18n/i18n.svelte";
@@ -114,7 +115,10 @@ export const noBetReason = (
       return t.ev_no_bet_paused();
     case PredictionSkip.NOT_ENOUGH_POINTS:
       return required !== undefined && balance !== undefined
-        ? t.ev_no_bet_not_enough_points({ balance: amount(balance), minimum: amount(required) })
+        ? t.ev_no_bet_not_enough_points({
+            balance: namedPoints(balance, login),
+            minimum: amount(required),
+          })
         : undefined;
     case PredictionSkip.TOO_FEW_BETTORS:
       return required !== undefined && count !== undefined
@@ -328,7 +332,7 @@ export const eventText = (
         return context.balance === undefined || context.points === undefined
           ? undefined
           : pick([t.ev_goal_resumed_short, t.ev_goal_resumed], {
-              balance: amount(context.balance),
+              balance: namedPoints(context.balance, context.channel),
               goal: amount(context.points),
             });
       case Notice.DROP_ALREADY_CLAIMED:
@@ -570,7 +574,7 @@ export const eventText = (
         }
 
         return pick([t.ev_points_spent_balance_short, t.ev_points_spent_balance], {
-          balance: amount(context.balance),
+          balance: namedPoints(context.balance, context.channel),
         });
       }
       case EventKind.REWARD_REDEEMED: {
@@ -852,10 +856,6 @@ export const eventText = (
 
   return { text, links, people, categories };
 };
-
-// ! Points as a sentence names them, the number bold and the word agreeing with it.
-const pointsAmount = (count: number, login: string | undefined): string =>
-  t.ev_points_amount({ count, points: points(count, login) });
 
 // ! An event as its toast tells it: one sentence led by the account (its picture inline), the
 // names it is about bold, its game with its box art. Kinds that never toast read as in the Journal.

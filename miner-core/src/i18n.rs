@@ -1129,12 +1129,13 @@ pub fn notice_text(language: &str, event: &MinerEvent, channel: Option<&str>) ->
     });
     let game = context.category.as_deref().filter(|game| !game.is_empty());
     let count = |value: i64| number(language, value);
-    let points = |value: i64| {
-        text(
+    let points = |value: i64| match &context.points_name {
+        Some(name) => format!("{} {name}", count(value)),
+        None => text(
             language,
             "ev_points_amount",
             &[("points", &count(value)), ("count", &value.to_string())],
-        )
+        ),
     };
     let say = |key: &str, args: &[(&str, &str)]| {
         let mut all = vec![("account", account)];

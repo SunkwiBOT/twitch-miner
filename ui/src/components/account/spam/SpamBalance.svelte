@@ -45,6 +45,7 @@
     {#if free}<PointsIcon {login} /><Icon name={IconName.INFINITY} size={22} />{:else}<PointsAmount
         text={number(balance)}
         {login}
+        named
       />{/if}
   </span>
   <Tip text={BALANCE_HINTS[tracking]()}>

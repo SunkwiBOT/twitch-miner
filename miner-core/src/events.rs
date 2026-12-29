@@ -461,6 +461,9 @@ pub struct EventContext {
     pub chatter: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub points: Option<i64>,
+    // ! What the channel calls its points, on an event that moves some, when it named them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub points_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub outcome: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

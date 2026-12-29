@@ -626,7 +626,8 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | j
 - **Query:** `HistoryQueryType`: `account_ids`, `category` (`EventCategory`), `kinds`
   (`EventKind`s), `before_id` (the page before this id), `limit` (1 to 500, 100 by default)
 - **Answers:** `200` `HistoryResponseType`: the journal, newest first, and the next page's
-  `next_before_id` while there is one
+  `next_before_id` while there is one. `context.points_name` is what the channel calls its
+  channel points (“Kappas”), on a chest, a bet or a goal, when the channel named them
 - **Errors:** none of its own
 
 ```json

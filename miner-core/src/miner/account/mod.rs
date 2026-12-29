@@ -1052,6 +1052,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
 
         self.illustrate(&mut event);
+        self.name_points(&mut event);
 
         if event.context.creator_badge == Some(true) {
             event.title = crate::i18n::event_text(crate::i18n::FALLBACK, &event);
@@ -1115,6 +1116,24 @@ impl<T: TwitchApi> AccountMiner<T> {
         match purpose {
             SlotPurpose::Drop { campaign_id, .. } => self.badgeless_quest(campaign_id),
             SlotPurpose::Points { .. } => None,
+        }
+    }
+
+    // ! A notification says « 450 Kappas » on a channel that named its points.
+    fn name_points(&self, event: &mut MinerEvent) {
+        let context = &mut event.context;
+        let moved = [
+            context.chest_points,
+            context.points,
+            context.points_won,
+            context.staked,
+        ];
+
+        if moved.iter().any(Option::is_some) {
+            context.points_name = context
+                .channel
+                .as_deref()
+                .and_then(|login| self.streamer_points.get(login)?.look.as_ref()?.name.clone());
         }
     }
 

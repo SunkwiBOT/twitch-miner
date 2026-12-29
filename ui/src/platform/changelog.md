@@ -4,6 +4,9 @@ Every release of Twitch Miner, newest first, with the same notes as its GitHub r
 
 ## Unreleased
 
+### Features
+- Beside a channel's balance, the name that channel gave its channel points (Kappas, for instance), in your lists, the overview, the bets and the notifications.
+
 ### Changes
 - The rows of your channels' list are almost half as tall, and those of the priority categories are thinner too, so more fit on the screen. On a touch screen, their buttons stay large.
 - The arrows and the grip that move a row have no dark box around them any more: the picture behind the row starts after them. The buttons on the right have none either.
