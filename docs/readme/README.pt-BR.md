@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Experimente a demo</a></h3>
+
 <p align="center">
   <strong>Farma Drops, insígnias e pontos do canal da Twitch em quantas contas você quiser, sem navegador e sem nenhuma aba da Twitch aberta.</strong><br>
   Um app para desktop no Linux, Windows e macOS, ou o mesmo painel web no Docker, em um NAS, em um Raspberry Pi ou no Home Assistant.

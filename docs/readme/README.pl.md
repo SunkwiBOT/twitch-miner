@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Wypróbuj demo</a></h3>
+
 <p align="center">
   <strong>Farmi Drops z Twitcha, odznaki i punkty kanału na tylu kontach, ile chcesz, bez przeglądarki i bez otwartej karty Twitcha.</strong><br>
   Aplikacja desktopowa na Linuksa, Windows i macOS albo ten sam panel WWW w Dockerze, na NAS-ie, Raspberry Pi lub w Home Assistant.

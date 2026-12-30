@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">데모 체험하기</a></h3>
+
 <p align="center">
   <strong>브라우저도, 열어 둔 Twitch 탭도 없이 원하는 만큼 많은 계정으로 Twitch 드롭스, 배지, 채널 포인트를 파밍해요.</strong><br>
   Linux, Windows, macOS용 데스크톱 앱이에요. 같은 웹 대시보드를 Docker, NAS, Raspberry Pi, Home Assistant에서 쓸 수도 있어요.

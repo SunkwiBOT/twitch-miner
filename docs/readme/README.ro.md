@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Încearcă demo-ul</a></h3>
+
 <p align="center">
   <strong>Colectează Dropuri Twitch, embleme și puncte de canal pe câte conturi vrei, fără browser și fără vreo filă Twitch deschisă.</strong><br>
   O aplicație desktop pentru Linux, Windows și macOS sau același panou web pe Docker, un NAS, un Raspberry Pi sau Home Assistant.

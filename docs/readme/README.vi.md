@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Dùng thử bản demo</a></h3>
+
 <p align="center">
   <strong>Farm Drops Twitch, huy hiệu và điểm kênh trên bao nhiêu tài khoản tùy bạn, không cần trình duyệt và không cần mở tab Twitch nào.</strong><br>
   Ứng dụng máy tính cho Linux, Windows và macOS, hoặc cùng bảng điều khiển web đó trên Docker, NAS, Raspberry Pi hay Home Assistant.

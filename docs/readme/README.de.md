@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Demo ausprobieren</a></h3>
+
 <p align="center">
   <strong>Sammeln Sie Twitch-Drops, Abzeichen und Kanalpunkte mit so vielen Konten, wie Sie möchten, ohne Browser und ohne offenen Twitch-Tab.</strong><br>
   Eine Desktop-App für Linux, Windows und macOS oder dasselbe Web-Dashboard auf Docker, einem NAS, einem Raspberry Pi oder Home Assistant.

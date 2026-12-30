@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">De demo proberen</a></h3>
+
 <p align="center">
   <strong>Farm Twitch Drops, badges en kanaalpunten met zoveel accounts als je wilt, zonder browser en zonder open Twitch-tabblad.</strong><br>
   Een desktop-app voor Linux, Windows en macOS, of hetzelfde webdashboard op Docker, een NAS, een Raspberry Pi of Home Assistant.

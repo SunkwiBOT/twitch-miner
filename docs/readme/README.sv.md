@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Prova demot</a></h3>
+
 <p align="center">
   <strong>Farma Twitch Drops, emblem och kanalpoäng på så många konton du vill, utan webbläsare och utan någon öppen Twitch-flik.</strong><br>
   En skrivbordsapp för Linux, Windows och macOS, eller samma webbaserade instrumentpanel på Docker, en NAS, en Raspberry Pi eller Home Assistant.

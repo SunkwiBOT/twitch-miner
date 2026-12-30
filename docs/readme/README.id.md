@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Coba demo</a></h3>
+
 <p align="center">
   <strong>Farm Twitch Drops, lencana, dan poin channel di sebanyak apa pun akun yang Anda inginkan, tanpa browser dan tanpa tab Twitch yang terbuka.</strong><br>
   Aplikasi desktop untuk Linux, Windows, dan macOS, atau dasbor web yang sama di Docker, NAS, Raspberry Pi, atau Home Assistant.

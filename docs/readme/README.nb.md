@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Prøv demoen</a></h3>
+
 <p align="center">
   <strong>Samle Twitch Drops, merker og kanalpoeng på så mange kontoer du vil, uten nettleser og uten noen Twitch-fane åpen.</strong><br>
   En skrivebordsapp for Linux, Windows og macOS, eller det samme webdashbordet på Docker, en NAS, en Raspberry Pi eller Home Assistant.

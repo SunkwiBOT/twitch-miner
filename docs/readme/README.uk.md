@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Спробувати демо</a></h3>
+
 <p align="center">
   <strong>Фармить Twitch Drops, бейджі й бали каналу на стількох акаунтах, скільки захочете, без браузера й без відкритої вкладки Twitch.</strong><br>
   Десктопний застосунок для Linux, Windows і macOS або та сама вебпанель у Docker, на NAS, Raspberry Pi чи в Home Assistant.

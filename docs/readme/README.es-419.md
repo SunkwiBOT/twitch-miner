@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Prueba la demo</a></h3>
+
 <p align="center">
   <strong>Farmea Drops, emblemas y puntos del canal de Twitch en tantas cuentas como quieras, sin navegador ni pestañas de Twitch abiertas.</strong><br>
   Una app de escritorio para Linux, Windows y macOS, o el mismo panel web en Docker, un NAS, una Raspberry Pi o Home Assistant.

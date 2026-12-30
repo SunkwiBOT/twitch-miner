@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">デモを試す</a></h3>
+
 <p align="center">
   <strong>Twitch の Drops、バッジ、チャンネルポイントを、いくつものアカウントで、ブラウザも Twitch のタブも開かずに獲得します。</strong><br>
   Linux、Windows、macOS 向けのデスクトップアプリ、または同じ Web ダッシュボードを Docker、NAS、Raspberry Pi、Home Assistant で使えます。

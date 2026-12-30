@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Vyzkoušet demo</a></h3>
+
 <p align="center">
   <strong>Farmí Twitch Drops, odznaky a body kanálu na tolika účtech, kolik chcete, bez prohlížeče a bez otevřené karty Twitche.</strong><br>
   Desktopová aplikace pro Linux, Windows a macOS nebo stejný webový ovládací panel v Dockeru, na NAS, na Raspberry Pi nebo v Home Assistant.

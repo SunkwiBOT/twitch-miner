@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Próbáld ki a demót</a></h3>
+
 <p align="center">
   <strong>Twitch-Dropokat, jelvényeket és csatornapontokat gyűjt annyi fiókon, amennyit csak akarsz, böngésző és nyitott Twitch-lap nélkül.</strong><br>
   Asztali alkalmazás Linuxra, Windowsra és macOS-re, vagy ugyanaz a webes irányítópult Dockeren, NAS-on, Raspberry Pi-on vagy Home Assistantben.

@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">试用演示</a></h3>
+
 <p align="center">
   <strong>刷取 Twitch 掉宝、徽章和频道点数，想用多少账号都行，无需浏览器，也无需打开 Twitch 标签页。</strong><br>
   适用于 Linux、Windows 和 macOS 的桌面应用，也可以在 Docker、NAS、Raspberry Pi 或 Home Assistant 上使用相同的网页控制面板。

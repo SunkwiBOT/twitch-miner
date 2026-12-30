@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Demoyu dene</a></h3>
+
 <p align="center">
   <strong>Twitch Drops, rozet ve Kanal Puanlarını istediğiniz kadar hesapta, tarayıcı ve açık bir Twitch sekmesi olmadan toplayın.</strong><br>
   Linux, Windows ve macOS için bir masaüstü uygulaması ya da Docker, NAS, Raspberry Pi veya Home Assistant üzerinde aynı web paneli.

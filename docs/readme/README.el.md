@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Δοκιμάστε το ντέμο</a></h3>
+
 <p align="center">
   <strong>Μαζεύει Drops του Twitch, σήματα και πόντους καναλιού σε όσους λογαριασμούς θέλετε, χωρίς πρόγραμμα περιήγησης και χωρίς ανοιχτή καρτέλα του Twitch.</strong><br>
   Εφαρμογή επιφάνειας εργασίας για Linux, Windows και macOS ή ο ίδιος web πίνακας ελέγχου σε Docker, σε NAS, σε Raspberry Pi ή στο Home Assistant.

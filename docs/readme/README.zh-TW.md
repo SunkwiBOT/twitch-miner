@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">試用展示</a></h3>
+
 <p align="center">
   <strong>領取 Twitch 掉寶、徽章和忠誠點數，想用多少帳號都可以，不需要瀏覽器，也不必開著 Twitch 分頁。</strong><br>
   支援 Linux、Windows 和 macOS 的桌面應用程式，或在 Docker、NAS、Raspberry Pi 或 Home Assistant 上使用相同的網頁儀表板。

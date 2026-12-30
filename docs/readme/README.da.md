@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Prøv demoen</a></h3>
+
 <p align="center">
   <strong>Farm Twitch Drops, badges og kanalpoint på så mange konti, du vil, uden browser og uden en åben Twitch-fane.</strong><br>
   En skrivebordsapp til Linux, Windows og macOS eller det samme webdashboard på Docker, en NAS, en Raspberry Pi eller Home Assistant.

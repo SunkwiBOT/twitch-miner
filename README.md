@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Try the demo</a></h3>
+
 <p align="center">
   <strong>Farm Twitch Drops, badges and channel points on as many accounts as you want, with no browser and no Twitch tab open.</strong><br>
   A desktop app for Linux, Windows and macOS, or the same web dashboard on Docker, a NAS, a Raspberry Pi or Home Assistant.

@@ -4,6 +4,8 @@
 
 <h1 align="center">Twitch Miner</h1>
 
+<h3 align="center"><a href="https://ttv-alerts.com/twitch-miner/demo">Kokeile demoa</a></h3>
+
 <p align="center">
   <strong>Kerää Twitch-Dropseja, merkkejä ja kanavapisteitä niin monella tilillä kuin haluat, ilman selainta ja ilman avointa Twitch-välilehteä.</strong><br>
   Työpöytäsovellus Linuxille, Windowsille ja macOS:lle tai sama verkkohallintapaneeli Dockerissa, NAS-laitteella, Raspberry Pi:llä tai Home Assistantissa.
