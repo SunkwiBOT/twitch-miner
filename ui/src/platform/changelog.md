@@ -2,7 +2,7 @@
 
 Every release of Twitch Miner, newest first, with the same notes as its GitHub release. After an update, the dashboard's “What's new” window lists the releases after the version the user had before.
 
-## Unreleased
+## v2.4.0
 
 ### Features
 - Beside a channel's balance, the name that channel gave its channel points (Kappas, for instance), in your lists, the overview, the bets and the notifications.
