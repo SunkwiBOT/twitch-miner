@@ -1,14 +1,16 @@
 use std::collections::{HashMap, HashSet};
+use std::future::Future;
 
 use jiff::Timestamp;
+use miner_kit::pace::spread_retry;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use super::creator_badges::{parse_event_progress, EventProgress};
 use super::operations::Operation;
 use super::{
-    gql_error, item_refusal, note_left_out, parse_time, saturated, text, values, TwitchClient,
-    SERVICE_ERRORS,
+    busy, gql_error, item_refusal, note_left_out, parse_time, saturated, text, values,
+    TwitchClient, GQL_BACKOFF, SERVICE_ERRORS,
 };
 use crate::domain::{
     counted_minutes, Benefit, BenefitKind, Campaign, CampaignKind, CampaignStatus, Category,
@@ -50,6 +52,9 @@ pub fn claim_id(user_id: &str, campaign_id: &str, drop_id: &str) -> String {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ClaimOutcome {
     Claimed,
+    // ! Accepted, with no game account linked: nothing is given, and the drop stays to claim. Twitch
+    // says it for a reward that needs no link too, which it does give.
+    NotLinked,
     AlreadyClaimed,
     Refused(String),
 }
@@ -69,9 +74,14 @@ pub struct DropSession {
 }
 
 impl TwitchClient {
-    pub async fn inventory(&self) -> Result<Inventory> {
-        let response = self.gql(Operation::Inventory, Value::Null).await?;
-        let mut inventory = parse_inventory_answer(&response)?;
+    // ! `refusing`: Twitch refused it last time.
+    pub async fn inventory(&self, refusing: bool) -> Result<Inventory> {
+        let mut inventory = tried_again(refusing, || async {
+            let response = self.gql(Operation::Inventory, Value::Null).await?;
+
+            parse_inventory_answer(&response)
+        })
+        .await?;
 
         self.mark_event_drops(&mut inventory.campaigns).await?;
 
@@ -163,9 +173,34 @@ impl TwitchClient {
     }
 }
 
+// ! A first refusal may be a passing hiccup: asked again at once, that one time.
+pub(crate) async fn tried_again<F: Future<Output = Result<Inventory>>>(
+    refusing: bool,
+    mut read: impl FnMut() -> F,
+) -> Result<Inventory> {
+    let first = read().await;
+    let refused = match &first {
+        Ok(inventory) => inventory.partial,
+        Err(error) => busy(error),
+    };
+
+    if refusing || !refused {
+        return first;
+    }
+
+    tokio::time::sleep(spread_retry(GQL_BACKOFF)).await;
+
+    read().await
+}
+
 // ! Sent again after a lost answer, "already claimed" is this very claim taken the first time.
 pub(crate) fn claim_outcome(response: &Value, resent: bool) -> ClaimOutcome {
-    match response["data"]["claimDropRewards"]["status"].as_str() {
+    let claim = &response["data"]["claimDropRewards"];
+
+    match claim["status"].as_str() {
+        Some("ELIGIBLE_FOR_ALL") if claim["isUserAccountConnected"] == false => {
+            ClaimOutcome::NotLinked
+        }
         Some("ELIGIBLE_FOR_ALL") => ClaimOutcome::Claimed,
         Some("DROP_INSTANCE_ALREADY_CLAIMED") if resent => ClaimOutcome::Claimed,
         Some("DROP_INSTANCE_ALREADY_CLAIMED") => ClaimOutcome::AlreadyClaimed,

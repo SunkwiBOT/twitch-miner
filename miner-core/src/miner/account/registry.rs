@@ -76,6 +76,19 @@ impl KeptClaims {
         }
     }
 
+    // ! Before the first read there is no count to follow: that read gives them all.
+    pub fn expect_awards<'a>(&mut self, expected: impl Iterator<Item = (&'a str, u32)>) {
+        let Some(awards) = &mut self.awards else {
+            return;
+        };
+
+        for (reward, count) in expected {
+            let seen = awards.entry(reward.to_owned()).or_default();
+
+            *seen = count.max(*seen);
+        }
+    }
+
     pub fn after(
         &self,
         campaigns: &HashMap<String, Campaign>,
@@ -310,6 +323,10 @@ impl ClaimRegistry {
 
     pub fn finish(&mut self, campaign_id: &str) -> bool {
         self.finished.insert(campaign_id.to_owned())
+    }
+
+    pub fn told_unlinked(&self, drop_id: &str) -> bool {
+        self.told_unlinked.contains(drop_id)
     }
 
     pub fn tell_unlinked(&mut self, drop_id: &str) -> bool {

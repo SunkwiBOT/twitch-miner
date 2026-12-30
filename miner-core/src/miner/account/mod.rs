@@ -15,6 +15,7 @@ mod milestones;
 mod owned;
 mod points;
 mod profile;
+mod publisher_links;
 mod quest_offers;
 mod ready;
 mod refused_inventory;
@@ -32,6 +33,7 @@ mod support;
 mod unlinked;
 
 pub(crate) use inventory::kept_claims_key;
+pub(crate) use publisher_links::kept_links_key;
 pub(crate) use ready::store_key as ready_drops_key;
 pub(crate) use refused_inventory::kept_inventory_key;
 pub(crate) use streak_saves::store_key as streak_saves_key;
@@ -766,6 +768,10 @@ impl<T: TwitchApi> AccountMiner<T> {
         claims.kept = kept.read(&inventory::kept_claims_key(&record.id), "the claimed Drops");
         let refused_inventory = refused_inventory::RefusedInventory::new(
             kept.read(&kept_inventory_key(&record.id), "the last Drops inventory"),
+            kept.read(
+                &kept_links_key(&record.id),
+                "the publisher accounts known as linked or not",
+            ),
         );
 
         claims.journal = context
@@ -1654,6 +1660,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             // holds is claimed automatically with both sides off.
             if !self.settings.farms_campaigns() {
                 self.campaigns_from_catalog().await;
+                self.refused_inventory.not_asked();
                 self.inventory_retry.forget();
                 self.inventory_at = Some(now);
                 self.forget_stale_state(now);
@@ -1723,6 +1730,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.redeem_support(now).await;
         self.serve_waiting().await;
         self.claim_available_drops().await;
+        self.settle_by_campaign().await;
 
         if self.status == AccountStatus::LoginRequired {
             self.push_snapshot();
@@ -1753,6 +1761,7 @@ impl<T: TwitchApi> AccountMiner<T> {
         now: tokio::time::Instant,
         asked: bool,
     ) -> Result<Option<Error>> {
+        let refused_before = self.refused_inventory.refusing();
         let read = if asked {
             self.refresh_inventory_with(true).await
         } else {
@@ -1779,6 +1788,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             Err(error) => {
                 self.inventory_retry
                     .failed(now, INVENTORY_INTERVAL, retried(error));
+
+                // ! No passing hiccup: asked for no more often than when it answers.
+                if refused_before && twitch::busy(error) {
+                    self.inventory_at = Some(now);
+                }
+
                 self.ask_sign_in_host(error).await;
             }
         }

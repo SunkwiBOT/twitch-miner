@@ -31,9 +31,20 @@ impl<T: TwitchApi> AccountMiner<T> {
         ]
         .into_iter()
         .find_map(|(read, retry)| retry.lasting(read, now))
-        .map_or((None, None), |(code, failing)| {
+        .map_or((None, None), |(code, mut failing)| {
             // ! Refused as an ended session would be, the sign-in being checked and good.
             let code = code.unwrap_or(ErrorCode::TwitchRejected);
+
+            // ! A list known as refused keeps its own interval.
+            if failing.read == AccountRead::Inventory
+                && self
+                    .inventory_at
+                    .is_some_and(|at| now < at + INVENTORY_INTERVAL)
+            {
+                failing.next_try_at = failing
+                    .next_try_at
+                    .max(failing.tried_at + INVENTORY_INTERVAL);
+            }
 
             (Some(self.named(code)), Some(failing))
         })

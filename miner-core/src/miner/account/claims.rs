@@ -1,3 +1,5 @@
+use super::publisher_links::{link_key, needs_account};
+use super::refused_inventory::BY_CAMPAIGN_MAX;
 use super::*;
 
 // ! The `status` of the journal line telling a claim Twitch accepted but
@@ -21,11 +23,32 @@ pub(super) struct UncheckedClaim {
     // A claim whose answer was lost may never have reached Twitch: missing, it is only tried again.
     accepted: bool,
     held_since: tokio::time::Instant,
+    // ! How many times each of its rewards was given before it.
+    awards: Vec<(String, u32)>,
 }
 
 impl UncheckedClaim {
-    fn on_its_way(&self) -> bool {
-        self.accepted && self.held_since.elapsed() < DELIVERY_WAIT
+    fn may_show_late(&self) -> bool {
+        self.held_since.elapsed() < DELIVERY_WAIT
+    }
+
+    // ! An inventory has been read since: its rewards said nothing either.
+    pub(super) fn untold(&self) -> bool {
+        self.held_since.elapsed() >= INVENTORY_INTERVAL
+    }
+
+    pub(super) fn accepted(&self) -> bool {
+        self.accepted
+    }
+
+    pub(super) fn awards_after(&self) -> impl Iterator<Item = (&str, u32)> {
+        self.awards
+            .iter()
+            .map(|(reward, count)| (reward.as_str(), count.saturating_add(1)))
+    }
+
+    pub(super) fn campaign_id(&self) -> &str {
+        &self.campaign_id
     }
 
     pub(super) fn is_of(&self, drop_id: &str) -> bool {
@@ -37,6 +60,12 @@ impl UncheckedClaim {
 enum Delivery {
     Reached,
     Awaited,
+    // ! Nothing is given until the publisher account is linked.
+    NotLinked,
+}
+
+fn not_linked() -> Error {
+    Error::ClaimRefused("the publisher account is not linked".to_owned())
 }
 
 impl<T: TwitchApi> AccountMiner<T> {
@@ -58,10 +87,11 @@ impl<T: TwitchApi> AccountMiner<T> {
         let ignored_drops = &settings.ignored_drop_ids();
         let unchecked = &self.unchecked_claims;
         let registry = &self.claims;
+        let refused = &self.refused_inventory;
         let claimable: Vec<(String, String, String, String, Option<String>)> = self
             .campaigns
             .values()
-            .filter(|c| c.claims_delivered())
+            .filter(|c| !refused.holds_claims_of(c, now))
             .flat_map(|c| {
                 c.drops
                     .iter()
@@ -92,7 +122,22 @@ impl<T: TwitchApi> AccountMiner<T> {
                 continue;
             };
 
-            let answer = self.client.claim_drop(&instance).await;
+            // ! The others wait for the next pass.
+            if self.refused_inventory.refusing() && now.elapsed() >= BY_CAMPAIGN_MAX {
+                break;
+            }
+
+            // ! What the claims just before told of its publisher account.
+            if self.campaigns.get(&campaign_id).is_none_or(|campaign| {
+                self.refused_inventory
+                    .holds_claims_of(campaign, tokio::time::Instant::now())
+            }) {
+                continue;
+            }
+
+            let answer = self
+                .send_claim(Some((&campaign_id, &drop_id)), &instance)
+                .await;
 
             if answer.is_ok() {
                 self.claims.claim_answered(&drop_id);
@@ -122,34 +167,41 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                     self.publish(event);
                 }
-                Ok(ClaimOutcome::Claimed) => {
-                    match self.claim_confirmed(&campaign_id, &drop_id).await {
+                Ok(outcome @ (ClaimOutcome::Claimed | ClaimOutcome::NotLinked)) => {
+                    match self.delivery(&campaign_id, &drop_id, &outcome).await {
                         Ok(Delivery::Reached) => {
                             self.record_claim(&campaign_id, &drop_id, true);
                             self.tell_claimed(&campaign_id, &campaign_name, &drop_id, &drop_name);
                         }
-                        Ok(Delivery::Awaited) => self.check_later(UncheckedClaim {
-                            campaign_id,
-                            campaign_name,
-                            drop_id,
-                            drop_name,
-                            accepted: true,
-                            held_since: tokio::time::Instant::now(),
-                        }),
+                        Ok(Delivery::NotLinked) => {
+                            tracing::debug!(account = %self.login, drop = %drop_name, "claimed without a linked publisher account: nothing is given");
+                        }
+                        Ok(Delivery::Awaited) => {
+                            let claim = self.unchecked(
+                                campaign_id,
+                                campaign_name,
+                                drop_id,
+                                drop_name,
+                                true,
+                            );
+
+                            self.check_later(claim);
+                        }
                         // ! Twitch already confirmed the claim mutation itself
                         // (`Claimed`): a session lost right after, before the
                         // inventory read that would have confirmed delivery,
                         // still resolves through a later one instead of
                         // losing the claim in `handle_error`.
                         Err(Error::Unauthorized) => {
-                            self.check_later(UncheckedClaim {
+                            let claim = self.unchecked(
                                 campaign_id,
                                 campaign_name,
                                 drop_id,
                                 drop_name,
-                                accepted: true,
-                                held_since: tokio::time::Instant::now(),
-                            });
+                                true,
+                            );
+
+                            self.check_later(claim);
                             self.handle_error(Error::Unauthorized).await;
                         }
                         Err(error) => self.handle_error(error).await,
@@ -264,14 +316,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                         self.claims.claim_rejected(&drop_id);
                     }
 
-                    let claim = UncheckedClaim {
-                        campaign_id,
-                        campaign_name,
-                        drop_id,
-                        drop_name,
-                        accepted: false,
-                        held_since: tokio::time::Instant::now(),
-                    };
+                    let claim =
+                        self.unchecked(campaign_id, campaign_name, drop_id, drop_name, false);
 
                     if first {
                         self.check_later(claim);
@@ -286,7 +332,8 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     // ! See `Campaign::claims_delivered`: told once per drop, not every tick,
-    // as a warning the user acts on.
+    // as a warning the user acts on. While the inventory is refused, one drop stands for all those
+    // of its publisher account: only then are they learnt all at once.
     fn tell_unlinked_drops(&mut self) {
         self.claims.forget_stale_told_unlinked(&self.campaigns);
 
@@ -307,7 +354,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             .collect();
 
         for (campaign_id, drop_id, drop_name) in unlinked {
-            if !self.claims.tell_unlinked(&drop_id) || self.told_unlinked_before(&drop_id) {
+            if !self.claims.tell_unlinked(&drop_id)
+                || self.told_unlinked_before(&drop_id)
+                || self.told_of_same_account(&campaign_id, &drop_id)
+            {
                 continue;
             }
 
@@ -336,6 +386,27 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
+    fn told_of_same_account(&self, campaign_id: &str, drop_id: &str) -> bool {
+        let Some(account) = self
+            .campaigns
+            .get(campaign_id)
+            .filter(|_| self.refused_inventory.refusing())
+            .map(link_key)
+        else {
+            return false;
+        };
+        let others = || {
+            self.campaigns
+                .values()
+                .filter(|campaign| needs_account(campaign) && link_key(campaign) == account)
+                .flat_map(|campaign| &campaign.drops)
+                .filter(|drop| drop.id != drop_id)
+        };
+
+        others().any(|drop| self.claims.told_unlinked(&drop.id))
+            || others().any(|drop| self.told_unlinked_before(&drop.id))
+    }
+
     fn told_unlinked_before(&self, drop_id: &str) -> bool {
         self.context
             .store
@@ -345,6 +416,31 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                 false
             })
+    }
+
+    // ! A list that answers settles the claim, whatever Twitch said of the link.
+    async fn delivery(
+        &mut self,
+        campaign_id: &str,
+        drop_id: &str,
+        outcome: &ClaimOutcome,
+    ) -> Result<Delivery> {
+        let not_linked = *outcome == ClaimOutcome::NotLinked;
+
+        if !(not_linked && self.refused_inventory.refusing()) {
+            let delivery = self.claim_confirmed(campaign_id, drop_id).await?;
+
+            if !not_linked
+                || !self.refused_inventory.refusing()
+                || matches!(delivery, Delivery::Reached)
+            {
+                return Ok(delivery);
+            }
+        }
+
+        self.learn_link(campaign_id, drop_id, false);
+
+        Ok(Delivery::NotLinked)
     }
 
     // ! `claimDropRewards` answers ELIGIBLE_FOR_ALL even when the reward never
@@ -365,6 +461,11 @@ impl<T: TwitchApi> AccountMiner<T> {
             return Ok(Delivery::Reached);
         };
 
+        // ! Its own campaign says it, with those of the other claims (`settle_by_campaign`).
+        if self.refused_inventory.refusing() {
+            return Ok(Delivery::Awaited);
+        }
+
         // ! Twitch's own inventory can lag a few seconds behind a claim it
         // just accepted: two more reads, spaced apart, before the claim is
         // left to the next inventory reads.
@@ -375,7 +476,11 @@ impl<T: TwitchApi> AccountMiner<T> {
         let mut waits = RETRY_WAITS.iter();
 
         loop {
-            match self.client.inventory().await {
+            match self
+                .client
+                .inventory(self.refused_inventory.refusing())
+                .await
+            {
                 Ok(inventory) if inventory::claim_reached(&inventory, &drop, &self.claims.kept) => {
                     self.claims
                         .kept
@@ -383,8 +488,11 @@ impl<T: TwitchApi> AccountMiner<T> {
 
                     return Ok(Delivery::Reached);
                 }
-                // ! Refused again a few seconds later: the next pass asks campaign by campaign.
-                Ok(inventory) if inventory.partial => return Ok(Delivery::Awaited),
+                Ok(inventory) if inventory.partial => {
+                    self.begin_refusal();
+
+                    return Ok(Delivery::Awaited);
+                }
                 Ok(_) => {
                     let Some(&wait) = waits.next() else {
                         return Ok(Delivery::Awaited);
@@ -396,17 +504,59 @@ impl<T: TwitchApi> AccountMiner<T> {
                 Err(error) => {
                     tracing::debug!(account = %self.login, drop = %drop.name, %error, "claim not checked against the inventory");
 
+                    if twitch::busy(&error) {
+                        self.begin_refusal();
+                    }
+
                     return Ok(Delivery::Awaited);
                 }
             }
         }
     }
 
-    // ! Neither counted nor told nor claimed again until an inventory read
-    // says whether it arrived, asked for at the next tick.
+    fn unchecked(
+        &self,
+        campaign_id: String,
+        campaign_name: String,
+        drop_id: String,
+        drop_name: String,
+        accepted: bool,
+    ) -> UncheckedClaim {
+        let awards = self
+            .campaigns
+            .get(&campaign_id)
+            .and_then(|campaign| campaign.drops.iter().find(|drop| drop.id == drop_id))
+            .map(|drop| {
+                drop.benefits
+                    .iter()
+                    .map(|benefit| (benefit.id.clone(), self.claims.kept.awards_of(&benefit.id)))
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        UncheckedClaim {
+            campaign_id,
+            campaign_name,
+            drop_id,
+            drop_name,
+            accepted,
+            held_since: tokio::time::Instant::now(),
+            awards,
+        }
+    }
+
+    // ! Neither counted nor told nor claimed again until a read says whether it arrived: the
+    // inventory's, asked for at the next tick, or its own campaign's while the inventory is refused.
     fn check_later(&mut self, claim: UncheckedClaim) {
-        self.inventory_at = None;
+        self.read_inventory_for_claim();
         self.hold_unchecked(claim);
+    }
+
+    // ! Refused, the inventory says no more of a claim for being asked again: it keeps its interval.
+    fn read_inventory_for_claim(&mut self) {
+        if !self.refused_inventory.refusing() {
+            self.inventory_at = None;
+        }
     }
 
     fn hold_unchecked(&mut self, claim: UncheckedClaim) {
@@ -436,9 +586,8 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) fn awaits_a_delivery(&self) -> bool {
-        self.unchecked_claims
-            .iter()
-            .any(|claim| claim.accepted && (claim.on_its_way() || !self.unanswered(claim)))
+        !self.refused_inventory.refusing()
+            && self.unchecked_claims.iter().any(|claim| claim.accepted)
     }
 
     // ! Neither the list nor its campaign's own answer says whether it arrived.
@@ -505,7 +654,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                     &claim.drop_id,
                     &claim.drop_name,
                 );
-            } else if claim.on_its_way() || (claim.accepted && self.unanswered(&claim)) {
+            } else if self.unanswered(&claim)
+                || (claim.may_show_late() && (claim.accepted || self.refused_inventory.refusing()))
+            {
                 self.hold_unchecked(claim);
             } else if claim.accepted {
                 self.claim_unconfirmed(&claim.campaign_id, &claim.drop_id, &claim.drop_name);
@@ -579,8 +730,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             self.note_claimed(drop_id);
             self.keep_claimed(campaign_id, drop_id);
         } else {
-            self.inventory_at = None;
+            self.read_inventory_for_claim();
         }
+
+        self.learn_link(campaign_id, drop_id, true);
 
         if let Some(campaign) = self.campaigns.get_mut(campaign_id) {
             campaign.open_after(drop_id);
@@ -699,19 +852,15 @@ impl<T: TwitchApi> AccountMiner<T> {
     }
 
     pub(super) async fn claim_instance(&mut self, instance: &str) -> Result<CommandAnswer> {
-        let unlinked = self.campaigns.values().any(|campaign| {
-            !campaign.claims_delivered()
-                && campaign
-                    .drops
-                    .iter()
-                    .any(|drop| drop.instance_id.as_deref() == Some(instance))
-        });
-
-        if unlinked {
-            return Err(Error::ClaimRefused(
-                "the publisher account is not linked".to_owned(),
-            ));
-        }
+        // ! While the inventory is refused, only a claim says whether the account is linked by now.
+        let unlinked = !self.refused_inventory.refusing()
+            && self.campaigns.values().any(|campaign| {
+                !campaign.claims_delivered()
+                    && campaign
+                        .drops
+                        .iter()
+                        .any(|drop| drop.instance_id.as_deref() == Some(instance))
+            });
 
         let target = self.campaigns.values().find_map(|campaign| {
             campaign
@@ -728,29 +877,55 @@ impl<T: TwitchApi> AccountMiner<T> {
                 })
         });
 
-        match self.client.claim_drop(instance).await {
-            Ok(outcome @ (ClaimOutcome::Claimed | ClaimOutcome::AlreadyClaimed)) => {
-                let fresh = outcome == ClaimOutcome::Claimed;
+        let ids = target
+            .as_ref()
+            .map(|(campaign_id, _, drop_id, _)| (campaign_id.as_str(), drop_id.as_str()));
 
-                self.inventory_at = None;
+        if unlinked
+            || ids.is_some_and(|(campaign_id, drop_id)| self.refused_for_link(campaign_id, drop_id))
+        {
+            return Err(not_linked());
+        }
+
+        match self.send_claim(ids, instance).await {
+            Ok(
+                outcome @ (ClaimOutcome::Claimed
+                | ClaimOutcome::NotLinked
+                | ClaimOutcome::AlreadyClaimed),
+            ) => {
+                let fresh = outcome != ClaimOutcome::AlreadyClaimed;
+
+                self.read_inventory_for_claim();
 
                 match target {
                     Some((campaign_id, campaign_name, drop_id, drop_name)) => {
                         if fresh {
-                            match self.claim_confirmed(&campaign_id, &drop_id).await {
+                            match self.delivery(&campaign_id, &drop_id, &outcome).await {
                                 Ok(Delivery::Reached) => {}
-                                Ok(Delivery::Awaited) => {
-                                    self.check_later(UncheckedClaim {
-                                        campaign_id,
-                                        campaign_name,
-                                        drop_id,
-                                        drop_name,
-                                        accepted: true,
-                                        held_since: tokio::time::Instant::now(),
-                                    });
+                                Ok(Delivery::NotLinked) => {
                                     self.push_snapshot();
 
-                                    return Ok(CommandAnswer { pending: true });
+                                    return Err(not_linked());
+                                }
+                                Ok(Delivery::Awaited) => {
+                                    let claim = self.unchecked(
+                                        campaign_id,
+                                        campaign_name,
+                                        drop_id.clone(),
+                                        drop_name,
+                                        true,
+                                    );
+
+                                    self.check_later(claim);
+                                    self.settle_by_campaign().await;
+                                    self.push_snapshot();
+
+                                    return Ok(CommandAnswer {
+                                        pending: self
+                                            .unchecked_claims
+                                            .iter()
+                                            .any(|claim| claim.is_of(&drop_id)),
+                                    });
                                 }
                                 Err(error) => {
                                     self.session_refused().await;

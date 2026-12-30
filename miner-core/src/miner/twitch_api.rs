@@ -32,7 +32,7 @@ pub(crate) trait TwitchApi {
 
     fn set_login(&mut self, login: &str);
 
-    async fn inventory(&self) -> Result<Inventory>;
+    async fn inventory(&self, refusing: bool) -> Result<Inventory>;
 
     async fn drop_progress(
         &self,
@@ -167,8 +167,8 @@ impl TwitchApi for TwitchClient {
         login.clone_into(&mut self.login);
     }
 
-    async fn inventory(&self) -> Result<Inventory> {
-        TwitchClient::inventory(self).await
+    async fn inventory(&self, refusing: bool) -> Result<Inventory> {
+        TwitchClient::inventory(self, refusing).await
     }
 
     async fn drop_progress(

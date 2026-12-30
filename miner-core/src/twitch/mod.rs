@@ -423,7 +423,8 @@ async fn gql_retried<F: Future<Output = Result<GqlAnswer>>>(
     loop {
         let retried = match send().await {
             Ok(answer) => match answer.checked(operation) {
-                Err(error) if busy(&error) => error,
+                // ! Refused for hours at times: `inventory` says when it is worth asking again.
+                Err(error) if busy(&error) && operation != Operation::Inventory => error,
                 answer => return answer.map(|answer| (answer, attempt > 1)),
             },
             // ! A 403 twice in a row is no passing hiccup: likely a rate limit in disguise,

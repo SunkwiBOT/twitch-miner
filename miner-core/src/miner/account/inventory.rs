@@ -1,3 +1,4 @@
+use super::publisher_links::{link_key, LinkKey};
 use super::*;
 use crate::badges::GlobalBadge;
 use crate::domain::{Benefit, Evolution};
@@ -44,11 +45,16 @@ impl<T: TwitchApi> AccountMiner<T> {
         &mut self,
         quests_asked: bool,
     ) -> Result<Option<Error>> {
-        let read = match self.client.inventory().await {
+        let read = match self
+            .client
+            .inventory(self.refused_inventory.refusing())
+            .await
+        {
             Ok(inventory) if inventory.partial => self.read_by_campaign(inventory).await,
             read => {
                 if read.is_ok() {
                     self.refused_inventory.answered_whole();
+                    self.forget_links();
                 }
 
                 read
@@ -59,6 +65,11 @@ impl<T: TwitchApi> AccountMiner<T> {
             Err(Error::Unauthorized) => return Err(Error::Unauthorized),
             Err(error) => {
                 self.stand_on_last_read().await;
+
+                if twitch::busy(&error) {
+                    self.begin_refusal();
+                }
+
                 self.read_beside(&error, quests_asked).await?;
 
                 return Err(error);
@@ -113,6 +124,7 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let mut campaigns = merged.campaigns;
 
+        self.refused_inventory.links.tell(campaigns.values_mut());
         self.badge_dates = award_dates(
             &self.owned_badges,
             campaigns.values(),
@@ -930,13 +942,18 @@ pub(super) fn merge_inventory(
     }
 
     // ! The link is per game account: a campaign never started takes the state of another of its game.
-    let mut linked_games: HashMap<String, bool> = HashMap::new();
+    // In a `partial` read, one under way takes it too: only from a campaign with the same page to
+    // link it.
+    let account = |campaign: &Campaign| {
+        let (category, link_url) = link_key(campaign);
+
+        (category, link_url.filter(|_| partial))
+    };
+    let mut linked_games: HashMap<LinkKey, bool> = HashMap::new();
 
     for campaign in merged.values().filter(|c| c.kind != CampaignKind::Quest) {
         if let Some(linked) = campaign.linked.filter(|_| !campaign.category.id.is_empty()) {
-            *linked_games
-                .entry(campaign.category.id.clone())
-                .or_default() |= linked;
+            *linked_games.entry(account(campaign)).or_default() |= linked;
         }
     }
 
@@ -944,7 +961,7 @@ pub(super) fn merge_inventory(
         .values_mut()
         .filter(|c| c.kind != CampaignKind::Quest && c.linked.is_none() && c.needs_link)
     {
-        campaign.linked = linked_games.get(&campaign.category.id).copied();
+        campaign.linked = linked_games.get(&account(campaign)).copied();
     }
 
     let (mut kept, granted) = settle_claims(

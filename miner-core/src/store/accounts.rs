@@ -484,6 +484,7 @@ impl Store {
         self.delete_setting(&crate::miner::account::streak_saves_key(id))?;
         self.delete_setting(&crate::miner::account::kept_claims_key(id))?;
         self.delete_setting(&crate::miner::account::kept_inventory_key(id))?;
+        self.delete_setting(&crate::miner::account::kept_links_key(id))?;
         self.delete_setting(&crate::miner::manager::listed_channels_key(id))?;
         self.delete_setting(&miner_kit::channel_breaks::store_key(id))?;
         // ! `account_source` and `credential` are declared `ON DELETE

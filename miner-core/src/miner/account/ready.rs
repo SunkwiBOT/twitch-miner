@@ -10,7 +10,10 @@ impl<T: TwitchApi> AccountMiner<T> {
     // ! Only for an account that leaves its Drops to its user: one claimed by the miner itself
     // is told once claimed.
     pub(super) fn tell_ready_drops(&mut self) {
-        if self.settings.drops.auto_claim || self.inventory_at.is_none() {
+        // ! The first call only learns what already waits: a refused read shows nothing to learn.
+        let nothing_read = self.refused_inventory.refusing() && self.inventory_read_at.is_none();
+
+        if self.settings.drops.auto_claim || self.inventory_at.is_none() || nothing_read {
             return;
         }
 
@@ -55,8 +58,9 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
-    // ! The same Drops auto-claim would take: never an ignored one, nor one whose game account
-    // is not linked (`tell_unlinked_drops`).
+    // ! Those of the Drops auto-claim takes that can be given: never an ignored one, nor one whose
+    // game account is known as not linked (`tell_unlinked_drops`). A link Twitch does not tell keeps
+    // none back: the claim by hand finds out.
     fn waiting_drops(&self, now: Timestamp) -> Vec<WaitingDrop> {
         let settings = &self.settings;
         let ignored = &settings.ignored_drop_ids();

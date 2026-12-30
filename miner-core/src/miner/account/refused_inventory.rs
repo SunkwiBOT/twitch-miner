@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::inventory::{merge_inventory, settle_period, Held};
+use super::publisher_links::{KeptLink, PublisherLinks};
 use super::*;
 use crate::domain::counted_minutes;
 use crate::twitch::channels::LOOKUP_BATCH;
@@ -13,7 +14,7 @@ use crate::twitch::creator_badges::EventProgress;
 use crate::twitch::drops::{claim_id, inventory_refused, Inventory};
 
 // ! The watched streams owe Twitch a minute every minute.
-const BY_CAMPAIGN_MAX: Duration = Duration::from_secs(15);
+pub(super) const BY_CAMPAIGN_MAX: Duration = Duration::from_secs(15);
 // ! After answers that showed nothing: the next ones would not either.
 const BY_CAMPAIGN_RETRY: Duration = Duration::from_secs(30 * 60);
 // ! A read of hundreds of campaigns is not written at every pass: what moved since comes back with
@@ -47,18 +48,40 @@ pub(super) struct RefusedInventory {
     not_begun: HashSet<String>,
     silent_until: Option<tokio::time::Instant>,
     told: bool,
+    // ! Twitch refused the list at the last read.
+    refusing: bool,
+    pub links: PublisherLinks,
 }
 
 impl RefusedInventory {
-    pub fn new(kept: Option<KeptInventory>) -> Self {
+    pub fn new(kept: Option<KeptInventory>, links: Vec<KeptLink>) -> Self {
         Self {
             kept,
+            links: PublisherLinks::new(links),
             ..Self::default()
         }
     }
 
     pub fn unanswered(&self) -> &HashSet<String> {
         &self.unanswered
+    }
+
+    pub fn refusing(&self) -> bool {
+        self.refusing
+    }
+
+    // ! While the list is refused, one drop finds out for all those of its publisher account.
+    pub fn holds_claims_of(&self, campaign: &Campaign, now: tokio::time::Instant) -> bool {
+        if self.refusing {
+            self.links.holds(campaign, now)
+        } else {
+            !campaign.claims_delivered()
+        }
+    }
+
+    // ! An account farming no campaign asks for no list: its claims by hand follow the usual rules.
+    pub fn not_asked(&mut self) {
+        self.refusing = false;
     }
 
     pub fn known(&self, campaign: &Campaign) -> bool {
@@ -74,6 +97,7 @@ impl RefusedInventory {
         self.unknown.clear();
         self.silent_until = None;
         self.told = false;
+        self.refusing = false;
     }
 }
 
@@ -81,9 +105,18 @@ impl<T: TwitchApi> AccountMiner<T> {
     // ! `refused`: Twitch's answer without its list. An error when nothing more came out of it.
     pub(super) async fn read_by_campaign(&mut self, mut refused: Inventory) -> Result<Inventory> {
         self.stand_on_last_read().await;
+        self.begin_refusal();
 
         let asked = self.campaigns_to_ask(&refused).await;
-        let progress = self.ask_by_campaign(&asked).await?;
+        let silent = self
+            .refused_inventory
+            .silent_until
+            .is_some_and(|until| tokio::time::Instant::now() < until);
+        let progress = if silent {
+            HashMap::new()
+        } else {
+            self.ask_by_campaign(&asked).await?
+        };
         let begun: Vec<Campaign> = asked
             .iter()
             .filter_map(|campaign| told(campaign, &self.id, &progress))
@@ -139,6 +172,93 @@ impl<T: TwitchApi> AccountMiner<T> {
         Ok(refused)
     }
 
+    pub(super) fn begin_refusal(&mut self) {
+        if std::mem::replace(&mut self.refused_inventory.refusing, true) {
+            return;
+        }
+
+        self.refused_inventory
+            .links
+            .take_from_list(self.campaigns.values());
+        self.refused_inventory
+            .links
+            .tell(self.campaigns.values_mut());
+    }
+
+    // ! Each claim is looked for in its own campaign's answer, at every pass until one tells.
+    pub(super) async fn settle_by_campaign(&mut self) {
+        if !self.refused_inventory.refusing || self.status == AccountStatus::LoginRequired {
+            return;
+        }
+
+        let mut asked: Vec<Campaign> = self
+            .campaigns
+            .values()
+            .filter(|campaign| {
+                campaign.kind == CampaignKind::Drops
+                    && self
+                        .unchecked_claims
+                        .iter()
+                        .any(|claim| claim.campaign_id() == campaign.id)
+            })
+            .cloned()
+            .collect();
+
+        if asked.is_empty() {
+            return;
+        }
+
+        asked.sort_by(|a, b| a.id.cmp(&b.id));
+
+        let progress = match self.ask_by_campaign(&asked).await {
+            Ok(progress) => progress,
+            Err(error) => return self.handle_error(error).await,
+        };
+        let answered = Inventory {
+            campaigns: asked
+                .iter()
+                .filter_map(|campaign| told(campaign, &self.id, &progress))
+                .collect(),
+            partial: true,
+            ..Inventory::default()
+        };
+
+        for campaign in &answered.campaigns {
+            self.refused_inventory.unanswered.remove(&campaign.id);
+        }
+
+        let (settled, waiting): (Vec<_>, Vec<_>) = self
+            .checked_claims(&answered)
+            .into_iter()
+            .map(|(claim, reached)| {
+                let answered = answered
+                    .campaigns
+                    .iter()
+                    .any(|campaign| campaign.id == claim.campaign_id());
+                // ! Nothing tells of it for minutes: Twitch took it and did not say that the account
+                // is not linked, so it counts as made. One whose answer was lost is sent again.
+                let given_up = !answered
+                    && claim.untold()
+                    && asked
+                        .iter()
+                        .any(|campaign| campaign.id == claim.campaign_id());
+                let reached = reached || (given_up && claim.accepted());
+
+                ((claim, reached), answered || given_up)
+            })
+            .partition(|(_, settled)| *settled);
+
+        self.unchecked_claims
+            .extend(waiting.into_iter().map(|((claim, _), _)| claim));
+
+        // ! Its award comes with a later inventory: it is this claim's, never another Drop's.
+        for ((claim, _), _) in settled.iter().filter(|((_, reached), _)| *reached) {
+            self.claims.kept.expect_awards(claim.awards_after());
+        }
+
+        self.settle_checked_claims(settled.into_iter().map(|(claim, _)| claim).collect());
+    }
+
     // ! The running campaigns with a Drop left to claim, those the account began first.
     async fn campaigns_to_ask(&self, refused: &Inventory) -> Vec<Campaign> {
         let now = Timestamp::now();
@@ -178,15 +298,6 @@ impl<T: TwitchApi> AccountMiner<T> {
         asked: &[Campaign],
     ) -> Result<HashMap<String, Option<EventProgress>>> {
         let mut progress = HashMap::new();
-
-        if self
-            .refused_inventory
-            .silent_until
-            .is_some_and(|until| tokio::time::Instant::now() < until)
-        {
-            return Ok(progress);
-        }
-
         let reads = async {
             for campaigns in asked.chunks(LOOKUP_BATCH) {
                 let ids: Vec<String> = campaigns.iter().map(|c| c.id.clone()).collect();
@@ -302,6 +413,9 @@ impl<T: TwitchApi> AccountMiner<T> {
                 .into_iter()
                 .filter(|(id, _)| ids.contains(id)),
         );
+        self.refused_inventory
+            .links
+            .tell(self.campaigns.values_mut());
     }
 
     pub(super) fn keep_inventory(&mut self, now: tokio::time::Instant) {
