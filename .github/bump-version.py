@@ -23,6 +23,8 @@ LOCAL_API_DOC = APP_DIR / "docs" / "LOCAL-API.md"
 CHANGELOG = APP_DIR / "ui" / "src" / "platform" / "changelog.md"
 CORE_LIB = APP_DIR / "miner-core" / "src" / "lib.rs"
 VERSION_PATTERN = r"\d+\.\d+\.\d+"
+# ! Withdrawn once some had updated to it: its number stays used, and the next one follows it.
+WITHDRAWN = frozenset({"2.4.0"})
 
 
 def app_name() -> str:
@@ -71,6 +73,10 @@ def released_versions() -> list[str]:
     return [line.strip().removeprefix("v") for line in output.splitlines() if line.strip()]
 
 
+def version_parts(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("."))
+
+
 def check_next(candidate: str) -> str | None:
     if not re.fullmatch(VERSION_PATTERN, candidate):
         raise SystemExit(f"invalid version: {candidate!r} (expected X.Y.Z)")
@@ -86,10 +92,14 @@ def check_next(candidate: str) -> str | None:
     if candidate in released:
         raise SystemExit(f"v{candidate} is already published")
 
+    if candidate in WITHDRAWN:
+        raise SystemExit(f"v{candidate} was withdrawn: its number is never used again")
+
     if not released:
         return None
 
-    major, minor, patch = (int(part) for part in released[0].split("."))
+    last = max({released[0], *WITHDRAWN}, key=version_parts)
+    major, minor, patch = version_parts(last)
     allowed = {
         f"{major}.{minor}.{patch + 1}",
         f"{major}.{minor + 1}.0",
@@ -98,11 +108,11 @@ def check_next(candidate: str) -> str | None:
 
     if candidate not in allowed:
         raise SystemExit(
-            f"v{candidate} does not follow v{released[0]}: "
+            f"v{candidate} does not follow v{last}: "
             f"expected one of {', '.join(sorted(allowed))}"
         )
 
-    return released[0]
+    return last
 
 
 def changelog_sections() -> dict[str, list[str]]:

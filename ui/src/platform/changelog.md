@@ -2,7 +2,7 @@
 
 Every release of Twitch Miner, newest first, with the same notes as its GitHub release. After an update, the dashboard's “What's new” window lists the releases after the version the user had before.
 
-## v2.4.0
+## v2.4.1
 
 ### Features
 - Beside a channel's balance, the name that channel gave its channel points (Kappas, for instance), in your lists, the overview, the bets and the notifications.
@@ -14,8 +14,9 @@ Every release of Twitch Miner, newest first, with the same notes as its GitHub r
 
 ### Fixes
 - A Twitch quest that gives an item, such as Minecraft's, is no longer called a badge: it now says “Quests”, on the overview, the Home page and in the Journal. Lines already in the Journal keep “Badges”. “Farm badges” is now “Farm badges & quests”, as it turns both on.
-- On an account with a very long history, Twitch can refuse the whole Drops inventory for hours. Twitch Miner now asks for its running campaigns one by one, and farms and claims those Twitch answers for. If Twitch answers for none, it goes on with the last inventory this version read, even after a restart, and says when that was. Without one, no Drop is farmed until Twitch gives it.
+- On an account with a very long history, Twitch can refuse the whole Drops inventory for hours. Twitch Miner now asks for its running campaigns one by one, and farms and claims those Twitch answers for. If Twitch answers for none, it goes on with the last inventory this version read, even after a restart, and says when that was. Without one, no Drop is farmed until Twitch gives it. Finished Drops whose publisher account is not linked wait for the link, as usual; while Twitch refuses the inventory, they can take a few hours to be claimed once you link it.
 - On a Mac, remote access now also looks for `cloudflared` and Tailscale where Homebrew, MacPorts and the Tailscale app put them. Opened from the Finder, the app used to say they were not installed.
+- If you had v2.4.0, since withdrawn: on an account whose inventory Twitch refuses, it kept claiming Drops whose publisher account is not linked, warned about each one, and stopped watching for minutes. This is fixed.
 
 ## v2.3.0
 
