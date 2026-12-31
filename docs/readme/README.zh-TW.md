@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>領取 Twitch 掉寶、徽章和忠誠點數，想用多少帳號都可以，不需要瀏覽器，也不必開著 Twitch 分頁。</strong><br>
-  支援 Linux、Windows 和 macOS 的桌面應用程式，或在 Docker、NAS、Raspberry Pi 或 Home Assistant 上使用相同的網頁儀表板。
+  支援 Linux、Windows 和 macOS 的桌面應用程式，或在 Docker、NAS、Raspberry Pi 或 Home Assistant 上使用相同的網頁儀表板。在伺服器上<strong>記憶體用量約 50 MB 起</strong>。
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@
 </tr>
 <tr>
 <td><strong>預測</strong><br>依策略或你自己的下注表下注，可在固定時間、條件一符合時下注，或押你指定標題的結果。會計入你自己的下注對賠率的影響，損失上限會停止在該頻道下注。虛擬策略可嘗試其他設定而不花費你的忠誠點數，詳細紀錄會保存每次預測。預設關閉。</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="某個頻道的下注選項、下注表，接著是虛擬策略"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="下注策略、用下注表新建的策略，接著是下注歷史"></a></td>
 </tr>
 <tr>
 <td><strong>忠誠點數洗頻</strong><br>將某個頻道的自訂獎勵連續兌換最多 25 次，每次連發都記錄在紀錄中。</td>
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="透過 Cloudflare Quick Tunnel 開啟遠端存取，附位址和 QR 碼"></a></td>
 </tr>
 <tr>
-<td><strong>桌面或伺服器</strong><br>Linux、Windows 和 macOS，或 Docker、NAS、Raspberry Pi 或 systemd：同一個儀表板，每個帳號約使用 3 MB 記憶體。帳號掛機時電腦保持喚醒；在伺服器上，你在瀏覽器中設定密碼。</td>
+<td><strong>桌面或伺服器</strong><br>Linux、Windows 和 macOS，或 Docker、NAS、Raspberry Pi 或 systemd：同一個儀表板，5 個帳號約使用 80 MB 記憶體。帳號掛機時電腦保持喚醒；在伺服器上，你在瀏覽器中設定密碼。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="桌面應用程式和 Docker 儀表板，各自提供更新"></a></td>
 </tr>
 <tr>

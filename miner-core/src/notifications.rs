@@ -238,6 +238,8 @@ fn targets(settings: &NotificationSettings) -> Targets {
 // ! What a day's summary says, for the desktop app and the open dashboards.
 pub struct DaySummary {
     pub day: jiff::civil::Date,
+    // ! The one account it is about, by login.
+    pub account: Option<String>,
     pub notice: Notice,
     // ! « System notifications » and « Browser notifications ».
     pub system: bool,
@@ -245,9 +247,14 @@ pub struct DaySummary {
 }
 
 impl DaySummary {
-    // ! Tagged by its day: every open dashboard shows it under the same tag.
+    // ! Tagged by its day and its account: every open dashboard shows it under the same tag.
     pub fn browser_notice(&self) -> kit::BrowserNotice {
-        kit::BrowserNotice::of(&BRAND, &self.notice, format!("summary-{}", self.day))
+        let tag = match &self.account {
+            Some(account) => format!("summary-{}-{account}", self.day),
+            None => format!("summary-{}", self.day),
+        };
+
+        kit::BrowserNotice::of(&BRAND, &self.notice, tag)
     }
 }
 

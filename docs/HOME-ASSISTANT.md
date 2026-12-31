@@ -171,7 +171,7 @@ They need a **Control** token, and act on account devices:
 | `twitch_miner.pause_account` | Pauses the accounts until resumed, or for `duration` |
 | `twitch_miner.resume_account` | Resumes them, whichever pause holds them |
 | `twitch_miner.refresh_account` | Reads their state from Twitch again |
-| `twitch_miner.claim_drop` | Claims their waiting Drops, or only `drop_id` (listed by **Drops to claim**); claiming also needs the `drops:write` permission, which **Control** has |
+| `twitch_miner.claim_drop` | Claims their waiting Drops, or only `drop_id` (listed by **Drops to claim**; while Twitch refuses the Drops inventory, also by **Drops waiting for a linked account**, once you have linked it); claiming also needs the `drops:write` permission, which **Control** has |
 
 ## Repairs
 

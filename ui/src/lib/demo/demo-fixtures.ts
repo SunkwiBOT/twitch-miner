@@ -1,7 +1,6 @@
 import { BalanceOrder } from "../bindings/BalanceOrder";
 // ! Sample data for the public demo (`npm run build:demo`): invented accounts, public channels, no
 // token. Shapes follow the generated bindings; `demo-backend.ts` ticks the numbers at runtime.
-import { DEMO_BET_OPTIONS } from "./demo-betting";
 import { DropReadyNotice } from "../bindings/DropReadyNotice";
 import { FollowSyncInterval } from "../bindings/FollowSyncInterval";
 import type { FollowSyncOptionsType } from "../bindings/FollowSyncOptionsType";
@@ -19,7 +18,6 @@ import { DateFormat } from "../bindings/DateFormat";
 import { BonusChests } from "../bindings/BonusChests";
 import { FarmRowKind } from "../bindings/FarmRowKind";
 import { FarmSort } from "../bindings/FarmSort";
-import { BetTiming } from "../bindings/BetTiming";
 import type { CategoryEntryType } from "../bindings/CategoryEntryType";
 import type { GlobalSettingsType } from "../bindings/GlobalSettingsType";
 import { MilestoneStep } from "../bindings/MilestoneStep";
@@ -35,7 +33,6 @@ import type { EventCategory } from "../bindings/EventCategory";
 import type { EventKind } from "../bindings/EventKind";
 import { LocalApiReach } from "../bindings/LocalApiReach";
 import type { PointsLookType } from "../bindings/PointsLookType";
-import { Strategy } from "../bindings/Strategy";
 import { Theme } from "../bindings/Theme";
 import { UpdateInterval } from "../bindings/UpdateInterval";
 import type { StreamerSettingsType } from "../bindings/StreamerSettingsType";
@@ -157,22 +154,9 @@ export const demoNewStreamer: StreamerSettingsType = {
   streak_only: false,
   community_goals: true,
   chat: ChatPresence.NEVER,
-  predictions: {
-    enabled: false,
-    strategy: Strategy.SMART,
-    percentage: 10,
-    max_points: 10_000,
-    min_points: 10,
-    timing: BetTiming.BEFORE_CLOSE,
-    delay_seconds: 30,
-    timing_percent: 80,
-    stealth: false,
-    percentage_gap: 5,
-    min_bettors: 20,
-    ...DEMO_BET_OPTIONS,
-  },
   milestones: [],
-  virtual_strategies: [],
+  strategies: [],
+  record_predictions: true,
 };
 
 // ! As the core's: what spends channel points is off until it is turned on.
@@ -243,6 +227,7 @@ export const defaultAccountSettings = ({
     balance_order: BalanceOrder.FEWEST_FIRST,
     prediction_history: false,
     prediction_details: false,
+    strategies: [],
     follow_sync: {
       enabled: false,
       interval: FollowSyncInterval.HOURS6,
@@ -320,6 +305,9 @@ export const defaultGlobalSettings = (now = Date.now()): GlobalSettingsType => (
       time_zone: "UTC",
       format: SummaryFormat.PICTURE,
       style: SummaryStyle.APP,
+      per_account: false,
+      virtual_bets: false,
+      virtual_picks: null,
     },
     muted_accounts: [],
   },
@@ -378,6 +366,7 @@ export const emptyAccountExtras: Pick<
   | "refused_claims"
   | "spam_channels"
   | "daily_watches"
+  | "claims_ask_link"
   | "duplicate_elsewhere"
 > = {
   left_out: [],
@@ -388,6 +377,7 @@ export const emptyAccountExtras: Pick<
   refused_claims: [],
   spam_channels: [],
   daily_watches: [],
+  claims_ask_link: false,
   duplicate_elsewhere: false,
 };
 

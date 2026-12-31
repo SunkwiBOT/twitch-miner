@@ -83,12 +83,15 @@ impl Store {
         Ok(())
     }
 
-    // ! A renamed channel keeps the goals it reached.
-    pub fn rename_milestones(&self, account_id: &str, login: &str, renamed: &str) -> Result<()> {
-        self.lock().execute(
+    // ! What is kept of a listed channel under its name follows it: the goals it reached, its bets.
+    pub fn rename_channel(&self, account_id: &str, login: &str, renamed: &str) -> Result<()> {
+        let connection = self.lock();
+
+        connection.execute(
             "UPDATE OR REPLACE streamer_milestone SET login = ?3 WHERE account_id = ?1 AND login = ?2",
             [account_id, login, renamed],
         )?;
+        miner_kit::predictions::bets::rename_channel(&connection, account_id, login, renamed)?;
 
         Ok(())
     }

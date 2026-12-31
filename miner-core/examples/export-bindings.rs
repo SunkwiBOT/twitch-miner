@@ -1,30 +1,31 @@
 use std::path::{Path, PathBuf};
 
 use miner_core::api::{
-    AccountSignInResponse, ApiRoute, AppInfoResponse, AuthResponse, AutostartResponse,
-    BadgesResponse, BeaconHost, CatalogResponse, ChangePasswordRequest, ChannelBadge,
-    ChannelBadgeKind, ChannelBadgeKindName, ChannelBadgesQuery, ChannelBadgesResponse,
-    ChannelBannersRequest, ChannelBannersResponse, ChannelGiven, ChannelLeaders, ChannelQuery,
-    ChannelResponse, ChannelsLookupRequest, ChannelsLookupResponse, CheckPastedTokenRequest,
-    CheckPastedTokenResponse, Command, CommandName, CreateLocalApiTokenRequest,
-    CreateLocalApiTokenResponse, CreateWebhookRequest, CreateWebhookResponse,
-    DashboardLoginRequest, DataHost, DesktopEvent, FollowsQuery, FollowsResponse, ForwardedHeader,
-    HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse,
-    HistoryPredictionsQuery, HistoryQuery, HistoryResponse, HistoryStatsQuery,
-    HistoryStatsResponse, ImportTokenOutcomeKind, ImportTokensRequest, ImportTokensResponse,
-    JournalPredictionsPage, LeadersPeriod, LocalApiServerStatus, LocalApiSwitchRequest,
-    LocalApiTokenIdRequest, LocalApiTokensResponse, LogFileQuery, LogFilesResponse,
-    LoginFlowResponse, LogsQuery, LogsResponse, NotificationPreviewEntry,
-    NotificationPreviewRequest, NotificationPreviewResponse, NotificationTest,
-    NotificationTestRequest, PredictionExportQuery, PredictionExportResponse, ProxyTestRequest,
-    ProxyTestResponse, RedeemRequest, RedeemResponse, RefreshResponse,
-    RegenerateWebhookSecretResponse, RemoteAccessStatus, RequestsQuery, RequestsResponse,
-    RevokedLocalApiTokenResponse, SearchQuery, SearchResponse, ServerMessage, ServerMessageKind,
-    SnapshotResponse, SocketClose, SpamBalanceResponse, SpamChannelQuery, SpamChannelResponse,
-    StartupProblemResponse, SteamLibraryResponse, SummaryPreviewRequest, SummaryTestRequest,
-    SupportRedeemOutcome, SupportRedeemRequest, SupportRedeemResponse, SupportRewardQuery,
-    SupportRewardResponse, SupportRewardView, TwitchPage, UpdateCheckResponse,
-    UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookIdRequest, WebhooksResponse,
+    AccountSignInResponse, AccountsFileOpening, ApiRoute, AppInfoResponse, AuthResponse,
+    AutostartResponse, BadgesResponse, BeaconHost, BetsExport, BetsExportQuery, CatalogResponse,
+    ChangePasswordRequest, ChannelBadge, ChannelBadgeKind, ChannelBadgeKindName,
+    ChannelBadgesQuery, ChannelBadgesResponse, ChannelBannersRequest, ChannelBannersResponse,
+    ChannelGiven, ChannelLeaders, ChannelQuery, ChannelResponse, ChannelsLookupRequest,
+    ChannelsLookupResponse, CheckPastedTokenRequest, CheckPastedTokenResponse, Command,
+    CommandName, CreateLocalApiTokenRequest, CreateLocalApiTokenResponse, CreateWebhookRequest,
+    CreateWebhookResponse, DashboardLoginRequest, DataHost, DesktopEvent, ExportAccountsRequest,
+    ExportAccountsResponse, FollowsQuery, FollowsResponse, ForwardedHeader, HistoryCurveQuery,
+    HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse, HistoryPredictionsQuery,
+    HistoryQuery, HistoryResponse, HistoryStatsQuery, HistoryStatsResponse, ImportTokenOutcomeKind,
+    ImportTokensRequest, ImportTokensResponse, JournalPredictionsPage, LeadersPeriod,
+    LocalApiServerStatus, LocalApiSwitchRequest, LocalApiTokenIdRequest, LocalApiTokensResponse,
+    LogFileQuery, LogFilesResponse, LoginFlowResponse, LogsQuery, LogsResponse,
+    NotificationPreviewEntry, NotificationPreviewRequest, NotificationPreviewResponse,
+    NotificationTest, NotificationTestRequest, OpenAccountsFileRequest, PredictionExportQuery,
+    PredictionExportResponse, ProxyTestRequest, ProxyTestResponse, RedeemRequest, RedeemResponse,
+    RefreshResponse, RegenerateWebhookSecretResponse, RemoteAccessStatus, RequestsQuery,
+    RequestsResponse, RevokedLocalApiTokenResponse, SearchQuery, SearchResponse, ServerMessage,
+    ServerMessageKind, SnapshotResponse, SocketClose, SpamBalanceResponse, SpamChannelQuery,
+    SpamChannelResponse, StartupProblemResponse, SteamLibraryResponse, StrategyHistory,
+    StrategyHistoryQuery, SummaryPreviewRequest, SummaryTestRequest, SupportRedeemOutcome,
+    SupportRedeemRequest, SupportRedeemResponse, SupportRewardQuery, SupportRewardResponse,
+    SupportRewardView, TwitchPage, UpdateCheckResponse, UpdateWebhookRequest,
+    WebhookDeliveriesResponse, WebhookIdRequest, WebhooksResponse,
 };
 use miner_core::error::{ApiError, ErrorCode};
 use miner_core::scheduler::SlotPurposeKind;
@@ -97,10 +98,23 @@ fn main() {
     export::<HistoryResponse>(&cfg);
     export::<HistoryPredictionsQuery>(&cfg);
     export::<JournalPredictionsPage>(&cfg);
+    export::<StrategyHistoryQuery>(&cfg);
+    export::<StrategyHistory>(&cfg);
+    export::<BetsExportQuery>(&cfg);
+    export::<BetsExport>(&cfg);
+    export::<StrategyHistoryQuery>(&cfg);
+    export::<StrategyHistory>(&cfg);
+    export::<BetsExportQuery>(&cfg);
+    export::<BetsExport>(&cfg);
     export::<CheckPastedTokenRequest>(&cfg);
     export::<CheckPastedTokenResponse>(&cfg);
     export::<ImportTokensRequest>(&cfg);
     export::<ImportTokensResponse>(&cfg);
+    export::<ExportAccountsRequest>(&cfg);
+    export::<ExportAccountsResponse>(&cfg);
+    export::<OpenAccountsFileRequest>(&cfg);
+    export::<AccountsFileOpening>(&cfg);
+    export::<miner_kit::accounts_file::ImportRequest<miner_core::config::AccountSettings>>(&cfg);
     export::<LogsResponse>(&cfg);
     export::<BadgesResponse>(&cfg);
     export::<CatalogResponse>(&cfg);

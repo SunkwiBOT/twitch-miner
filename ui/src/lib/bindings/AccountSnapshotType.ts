@@ -23,6 +23,7 @@ import type { QuestType } from "./QuestType";
 import type { QueueItemType } from "./QueueItemType";
 import type { SlotViewType } from "./SlotViewType";
 import type { SpamChannelEntryType } from "./SpamChannelEntryType";
+import type { StrategyResultType } from "./StrategyResultType";
 import type { StreamerViewType } from "./StreamerViewType";
 
 export type AccountSnapshotType = {
@@ -46,6 +47,7 @@ export type AccountSnapshotType = {
   queue: Array<QueueItemType>;
   left_out: Array<LeftOutCampaignType>;
   streamers: Array<StreamerViewType>;
+  strategy_results: Array<StrategyResultType>;
   progress: Array<CampaignProgressType>;
   other_campaigns: Array<CampaignType>;
   quests: Array<QuestType>;
@@ -61,6 +63,7 @@ export type AccountSnapshotType = {
   stats: AccountStatsType;
   updated_at: string;
   spam_channels: Array<SpamChannelEntryType>;
+  claims_ask_link: boolean;
   drops_held?: number;
   live_transport?: LiveTransport;
   daily_watches: Array<DailyWatchGoalType>;

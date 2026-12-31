@@ -194,9 +194,10 @@ impl From<PredictionSettingsInput> for PredictionSettings {
     }
 }
 
-strict_input!(VirtualStrategyInput => VirtualStrategy {
+strict_input!(BetStrategyInput => BetStrategy {
     id: String,
     name: String,
+    real: bool,
     balance: u32,
     predictions: PredictionSettingsInput,
 });
@@ -212,9 +213,9 @@ strict_input!(StreamerSettingsInput => StreamerSettings {
     streak_only: bool,
     community_goals: bool,
     chat: ChatPresence,
-    predictions: PredictionSettingsInput,
     milestones: Vec<Milestone>,
-    virtual_strategies: ListInput<VirtualStrategyInput>,
+    strategies: Vec<String>,
+    record_predictions: bool,
 });
 
 strict_input!(FollowsSettingsInput => FollowsSettings {
@@ -233,7 +234,7 @@ strict_input!(FollowSyncOptionsInput => FollowSyncOptions {
     streak_only: bool,
     community_goals: bool,
     chat: ChatPresence,
-    predictions: PredictionSettingsInput,
+    strategies: Vec<String>,
 });
 
 strict_input!(FollowSyncSettingsInput => FollowSyncSettings {
@@ -246,6 +247,7 @@ strict_input!(FollowSyncSettingsInput => FollowSyncSettings {
 strict_input!(ChannelPointsSettingsInput => ChannelPointsSettings {
     enabled: bool,
     streamers: ListInput<StreamerSettingsInput>,
+    strategies: ListInput<BetStrategyInput>,
     rule_order: RuleOrderInput,
     streak_priority: bool,
     goal_priority: bool,
@@ -347,6 +349,9 @@ strict_input!(SummarySettingsInput => SummarySettings {
     time_zone: String,
     format: SummaryFormat,
     style: SummaryStyle,
+    per_account: bool,
+    virtual_bets: bool,
+    virtual_picks: Option<Vec<SummaryPick>>,
 });
 
 strict_input!(SiteNotificationSettingsInput => SiteNotificationSettings {

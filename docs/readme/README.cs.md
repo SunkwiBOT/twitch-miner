@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farmí Twitch Drops, odznaky a body kanálu na tolika účtech, kolik chcete, bez prohlížeče a bez otevřené karty Twitche.</strong><br>
-  Desktopová aplikace pro Linux, Windows a macOS nebo stejný webový ovládací panel v Dockeru, na NAS, na Raspberry Pi nebo v Home Assistant.
+  Desktopová aplikace pro Linux, Windows a macOS nebo stejný webový ovládací panel v Dockeru, na NAS, na Raspberry Pi nebo v Home Assistant, <strong>od přibližně 50 MB RAM</strong> na serveru.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ Fungují společně: aplikace spouští Twitch Miner a integrace přidává jeho
 </tr>
 <tr>
 <td><strong>Předpovědi</strong><br>Sázejte podle strategie nebo vlastní tabulky sázek, v pevný čas nebo jakmile jsou splněny vaše podmínky, případně na možnost s názvem, který si zvolíte. Vliv vaší sázky na kurz se počítá a limit ztrát sázení na kanálu zastaví. Virtuální strategie zkoušejí jiná nastavení, aniž by utratily vaše body kanálu, a podrobná historie uchovává každou předpověď. Ve výchozím nastavení vypnuto.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Možnosti sázení kanálu, jeho tabulka sázek a potom jeho virtuální strategie"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Sázkové strategie, nová vytvořená z tabulky sázek a potom historie sázek"></a></td>
 </tr>
 <tr>
 <td><strong>Spam bodů kanálu</strong><br>Uplatněte vlastní odměnu kanálu až 25krát za sebou, každá série v Deníku.</td>
@@ -157,7 +157,7 @@ Fungují společně: aplikace spouští Twitch Miner a integrace přidává jeho
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Vzdálený přístup otevřený přes Cloudflare Quick Tunnel, s adresou a QR kódem"></a></td>
 </tr>
 <tr>
-<td><strong>Počítač nebo server</strong><br>Linux, Windows a macOS, nebo Docker, NAS, Raspberry Pi či systemd: stejný ovládací panel, asi 3&nbsp;MB paměti na účet. Počítač zůstane vzhůru, dokud nějaký účet farmí; na serveru si heslo zvolíte v prohlížeči.</td>
+<td><strong>Počítač nebo server</strong><br>Linux, Windows a macOS, nebo Docker, NAS, Raspberry Pi či systemd: stejný ovládací panel, asi 80&nbsp;MB paměti s 5 účty. Počítač zůstane vzhůru, dokud nějaký účet farmí; na serveru si heslo zvolíte v prohlížeči.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Desktopová aplikace a ovládací panel Dockeru, každý nabízí svou aktualizaci"></a></td>
 </tr>
 <tr>

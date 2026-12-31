@@ -40,6 +40,7 @@
   import { MenuAlign } from "../ui/menu.constants";
   import { CopyLayout, MetaLayout } from "../ui/ui.constants";
   import { PROXY_EXAMPLE } from "./account.constants";
+  import PredictionExceptions from "./PredictionExceptions.svelte";
   import PredictionRetention from "./PredictionRetention.svelte";
   import NicknameButton from "../ui/NicknameButton.svelte";
   import ExclusionModules from "./exclusions/ExclusionModules.svelte";
@@ -287,7 +288,12 @@
   <!-- ! No sentence under its title, as Kick Miner's: its switches say what it holds. -->
   <Panel title={t.settings_section_account_points()}>
     <div><AccountSwitches {account} switches={pointsSwitches} /></div>
-    <SwitchedPart on={shown.channel_points.prediction_history}>
+    <SwitchedPart on={shown.channel_points.prediction_history} class="flex flex-col gap-4">
+      <PredictionExceptions
+        {account}
+        settings={shown}
+        onchange={(apply) => edits.set(AccountField.PREDICTION_EXCEPT, apply)}
+      />
       <PredictionRetention
         value={shown.channel_points.prediction_retention}
         saved={account.settings.channel_points.prediction_retention}

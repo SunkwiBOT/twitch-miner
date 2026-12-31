@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Kerää Twitch-Dropseja, merkkejä ja kanavapisteitä niin monella tilillä kuin haluat, ilman selainta ja ilman avointa Twitch-välilehteä.</strong><br>
-  Työpöytäsovellus Linuxille, Windowsille ja macOS:lle tai sama verkkohallintapaneeli Dockerissa, NAS-laitteella, Raspberry Pi:llä tai Home Assistantissa.
+  Työpöytäsovellus Linuxille, Windowsille ja macOS:lle tai sama verkkohallintapaneeli Dockerissa, NAS-laitteella, Raspberry Pi:llä tai Home Assistantissa, palvelimella <strong>alkaen noin 50 Mt RAM-muistia</strong>.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ Ne toimivat yhdessä: sovellus ajaa ohjelmaa Twitch Miner, ja integraatio tuo se
 </tr>
 <tr>
 <td><strong>Ennustukset</strong><br>Panosta strategialla tai omalla panostaulukollasi, kiinteänä hetkenä tai heti kun ehtosi täyttyvät, tai vaihtoehtoon, jonka otsikon valitset. Oman panoksesi vaikutus kertoimeen lasketaan mukaan, ja tappioraja lopettaa panostamisen kanavalla. Virtuaalistrategiat kokeilevat muita asetuksia käyttämättä kanavapisteitäsi, ja yksityiskohtainen historia säilyttää jokaisen ennustuksen. Oletuksena pois päältä.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Kanavan panostusasetukset, sen panostaulukko ja sitten sen virtuaalistrategiat"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Panostusstrategiat, uusi panostaulukosta tehty strategia ja sitten panosten historia"></a></td>
 </tr>
 <tr>
 <td><strong>Kanavapisteiden spämmi</strong><br>Lunasta kanavan oma palkinto enintään 25 kertaa peräkkäin, jokainen sarja Päiväkirjassa.</td>
@@ -157,7 +157,7 @@ Ne toimivat yhdessä: sovellus ajaa ohjelmaa Twitch Miner, ja integraatio tuo se
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Etäkäyttö avattuna Cloudflare Quick Tunnelin kautta, osoitteineen ja QR-koodeineen"></a></td>
 </tr>
 <tr>
-<td><strong>Työpöydällä tai palvelimella</strong><br>Linux, Windows ja macOS tai Docker, NAS, Raspberry Pi tai systemd: sama hallintapaneeli, noin 3 Mt muistia tiliä kohden. Tietokone pysyy hereillä, kun tili kerää; palvelimella valitset salasanan selaimessasi.</td>
+<td><strong>Työpöydällä tai palvelimella</strong><br>Linux, Windows ja macOS tai Docker, NAS, Raspberry Pi tai systemd: sama hallintapaneeli, noin 80 Mt muistia 5 tilillä. Tietokone pysyy hereillä, kun tili kerää; palvelimella valitset salasanan selaimessasi.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Työpöytäsovellus ja Docker-hallintapaneeli, kumpikin tarjoamassa päivitystään"></a></td>
 </tr>
 <tr>

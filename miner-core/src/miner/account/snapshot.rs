@@ -178,11 +178,6 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .collect(),
                     goal_pending: self.goal_pending(s),
                     bet_loss: self.bet_loss(s),
-                    virtual_results: self
-                        .virtual_results
-                        .get(&s.login)
-                        .cloned()
-                        .unwrap_or_default(),
                     live_updates: self
                         .streamer_channels
                         .get(&s.login)
@@ -234,6 +229,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             queue: self.last_queue.clone(),
             left_out: self.last_left_out.clone(),
             streamers,
+            strategy_results: self.strategy_results.clone(),
             progress,
             other_campaigns,
             quests: self.quests.clone(),
@@ -249,6 +245,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             stats: self.stats.clone(),
             updated_at: now,
             spam_channels: vec![],
+            claims_ask_link: self.refused_inventory.refusing(),
             drops_held: self.drops_hold.count(),
             live_transport: self.pubsub.as_ref().map(|_| {
                 if self.pubsub_fallbacks > 0 {

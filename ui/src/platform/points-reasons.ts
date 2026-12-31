@@ -15,7 +15,7 @@ export const PLATFORM_POINTS_REASONS: Record<
     label: () => t.channel_points_reason_streak_bonus(),
     hint: () => t.channel_points_reason_streak_bonus_hint(),
     icon: IconName.WATCH_STREAK,
-    meaning: BadgeMeaning.LABEL,
+    meaning: BadgeMeaning.REASON,
   },
   [PointsReason.STREAK_AT_RISK]: {
     label: () => t.channel_points_reason_streak_at_risk(),
@@ -27,6 +27,6 @@ export const PLATFORM_POINTS_REASONS: Record<
     label: () => t.channel_points_reason_goal(),
     hint: () => t.channel_points_reason_goal_hint(),
     icon: IconName.TARGET,
-    meaning: BadgeMeaning.LABEL,
+    meaning: BadgeMeaning.REASON,
   },
 };

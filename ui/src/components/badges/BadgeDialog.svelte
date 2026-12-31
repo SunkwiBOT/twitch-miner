@@ -123,7 +123,7 @@
     shown
       ? accounts
           .filter((a) => selected.includes(a.id))
-          .map((account) => badgeProgress(account, shown))
+          .map((account) => badgeProgress(account, shown, from))
       : [],
   );
 

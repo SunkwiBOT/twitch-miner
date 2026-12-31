@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { claimAskingLink } from "../../platform/campaigns";
   import { ignoredRewardIds } from "../../lib/accounts/exclusions.utils";
   import {
     campaignArtUrl,
@@ -126,7 +127,7 @@
   const actionable = $derived(view !== null && accounts.length > 0);
 
   const progress = $derived(
-    campaign ? picked.map((account) => campaignProgress(account, campaign.id, claimed)) : [],
+    campaign ? picked.map((account) => campaignProgress(account, campaign, claimed)) : [],
   );
 
   const ignoredDrops = $derived(picked.flatMap((a) => ignoredRewardIds(a.settings.exclusions)));
@@ -422,7 +423,7 @@
     {#if progress.length > 0}
       <AccountProgressList entries={progress} fill={campaignFill(view)}>
         {#snippet tags(entry)}
-          {#if linkFacet(view, entry.linked) !== LinkFacet.LINKED}<LinkBadge
+          {#if entry.held && linkFacet(view, entry.linked) !== LinkFacet.LINKED}<LinkBadge
               link={linkFacet(view, entry.linked)}
               problem={{
                 account: entry.account,
@@ -445,7 +446,9 @@
               busyLabel={t.campaign_claiming()}
               busy={claiming === entry.account.id}
               disabled={claiming !== null}
-              reason={entry.linked === false ? t.badge_hint_not_linked() : undefined}
+              reason={entry.linked === false && !claimAskingLink(entry.account)
+                ? t.badge_hint_not_linked()
+                : undefined}
               variant={ButtonVariant.PRIMARY}
               size={ButtonSize.SM}
               type={ButtonType.BUTTON}

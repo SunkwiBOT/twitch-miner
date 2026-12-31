@@ -34,8 +34,8 @@ at (`nas.lan`, a Tailscale `*.ts.net` name, a dynamic DNS name) goes in
 
 ## Going back to an older version
 
-The first time a version with a new major number (2.0 after 1.x) opens the data folder, it
-first keeps a copy of it, the database and the key files, in `backups/<old version>-<date>`
+The first time a version that stores your data another way (a new major number, such as 2.0 after
+1.x, or the first one with named betting strategies) opens the data folder, it first keeps a copy of it, the database and the key files, in `backups/<old version>-<date>`
 inside it, and its log says where. To go back: close the app, delete `miner.db-wal` and
 `miner.db-shm` from the data folder if they are there, copy the files of
 `backups/<old version>-<date>` over the ones in the data folder, then start the older
@@ -43,5 +43,6 @@ version again. With Docker: `docker compose down`, then
 `docker run --rm -v <volume>:/data busybox sh -c 'rm -f /data/miner.db-wal /data/miner.db-shm && cp /data/backups/1.18.2-*/* /data/'`,
 then set `image: ghcr.io/sunkwibot/twitch-miner:1.18.2` and `docker compose up -d`. The
 copy holds the folder as the older version left it: what you did under the new version
-(accounts added, settings changed, journal) is not in it.
+(accounts added, settings changed, journal) is not in it. Twitch may ask you to sign in to
+your accounts again: the copy holds the sign-ins of the day it was made.
 The copy holds that version's data unencrypted, so it is deleted on its own 30 days later.

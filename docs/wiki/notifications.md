@@ -33,6 +33,8 @@ Discord, Telegram, ntfy, webhooks, desktop and browser notifications.
   is sent. If the computer is off or asleep at that hour, it is sent once it is back, even the next
   day; after several days, only the last one is. An account whose notifications are off is not in
   it.
+  “One summary per account” sends each account's own at the same hour, instead of one for all. “Virtual
+  bets”, off by default, adds those of the strategies you tick, in a block of their own.
 
 - 29 languages, dark and light themes, desktop notifications, a tray icon, start with the
   system. On a server, **Browser notifications** shows the chosen events in the browser

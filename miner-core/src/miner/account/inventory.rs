@@ -53,7 +53,10 @@ impl<T: TwitchApi> AccountMiner<T> {
             Ok(inventory) if inventory.partial => self.read_by_campaign(inventory).await,
             read => {
                 if read.is_ok() {
-                    self.refused_inventory.answered_whole();
+                    if let Some(lasted) = self.refused_inventory.answered_whole() {
+                        self.tell_refusal_over(lasted);
+                    }
+
                     self.forget_links();
                 }
 

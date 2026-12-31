@@ -1,9 +1,8 @@
-import type { OptionAccessType } from "../lib/accounts/predictions.utils";
+import type { OptionAccessType } from "../lib/accounts/options.types";
 import type { StreamerSettingsType } from "../lib/bindings/StreamerSettingsType";
 
-// ! A channel's own options on Twitch, before the bet ones (`StreamerOption`): the enum order is
-// the copy order.
-export enum PlatformStreamerOption {
+// ! A channel's own options on Twitch.
+export enum StreamerOption {
   CLAIM_BONUS = "CLAIM_BONUS",
   WATCH_STREAK = "WATCH_STREAK",
   SAVE_STREAK = "SAVE_STREAK",
@@ -16,7 +15,7 @@ export enum PlatformStreamerOption {
 
 type StreamerFieldType = keyof Omit<
   StreamerSettingsType,
-  "login" | "enabled" | "predictions" | "milestones" | "virtual_strategies"
+  "login" | "enabled" | "milestones" | "strategies" | "record_predictions"
 >;
 
 const field = <K extends StreamerFieldType>(key: K): OptionAccessType => ({
@@ -26,13 +25,13 @@ const field = <K extends StreamerFieldType>(key: K): OptionAccessType => ({
   },
 });
 
-export const PLATFORM_STREAMER_OPTIONS: Record<PlatformStreamerOption, OptionAccessType> = {
-  [PlatformStreamerOption.CLAIM_BONUS]: field("claim_bonus"),
-  [PlatformStreamerOption.WATCH_STREAK]: field("watch_streak"),
-  [PlatformStreamerOption.SAVE_STREAK]: field("save_streak"),
-  [PlatformStreamerOption.STREAK_ONLY]: field("streak_only"),
-  [PlatformStreamerOption.FOLLOW_RAIDS]: field("follow_raids"),
-  [PlatformStreamerOption.CLAIM_MOMENTS]: field("claim_moments"),
-  [PlatformStreamerOption.COMMUNITY_GOALS]: field("community_goals"),
-  [PlatformStreamerOption.CHAT]: field("chat"),
+export const STREAMER_OPTION_ACCESS: Record<StreamerOption, OptionAccessType> = {
+  [StreamerOption.CLAIM_BONUS]: field("claim_bonus"),
+  [StreamerOption.WATCH_STREAK]: field("watch_streak"),
+  [StreamerOption.SAVE_STREAK]: field("save_streak"),
+  [StreamerOption.STREAK_ONLY]: field("streak_only"),
+  [StreamerOption.FOLLOW_RAIDS]: field("follow_raids"),
+  [StreamerOption.CLAIM_MOMENTS]: field("claim_moments"),
+  [StreamerOption.COMMUNITY_GOALS]: field("community_goals"),
+  [StreamerOption.CHAT]: field("chat"),
 };

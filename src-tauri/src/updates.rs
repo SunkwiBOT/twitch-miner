@@ -20,6 +20,7 @@ impl UpdaterApp for AppState {
     type Error = ApiError;
 
     const REPOSITORY_URL: &'static str = miner_core::REPOSITORY_URL;
+    const SPARE_PUBKEY: &'static str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRGQTg1MDgyQTQ0RjlDQzAKUldUQW5FK2tnbENvVDlNS1RMTFozQTlEWmlBNlJRS2R1Z0RPVEpmSUpsaDIvSUhycjlqcVVGdWkK";
     const CHECK: RequestKind = RequestKind::UpdateCheck;
     const DOWNLOAD: RequestKind = RequestKind::UpdateDownload;
 

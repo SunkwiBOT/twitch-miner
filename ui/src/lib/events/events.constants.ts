@@ -37,7 +37,7 @@ export const EVENT_MEANINGS: Record<EventKind, BadgeMeaning> = {
   [EventKind.CAMPAIGN_READY]: BadgeMeaning.ATTENTION,
   [EventKind.CAMPAIGN_SET_ASIDE]: BadgeMeaning.ATTENTION,
   [EventKind.OWNED_CAMPAIGN_UNFINISHABLE]: BadgeMeaning.ATTENTION,
-  [EventKind.DROP_UNLINKED]: BadgeMeaning.ATTENTION,
+  [EventKind.DROP_UNLINKED]: BadgeMeaning.LABEL,
   [EventKind.CAMPAIGN_UNLINKED]: BadgeMeaning.ATTENTION,
   [EventKind.CAMPAIGN_RETRIED]: BadgeMeaning.LABEL,
   [EventKind.POINTS_EARNED]: BadgeMeaning.DONE,

@@ -14,3 +14,6 @@ export const PLATFORM_SETTINGS_PARTS: Record<SettingsFileKey, SettingsPart> = {
   single_priority: AccountSettingsSection.SLOTS,
   sync_account: AccountSettingsSection.ACCOUNT,
 };
+
+// ! Each renewal of a Twitch sign-in ends the one before it: two computers never share one.
+export const SIGN_IN_ON_ONE_COMPUTER: boolean = true;

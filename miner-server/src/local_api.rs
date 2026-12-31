@@ -62,6 +62,10 @@ pub fn route_callers(route: ApiRoute) -> Callers {
         // to an address of its own.
         ApiRoute::ChangePassword
         | ApiRoute::LocalApiSwitch
+        // ! The accounts' own sign-ins and proxies, in or out.
+        | ApiRoute::AccountsFileExport
+        | ApiRoute::AccountsFileOpen
+        | ApiRoute::AccountsFileImport
         | ApiRoute::LocalApiTokens
         | ApiRoute::LocalApiTokenRevoke
         | ApiRoute::LocalApiWebhooks
@@ -106,11 +110,13 @@ pub fn route_callers(route: ApiRoute) -> Callers {
         ApiRoute::History
         | ApiRoute::HistoryExport
         | ApiRoute::HistoryPredictions
+        | ApiRoute::Bets
         | ApiRoute::Logs
         | ApiRoute::Requests => Callers::Holding(Permission::LogsRead),
         ApiRoute::HistoryStats
         | ApiRoute::HistoryCurve
         | ApiRoute::PredictionsExport
+        | ApiRoute::BetsExport
         | ApiRoute::SpamChannel
         | ApiRoute::SpamBalance => Callers::Holding(Permission::PointsRead),
         ApiRoute::SpamRedeem => Callers::Holding(Permission::PointsWrite),

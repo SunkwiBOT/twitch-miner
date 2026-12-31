@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Twitch の Drops、バッジ、チャンネルポイントを、いくつものアカウントで、ブラウザも Twitch のタブも開かずに獲得します。</strong><br>
-  Linux、Windows、macOS 向けのデスクトップアプリ、または同じ Web ダッシュボードを Docker、NAS、Raspberry Pi、Home Assistant で使えます。
+  Linux、Windows、macOS 向けのデスクトップアプリ、または同じ Web ダッシュボードを Docker、NAS、Raspberry Pi、Home Assistant で使えます。サーバーでの<strong>メモリ使用量は約 50 MB から</strong>です。
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@
 </tr>
 <tr>
 <td><strong>予想</strong><br>戦略または自分のベット表で、決まった時間や条件がそろった時点で、または指定したタイトルの結果にベットします。自分のベットがオッズに与える影響も計算に入れ、損失上限に達するとそのチャンネルでのベットを止めます。仮想戦略はチャンネルポイントを使わずに別の設定を試し、詳細履歴はすべての予想を残します。初期設定ではオフです。</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="チャンネルのベット設定、ベット表、続いて仮想戦略"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="ベット戦略、ベット表から作る新しい戦略、続いてベットの履歴"></a></td>
 </tr>
 <tr>
 <td><strong>チャンネルポイントのスパム</strong><br>チャンネルのカスタム報酬を最大 25 回続けて交換し、連続交換ごとに「履歴」に記録します。</td>
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel 経由で開いたリモートアクセスと、そのアドレスと QR コード"></a></td>
 </tr>
 <tr>
-<td><strong>デスクトップでもサーバーでも</strong><br>Linux、Windows、macOS、または Docker、NAS、Raspberry Pi、systemd：同じダッシュボードで、メモリはアカウントごとに約 3 MB。アカウントの獲得中はコンピューターがスリープしません。サーバーでは、パスワードをブラウザで決めます。</td>
+<td><strong>デスクトップでもサーバーでも</strong><br>Linux、Windows、macOS、または Docker、NAS、Raspberry Pi、systemd：同じダッシュボードで、メモリは 5 アカウントで約 80 MB。アカウントの獲得中はコンピューターがスリープしません。サーバーでは、パスワードをブラウザで決めます。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="デスクトップアプリと Docker のダッシュボードが、それぞれアップデートを知らせる様子"></a></td>
 </tr>
 <tr>

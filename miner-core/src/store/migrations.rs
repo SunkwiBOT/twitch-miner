@@ -164,6 +164,8 @@ fn rewrite_accounts(connection: &Connection, settings_key: &SettingsKey) -> Resu
             .map_err(|error| foreign_data("the settings of an account", json_error(&error)))?;
 
         account_settings_from_1x(&mut value)?;
+        miner_kit::predictions::upgrade::upgrade_account(connection, &id, &mut value)
+            .map_err(|error| foreign_data("the bets of an account", error))?;
 
         let mut settings = serde_json::from_value::<AccountSettings>(value)
             .map_err(|error| foreign_data("the settings of an account", error))?;

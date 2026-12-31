@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>刷取 Twitch 掉宝、徽章和频道点数，想用多少账号都行，无需浏览器，也无需打开 Twitch 标签页。</strong><br>
-  适用于 Linux、Windows 和 macOS 的桌面应用，也可以在 Docker、NAS、Raspberry Pi 或 Home Assistant 上使用相同的网页控制面板。
+  适用于 Linux、Windows 和 macOS 的桌面应用，也可以在 Docker、NAS、Raspberry Pi 或 Home Assistant 上使用相同的网页控制面板。在服务器上<strong>内存占用约 50 MB 起</strong>。
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@
 </tr>
 <tr>
 <td><strong>预测</strong><br>按策略或你自己的下注表下注，可在固定时间、条件一满足时下注，或押你指定标题的结果。会计入你自己的下注对赔率的影响，亏损上限会停止在该频道下注。虚拟策略可尝试其他设置而不花费你的频道点数，详细记录会保存每次预测。默认关闭。</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="某个频道的下注选项、下注表，然后是虚拟策略"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="下注策略、用下注表新建的策略，然后是下注历史"></a></td>
 </tr>
 <tr>
 <td><strong>频道点数刷屏</strong><br>将某个频道的自定义奖励连续兑换最多 25 次，每次连发都记录在“记录”中。</td>
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="通过 Cloudflare Quick Tunnel 开启的远程访问，附带地址和二维码"></a></td>
 </tr>
 <tr>
-<td><strong>桌面或服务器</strong><br>Linux、Windows 和 macOS，或 Docker、NAS、Raspberry Pi、systemd：同一个控制面板，每个账号约占用 3 MB 内存。账号挂机时电脑保持唤醒；在服务器上，你在浏览器中设置密码。</td>
+<td><strong>桌面或服务器</strong><br>Linux、Windows 和 macOS，或 Docker、NAS、Raspberry Pi、systemd：同一个控制面板，5 个账号约占用 80 MB 内存。账号挂机时电脑保持唤醒；在服务器上，你在浏览器中设置密码。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="桌面应用和 Docker 控制面板，各自提示更新"></a></td>
 </tr>
 <tr>

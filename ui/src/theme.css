@@ -93,6 +93,11 @@
   --switch-unchecked: #53535f;
   --link: #bf94ff;
   --link-hover: #d1b3ff;
+  /* ! The floating bar's light: the primary, lifted until it glows. */
+  --save-bar-glow: #9d5cff;
+  --save-bar-spark: #efe2ff;
+  --save-bar-glow-strength: 1;
+  --save-bar-line-strength: 70%;
   --sparkle: #f7f7f8;
   --sparkle-gold: #ffd24d;
   /* ! DropsAlerts' premium progress: its lavender to the premium gold. */
@@ -135,6 +140,12 @@
   --sidebar-accent-foreground: #0e0e10;
   --sidebar-border: #e0e0e5;
   --sidebar-ring: #9146ff;
+  /* ! The floating bar's light: the primary, lifted until it glows. */
+  --save-bar-glow: #8b3dff;
+  --save-bar-spark: #c79bff;
+  --save-bar-glow-strength: 0.8;
+  --save-bar-line-strength: 80%;
+  --save-bar-shade: 16%;
   --destructive-foreground: #a3120f;
   --success: #dff7ec;
   --success-foreground: #006640;

@@ -1,4 +1,4 @@
-import { demoBetting, demoTrying } from "./demo-betting";
+import { demoStrategies, demoStrategiesOf, DemoStrategy, type DemoBetsType } from "./demo-betting";
 import { AccountSource } from "../bindings/AccountSource";
 import type { AccountSnapshotType } from "../bindings/AccountSnapshotType";
 import { AccountStatus } from "../bindings/AccountStatus";
@@ -17,7 +17,6 @@ import {
   demoSpamReward,
   realChannelType,
   type RealChannelType,
-  demoNewStreamer,
 } from "./demo-fixtures";
 import { demoAvatar } from "./demo-avatar";
 import { DEMO_STEAM_CHOSEN } from "./demo-steam";
@@ -88,12 +87,11 @@ const pointsSlot = (
 // ! Watched for their watch streak only, as a long list is best used.
 const STREAK_ONLY_LOGINS: ReadonlySet<string> = new Set(["kaicenat"]);
 
-// ! `betsOn`: the channels whose predictions it plays; `triesOn`: those it tries virtual strategies on. Like the core, DropsAlerts closes every
-// list, off unless the account `supports` it.
+// ! `bets`: the channels each strategy bets on. Like the core, DropsAlerts closes every list, off
+// unless the account `supports` it.
 const configuredStreamers = (
   watchingLogins: readonly string[],
-  betsOn: readonly string[] = [],
-  triesOn: readonly string[] = [],
+  bets: DemoBetsType = {},
   supports = false,
 ): StreamerSettingsType[] =>
   [
@@ -113,10 +111,8 @@ const configuredStreamers = (
     streak_only: STREAK_ONLY_LOGINS.has(login_),
     community_goals: true,
     chat: ChatPresence.NEVER,
-    ...(betsOn.includes(login_)
-      ? demoBetting(demoNewStreamer.predictions)
-      : { predictions: demoNewStreamer.predictions, virtual_strategies: [] }),
-    ...(triesOn.includes(login_) ? demoTrying(demoNewStreamer.predictions) : {}),
+    strategies: demoStrategiesOf(bets, login_),
+    record_predictions: true,
     milestones: [],
   }));
 
@@ -139,9 +135,8 @@ type DemoAccountOptionsType = {
   waitingForLink?: boolean;
   journalRich?: boolean;
   predictionHistory?: boolean;
-  // ! Channels it bets on; none by default.
-  betsOn?: readonly string[];
-  triesOn?: readonly string[];
+  // ! The strategies it has, with their channels; none by default.
+  bets?: DemoBetsType;
   // ! DropsAlerts turned on in its list; off by default, as the core offers it.
   supports?: boolean;
   dailyWatches?: AccountSnapshotType["daily_watches"];
@@ -241,7 +236,7 @@ export const newAccount = (
     points: options.points ?? true,
     autoClaim: options.autoClaim ?? true,
     priorityCategories,
-    streamers: configuredStreamers(pointsLogins, options.betsOn, options.triesOn, options.supports),
+    streamers: configuredStreamers(pointsLogins, options.bets, options.supports),
   });
 
   return {
@@ -263,6 +258,7 @@ export const newAccount = (
       channel_points: {
         ...defaults.channel_points,
         prediction_history: options.predictionHistory ?? false,
+        strategies: demoStrategies(options.bets ?? {}),
       },
     },
     status,
@@ -400,8 +396,12 @@ demo.accounts = [
   newAccount(AccountStatus.MINING, {
     dropsHeld: 2,
     pointsLogins: ["laerezh"],
-    betsOn: ["laerezh"],
-    triesOn: ["encoore"],
+    bets: {
+      [DemoStrategy.CAREFUL]: ["laerezh", "encoore"],
+      [DemoStrategy.BIG_ODDS]: ["kaicenat"],
+      [DemoStrategy.MAJORITY]: ["laerezh", "redkhey"],
+      [DemoStrategy.UNDERDOG]: ["laerezh"],
+    },
     journalRich: true,
   }),
 ];

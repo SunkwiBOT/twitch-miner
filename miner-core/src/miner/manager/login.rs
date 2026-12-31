@@ -226,12 +226,53 @@ impl Manager {
         outcome: LoginOutcome<'_>,
         cancel: &CancellationToken,
     ) -> Result<Option<SignedIn>> {
-        let (display_name, avatar_url) = self
+        let named = self
             .describe_token(http, &validation, &outcome.identity)
             .await;
-        let Some(_vault_user) = self.vault_user(Some(cancel)).await else {
+        let Some(vault_user) = self.vault_user(Some(cancel)).await else {
             return Ok(None);
         };
+        let (signed_in, record) = self
+            .save_login(&vault_user, validation, named, tokens, outcome)
+            .await?;
+
+        drop(vault_user);
+        self.tell_signed_in(&signed_in, record);
+
+        Ok(Some(signed_in))
+    }
+
+    pub(super) fn tell_signed_in(&self, signed_in: &SignedIn, record: AccountRecord) {
+        let (kind, message) = if signed_in.refreshed {
+            (EventKind::LoginRefreshed, "sign-in refreshed")
+        } else {
+            (EventKind::LoginCompleted, "signed in")
+        };
+        let event = MinerEvent::new(
+            &record.id,
+            &record.login,
+            kind,
+            format!("{} {message}", record.login),
+        )
+        .context(EventContext {
+            account_name: Some(record.display_name),
+            account_avatar: record.avatar_url,
+            ..EventContext::default()
+        });
+
+        record_event(&self.store, &self.events, event);
+    }
+
+    // ! Under the caller's own hold of the vault, and never cancelled: `tokens` may be a pair Twitch
+    // just gave in place of the only other one.
+    pub(super) async fn save_login(
+        self: &Arc<Self>,
+        _vault_user: &tokio::sync::RwLockReadGuard<'_, ()>,
+        validation: auth::Validation,
+        (display_name, avatar_url): (String, Option<String>),
+        tokens: auth::TokenSet,
+        outcome: LoginOutcome<'_>,
+    ) -> Result<(SignedIn, AccountRecord)> {
         // ! The current key, not one copied when the flow began.
         let vault = self.vault()?;
         let id = validation.user_id.clone();
@@ -273,29 +314,13 @@ impl Manager {
 
         started?;
 
-        let (kind, message) = if refreshed {
-            (EventKind::LoginRefreshed, "sign-in refreshed")
-        } else {
-            (EventKind::LoginCompleted, "signed in")
-        };
-        let event = MinerEvent::new(
-            &id,
-            &validation.login,
-            kind,
-            format!("{} {message}", validation.login),
-        )
-        .context(EventContext {
-            account_name: Some(record.display_name),
-            account_avatar: record.avatar_url,
-            ..EventContext::default()
-        });
-
-        record_event(&self.store, &self.events, event);
-
-        Ok(Some(SignedIn {
-            account_id: id,
-            refreshed,
-        }))
+        Ok((
+            SignedIn {
+                account_id: id,
+                refreshed,
+            },
+            record,
+        ))
     }
 
     fn signed_in_record(

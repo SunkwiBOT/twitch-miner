@@ -84,6 +84,31 @@ pub(super) async fn import_tokens(
 }
 
 #[tauri::command]
+pub(super) async fn open_accounts_file(
+    state: tauri::State<'_, AppState>,
+    request: OpenAccountsFileRequest,
+) -> Answer<AccountsFileOpening> {
+    unlocked(&state).await?;
+
+    Ok(state
+        .manager
+        .open_accounts_file(request.content, request.password)
+        .await?)
+}
+
+#[tauri::command]
+pub(super) async fn import_accounts(
+    state: tauri::State<'_, AppState>,
+    request: ImportAccountsRequest,
+) -> Answer<ImportTokensResponse> {
+    unlocked(&state).await?;
+
+    Ok(ImportTokensResponse {
+        import: state.manager.import_accounts(request).await?,
+    })
+}
+
+#[tauri::command]
 pub(super) async fn lookup_channel(
     state: tauri::State<'_, AppState>,
     login: String,
@@ -289,6 +314,16 @@ pub(super) async fn history_predictions(
     unlocked(&state).await?;
 
     Ok(state.manager.history_predictions(&query).await?)
+}
+
+#[tauri::command]
+pub(super) async fn strategy_history(
+    state: tauri::State<'_, AppState>,
+    query: StrategyHistoryQuery,
+) -> Answer<StrategyHistory> {
+    unlocked(&state).await?;
+
+    Ok(state.manager.strategy_history(&query).await?)
 }
 
 #[tauri::command]
@@ -687,12 +722,29 @@ async fn save_export(
     extension: &'static str,
     content: String,
 ) -> Answer<Option<String>> {
-    tokio::task::spawn_blocking(move || save_export_blocking(&app, name, extension, &content))
-        .await
-        .map_err(|error| {
-            tracing::warn!("the export dialog stopped: {error}");
-            ApiError::new(ErrorCode::StorageError)
-        })?
+    save_export_with(app, name, extension, content, |path, content| {
+        std::fs::write(path, content)
+    })
+    .await
+}
+
+type WriteFile = fn(&Path, &[u8]) -> std::io::Result<()>;
+
+async fn save_export_with(
+    app: AppHandle,
+    name: &'static str,
+    extension: &'static str,
+    content: String,
+    write: WriteFile,
+) -> Answer<Option<String>> {
+    tokio::task::spawn_blocking(move || {
+        save_export_blocking(&app, name, extension, &content, write)
+    })
+    .await
+    .map_err(|error| {
+        tracing::warn!("the export dialog stopped: {error}");
+        ApiError::new(ErrorCode::StorageError)
+    })?
 }
 
 fn save_export_blocking(
@@ -700,6 +752,7 @@ fn save_export_blocking(
     name: &str,
     extension: &str,
     content: &str,
+    write: WriteFile,
 ) -> Answer<Option<String>> {
     let filename = format!(
         "{name}-{}.{extension}",
@@ -720,7 +773,7 @@ fn save_export_blocking(
         ApiError::new(ErrorCode::StorageError)
     })?;
 
-    std::fs::write(&path, content).map_err(|error| {
+    write(&path, content.as_bytes()).map_err(|error| {
         tracing::warn!("writing the export failed: {error}");
         ApiError::new(ErrorCode::StorageError)
     })?;
@@ -759,6 +812,32 @@ pub(super) async fn save_account_settings_file(
     save_export(app, "account-settings", "json", content).await
 }
 
+// ! The accounts with their sign-in: written by the app where the user picks, never handed to the
+// window.
+#[tauri::command]
+pub(super) async fn save_accounts_file(
+    app: AppHandle,
+    state: tauri::State<'_, AppState>,
+    request: ExportAccountsRequest,
+) -> Answer<Option<String>> {
+    unlocked(&state).await?;
+    state
+        .manager
+        .confirm_passphrase(request.current_password.as_deref())
+        .await?;
+
+    let content = state.manager.export_accounts(request).await?;
+
+    save_export_with(
+        app,
+        "accounts-sign-in",
+        "json",
+        content,
+        miner_kit::fs::save_private,
+    )
+    .await
+}
+
 // ! No `ts-rs` binding: hand-mirrored as `ExportPredictionsResultType` in `ui/src/lib/api/tauri.ts`.
 #[derive(serde::Serialize)]
 pub(super) struct ExportPredictionsResult {
@@ -789,4 +868,34 @@ pub(super) async fn export_predictions_file(
         predictions: response.predictions,
         truncated: response.truncated,
     }))
+}
+
+// ! No `ts-rs` binding: hand-mirrored as `ExportBetsResultType` in `ui/src/lib/api/tauri.ts`.
+#[derive(serde::Serialize)]
+pub(super) struct ExportBetsResult {
+    path: String,
+    bets: u32,
+    truncated: bool,
+}
+
+#[tauri::command]
+pub(super) async fn export_bets_file(
+    app: AppHandle,
+    state: tauri::State<'_, AppState>,
+    query: BetsExportQuery,
+) -> Answer<Option<ExportBetsResult>> {
+    unlocked(&state).await?;
+
+    let format = query.format;
+    let response = state.manager.bets_export(&query).await?;
+
+    Ok(
+        save_export(app, "bets", format.extension(), response.content)
+            .await?
+            .map(|path| ExportBetsResult {
+                path,
+                bets: response.bets,
+                truncated: response.truncated,
+            }),
+    )
 }

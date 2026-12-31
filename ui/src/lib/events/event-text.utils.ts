@@ -1,4 +1,3 @@
-import type { EventContextType } from "../bindings/EventContextType";
 import { BesideFallback } from "../bindings/BesideFallback";
 import { BetResult } from "../bindings/BetResult";
 import { EventKind } from "../bindings/EventKind";
@@ -6,6 +5,7 @@ import { FarmRowKind } from "../bindings/FarmRowKind";
 import type { CampaignType } from "../bindings/CampaignType";
 import type { MinerEventType } from "../bindings/MinerEventType";
 import { LiveUpdate } from "../bindings/LiveUpdate";
+import type { NoBetType } from "../bindings/NoBetType";
 import { Notice } from "../bindings/Notice";
 import { PointsPause } from "../bindings/PointsPause";
 import { PointsReason } from "../bindings/PointsReason";
@@ -100,10 +100,8 @@ const WATCH_POINTS_TEXTS: Record<PointsReason, ShortLongTextType> = {
   [PointsReason.SUPPORT]: [t.ev_watch_points_support_short, t.ev_watch_points_support],
 };
 
-type NoBetType = Pick<EventContextType, "skip" | "balance" | "count" | "required">;
-
 export const noBetReason = (
-  { skip, balance, count, required }: NoBetType,
+  { skip, balance, count, required }: Partial<NoBetType>,
   login: string | undefined,
 ): string | undefined => {
   const amount = (value: number): string => points(value, login);

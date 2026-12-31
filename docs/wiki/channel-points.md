@@ -4,12 +4,12 @@ Each account's channel list, its watch order and goals, followed channels, Chann
 
 - **Add a channel.** In an account's **Channel points** page, a channel starts right away with
   the app's default options. Adjust them on the spot if needed: bonus chests, raids, moments,
-  watch streak, chat, predictions.
+  watch streak, chat.
 
   <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-add.avif"><img src="../media/en/streamer-add.avif" alt="Adding a channel through the Twitch search, then its options"></a>
 
 - **Edit a channel.** “Edit” opens its options: bonus chests, raids, moments, watch
-  streak, chat, predictions… A switch turns it on or off without removing it from the
+  streak, chat… A switch turns it on or off without removing it from the
   list.
 
   <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/streamer-edit.avif"><img src="../media/en/streamer-edit.avif" alt="A channel's options, opened from its row"></a>
@@ -120,19 +120,19 @@ each gain.
 
 ## Are bets risky?
 
-Yes, channel points can be lost. Predictions are off by default, channel by channel. You set
-the strategy, when to bet, the stake (5% of the balance by default, 50,000 points at most), a
+Yes, channel points can be lost. No channel is bet on by default. You choose the channels
+of each strategy, how it picks a side, when to bet, the stake (5% of the balance by default, 50,000 points at most), a
 minimum balance and, if you want, a condition, such as odds of at least 1.5. Keep the
 stake small. With “Farm channel points” off, no bet is placed on any channel.
 
-<a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" alt="A channel's betting options, its betting table, then its virtual strategies"></a>
+<a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" alt="The betting strategies, a new one made from a betting table, then the history of the bets"></a>
 
-What you can set, channel by channel, all off by default:
+What you can set in a strategy, all off by default:
 
 - **“Keep minimum odds after my bet”.** Your own bet lowers the odds. The stake is cut so that they
   are at your minimum when the bet is placed, the bets of your other accounts counted in. The
   bets of other people may still move them until voting ends.
-- **“Loss limit on this channel”.** The most the channel's bets can lose: a stake is cut to what is
+- **“Loss limit on each channel”.** The most the bets of one channel can lose: a stake is cut to what is
   left, the bets still open counted in, and betting stops once nothing is left. Wins bring the count
   down, and only you turn betting back on: the losses then count from 0 again. A bet whose result
   never came counts as lost.
@@ -148,19 +148,31 @@ What you can set, channel by channel, all off by default:
 A bet under 10 channel points is never placed, nor one with nobody on another side: it could win
 nothing. Only “As soon as voting opens” still bets first, without a betting table.
 
-## Virtual strategies
+## Strategies
 
-Up to 5 strategies per channel bet virtual channel points on its real predictions, side by side, in the
-channel's options. Each has its balance, stake, timing and conditions, and shows its net profit,
-ROI, win rate, maximum drawdown and why it last placed no bet. Its virtual stake counts in the
-odds it would have been paid, and it follows the rules of a real bet: none on a paused account, an
-excluded live or with “Farm channel points” off.
-No real channel point is ever spent, even with “Bet on predictions” off.
+The **Bets** tab of an account's Channel points page holds its strategies. Each one has a name, its
+settings and its channels, and is **Virtual** or **Real**:
 
-The account's **Virtual strategies** tab, on its Channel points page, lists those of every channel, the
-best first: by net profit, or by ROI, win rate, bets or smallest drop. A strategy with no bet won
-or lost yet goes last. Each one is turned on or off, started again or edited there, and “Add a virtual strategy”
-asks for its channel first. In the channel list, a channel that has some shows a button to them.
+- **Virtual** bets channel points that do not exist on the channels' real predictions. No real channel
+  point is ever spent. Its virtual stake counts in the odds it would have been paid, and it follows
+  the rules of a real bet: none on a paused account, an excluded live or with “Farm channel points”
+  off. A channel can try 5 of them side by side, each with its own balance there.
+- **Real** bets the account's channel points. One press changes it, after a question that says so.
+  Only one strategy bets for real on a channel: a second one takes the place of the first there.
+
+A channel no strategy lists gets no bet. The channels added by “Add the channels I follow” take the
+strategies you choose in its options, none at first. In a channel's options, “Bets” names its
+strategies and opens the tab.
+
+**History**, beside **Settings**, lists every bet with its prediction, side, odds, stake and gain,
+the virtual ones and the real ones never together, by strategy, channel, period and result, with the
+predictions let go and why. Bets paid back are counted apart: they are neither won nor lost. “Export
+the bets” saves what is shown as CSV or JSON. A removed strategy takes its bets with it. A channel you
+take out keeps them.
+
+After an update from a version where each channel had its own bets, every channel keeps exactly its
+settings. The channels that had the same ones share a strategy, named after its settings until you
+name it, and the virtual strategies keep their name, balance and bets.
 
 ## A channel is not being watched
 

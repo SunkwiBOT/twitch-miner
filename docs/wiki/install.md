@@ -6,7 +6,7 @@ Download and install Twitch Miner on Windows, macOS and Linux, or as a server, a
   Docker image show the same dashboard. Docker runs on a VPS, a NAS or a Raspberry Pi,
   with no screen or browser on that machine: the dashboard opens in any browser.
   On a phone, the dashboard fits the screen, and over HTTPS it installs like an app.
-- **Light.** About 3 MB of memory per account, almost no CPU, and a small Docker image.
+- **Light.** About 80 MB of memory with 5 accounts, almost no CPU, and a small Docker image.
 - **Interface size.** The desktop app's **Interface size** setting makes the whole window larger
   or smaller, from 80 % to 150 %; Ctrl with + or - changes it a step at a time and Ctrl with 0
   puts it back to 100 %. In a browser, the dashboard follows the browser's own zoom.

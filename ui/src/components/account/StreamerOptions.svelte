@@ -1,33 +1,27 @@
 <script lang="ts">
-  import { StreamerOption } from "../../lib/accounts/accounts.constants";
-  import type { BettingStopType } from "../../lib/accounts/predictions.utils";
+  import type { Snippet } from "svelte";
+
   import { ChatPresence } from "../../lib/bindings/ChatPresence";
   import type { StreamerSettingsType } from "../../lib/bindings/StreamerSettingsType";
   import { t } from "../../lib/i18n/i18n.svelte";
   import { TWITCH_BONUS_CHEST_MINUTES } from "../../lib/points/points.constants";
   import { strong } from "../../lib/text.utils";
+  import { StreamerOption } from "../../platform/streamer-options";
   import FormField from "../ui/FormField.svelte";
   import Select from "../ui/Select.svelte";
   import Setting from "../ui/Setting.svelte";
   import SwitchedPart from "../ui/SwitchedPart.svelte";
   import { MenuAlign } from "../ui/menu.constants";
-  import PredictionOptions from "./points/PredictionOptions.svelte";
 
+  // ! `beside`: what stands next to them where there is room, under them else.
   type StreamerOptionsPropsType = {
     options: StreamerSettingsType;
     mixed?: StreamerOption[];
     onchange?: (option: StreamerOption) => void;
-    lost?: number;
-    stopped?: BettingStopType;
+    beside?: Snippet;
   };
 
-  let {
-    options = $bindable(),
-    mixed = [],
-    onchange,
-    lost,
-    stopped,
-  }: StreamerOptionsPropsType = $props();
+  let { options = $bindable(), mixed = [], onchange, beside }: StreamerOptionsPropsType = $props();
 
   const chatOptions = $derived([
     { value: ChatPresence.ONLINE, label: t.chat_online(), description: t.chat_online_hint() },
@@ -54,7 +48,7 @@
 
 <!-- ! Two columns only where its own box has room: a grid card or a dialog narrower keeps one. -->
 <div class="@container">
-  <div class="grid gap-x-8 gap-y-4 @xl:grid-cols-2">
+  <div class={["grid gap-x-8 gap-y-4", beside && "@xl:grid-cols-2"]}>
     <div class="flex flex-col">
       <Setting
         title={t.streamer_claim_bonus()}
@@ -137,13 +131,6 @@
         </FormField>
       </div>
     </div>
-    <PredictionOptions
-      bind:predictions={options.predictions}
-      login={options.login}
-      {mixed}
-      {onchange}
-      {lost}
-      {stopped}
-    />
+    {@render beside?.()}
   </div>
 </div>

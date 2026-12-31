@@ -21,6 +21,15 @@ How sessions, passwords and settings are protected, and what Twitch Miner sends 
   `Authorization`) are sealed too, with a random `settings.key` next to the database,
   never with the app password, so they stay usable while the app is locked. A copied
   `miner.db` does not reveal them; a copy of the whole folder does.
+- **Accounts moved in a file.** An export holds no sign-in unless you ask for it. The sign-in of your
+  accounts and their proxies then leave the app in a file, so the password that opens the app is
+  asked again. It is not when a proxy or Home Assistant signs you in: whoever is at a dashboard left
+  open there can export the accounts. Give the file a password and nothing in it can be read without it: it is encrypted
+  like the sessions on disk (AES-256-GCM, with a key made from the password by Argon2id), and a
+  forgotten one cannot be recovered. Without a password, whoever has the file can use the accounts.
+  If one leaks, disconnect the app in each account's
+  [Twitch settings](https://www.twitch.tv/settings/connections), or change its Twitch password. No local API token can export or
+  import a sign-in.
 - The data folder and the log folder are private (`0700`): only the user that runs the
   miner can open them.
 - The dashboard password chosen at the first visit is kept as an Argon2id hash, in
@@ -34,7 +43,7 @@ How sessions, passwords and settings are protected, and what Twitch Miner sends 
   SameSite=Strict cookies (`Secure`, with the `__Host-` prefix, behind HTTPS). The
   server keeps only a SHA-256 of each session. It ends a session after 30 days or at
   sign-out. It checks the session before reading any request body and limits bodies to
-  256 KiB.
+  256 KiB, a file of accounts to 24 MiB.
 - After 5 wrong passwords in a row from one IP address (sign-in form or bearer), that
   address waits 30 seconds. The server answers `429` with `Retry-After` without looking at
   the password. Each wrong password also takes half a second to answer.

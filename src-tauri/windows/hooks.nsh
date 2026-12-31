@@ -27,3 +27,13 @@
     !endif
   ${EndIf}
 !macroend
+
+; ! At the script's own level, its variables known. An update that failed starts again the version
+; that is there: nothing else would, and the accounts would stay stopped.
+!macro NSIS_HOOK_PREFINISHPAGE
+  Function .onInstFailed
+    ${If} $UpdateMode = 1
+      nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" ""
+    ${EndIf}
+  FunctionEnd
+!macroend

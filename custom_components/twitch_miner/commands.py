@@ -17,7 +17,7 @@ from .api import (
 )
 from .const import DOMAIN
 from .coordinator import TwitchMinerCoordinator
-from .models import claimable_drops
+from .models import claimable_drops, drops_to_ask_for
 
 ACCOUNTS_WRITE = "accounts:write"
 DROPS_WRITE = "drops:write"
@@ -103,11 +103,11 @@ async def async_claim(
 ) -> None:
     """Claim one waiting Drop, or every one when no Drop is named."""
     account = coordinator.data.accounts[account_id]
-    waiting = [
-        drop
-        for drop in claimable_drops(coordinator.data, account)
-        if drop_id is None or drop["drop_id"] == drop_id
-    ]
+    waiting = (
+        claimable_drops(coordinator.data, account)
+        if drop_id is None
+        else drops_to_ask_for(coordinator.data, account, drop_id)
+    )
 
     if not waiting:
         raise ServiceValidationError(

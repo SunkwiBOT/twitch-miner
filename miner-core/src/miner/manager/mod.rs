@@ -1,4 +1,5 @@
 mod accounts;
+mod accounts_file;
 mod channels;
 mod feeds;
 mod follow_sync;
@@ -32,25 +33,28 @@ use super::account::{self, AccountCommand, AccountContext, AccountHandle};
 use super::banners::Banners;
 use super::record_event;
 use super::spam_points::{spam_channels, SpamAccess, SpamPoints};
+pub(crate) use accounts_file::ACCOUNTS_FILE_KIND;
+
 use crate::account::SiteAccount;
 use crate::api::{
     AccountSignIn, AccountSnapshot, AccountStats, AccountStatus, AccountView, AvailableUpdate,
-    BadgeCatalogView, BadgesResponse, BinaryAsset, CatalogResponse, CatalogView, CategoryCount,
-    ChannelsLookupResponse, Command, CommandAnswer, CoreLimits, CreateLocalApiTokenRequest,
-    CreateLocalApiTokenResponse, CreateWebhookRequest, CreateWebhookResponse, DropsByCategory,
-    HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse,
-    HistoryPredictionsQuery, HistoryQuery, HistoryResponse, HistoryStatsQuery,
-    HistoryStatsResponse, ImportTokenOutcome, ImportTokensFlowStatus, ImportTokensFlowView,
-    InstallKind, Installation, JournalPredictionsPage, LiveUpdatesState, LocalApiPermission,
-    LocalApiPreset, LocalApiTokenExpiry, LocalApiTokenView, LoginFlowStatus, LoginFlowView,
-    LogsQuery, LogsResponse, NotificationPreview, NotificationPreviewEntry,
-    NotificationPreviewRequest, NotificationTarget, NotificationTest, NotificationTestRequest,
-    PointsByDay, PredictionExportQuery, PredictionExportResponse, ProxyTestResponse,
-    ProxyTestTarget, RedeemRequest, RefreshCount, RegenerateWebhookSecretResponse, RequestsQuery,
-    RequestsResponse, SettingsCaller, Snapshot, StreamerMinutes, StreamerPoints,
-    StreamerPredictions, SupportRedeemRequest, SupportRedeemResponse, SupportRewardView,
-    TokenCheck, UpdateWebhookRequest, WebhookView, BINARY_ASSET_PREFIX, CHANNELS_LOOKUP_MAX,
-    FOLLOWS_MAX, HISTORY_EXPORT_MAX, HISTORY_LIMIT_DEFAULT, HISTORY_LIMIT_MAX,
+    BadgeCatalogView, BadgesResponse, BetsExport, BetsExportQuery, BinaryAsset, CatalogResponse,
+    CatalogView, CategoryCount, ChannelsLookupResponse, Command, CommandAnswer, CoreLimits,
+    CreateLocalApiTokenRequest, CreateLocalApiTokenResponse, CreateWebhookRequest,
+    CreateWebhookResponse, DropsByCategory, HistoryCurveQuery, HistoryCurveResponse,
+    HistoryExportQuery, HistoryExportResponse, HistoryPredictionsQuery, HistoryQuery,
+    HistoryResponse, HistoryStatsQuery, HistoryStatsResponse, ImportTokenOutcome,
+    ImportTokensFlowStatus, ImportTokensFlowView, InstallKind, Installation,
+    JournalPredictionsPage, LiveUpdatesState, LocalApiPermission, LocalApiPreset,
+    LocalApiTokenExpiry, LocalApiTokenView, LoginFlowStatus, LoginFlowView, LogsQuery,
+    LogsResponse, NotificationPreview, NotificationPreviewEntry, NotificationPreviewRequest,
+    NotificationTarget, NotificationTest, NotificationTestRequest, PointsByDay,
+    PredictionExportQuery, PredictionExportResponse, ProxyTestResponse, ProxyTestTarget,
+    RedeemRequest, RefreshCount, RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse,
+    SettingsCaller, Snapshot, StrategyHistory, StrategyHistoryQuery, StreamerMinutes,
+    StreamerPoints, StreamerPredictions, SupportRedeemRequest, SupportRedeemResponse,
+    SupportRewardView, TokenCheck, UpdateWebhookRequest, WebhookView, BINARY_ASSET_PREFIX,
+    CHANNELS_LOOKUP_MAX, FOLLOWS_MAX, HISTORY_EXPORT_MAX, HISTORY_LIMIT_DEFAULT, HISTORY_LIMIT_MAX,
     HISTORY_STATS_DAY_CHANNELS_MAX, HISTORY_STATS_MAX_SPAN_DAYS, HISTORY_STATS_TOP_MAX,
     LOGS_LIMIT_DEFAULT, LOGS_LIMIT_MAX, REQUESTS_LIMIT_DEFAULT, REQUESTS_LIMIT_MAX,
     TOKENS_IMPORT_MAX, TOKEN_LINE_MAX_CHARS,
@@ -94,6 +98,9 @@ use miner_kit::whats_new::WhatsNew;
 use zeroize::Zeroizing;
 
 const RECENT_EVENTS: usize = 100;
+// ! With one summary per account they all leave together: a dispatcher still busy with the first must
+// find the others.
+const SUMMARIES_HELD: usize = 256;
 // ! Long enough that a user mashing the button never queues a burst of
 // outbound requests, short enough to feel instant on the first try.
 const TEST_ACTION_GAP: Duration = Duration::from_secs(5);
@@ -281,24 +288,36 @@ pub(crate) struct SignedIn {
     pub(crate) refreshed: bool,
 }
 
-// ! Bundled so `run_import` stays under clippy's argument limit.
-struct ImportJob {
-    flow_id: String,
-    tokens: Vec<String>,
-    http: Arc<TwitchHttp>,
-    settings: AccountSettingsPatch,
-    apply_existing_settings: bool,
-    cancel: CancellationToken,
+// ! What one import brings: tokens pasted together, or accounts of an accounts file.
+enum ImportLines {
+    Pasted {
+        tokens: Vec<String>,
+        http: Arc<TwitchHttp>,
+        settings: AccountSettingsPatch,
+        apply_existing_settings: bool,
+    },
+    Moved(Vec<accounts_file::MovedAccount>),
 }
 
-// ! What a single line in an import settles to, as distinct from a
-// cancellation: the latter must not be recorded as a failed outcome, the
-// line goes back to pending instead (see `run_import`).
-enum LineOutcome {
-    Settled(ImportTokenOutcome),
-    Cancelled,
+impl ImportLines {
+    fn len(&self) -> usize {
+        match self {
+            Self::Pasted { tokens, .. } => tokens.len(),
+            Self::Moved(accounts) => accounts.len(),
+        }
+    }
 }
 
+impl From<SignedIn> for ImportTokenOutcome {
+    fn from(signed_in: SignedIn) -> Self {
+        Self::Imported {
+            account_id: signed_in.account_id,
+            refreshed: signed_in.refreshed,
+        }
+    }
+}
+
+// ! A cancellation is no failed line: it goes back to pending instead (see `run_import`).
 enum ImportLineError {
     Cancelled,
     Failed(Error),
@@ -548,7 +567,7 @@ impl Manager {
             carried_stats: std::sync::Mutex::new(HashMap::new()),
             events,
             webhook_changes: broadcast::channel(WEBHOOK_CHANGES_CAPACITY).0,
-            summaries: broadcast::channel(1).0,
+            summaries: broadcast::channel(SUMMARIES_HELD).0,
             summary_images: tokio::sync::OnceCell::new(),
             token_revocations: broadcast::channel(TOKEN_REVOCATIONS_CAPACITY).0,
             login: Mutex::new(None),

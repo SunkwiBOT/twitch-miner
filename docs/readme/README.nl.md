@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farm Twitch Drops, badges en kanaalpunten met zoveel accounts als je wilt, zonder browser en zonder open Twitch-tabblad.</strong><br>
-  Een desktop-app voor Linux, Windows en macOS, of hetzelfde webdashboard op Docker, een NAS, een Raspberry Pi of Home Assistant.
+  Een desktop-app voor Linux, Windows en macOS, of hetzelfde webdashboard op Docker, een NAS, een Raspberry Pi of Home Assistant, <strong>vanaf ongeveer 50 MB RAM</strong> op een server.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ Ze werken samen: de app draait Twitch Miner en de integratie brengt de accounts 
 </tr>
 <tr>
 <td><strong>Voorspellingen</strong><br>Zet in met een strategie of je eigen inzettabel, op een vast moment of zodra aan je voorwaarden is voldaan, of op de uitkomst met de titel die je kiest. Het effect van je eigen inzet op de odds telt mee, en een verlieslimiet stopt het inzetten op een kanaal. Virtuele strategieën proberen andere instellingen zonder je kanaalpunten uit te geven, en een gedetailleerde geschiedenis bewaart elke voorspelling. Standaard uit.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="De inzetopties van een kanaal, de inzettabel, daarna de virtuele strategieën"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="De inzetstrategieën, een nieuwe op basis van een inzettabel, daarna de geschiedenis van de inzetten"></a></td>
 </tr>
 <tr>
 <td><strong>Kanaalpuntenspam</strong><br>Wissel een aangepaste beloning van een kanaal tot 25 keer achter elkaar in, elke reeks in het Journaal.</td>
@@ -157,7 +157,7 @@ Ze werken samen: de app draait Twitch Miner en de integratie brengt de accounts 
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Externe toegang geopend via een Cloudflare Quick Tunnel, met het adres en de QR-code"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop of server</strong><br>Linux, Windows en macOS, of Docker, een NAS, een Raspberry Pi of systemd: hetzelfde dashboard, ongeveer 3 MB geheugen per account. De computer blijft wakker zolang een account farmt; op een server kies je het wachtwoord in je browser.</td>
+<td><strong>Desktop of server</strong><br>Linux, Windows en macOS, of Docker, een NAS, een Raspberry Pi of systemd: hetzelfde dashboard, ongeveer 80 MB geheugen met 5 accounts. De computer blijft wakker zolang een account farmt; op een server kies je het wachtwoord in je browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="De desktop-app en het Docker-dashboard, die elk hun update aanbieden"></a></td>
 </tr>
 <tr>

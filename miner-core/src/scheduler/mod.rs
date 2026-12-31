@@ -275,7 +275,7 @@ pub fn plan(
                     &input.priority,
                 )
                 .is_some()
-            && pick_channel(input, campaign, live, None, &subscribed).is_some()
+            && pick_channel(input, campaign, live, None, &subscribed, now).is_some()
     };
 
     let natural: Vec<(&Campaign, Standing)> = ranked.iter().map(|(c, _, s)| (*c, *s)).collect();
@@ -295,7 +295,7 @@ pub fn plan(
                     .unwrap_or(&[]);
 
                 !aside.contains_key(current.campaign_id)
-                    && pick_channel(input, campaign, live, watching(campaign), &subscribed)
+                    && pick_channel(input, campaign, live, watching(campaign), &subscribed, now)
                         .is_some()
             });
 
@@ -402,7 +402,7 @@ pub fn plan(
             plan.own_channel_skipped = Some(own.login.clone());
         }
 
-        let chosen = pick_channel(input, campaign, live, watching(campaign), &subscribed);
+        let chosen = pick_channel(input, campaign, live, watching(campaign), &subscribed, now);
 
         // ! This Drop is already mining and this close to done: single-channel hysteresis
         // finishes it before the slot changes side, whichever side would otherwise take it.

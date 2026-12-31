@@ -252,8 +252,7 @@ impl Manager {
                 points.streamers.remove(place);
             } else {
                 points.streamers[place].login.clone_from(&name.login);
-                self.store
-                    .rename_milestones(account_id, &login, &name.login)?;
+                self.store.rename_channel(account_id, &login, &name.login)?;
             }
 
             told.push((

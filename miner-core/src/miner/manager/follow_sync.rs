@@ -243,7 +243,7 @@ impl Manager {
             points.keep_support_last(&before);
 
             for (login, renamed) in renamed(&known, follows, &before, points) {
-                self.store.rename_milestones(account_id, login, renamed)?;
+                self.store.rename_channel(account_id, login, renamed)?;
             }
         }
 

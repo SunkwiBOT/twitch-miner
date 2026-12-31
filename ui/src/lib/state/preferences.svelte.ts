@@ -146,7 +146,7 @@ export const showPreferences = (settings: GlobalSettingsType): void => {
 
 export const saveGlobalSettings = (settings: GlobalSettingsType): Promise<boolean> => {
   if (!perViewer()) {
-    return run({ command: CommandName.SET_GLOBAL_SETTINGS, settings }, t.common_saved());
+    return run({ command: CommandName.SET_GLOBAL_SETTINGS, settings });
   }
 
   remember(KEY_STORAGE_PREFERENCES, JSON.stringify(pickViewer(settings)));
@@ -156,10 +156,10 @@ export const saveGlobalSettings = (settings: GlobalSettingsType): Promise<boolea
     app.snapshot.settings = settings;
   }
 
-  return run(
-    { command: CommandName.SET_GLOBAL_SETTINGS, settings: { ...settings, ...serverPreferences } },
-    t.common_saved(),
-  );
+  return run({
+    command: CommandName.SET_GLOBAL_SETTINGS,
+    settings: { ...settings, ...serverPreferences },
+  });
 };
 
 export const setPreference = async (change: PreferencesType): Promise<void> => {

@@ -104,6 +104,11 @@
     }
   };
 
+  const importFile = (): void => {
+    close();
+    app.importDialog = true;
+  };
+
   // ! One automatic start per opening: a failed start keeps its Restart button instead of looping.
   $effect(() => {
     if (!app.loginDialog) {
@@ -152,6 +157,16 @@
       disabled={false}
       class="w-full"
       onclick={() => (mode = LoginMode.TOKEN)}
+    />
+    <TextButton
+      label={t.accounts_file_import()}
+      icon={IconName.UPLOAD}
+      variant={ButtonVariant.OUTLINE}
+      size={ButtonSize.MD}
+      type={ButtonType.BUTTON}
+      disabled={false}
+      class="w-full"
+      onclick={importFile}
     />
   </div>
 {/snippet}

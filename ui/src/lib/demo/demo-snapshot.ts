@@ -1,4 +1,4 @@
-import { demoBettingView } from "./demo-betting";
+import { demoBetLoss, demoNewStrategy, demoStrategyResults } from "./demo-betting";
 import { MilestoneKind } from "../bindings/MilestoneKind";
 import { DEMO_FOLLOWED_CHANNELS, demoFollowSync } from "./demo-follow-sync";
 import { PointsPause } from "../bindings/PointsPause";
@@ -516,7 +516,6 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     streak_at_risk: false,
     goal_pending: false,
     milestones_reached: [],
-    virtual_results: [],
     live_updates: true,
   }));
 
@@ -550,7 +549,6 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
       paused: entry.paused,
       goal_pending: false,
       milestones_reached: [],
-      virtual_results: [],
       live_updates: true,
     }));
 
@@ -570,7 +568,6 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     streak_at_risk: false,
     goal_pending: false,
     milestones_reached: [],
-    virtual_results: [],
     live_updates: false,
   };
 
@@ -597,7 +594,6 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
     streak_at_risk: false,
     goal_pending: false,
     milestones_reached: [],
-    virtual_results: [],
     live_updates: true,
   }));
 
@@ -613,7 +609,7 @@ const streamersFor = (account: DemoAccountType): StreamerViewType[] => {
           ? StreakSave.OFF
           : view.streak_save,
       goal_pending: goalPending(account, view.login, view.points.balance),
-      ...demoBettingView(account.id, listed),
+      bet_loss: demoBetLoss(account.id, account.settings.channel_points, view.login),
     };
   });
 };
@@ -677,6 +673,7 @@ const buildAccountSnapshot = (account: DemoAccountType): AccountSnapshotType => 
     other_campaigns: [...demoCreatorCampaigns(account), ...demoQuestCampaigns(account)],
     farm_rows_set_aside: account.rowsSetAside ?? [],
     follow_sync: demoFollowSync(account.id),
+    strategy_results: demoStrategyResults(account.settings.channel_points),
     duplicate_elsewhere: account.duplicate_elsewhere ?? false,
     drop_dates: Object.fromEntries(
       [...account.progress].flatMap(([dropId, state]) =>
@@ -714,6 +711,7 @@ export const buildSnapshot = (): SnapshotType =>
     steam: demoSteamView(demo.steamLinks),
     import_default_patch: { proxy: "" } satisfies AccountSettingsPatchType,
     new_streamer: demoNewStreamer,
+    new_strategy: demoNewStrategy,
     site_account: demo.site_account,
     site_url: SITE.url,
   });

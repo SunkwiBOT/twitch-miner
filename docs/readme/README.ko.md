@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>브라우저도, 열어 둔 Twitch 탭도 없이 원하는 만큼 많은 계정으로 Twitch 드롭스, 배지, 채널 포인트를 파밍해요.</strong><br>
-  Linux, Windows, macOS용 데스크톱 앱이에요. 같은 웹 대시보드를 Docker, NAS, Raspberry Pi, Home Assistant에서 쓸 수도 있어요.
+  Linux, Windows, macOS용 데스크톱 앱이에요. 같은 웹 대시보드를 Docker, NAS, Raspberry Pi, Home Assistant에서 쓸 수도 있어요. 서버에서는 <strong>RAM 약 50 MB부터</strong> 써요.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@
 </tr>
 <tr>
 <td><strong>예측</strong><br>전략이나 내 베팅표로, 정해진 시간이나 조건이 충족되는 즉시, 또는 지정한 제목의 결과에 베팅해요. 내 베팅이 배당률에 미치는 영향을 계산에 넣고, 손실 한도에 이르면 그 채널의 베팅을 멈춰요. 가상 전략은 채널 포인트를 쓰지 않고 다른 설정을 시험해 보고, 상세 기록은 모든 예측을 보관해요. 기본값은 꺼짐이에요.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="채널의 베팅 옵션, 베팅표, 이어서 가상 전략"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="베팅 전략, 베팅표로 만든 새 전략, 이어서 베팅 기록"></a></td>
 </tr>
 <tr>
 <td><strong>채널 포인트 스팸</strong><br>채널의 사용자 지정 보상을 최대 25번 연속으로 교환하고, 연속 교환마다 일지에 남아요.</td>
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel로 연 원격 접속과 그 주소, QR 코드"></a></td>
 </tr>
 <tr>
-<td><strong>데스크톱이든 서버든</strong><br>Linux, Windows, macOS, 또는 Docker, NAS, Raspberry Pi, systemd: 같은 대시보드에 계정당 메모리 약 3 MB. 계정이 파밍하는 동안 컴퓨터가 잠들지 않아요. 서버에서는 브라우저에서 비밀번호를 정해요.</td>
+<td><strong>데스크톱이든 서버든</strong><br>Linux, Windows, macOS, 또는 Docker, NAS, Raspberry Pi, systemd: 같은 대시보드에 계정 5개에 메모리 약 80 MB. 계정이 파밍하는 동안 컴퓨터가 잠들지 않아요. 서버에서는 브라우저에서 비밀번호를 정해요.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="업데이트를 알려 주는 데스크톱 앱과 Docker 대시보드"></a></td>
 </tr>
 <tr>

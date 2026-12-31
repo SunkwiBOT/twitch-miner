@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farmi Drops z Twitcha, odznaki i punkty kanału na tylu kontach, ile chcesz, bez przeglądarki i bez otwartej karty Twitcha.</strong><br>
-  Aplikacja desktopowa na Linuksa, Windows i macOS albo ten sam panel WWW w Dockerze, na NAS-ie, Raspberry Pi lub w Home Assistant.
+  Aplikacja desktopowa na Linuksa, Windows i macOS albo ten sam panel WWW w Dockerze, na NAS-ie, Raspberry Pi lub w Home Assistant, <strong>od około 50 MB RAM</strong> na serwerze.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ Działają razem: aplikacja uruchamia Twitch Miner, a integracja dodaje jego kon
 </tr>
 <tr>
 <td><strong>Prognozy</strong><br>Obstawiaj według strategii lub własnej tabeli stawek, o stałej porze albo gdy tylko spełnią się Twoje warunki, albo na wynik o wybranym przez Ciebie tytule. Wpływ Twojej stawki na kurs jest uwzględniany, a limit strat zatrzymuje obstawianie na kanale. Wirtualne strategie sprawdzają inne ustawienia bez wydawania Twoich punktów kanału, a szczegółowa historia zachowuje każdą prognozę. Domyślnie wyłączone.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Opcje obstawiania kanału, jego tabela stawek, a potem jego wirtualne strategie"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Strategie obstawiania, nowa utworzona z tabeli stawek, a potem historia zakładów"></a></td>
 </tr>
 <tr>
 <td><strong>Spam punktów kanału</strong><br>Wymień niestandardową nagrodę kanału do 25 razy z rzędu, każda seria w Dzienniku.</td>
@@ -157,7 +157,7 @@ Działają razem: aplikacja uruchamia Twitch Miner, a integracja dodaje jego kon
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Zdalny dostęp otwarty przez Cloudflare Quick Tunnel, z adresem i kodem QR"></a></td>
 </tr>
 <tr>
-<td><strong>Komputer lub serwer</strong><br>Linux, Windows i macOS albo Docker, NAS, Raspberry Pi lub systemd: ten sam panel, około 3 MB pamięci na konto. Komputer nie zasypia, gdy konto farmi; na serwerze hasło wybierasz w przeglądarce.</td>
+<td><strong>Komputer lub serwer</strong><br>Linux, Windows i macOS albo Docker, NAS, Raspberry Pi lub systemd: ten sam panel, około 80 MB pamięci przy 5 kontach. Komputer nie zasypia, gdy konto farmi; na serwerze hasło wybierasz w przeglądarce.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Aplikacja desktopowa i panel Dockera, każde proponujące swoją aktualizację"></a></td>
 </tr>
 <tr>

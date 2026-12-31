@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farme les Drops, badges et points de chaîne Twitch sur autant de comptes que vous voulez, sans navigateur ni onglet Twitch ouvert.</strong><br>
-  Une application de bureau pour Linux, Windows et macOS, ou le même tableau de bord web sur Docker, un NAS, un Raspberry Pi ou Home Assistant.
+  Une application de bureau pour Linux, Windows et macOS, ou le même tableau de bord web sur Docker, un NAS, un Raspberry Pi ou Home Assistant, <strong>à partir d’environ 50 Mo de RAM</strong> sur un serveur.
 </p>
 
 <p align="center">
@@ -85,11 +85,11 @@ Elles fonctionnent ensemble : l’application fait tourner Twitch Miner, et l�
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/accounts-mining.avif"><img src="../media/en/accounts-mining.avif" width="320" alt="Trois comptes qui farment en même temps, sur l’accueil"></a></td>
 </tr>
 <tr>
-<td><strong>Que farmer, dans quel ordre</strong><br>Une liste de farm par compte : catégories prioritaires, jeux Steam possédés, abonnement requis, badges et quêtes, objets en jeu, emotes, catégories liées et non liées. Glissez les lignes, désactivez-en une, ne gardez que vos campagnes épinglées. Les catégories non liées peuvent se limiter à vos catégories prioritaires. La barre d’une campagne a un segment par récompense : survolez-en un pour voir ses minutes et son état.</td>
+<td><strong>Que farmer, dans quel ordre</strong><br>Une liste de farm par compte : catégories prioritaires, jeux Steam possédés, abonnement requis, badges et quêtes, objets en jeu, emotes, catégories associées et non associées. Glissez les lignes, désactivez-en une, ne gardez que vos campagnes épinglées. Les catégories non associées peuvent se limiter à vos catégories prioritaires. La barre d’une campagne a un segment par récompense : survolez-en un pour voir ses minutes et son état.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-order.avif"><img src="../media/en/drops-order.avif" width="320" alt="L’ordre de farm : une campagne déplacée, une catégorie ajoutée, puis une campagne farmée en premier"></a></td>
 </tr>
 <tr>
-<td><strong>Vos jeux Steam d’abord</strong><br>Liez vos comptes Steam sur ttv-alerts.com, ou saisissez votre propre clé Steam Web API : les campagnes des jeux que vous possédez ont leur propre ligne dans la liste de farm, et vous êtes prévenu lorsqu’une ne peut plus se terminer à temps. Le seul compte Steam lié est choisi tout seul.</td>
+<td><strong>Vos jeux Steam d’abord</strong><br>Associez vos comptes Steam sur ttv-alerts.com, ou saisissez votre propre clé Steam Web API : les campagnes des jeux que vous possédez ont leur propre ligne dans la liste de farm, et vous êtes prévenu lorsqu’une ne peut plus se terminer à temps. Le seul compte Steam associé est choisi tout seul.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/steam-games.avif"><img src="../media/en/steam-games.avif" width="320" alt="Un compte Steam et ses jeux possédés, puis la ligne « Jeux Steam possédés »"></a></td>
 </tr>
 <tr>
@@ -105,7 +105,7 @@ Elles fonctionnent ensemble : l’application fait tourner Twitch Miner, et l�
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/creator-badges.avif"><img src="../media/en/creator-badges.avif" width="320" alt="Les badges de créateur des chaînes d’un compte, puis les autres badges d’une chaîne"></a></td>
 </tr>
 <tr>
-<td><strong>Inventaire et récupération</strong><br>Récompenses à récupérer, en attente de liaison du compte de l’éditeur, et récupérées : « Tout récupérer », ou récupérées automatiquement.</td>
+<td><strong>Inventaire et récupération</strong><br>Récompenses à récupérer, en attente d’association du compte de l’éditeur, et récupérées : « Tout récupérer », ou récupérées automatiquement.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/drops-inventory.avif"><img src="../media/en/drops-inventory.avif" width="320" alt="L’inventaire Twitch et « Tout récupérer »"></a></td>
 </tr>
 <tr>
@@ -122,7 +122,7 @@ Elles fonctionnent ensemble : l’application fait tourner Twitch Miner, et l�
 </tr>
 <tr>
 <td><strong>Prédictions</strong><br>Pariez avec une stratégie ou votre propre tableau de mises, à un moment fixe ou dès que vos conditions sont remplies, ou sur l’issue dont vous choisissez le titre. L’effet de votre pari sur la cote est compté, et une limite de pertes arrête les paris sur une chaîne. Les stratégies virtuelles essaient d’autres réglages sans dépenser vos points de chaîne, et un historique détaillé garde chaque prédiction. Désactivé par défaut.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Les options de pari d’une chaîne, son tableau de mises, puis ses stratégies virtuelles"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Les stratégies de pari, une nouvelle créée depuis un tableau de mises, puis l’historique des paris"></a></td>
 </tr>
 <tr>
 <td><strong>Spam de points de chaîne</strong><br>Échangez une récompense personnalisée d’une chaîne jusqu’à 25 fois d’affilée, chaque rafale dans le Journal.</td>
@@ -157,7 +157,7 @@ Elles fonctionnent ensemble : l’application fait tourner Twitch Miner, et l�
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="L’accès à distance ouvert via un Cloudflare Quick Tunnel, avec son adresse et son QR code"></a></td>
 </tr>
 <tr>
-<td><strong>Bureau ou serveur</strong><br>Linux, Windows et macOS, ou Docker, un NAS, un Raspberry Pi ou systemd : le même tableau de bord, environ 3 Mo de mémoire par compte. L’ordinateur reste éveillé tant qu’un compte farme ; sur un serveur, vous choisissez le mot de passe dans votre navigateur.</td>
+<td><strong>Bureau ou serveur</strong><br>Linux, Windows et macOS, ou Docker, un NAS, un Raspberry Pi ou systemd : le même tableau de bord, environ 80 Mo de mémoire avec 5 comptes. L’ordinateur reste éveillé tant qu’un compte farme ; sur un serveur, vous choisissez le mot de passe dans votre navigateur.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="L’application de bureau et le tableau de bord Docker, chacun proposant sa mise à jour"></a></td>
 </tr>
 <tr>

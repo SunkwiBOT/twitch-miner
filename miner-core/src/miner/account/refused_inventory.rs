@@ -5,6 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::claims::UncheckedClaim;
 use super::inventory::{merge_inventory, settle_period, Held};
 use super::publisher_links::{KeptLink, PublisherLinks};
 use super::*;
@@ -47,7 +48,8 @@ pub(super) struct RefusedInventory {
     // and may come after it.
     not_begun: HashSet<String>,
     silent_until: Option<tokio::time::Instant>,
-    told: bool,
+    // ! Since when, once the log said that Twitch refuses the list.
+    told_since: Option<tokio::time::Instant>,
     // ! Twitch refused the list at the last read.
     refusing: bool,
     pub links: PublisherLinks,
@@ -66,6 +68,10 @@ impl RefusedInventory {
         &self.unanswered
     }
 
+    pub fn told(&self) -> bool {
+        self.told_since.is_some()
+    }
+
     pub fn refusing(&self) -> bool {
         self.refusing
     }
@@ -82,6 +88,7 @@ impl RefusedInventory {
     // ! An account farming no campaign asks for no list: its claims by hand follow the usual rules.
     pub fn not_asked(&mut self) {
         self.refusing = false;
+        self.told_since = None;
     }
 
     pub fn known(&self, campaign: &Campaign) -> bool {
@@ -92,12 +99,14 @@ impl RefusedInventory {
         self.kept_at = None;
     }
 
-    pub fn answered_whole(&mut self) {
+    // ! For how long it had been refused, when the log said so.
+    pub fn answered_whole(&mut self) -> Option<Duration> {
         self.unanswered.clear();
         self.unknown.clear();
         self.silent_until = None;
-        self.told = false;
         self.refusing = false;
+
+        self.told_since.take().map(|since| since.elapsed())
     }
 }
 
@@ -106,6 +115,8 @@ impl<T: TwitchApi> AccountMiner<T> {
     pub(super) async fn read_by_campaign(&mut self, mut refused: Inventory) -> Result<Inventory> {
         self.stand_on_last_read().await;
         self.begin_refusal();
+        self.tell_refusal();
+        self.take_told_links(&refused.campaigns);
 
         let asked = self.campaigns_to_ask(&refused).await;
         let silent = self
@@ -158,15 +169,6 @@ impl<T: TwitchApi> AccountMiner<T> {
             .collect();
         self.refused_inventory.unknown = unknown;
 
-        if !std::mem::replace(&mut self.refused_inventory.told, true) {
-            tracing::info!(
-                account = %self.login,
-                begun = begun.len(),
-                unanswered = self.refused_inventory.unanswered.len(),
-                "Twitch refuses the whole Drops inventory: it is read one campaign at a time",
-            );
-        }
-
         refused.campaigns.extend(begun);
 
         Ok(refused)
@@ -183,6 +185,26 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.refused_inventory
             .links
             .tell(self.campaigns.values_mut());
+    }
+
+    // ! One warning for as long as it lasts, one line once it answers.
+    pub(super) fn tell_refusal(&mut self) {
+        if self.refused_inventory.told_since.is_none() {
+            self.refused_inventory.told_since = Some(tokio::time::Instant::now());
+
+            tracing::warn!(
+                account = %self.login,
+                "Twitch refuses this account's Drops inventory: its campaigns are read one at a time until it answers again",
+            );
+        }
+    }
+
+    pub(super) fn tell_refusal_over(&self, lasted: Duration) {
+        tracing::info!(
+            account = %self.login,
+            minutes = lasted.as_secs() / 60,
+            "Twitch gives this account's Drops inventory again",
+        );
     }
 
     // ! Each claim is looked for in its own campaign's answer, at every pass until one tells.
@@ -227,36 +249,56 @@ impl<T: TwitchApi> AccountMiner<T> {
             self.refused_inventory.unanswered.remove(&campaign.id);
         }
 
-        let (settled, waiting): (Vec<_>, Vec<_>) = self
-            .checked_claims(&answered)
-            .into_iter()
-            .map(|(claim, reached)| {
-                let answered = answered
-                    .campaigns
-                    .iter()
-                    .any(|campaign| campaign.id == claim.campaign_id());
+        let mut settled = Vec::new();
+        let mut presumed = Vec::new();
+        let tells = |campaigns: &[Campaign], claim: &UncheckedClaim| {
+            campaigns
+                .iter()
+                .any(|campaign| campaign.id == claim.campaign_id())
+        };
+
+        for (claim, reached) in self.checked_claims(&answered) {
+            if reached || tells(&answered.campaigns, &claim) {
+                settled.push((claim, reached));
+            } else if !(claim.untold() && tells(&asked, &claim)) {
+                self.unchecked_claims.push(claim);
+            } else if claim.accepted() {
                 // ! Nothing tells of it for minutes: Twitch took it and did not say that the account
-                // is not linked, so it counts as made. One whose answer was lost is sent again.
-                let given_up = !answered
-                    && claim.untold()
-                    && asked
-                        .iter()
-                        .any(|campaign| campaign.id == claim.campaign_id());
-                let reached = reached || (given_up && claim.accepted());
-
-                ((claim, reached), answered || given_up)
-            })
-            .partition(|(_, settled)| *settled);
-
-        self.unchecked_claims
-            .extend(waiting.into_iter().map(|((claim, _), _)| claim));
-
-        // ! Its award comes with a later inventory: it is this claim's, never another Drop's.
-        for ((claim, _), _) in settled.iter().filter(|((_, reached), _)| *reached) {
-            self.claims.kept.expect_awards(claim.awards_after());
+                // is not linked, so it counts as made.
+                presumed.push(claim);
+            } else {
+                self.claim_lost(&claim);
+            }
         }
 
-        self.settle_checked_claims(settled.into_iter().map(|(claim, _)| claim).collect());
+        // ! Its award comes with a later inventory: it is this claim's, never another Drop's.
+        let mut given: Vec<&mut UncheckedClaim> = settled
+            .iter_mut()
+            .filter(|(_, reached)| *reached)
+            .map(|(claim, _)| claim)
+            .chain(&mut presumed)
+            .collect();
+
+        for index in 0..given.len() {
+            let (done, others) = given.split_at_mut(index + 1);
+            let claim = &*done[index];
+
+            self.claims.kept.expect_awards(claim.awards_after());
+
+            for other in others
+                .iter_mut()
+                .map(|other| &mut **other)
+                .chain(&mut self.unchecked_claims)
+            {
+                other.follows(claim);
+            }
+        }
+
+        self.settle_checked_claims(settled);
+
+        for claim in &presumed {
+            self.claim_presumed(claim);
+        }
     }
 
     // ! The running campaigns with a Drop left to claim, those the account began first.

@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Twitch Drops, rozet ve Kanal Puanlarını istediğiniz kadar hesapta, tarayıcı ve açık bir Twitch sekmesi olmadan toplayın.</strong><br>
-  Linux, Windows ve macOS için bir masaüstü uygulaması ya da Docker, NAS, Raspberry Pi veya Home Assistant üzerinde aynı web paneli.
+  Linux, Windows ve macOS için bir masaüstü uygulaması ya da Docker, NAS, Raspberry Pi veya Home Assistant üzerinde aynı web paneli; sunucuda <strong>yaklaşık 50 MB RAM’den başlayarak</strong>.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ Birlikte çalışırlar: uygulama Twitch Miner programını çalıştırır, ent
 </tr>
 <tr>
 <td><strong>Tahminler</strong><br>Bir stratejiyle ya da kendi bahis tablonuzla, belirli bir anda ya da koşullarınız sağlanır sağlanmaz veya seçtiğiniz başlığa sahip sonuca bahis yapın. Kendi bahsinizin orana etkisi hesaba katılır, bir kayıp sınırı da kanaldaki bahisleri durdurur. Sanal stratejiler Kanal Puanlarınızı harcamadan başka ayarları dener, ayrıntılı bir geçmiş her tahmini saklar. Varsayılan olarak kapalıdır.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Bir kanalın bahis seçenekleri, bahis tablosu, ardından sanal stratejileri"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Bahis stratejileri, bahis tablosundan oluşturulan yeni bir strateji, ardından bahis geçmişi"></a></td>
 </tr>
 <tr>
 <td><strong>Kanal Puanı spam'i</strong><br>Bir kanalın özel ödülünü art arda en fazla 25 kez kullanın, her seri Günlük'te.</td>
@@ -157,7 +157,7 @@ Birlikte çalışırlar: uygulama Twitch Miner programını çalıştırır, ent
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel üzerinden açılan uzaktan erişim, adresi ve QR koduyla"></a></td>
 </tr>
 <tr>
-<td><strong>Masaüstü veya sunucu</strong><br>Linux, Windows ve macOS ya da Docker, NAS, Raspberry Pi veya systemd: aynı panel, hesap başına yaklaşık 3 MB bellek. Bir hesap toplarken bilgisayar uyanık kalır; sunucuda parolayı tarayıcında seçersin.</td>
+<td><strong>Masaüstü veya sunucu</strong><br>Linux, Windows ve macOS ya da Docker, NAS, Raspberry Pi veya systemd: aynı panel, 5 hesapla yaklaşık 80 MB bellek. Bir hesap toplarken bilgisayar uyanık kalır; sunucuda parolayı tarayıcında seçersin.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Masaüstü uygulaması ve Docker paneli, her biri güncellemesini sunuyor"></a></td>
 </tr>
 <tr>

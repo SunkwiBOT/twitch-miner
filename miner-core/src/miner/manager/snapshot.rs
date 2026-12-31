@@ -62,6 +62,7 @@ impl Manager {
             steam: crate::api::SteamView::default(),
             import_default_patch: AccountSettingsPatch::defaults(),
             new_streamer: crate::config::StreamerSettings::default(),
+            new_strategy: miner_kit::predictions::strategies::BetStrategy::default(),
             site_account: AccountView::default(),
             site_url: crate::account::site_address(),
         }
@@ -138,6 +139,7 @@ impl Manager {
                         queue: vec![],
                         left_out: vec![],
                         streamers: vec![],
+                        strategy_results: vec![],
                         progress: vec![],
                         other_campaigns: vec![],
                         quests: vec![],
@@ -153,6 +155,7 @@ impl Manager {
                         stats: Default::default(),
                         updated_at: Timestamp::now(),
                         spam_channels: vec![],
+                        claims_ask_link: false,
                         drops_held: None,
                         live_transport: None,
                         daily_watches: vec![],
@@ -254,6 +257,7 @@ impl Manager {
             steam: self.steam_view(),
             import_default_patch: AccountSettingsPatch::defaults(),
             new_streamer: crate::config::StreamerSettings::default(),
+            new_strategy: miner_kit::predictions::strategies::BetStrategy::default(),
             site_account: self.site_account.view(),
             site_url: crate::account::site_address(),
         })
@@ -313,10 +317,9 @@ impl Manager {
             }
             Command::RestartVirtualStrategy {
                 account_id,
-                login,
                 strategy_id,
             } => {
-                self.restart_virtual_strategy(&account_id, &login, &strategy_id)
+                self.restart_virtual_strategy(&account_id, &strategy_id)
                     .await?
             }
             Command::DismissNotice { account_id, notice } => {

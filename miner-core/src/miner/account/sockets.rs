@@ -665,7 +665,10 @@ impl<T: TwitchApi> AccountMiner<T> {
     // ! What the account wants told of each channel, in the order they get it: the ones watched,
     // then the list's channels turned on.
     pub(super) fn channel_needs(&self) -> Vec<ChannelNeeds> {
-        let history = self.settings.channel_points.prediction_history;
+        let points = &self.settings.channel_points;
+        let told = |streamer: &StreamerSettings| {
+            points.follows_predictions(streamer) || points.records_predictions(streamer)
+        };
         let mut needs: Vec<ChannelNeeds> = Vec::new();
 
         for slot in &self.slots {
@@ -684,10 +687,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 live: true,
                 raids: watch.as_ref().is_some_and(|watch| watch.follow_raids),
                 moments: watch.as_ref().is_some_and(|watch| watch.claim_moments),
-                predictions: listed
-                    && watch.is_some_and(|watch| {
-                        watch.enabled && (watch.follows_predictions() || history)
-                    }),
+                predictions: listed && watch.is_some_and(|watch| watch.enabled && told(&watch)),
             });
         }
 
@@ -715,7 +715,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 live: channel.live || self.listed.starting(&streamer.login),
                 raids: streamer.follow_raids,
                 moments: streamer.claim_moments,
-                predictions: streamer.follows_predictions() || history,
+                predictions: told(streamer),
             });
         }
 

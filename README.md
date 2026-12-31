@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farm Twitch Drops, badges and channel points on as many accounts as you want, with no browser and no Twitch tab open.</strong><br>
-  A desktop app for Linux, Windows and macOS, or the same web dashboard on Docker, a NAS, a Raspberry Pi or Home Assistant.
+  A desktop app for Linux, Windows and macOS, or the same web dashboard on Docker, a NAS, a Raspberry Pi or Home Assistant, <strong>from about 50 MB of RAM</strong> on a server.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ They work together: the app runs Twitch Miner, and the integration brings its ac
 </tr>
 <tr>
 <td><strong>Predictions</strong><br>Bet with a strategy or your own betting table, at a set time or as soon as your conditions are met, or on the outcome with the title you choose. The effect of your own bet on the odds is counted, and a loss limit stops the bets on a channel. Virtual strategies try other settings without spending your channel points, and a detailed history keeps every prediction. Off by default.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="docs/media/en/predictions.avif" width="320" alt="A channel's betting options, its betting table, then its virtual strategies"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="docs/media/en/predictions.avif" width="320" alt="The betting strategies, a new one made from a betting table, then the history of the bets"></a></td>
 </tr>
 <tr>
 <td><strong>Channel points spam</strong><br>Redeem a channel's custom reward up to 25 times in a row, each burst in the Journal.</td>
@@ -157,7 +157,7 @@ They work together: the app runs Twitch Miner, and the integration brings its ac
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="docs/media/en/remote-access.avif" width="320" alt="Remote access opened through a Cloudflare Quick Tunnel, with its address and QR code"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop or server</strong><br>Linux, Windows and macOS, or Docker, a NAS, a Raspberry Pi or systemd: the same dashboard, about 3 MB of memory per account. The computer stays awake while an account farms; on a server, you choose the password in your browser.</td>
+<td><strong>Desktop or server</strong><br>Linux, Windows and macOS, or Docker, a NAS, a Raspberry Pi or systemd: the same dashboard, about 80 MB of memory with 5 accounts. The computer stays awake while an account farms; on a server, you choose the password in your browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="docs/media/en/updates.avif" width="320" alt="The desktop app and the Docker dashboard, each offering its update"></a></td>
 </tr>
 <tr>

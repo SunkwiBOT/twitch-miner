@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Colectează Dropuri Twitch, embleme și puncte de canal pe câte conturi vrei, fără browser și fără vreo filă Twitch deschisă.</strong><br>
-  O aplicație desktop pentru Linux, Windows și macOS sau același panou web pe Docker, un NAS, un Raspberry Pi sau Home Assistant.
+  O aplicație desktop pentru Linux, Windows și macOS sau același panou web pe Docker, un NAS, un Raspberry Pi sau Home Assistant, <strong>de la circa 50 MB de RAM</strong> pe un server.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ Funcționează împreună: aplicația rulează Twitch Miner, iar integrarea aduc
 </tr>
 <tr>
 <td><strong>Predicții</strong><br>Pariază cu o strategie sau cu propriul tabel de pariuri, la o oră fixă sau imediat ce condițiile tale sunt îndeplinite, ori pe rezultatul cu titlul ales de tine. Efectul propriului pariu asupra cotei este luat în calcul, iar o limită de pierderi oprește pariurile pe un canal. Strategiile virtuale încearcă alte setări fără să îți cheltuie punctele de canal, iar un istoric detaliat păstrează fiecare predicție. Dezactivat implicit.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Opțiunile de pariere ale unui canal, tabelul de pariuri, apoi strategiile sale virtuale"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Strategiile de pariere, una nouă creată dintr-un tabel de pariuri, apoi istoricul pariurilor"></a></td>
 </tr>
 <tr>
 <td><strong>Spam de puncte de canal</strong><br>Răscumpără o recompensă personalizată a unui canal de până la 25 de ori la rând, fiecare serie în Jurnal.</td>
@@ -157,7 +157,7 @@ Funcționează împreună: aplicația rulează Twitch Miner, iar integrarea aduc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Acces de la distanță deschis printr-un Cloudflare Quick Tunnel, cu adresa și codul QR"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop sau server</strong><br>Linux, Windows și macOS sau Docker, un NAS, un Raspberry Pi ori systemd: același panou, în jur de 3 MB de memorie pe cont. Computerul rămâne treaz cât timp un cont colectează; pe un server, alegi parola în browser.</td>
+<td><strong>Desktop sau server</strong><br>Linux, Windows și macOS sau Docker, un NAS, un Raspberry Pi ori systemd: același panou, în jur de 80 MB de memorie cu 5 conturi. Computerul rămâne treaz cât timp un cont colectează; pe un server, alegi parola în browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Aplicația desktop și panoul Docker, fiecare oferind actualizarea sa"></a></td>
 </tr>
 <tr>

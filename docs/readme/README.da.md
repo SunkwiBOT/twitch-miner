@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farm Twitch Drops, badges og kanalpoint på så mange konti, du vil, uden browser og uden en åben Twitch-fane.</strong><br>
-  En skrivebordsapp til Linux, Windows og macOS eller det samme webdashboard på Docker, en NAS, en Raspberry Pi eller Home Assistant.
+  En skrivebordsapp til Linux, Windows og macOS eller det samme webdashboard på Docker, en NAS, en Raspberry Pi eller Home Assistant, <strong>fra omkring 50 MB RAM</strong> på en server.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ De fungerer sammen: appen kører Twitch Miner, og integrationen bringer dets kon
 </tr>
 <tr>
 <td><strong>Forudsigelser</strong><br>Sats med en strategi eller din egen indsatstabel, på et fast tidspunkt eller så snart dine betingelser er opfyldt, eller på udfaldet med den titel, du vælger. Din egen indsats' effekt på oddsene tælles med, og en tabsgrænse stopper satsningen på en kanal. Virtuelle strategier prøver andre indstillinger uden at bruge dine kanalpoint, og en detaljeret historik gemmer hver forudsigelse. Slået fra som standard.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="En kanals satsningsmuligheder, dens indsatstabel og derefter dens virtuelle strategier"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Satsningsstrategierne, en ny lavet ud fra en indsatstabel og derefter indsatsernes historik"></a></td>
 </tr>
 <tr>
 <td><strong>Kanalpoint-spam</strong><br>Indløs en kanals tilpassede belønning op til 25 gange i træk, hver serie i Journalen.</td>
@@ -157,7 +157,7 @@ De fungerer sammen: appen kører Twitch Miner, og integrationen bringer dets kon
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Fjernadgang åbnet via en Cloudflare Quick Tunnel med dens adresse og QR-kode"></a></td>
 </tr>
 <tr>
-<td><strong>Skrivebord eller server</strong><br>Linux, Windows og macOS eller Docker, en NAS, en Raspberry Pi eller systemd: det samme dashboard, omkring 3 MB hukommelse pr. konto. Computeren holdes vågen, mens en konto farmer; på en server vælger du adgangskoden i din browser.</td>
+<td><strong>Skrivebord eller server</strong><br>Linux, Windows og macOS eller Docker, en NAS, en Raspberry Pi eller systemd: det samme dashboard, omkring 80 MB hukommelse med 5 konti. Computeren holdes vågen, mens en konto farmer; på en server vælger du adgangskoden i din browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Skrivebordsappen og Docker-dashboardet, der hver tilbyder sin opdatering"></a></td>
 </tr>
 <tr>

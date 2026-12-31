@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Μαζεύει Drops του Twitch, σήματα και πόντους καναλιού σε όσους λογαριασμούς θέλετε, χωρίς πρόγραμμα περιήγησης και χωρίς ανοιχτή καρτέλα του Twitch.</strong><br>
-  Εφαρμογή επιφάνειας εργασίας για Linux, Windows και macOS ή ο ίδιος web πίνακας ελέγχου σε Docker, σε NAS, σε Raspberry Pi ή στο Home Assistant.
+  Εφαρμογή επιφάνειας εργασίας για Linux, Windows και macOS ή ο ίδιος web πίνακας ελέγχου σε Docker, σε NAS, σε Raspberry Pi ή στο Home Assistant, <strong>από περίπου 50 MB RAM</strong> σε server.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@
 </tr>
 <tr>
 <td><strong>Προβλέψεις</strong><br>Στοιχηματίστε με μια στρατηγική ή με τον δικό σας πίνακα στοιχημάτων, σε σταθερή ώρα ή μόλις εκπληρωθούν οι όροι σας, ή στην επιλογή με τον τίτλο που ορίζετε. Η επίδραση του δικού σας στοιχήματος στην απόδοση υπολογίζεται, και ένα όριο απωλειών σταματά τα στοιχήματα σε ένα κανάλι. Οι εικονικές στρατηγικές δοκιμάζουν άλλες ρυθμίσεις χωρίς να ξοδεύουν τους πόντους καναλιού σας, και ένα αναλυτικό ιστορικό κρατά κάθε πρόβλεψη. Ανενεργό από προεπιλογή.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Οι επιλογές στοιχήματος ενός καναλιού, ο πίνακας στοιχημάτων του και μετά οι εικονικές στρατηγικές του"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Οι στρατηγικές στοιχήματος, μια νέα από πίνακα στοιχημάτων και μετά το ιστορικό των στοιχημάτων"></a></td>
 </tr>
 <tr>
 <td><strong>Spam πόντων καναλιού</strong><br>Εξαργυρώστε μια προσαρμοσμένη ανταμοιβή ενός καναλιού έως 25 φορές στη σειρά, με κάθε σειρά στο Χρονικό.</td>
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Απομακρυσμένη πρόσβαση ανοιγμένη μέσω Cloudflare Quick Tunnel, με τη διεύθυνση και τον κωδικό QR της"></a></td>
 </tr>
 <tr>
-<td><strong>Επιφάνεια εργασίας ή server</strong><br>Linux, Windows και macOS ή Docker, NAS, Raspberry Pi ή systemd: ο ίδιος πίνακας ελέγχου, περίπου 3 MB μνήμης ανά λογαριασμό. Ο υπολογιστής μένει ξύπνιος όσο ένας λογαριασμός κάνει farm· σε διακομιστή, επιλέγετε τον κωδικό στο πρόγραμμα περιήγησής σας.</td>
+<td><strong>Επιφάνεια εργασίας ή server</strong><br>Linux, Windows και macOS ή Docker, NAS, Raspberry Pi ή systemd: ο ίδιος πίνακας ελέγχου, περίπου 80 MB μνήμης με 5 λογαριασμούς. Ο υπολογιστής μένει ξύπνιος όσο ένας λογαριασμός κάνει farm· σε διακομιστή, επιλέγετε τον κωδικό στο πρόγραμμα περιήγησής σας.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Η εφαρμογή επιφάνειας εργασίας και ο πίνακας ελέγχου του Docker, καθένας προτείνει την ενημέρωσή του"></a></td>
 </tr>
 <tr>

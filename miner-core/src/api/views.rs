@@ -162,9 +162,6 @@ pub struct StreamerView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub bet_loss: Option<miner_kit::predictions::BetLoss>,
-    #[serde(default)]
-    #[ts(as = "Vec<miner_kit::predictions::VirtualResult>")]
-    pub virtual_results: Vec<miner_kit::predictions::VirtualResult>,
     // ! The account has room to be told of this channel: its start, and while it is live all it
     // wants of its raids, moments and predictions.
     #[serde(default)]
@@ -289,6 +286,11 @@ pub struct AccountSnapshot {
     #[serde(default)]
     pub left_out: Vec<LeftOutCampaign>,
     pub streamers: Vec<StreamerView>,
+    // ! What each strategy of the account has done, with real points and with virtual ones; one that
+    // has never bet has none.
+    #[serde(default)]
+    #[ts(as = "Vec<miner_kit::predictions::StrategyResult>")]
+    pub strategy_results: Vec<miner_kit::predictions::StrategyResult>,
     // ! A catalogue campaign comes as this account's state only: the interface adds the catalogue.
     pub progress: Vec<CampaignProgress>,
     pub other_campaigns: Vec<Campaign>,
@@ -324,6 +326,10 @@ pub struct AccountSnapshot {
     pub updated_at: Timestamp,
     #[serde(default)]
     pub spam_channels: Vec<SpamChannelEntry>,
+    // ! While Twitch refuses the Drops inventory, only a claim says whether a publisher account is
+    // linked: one held as not linked can be claimed by hand.
+    #[serde(default)]
+    pub claims_ask_link: bool,
     // ! Set once this account's Drops are held: how many classic campaigns
     // in a row were watched without Twitch crediting a single minute.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -536,6 +542,8 @@ pub struct Snapshot {
     // ! What a channel the user adds starts with, built from
     // `StreamerSettings::default()` so the UI keeps no copy of it.
     pub new_streamer: StreamerSettings,
+    // ! A strategy as it is made, before its settings are chosen: virtual, without a name or an id.
+    pub new_strategy: miner_kit::predictions::strategies::BetStrategy,
     pub site_account: AccountView,
     // ! The product site every link of the dashboard is built from
     // (`account::site_address`): the real one, or a test site on this machine.
@@ -602,11 +610,16 @@ pub use miner_kit::account::link::{AccountConnection, AccountProfile, AccountSig
 pub type AccountSignIn = miner_kit::account::link::AccountSignIn<ErrorCode>;
 pub type AccountView = miner_kit::account::link::AccountView<ErrorCode>;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(rename = "CoreLimitsType")]
 pub struct CoreLimits {
     pub token_import_max: u32,
     pub token_line_max_chars: u32,
+    // ! What the exported file says it is, with the sign-ins (`accounts_file_version`) or without.
+    pub accounts_file_kind: std::borrow::Cow<'static, str>,
+    pub accounts_file_version: u32,
+    pub accounts_file_max_bytes: u32,
+    pub accounts_file_password_min_chars: u32,
     pub channels_lookup_max: u32,
     pub search_min_chars: u32,
     pub passphrase_min_chars: u32,
@@ -645,7 +658,7 @@ pub struct CoreLimits {
     pub bet_rule_chance_max: u32,
     pub bet_stake_min: u32,
     pub virtual_strategies_max: u32,
-    pub virtual_name_max_length: u32,
+    pub strategy_name_max_length: u32,
     pub virtual_balance_min: u32,
     pub virtual_balance_max: u32,
     pub virtual_balance_default: u32,
@@ -690,6 +703,10 @@ impl CoreLimits {
     pub const CURRENT: Self = Self {
         token_import_max: crate::api::TOKENS_IMPORT_MAX as u32,
         token_line_max_chars: crate::api::TOKEN_LINE_MAX_CHARS as u32,
+        accounts_file_kind: std::borrow::Cow::Borrowed(crate::miner::manager::ACCOUNTS_FILE_KIND),
+        accounts_file_version: miner_kit::accounts_file::VERSION,
+        accounts_file_max_bytes: miner_kit::accounts_file::MAX_BYTES as u32,
+        accounts_file_password_min_chars: miner_kit::accounts_file::PASSWORD_MIN_CHARS as u32,
         channels_lookup_max: crate::api::CHANNELS_LOOKUP_MAX as u32,
         search_min_chars: crate::miner::manager::SEARCH_MIN_CHARS as u32,
         passphrase_min_chars: crate::miner::manager::PASSPHRASE_MIN_CHARS as u32,
@@ -730,7 +747,7 @@ impl CoreLimits {
         bet_rule_chance_max: *miner_kit::predictions::BET_RULE_CHANCE.end() as u32,
         bet_stake_min: miner_kit::predictions::MIN_PREDICTION_POINTS as u32,
         virtual_strategies_max: miner_kit::predictions::VIRTUAL_STRATEGIES_MAX as u32,
-        virtual_name_max_length: miner_kit::predictions::VIRTUAL_NAME_MAX_LENGTH as u32,
+        strategy_name_max_length: miner_kit::predictions::STRATEGY_NAME_MAX_LENGTH as u32,
         virtual_balance_min: miner_kit::predictions::VIRTUAL_BALANCE_MIN,
         virtual_balance_max: miner_kit::predictions::VIRTUAL_BALANCE_MAX,
         virtual_balance_default: miner_kit::predictions::VIRTUAL_BALANCE_DEFAULT,
@@ -823,6 +840,10 @@ pub enum ImportTokenOutcome {
         #[serde(default)]
         refreshed: bool,
     },
+    // ! Added from an accounts file whose sign-in had ended: everything but that is there.
+    SignInAgain {
+        account_id: String,
+    },
     Failed {
         problem: ErrorCode,
     },
@@ -835,6 +856,7 @@ pub enum ImportTokenOutcomeKind {
     Pending,
     Checking,
     Imported,
+    SignInAgain,
     Failed,
 }
 
@@ -844,6 +866,7 @@ impl ImportTokenOutcome {
             Self::Pending => ImportTokenOutcomeKind::Pending,
             Self::Checking => ImportTokenOutcomeKind::Checking,
             Self::Imported { .. } => ImportTokenOutcomeKind::Imported,
+            Self::SignInAgain { .. } => ImportTokenOutcomeKind::SignInAgain,
             Self::Failed { .. } => ImportTokenOutcomeKind::Failed,
         }
     }

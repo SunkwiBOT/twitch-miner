@@ -97,7 +97,7 @@ use miner_kit::account::site_events::{
 use miner_kit::balances::KeptBalances;
 use miner_kit::channel_breaks::{self, ChannelBreaks};
 use miner_kit::clock::Sleep;
-use miner_kit::predictions::{self, BetResult, BettingDesk, PredictionEvent, Skip, VirtualResult};
+use miner_kit::predictions::{self, BetResult, BettingDesk, PredictionEvent, Skip, StrategyResult};
 use miner_kit::read_retry::{AccountRead, FailingRead};
 use miner_kit::ready_drops::ReadyDrops;
 use miner_kit::sync::sleep_until_some;
@@ -216,7 +216,6 @@ pub enum AccountCommand {
     ChangeChannel(String, oneshot::Sender<Result<()>>),
     ResumeBetting(String, oneshot::Sender<Result<()>>),
     RestartVirtualStrategy {
-        login: String,
         strategy_id: String,
         reply: oneshot::Sender<Result<()>>,
     },
@@ -630,7 +629,7 @@ struct AccountMiner<T> {
     // ! Why an open prediction has no bet yet, while the bet waits for its conditions: told once
     // it closes.
     held_bets: HashMap<String, (Skip, EventContext)>,
-    virtual_results: HashMap<String, Vec<VirtualResult>>,
+    strategy_results: Vec<StrategyResult>,
     // ! Campaigns of owned games already told as out of time.
     unfinishable_told: HashSet<String>,
     // ! Campaigns already told as not farmed until their game account is linked.
@@ -710,6 +709,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             queue: vec![],
             left_out: vec![],
             streamers: vec![],
+            strategy_results: vec![],
             progress: vec![],
             other_campaigns: vec![],
             quests: vec![],
@@ -725,6 +725,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             stats: context.stats.clone(),
             updated_at: Timestamp::now(),
             spam_channels: vec![],
+            claims_ask_link: false,
             drops_held: None,
             live_transport: None,
             daily_watches: vec![],
@@ -911,7 +912,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             milestones_reached,
             betting,
             held_bets: HashMap::new(),
-            virtual_results: HashMap::new(),
+            strategy_results: Vec::new(),
             unfinishable_told: HashSet::new(),
             unlinked_told: HashSet::new(),
             ready_drops,
@@ -1335,12 +1336,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.push_snapshot();
                 let _ = reply.send(resumed);
             }
-            Wake::Command(AccountCommand::RestartVirtualStrategy {
-                login,
-                strategy_id,
-                reply,
-            }) => {
-                let restarted = self.restart_virtual_strategy(&login, &strategy_id);
+            Wake::Command(AccountCommand::RestartVirtualStrategy { strategy_id, reply }) => {
+                let restarted = self.restart_virtual_strategy(&strategy_id);
 
                 self.push_snapshot();
                 let _ = reply.send(restarted);
@@ -1666,7 +1663,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.forget_stale_state(now);
             } else {
                 if let Err(error) = self.read_inventory(now, false).await {
-                    self.handle_error(error).await;
+                    self.inventory_failed(error).await;
                 }
 
                 self.serve_waiting().await;
@@ -1782,7 +1779,10 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.keep_inventory(now);
                 let lasted = self.inventory_retry.succeeded(now);
 
-                self.tell_answered_again(AccountRead::Inventory, lasted);
+                if !refused_before {
+                    self.tell_answered_again(AccountRead::Inventory, lasted);
+                }
+
                 self.forget_stale_state(now);
             }
             Err(error) => {
@@ -1792,6 +1792,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 // ! No passing hiccup: asked for no more often than when it answers.
                 if refused_before && twitch::busy(error) {
                     self.inventory_at = Some(now);
+                    self.tell_refusal();
                 }
 
                 self.ask_sign_in_host(error).await;
@@ -1832,10 +1833,19 @@ impl<T: TwitchApi> AccountMiner<T> {
             Ok(None) => Ok(()),
             Ok(Some(quests)) => Err(quests),
             Err(error) => {
-                self.handle_error(error.clone()).await;
+                self.inventory_failed(error.clone()).await;
 
                 Err(error)
             }
+        }
+    }
+
+    // ! Refused by Twitch, its own warning said it (`tell_refusal`).
+    async fn inventory_failed(&mut self, error: Error) {
+        if self.refused_inventory.told() && twitch::busy(&error) {
+            self.set_problem(error.code());
+        } else {
+            self.handle_error(error).await;
         }
     }
 

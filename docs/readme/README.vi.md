@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farm Drops Twitch, huy hiệu và điểm kênh trên bao nhiêu tài khoản tùy bạn, không cần trình duyệt và không cần mở tab Twitch nào.</strong><br>
-  Ứng dụng máy tính cho Linux, Windows và macOS, hoặc cùng bảng điều khiển web đó trên Docker, NAS, Raspberry Pi hay Home Assistant.
+  Ứng dụng máy tính cho Linux, Windows và macOS, hoặc cùng bảng điều khiển web đó trên Docker, NAS, Raspberry Pi hay Home Assistant, <strong>từ khoảng 50 MB RAM</strong> trên máy chủ.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ Hai thứ hoạt động cùng nhau: ứng dụng chạy Twitch Miner, còn tíc
 </tr>
 <tr>
 <td><strong>Dự đoán</strong><br>Đặt cược theo một chiến lược hoặc bảng cược của riêng bạn, vào thời điểm cố định hoặc ngay khi đủ điều kiện của bạn, hoặc vào kết quả có tiêu đề bạn chọn. Ảnh hưởng của chính lượt cược của bạn lên tỷ lệ cược được tính đến, và giới hạn thua sẽ dừng việc đặt cược trên một kênh. Các chiến lược ảo thử thiết lập khác mà không tiêu điểm kênh của bạn, và lịch sử chi tiết lưu lại mọi dự đoán. Mặc định tắt.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Tùy chọn đặt cược của một kênh, bảng cược, rồi các chiến lược ảo của kênh"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Các chiến lược đặt cược, một chiến lược mới tạo từ bảng cược, rồi lịch sử cược"></a></td>
 </tr>
 <tr>
 <td><strong>Spam điểm kênh</strong><br>Đổi một phần thưởng tùy chỉnh của kênh tối đa 25 lần liên tiếp, mỗi loạt có trong Nhật ký.</td>
@@ -157,7 +157,7 @@ Hai thứ hoạt động cùng nhau: ứng dụng chạy Twitch Miner, còn tíc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Truy cập từ xa được mở qua Cloudflare Quick Tunnel, kèm địa chỉ và mã QR"></a></td>
 </tr>
 <tr>
-<td><strong>Máy tính hoặc máy chủ</strong><br>Linux, Windows và macOS, hoặc Docker, NAS, Raspberry Pi hay systemd: cùng một bảng điều khiển, khoảng 3 MB bộ nhớ mỗi tài khoản. Máy tính không ngủ khi một tài khoản đang farm; trên máy chủ, bạn chọn mật khẩu trong trình duyệt.</td>
+<td><strong>Máy tính hoặc máy chủ</strong><br>Linux, Windows và macOS, hoặc Docker, NAS, Raspberry Pi hay systemd: cùng một bảng điều khiển, khoảng 80 MB bộ nhớ với 5 tài khoản. Máy tính không ngủ khi một tài khoản đang farm; trên máy chủ, bạn chọn mật khẩu trong trình duyệt.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Ứng dụng máy tính và bảng điều khiển Docker, mỗi bên đề xuất bản cập nhật của mình"></a></td>
 </tr>
 <tr>

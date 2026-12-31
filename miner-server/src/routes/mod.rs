@@ -9,33 +9,35 @@ use std::net::IpAddr;
 use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
-use axum::extract::{Request, State};
+use axum::extract::{DefaultBodyLimit, Request, State};
 use axum::http::{header, HeaderMap, HeaderName, HeaderValue, Method, StatusCode, Uri};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
 use miner_core::api::{
-    AccountSignInResponse, ApiRoute, AppInfo, AppInfoResponse, AuthResponse, AuthStatus,
-    BadgesResponse, CatalogResponse, ChannelBadgesQuery, ChannelBadgesResponse,
-    ChannelBannersRequest, ChannelBannersResponse, ChannelQuery, ChannelResponse,
-    ChannelsLookupRequest, ChannelsLookupResponse, CheckPastedTokenRequest,
+    AccountSignInResponse, AccountsFileOpening, ApiRoute, AppInfo, AppInfoResponse, AuthResponse,
+    AuthStatus, BadgesResponse, BetsExport, BetsExportQuery, CatalogResponse, ChannelBadgesQuery,
+    ChannelBadgesResponse, ChannelBannersRequest, ChannelBannersResponse, ChannelQuery,
+    ChannelResponse, ChannelsLookupRequest, ChannelsLookupResponse, CheckPastedTokenRequest,
     CheckPastedTokenResponse, Command, CommandAnswer, CreateLocalApiTokenRequest,
-    CreateLocalApiTokenResponse, CreateWebhookRequest, CreateWebhookResponse, FollowsQuery,
-    FollowsResponse, HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery,
-    HistoryExportResponse, HistoryPredictionsQuery, HistoryQuery, HistoryResponse,
-    HistoryStatsQuery, HistoryStatsResponse, ImportTokensRequest, ImportTokensResponse,
+    CreateLocalApiTokenResponse, CreateWebhookRequest, CreateWebhookResponse,
+    ExportAccountsRequest, ExportAccountsResponse, FollowsQuery, FollowsResponse,
+    HistoryCurveQuery, HistoryCurveResponse, HistoryExportQuery, HistoryExportResponse,
+    HistoryPredictionsQuery, HistoryQuery, HistoryResponse, HistoryStatsQuery,
+    HistoryStatsResponse, ImportAccountsRequest, ImportTokensRequest, ImportTokensResponse,
     JournalPredictionsPage, LocalApiPermission, LocalApiSwitchRequest, LocalApiTokenIdRequest,
     LocalApiTokensResponse, LogFileQuery, LogFilesResponse, LoginFlowResponse, LogsQuery,
     LogsResponse, NotificationPreview, NotificationPreviewRequest, NotificationPreviewResponse,
-    NotificationTest, NotificationTestRequest, PredictionExportQuery, PredictionExportResponse,
-    ProxyTestRequest, ProxyTestResponse, RedeemRequest, RedeemResponse, RefreshResponse,
-    RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse, SearchQuery, SearchResponse,
-    ServerMessage, SettingsCaller, SnapshotResponse, SpamBalanceResponse, SpamChannelQuery,
-    SpamChannelResponse, SteamLibraryResponse, SummaryPreviewRequest, SummaryTestRequest,
-    SupportRedeemRequest, SupportRedeemResponse, SupportRewardQuery, SupportRewardResponse,
-    UpdateCheck, UpdateCheckResponse, UpdateWebhookRequest, WebhookDeliveriesResponse,
-    WebhookDelivery, WebhookIdRequest, WebhooksResponse,
+    NotificationTest, NotificationTestRequest, OpenAccountsFileRequest, PredictionExportQuery,
+    PredictionExportResponse, ProxyTestRequest, ProxyTestResponse, RedeemRequest, RedeemResponse,
+    RefreshResponse, RegenerateWebhookSecretResponse, RequestsQuery, RequestsResponse, SearchQuery,
+    SearchResponse, ServerMessage, SettingsCaller, SnapshotResponse, SpamBalanceResponse,
+    SpamChannelQuery, SpamChannelResponse, SteamLibraryResponse, StrategyHistory,
+    StrategyHistoryQuery, SummaryPreviewRequest, SummaryTestRequest, SupportRedeemRequest,
+    SupportRedeemResponse, SupportRewardQuery, SupportRewardResponse, UpdateCheck,
+    UpdateCheckResponse, UpdateWebhookRequest, WebhookDeliveriesResponse, WebhookDelivery,
+    WebhookIdRequest, WebhooksResponse,
 };
 use miner_core::error::{ApiError, ErrorCode};
 use miner_core::Manager;
@@ -48,7 +50,7 @@ use miner_core::updates::Releases;
 use miner_kit::server::access::{Access, SECURE_WEBSOCKET_SCHEME};
 use miner_kit::server::attempts::SignInAttempts;
 use miner_kit::server::framing::FrameAncestors;
-use miner_kit::server::gate::{self, Body, Grant, Params, API_CACHE_CONTROL};
+use miner_kit::server::gate::{self, Body, ClientAddress, Grant, Params, API_CACHE_CONTROL};
 use miner_kit::server::sessions::{SessionLease, Sessions};
 use miner_kit::view_state::{ViewState, ViewStateUpdate};
 
@@ -61,6 +63,8 @@ use local_api::*;
 use push::*;
 
 const BODY_LIMIT_BYTES: usize = 256 * 1024;
+// ! The file travels as a JSON string, each of its own quotes escaped, beside the settings made of it.
+const ACCOUNTS_FILE_BODY_LIMIT_BYTES: usize = 3 * miner_kit::accounts_file::MAX_BYTES;
 // ! The desktop window's policy (`tauri.conf.json`) without its `ipc:` sources, plus the push channel's websocket and the framing and form rules a window never needs: the two change together.
 // The same origin may always frame the dashboard: Home Assistant's ingress shows it in an iframe of its own page, served from that origin.
 const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; img-src 'self' data: https://static-cdn.jtvnw.net https://*.jtvnw.net https://media.steampowered.com https://*.steamstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' {connect}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors {frame_ancestors}";
@@ -189,6 +193,7 @@ pub fn router(state: Shared) -> Router {
         .route(ApiRoute::LoginFlow.path(), post(start_login))
         .route(ApiRoute::CheckPastedToken.path(), post(check_pasted_token))
         .route(ApiRoute::ImportTokens.path(), post(import_tokens))
+        .merge(accounts_file_routes())
         .route(ApiRoute::AccountSignIn.path(), post(start_account_sign_in))
         .route(ApiRoute::Channel.path(), get(lookup_channel))
         .route(ApiRoute::ChannelsLookup.path(), post(lookup_channels))
@@ -219,6 +224,8 @@ pub fn router(state: Shared) -> Router {
         .route(ApiRoute::HistoryStats.path(), get(history_stats))
         .route(ApiRoute::HistoryCurve.path(), get(history_curve))
         .route(ApiRoute::PredictionsExport.path(), get(predictions_export))
+        .route(ApiRoute::Bets.path(), get(strategy_history))
+        .route(ApiRoute::BetsExport.path(), get(bets_export))
         .route(ApiRoute::ViewState.path(), get(view_state))
         .route(ApiRoute::ViewStateUpdate.path(), post(update_view_state))
         .route(ApiRoute::Badges.path(), get(badges))
@@ -304,7 +311,7 @@ pub fn router(state: Shared) -> Router {
             ApiRoute::Health.path(),
             get(|| async { StatusCode::NO_CONTENT }).fallback(gate::method_not_allowed::<AppState>),
         )
-        .layer(axum::extract::DefaultBodyLimit::max(BODY_LIMIT_BYTES))
+        .layer(DefaultBodyLimit::max(BODY_LIMIT_BYTES))
         .layer(SetResponseHeaderLayer::overriding(
             header::X_CONTENT_TYPE_OPTIONS,
             HeaderValue::from_static("nosniff"),
@@ -345,6 +352,15 @@ pub fn router(state: Shared) -> Router {
     }
 
     router
+}
+
+// ! Read only once the session is checked, like any body.
+fn accounts_file_routes() -> Router<Shared> {
+    Router::new()
+        .route(ApiRoute::AccountsFileExport.path(), post(export_accounts))
+        .route(ApiRoute::AccountsFileOpen.path(), post(open_accounts_file))
+        .route(ApiRoute::AccountsFileImport.path(), post(import_accounts))
+        .layer(DefaultBodyLimit::max(ACCOUNTS_FILE_BODY_LIMIT_BYTES))
 }
 
 async fn snapshot(
@@ -477,6 +493,50 @@ async fn import_tokens(
                     request.apply_existing_settings,
                 )
                 .await?,
+        }),
+    ))
+}
+
+// ! What signs the accounts in leaves here in the answer alone: asked with the password again, and
+// never by a local API token (`Callers::App`).
+async fn export_accounts(
+    State(state): State<Shared>,
+    Extension(client): Extension<ClientAddress>,
+    Extension(lease): Extension<SessionLease>,
+    Body(request): Body<ExportAccountsRequest>,
+) -> Result<Json<ExportAccountsResponse>, Response> {
+    gate::confirm_password(&*state, client, &lease, request.current_password.as_deref()).await?;
+
+    let content = state
+        .manager
+        .export_accounts(request)
+        .await
+        .map_err(|error| Failure::from(error).into_response())?;
+
+    Ok(Json(ExportAccountsResponse { content }))
+}
+
+async fn open_accounts_file(
+    State(state): State<Shared>,
+    Body(request): Body<OpenAccountsFileRequest>,
+) -> Result<Json<AccountsFileOpening>, Failure> {
+    Ok(Json(
+        state
+            .manager
+            .open_accounts_file(request.content, request.password)
+            .await?,
+    ))
+}
+
+// ! Accepted: each account is checked in the background, followed in the snapshot.
+async fn import_accounts(
+    State(state): State<Shared>,
+    Body(request): Body<ImportAccountsRequest>,
+) -> Result<(StatusCode, Json<ImportTokensResponse>), Failure> {
+    Ok((
+        StatusCode::ACCEPTED,
+        Json(ImportTokensResponse {
+            import: state.manager.import_accounts(request).await?,
         }),
     ))
 }
@@ -655,6 +715,20 @@ async fn predictions_export(
     Params(query): Params<PredictionExportQuery>,
 ) -> Result<Json<PredictionExportResponse>, Failure> {
     Ok(Json(state.manager.predictions_export(&query).await?))
+}
+
+async fn strategy_history(
+    State(state): State<Shared>,
+    Params(query): Params<StrategyHistoryQuery>,
+) -> Result<Json<StrategyHistory>, Failure> {
+    Ok(Json(state.manager.strategy_history(&query).await?))
+}
+
+async fn bets_export(
+    State(state): State<Shared>,
+    Params(query): Params<BetsExportQuery>,
+) -> Result<Json<BetsExport>, Failure> {
+    Ok(Json(state.manager.bets_export(&query).await?))
 }
 
 async fn view_state(State(state): State<Shared>) -> Result<Json<ViewState>, Failure> {

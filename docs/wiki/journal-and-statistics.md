@@ -15,9 +15,10 @@ and what an account's error messages mean.
 
   <a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/journal-requests.avif"><img src="../media/en/journal-requests.avif" alt="The Journal's Technical logs tab, filtered"></a>
 
-- **“Every prediction”**, a switch at the top of the Activity tab, off by default, shows each
-  prediction that ended with its sides, their channel points and its winner, and why no bet was
-  placed on it. It lists the accounts whose “Prediction history” is on (see below).
+- **“Every prediction”**, a switch at the top of the Activity tab, shows each
+  prediction once its vote is closed, with its sides, their channel points, its winner once it is
+  known, and why no bet was placed on it. It lists the accounts whose “Prediction history” is on (see below),
+  and is on by itself for them. These predictions say “Recorded”: the account placed no bet on them.
 
 - **A Statistics page.** Channel points earned, Drops claimed, time watched and predictions
   won over 7, 30 or 90 days, with the top channel or category behind each number. A
@@ -42,7 +43,8 @@ and what an account's error messages mean.
   Statistics page. Off by default; turned on per account in the **Channel points** section of
   its settings. “Detailed prediction history” adds each prediction's numbers over time, the balances around the
   bet, the settings and the checks behind it, in the JSON export, and “Keep predictions for”
-  gives them a time of their own, the Journal's until you choose another.
+  gives them a time of their own, the Journal's until you choose another. “Except on these channels”
+  leaves out the channels you name.
 
 ## An account shows a problem
 

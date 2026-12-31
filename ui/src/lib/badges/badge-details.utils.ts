@@ -14,6 +14,7 @@ import { QuestStatus } from "../bindings/QuestStatus";
 import type { QuestType } from "../bindings/QuestType";
 import type { RepeatType } from "../bindings/RepeatType";
 import type { TimedDropType } from "../bindings/TimedDropType";
+import { absenceOf } from "../catalogue/absence.utils";
 import { evolutionBlocked, periodTotals, type PeriodsType } from "../catalogue/campaign.utils";
 import { uniqueBy } from "../compare.utils";
 import { dropDone } from "../../platform/drops";
@@ -123,8 +124,13 @@ const watchedProgress = (
 export const badgeProgress = (
   account: AccountSnapshotType,
   badge: GlobalBadgeType,
+  // ! The badge it evolves from, when it is one's evolution.
+  from: GlobalBadgeType | undefined,
 ): BadgeProgressType => {
-  const key = badgeKey(badge.set_id, badge.version_id);
+  const owns = ({ set_id, version_id }: GlobalBadgeType): boolean =>
+    account.owned_badges.some(
+      (owned) => badgeKey(owned.set_id, owned.version) === badgeKey(set_id, version_id),
+    );
   const none = {
     account,
     current: 0,
@@ -136,7 +142,7 @@ export const badgeProgress = (
     setAsideUntil: null,
   };
 
-  if (account.owned_badges.some((owned) => badgeKey(owned.set_id, owned.version) === key)) {
+  if (owns(badge)) {
     return { ...none, state: ProgressState.OWNED };
   }
 
@@ -173,7 +179,19 @@ export const badgeProgress = (
   const drop = campaign && badgeDrop(campaign, badge);
 
   if (!campaign || !drop) {
-    return { ...none, state: ProgressState.NOT_OFFERED, subsRequired: badgeSubs(badge) };
+    const subs = badgeSubs(badge);
+
+    return {
+      ...none,
+      ...absenceOf(account, {
+        startsAt: badge.requirement?.starts_at,
+        endsAt: badge.requirement?.ends_at,
+        dropIds: [],
+        subs,
+        badge: from && !owns(from) ? from.title : undefined,
+      }),
+      subsRequired: subs,
+    };
   }
 
   return watchedProgress(account, campaign.id, {

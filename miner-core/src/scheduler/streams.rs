@@ -1,5 +1,7 @@
 use super::*;
 
+use std::cmp::Reverse;
+
 use miner_kit::balances::{KeptBalances, LiveBalance};
 
 use jiff::Timestamp;
@@ -335,7 +337,7 @@ pub enum ChannelSwitch {
     Gone,
     // ! A channel the account is subscribed to, for a reward behind subscriptions.
     Subscribed,
-    // ! A channel of the streamer list, with "My streamers first" on.
+    // ! A channel of the streamer list, or one higher in it, with "My streamers first" on.
     Listed,
     // ! A channel the account follows, with « prefer a channel the account follows » on.
     Followed,
@@ -380,19 +382,19 @@ impl<'a> ChannelFit<'a> {
         let settings = self.input.settings;
         let marked = (self.campaign.kind == CampaignKind::Quest && self.campaign.sitewide)
             || credits_drops(channel, self.campaign);
-        let wanted = marked && channel.login != SUPPORT_LOGIN;
 
         ChannelRank {
             subscriber: self.behind_subs && self.subscribed.contains(&channel.login.as_str()),
-            listed: settings.drops.streamers_first
-                && wanted
-                && settings
-                    .channel_points
-                    .streamers
-                    .iter()
-                    .any(|s| s.enabled && s.login == channel.login),
+            listed: settings
+                .channel_points
+                .streamers
+                .iter()
+                .position(|s| s.enabled && s.login == channel.login)
+                .filter(|_| settings.drops.streamers_first && marked)
+                .map(Reverse),
             followed: settings.drops.followed_first
-                && wanted
+                && marked
+                && channel.login != SUPPORT_LOGIN
                 && self.input.followed.contains(channel.login.as_str()),
             support: self.support && marked && channel.login == SUPPORT_LOGIN,
             marked,
@@ -404,7 +406,8 @@ impl<'a> ChannelFit<'a> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 struct ChannelRank {
     subscriber: bool,
-    listed: bool,
+    // ! Its place in the streamer list, the highest first: any enabled channel of it, the last one too.
+    listed: Option<Reverse<usize>>,
     followed: bool,
     support: bool,
     marked: bool,
@@ -419,18 +422,30 @@ pub(super) fn taken_as_followed(
 ) -> bool {
     let rank = ChannelFit::new(input, campaign, subscribed).rank(channel);
 
-    rank.followed && !rank.subscriber && !rank.listed
+    rank.followed && !rank.subscriber && rank.listed.is_none()
+}
+
+// ! What a change of stream may cost: the minute under way, and the first one of the next stream.
+const SWITCH_COST: jiff::SignedDuration = jiff::SignedDuration::from_mins(5);
+
+// ! A reward that would no longer fit after a change of stream the campaign can do without.
+fn missed_by_switching(input: &FarmInput<'_>, campaign: &Campaign, now: Timestamp) -> bool {
+    let ignored = campaign_ignored(input, campaign, now);
+    let rewards = |at| campaign.rewards_from(at, &ignored, &input.pauses);
+
+    rewards(now + SWITCH_COST) < rewards(now)
 }
 
 // ! The watched stream stays while it is eligible and ranks as high as the
-// best one: a stream of the same rank never takes its place, and a fallback
-// stream gives way only to one of the streamer list or one the account follows.
+// best one: a stream of the same rank never takes its place. A higher one takes its
+// place at once, but one higher in the streamer list: never at the cost of a reward.
 pub(super) fn pick_channel<'a>(
     input: &FarmInput<'_>,
     campaign: &Campaign,
     live: &'a [Channel],
     watching: Option<&str>,
     subscribed: &[&str],
+    now: Timestamp,
 ) -> Option<&'a Channel> {
     let fit = ChannelFit::new(input, campaign, subscribed);
     let eligible: Vec<&Channel> = live.iter().filter(|c| fit.eligible(c)).collect();
@@ -447,7 +462,14 @@ pub(super) fn pick_channel<'a>(
 
     watching
         .and_then(|id| eligible.iter().copied().find(|c| c.id == id))
-        .filter(|current| fit.rank(current) == best_rank)
+        .filter(|current| {
+            let rank = fit.rank(current);
+            let higher_in_list = rank.marked
+                && rank.subscriber == best_rank.subscriber
+                && rank.listed < best_rank.listed;
+
+            rank == best_rank || (higher_in_list && missed_by_switching(input, campaign, now))
+        })
         .or(Some(best))
 }
 
@@ -467,7 +489,7 @@ pub(super) fn channel_switch(
 
     if then.subscriber && !now.subscriber {
         ChannelSwitch::Subscribed
-    } else if then.listed && !now.listed {
+    } else if then.listed > now.listed {
         ChannelSwitch::Listed
     } else if then.followed && !now.followed {
         ChannelSwitch::Followed

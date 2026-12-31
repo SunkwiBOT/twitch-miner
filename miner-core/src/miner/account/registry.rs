@@ -134,8 +134,9 @@ pub(super) struct ClaimRegistry {
     // through.
     rejected: HashSet<String>,
     pub finished: HashSet<String>,
-    // ! An unlinked campaign's drop never becomes `claimed`: told once, not every tick.
-    told_unlinked: HashSet<String>,
+    // ! An unlinked campaign's drop never becomes `claimed`: told once, not every tick. Whether it
+    // was, by its line published or the Journal's; false once the Journal said it holds none.
+    told_unlinked: HashMap<String, bool>,
     // ! Set once Twitch refuses a claim on an integrity check this account
     // cannot pass: every claim attempt is paused until it elapses,
     // instead of retrying the same failing mutation every tick.
@@ -325,16 +326,17 @@ impl ClaimRegistry {
         self.finished.insert(campaign_id.to_owned())
     }
 
-    pub fn told_unlinked(&self, drop_id: &str) -> bool {
-        self.told_unlinked.contains(drop_id)
+    // ! `None`: the Journal was not asked yet.
+    pub fn told_unlinked(&self, drop_id: &str) -> Option<bool> {
+        self.told_unlinked.get(drop_id).copied()
     }
 
-    pub fn tell_unlinked(&mut self, drop_id: &str) -> bool {
-        self.told_unlinked.insert(drop_id.to_owned())
+    pub fn note_unlinked(&mut self, drop_id: &str, told: bool) {
+        self.told_unlinked.insert(drop_id.to_owned(), told);
     }
 
     pub fn forget_stale_told_unlinked(&mut self, campaigns: &HashMap<String, Campaign>) {
-        self.told_unlinked.retain(|drop_id| {
+        self.told_unlinked.retain(|drop_id, _| {
             campaigns
                 .values()
                 .any(|c| c.drops.iter().any(|d| &d.id == drop_id))

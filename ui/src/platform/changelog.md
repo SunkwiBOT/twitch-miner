@@ -2,6 +2,30 @@
 
 Every release of Twitch Miner, newest first, with the same notes as its GitHub release. After an update, the dashboard's “What's new” window lists the releases after the version the user had before.
 
+## v2.5.0
+
+### Features
+- **Betting strategies**, in a new “Bets” tab: each has a name, settings and channels, and is virtual or real as you choose.
+- Your bets do not change: channels with the same settings now share a strategy.
+- A history of each strategy's bets, real and virtual apart, with what was won or lost. It can be exported.
+- Virtual strategies show their starting balance beside their virtual balance.
+- **Move your accounts to another computer**: the export can include their sign-in, which a password can protect.
+- The summary of the day can come as one message per account, and can include your virtual bets.
+- The prediction history can leave out the channels you choose.
+
+### Changes
+- The app asks, and names the accounts, before a copy or an import turns on real bets on accounts you already have.
+- A channel stopped at its loss limit stays stopped until you turn betting back on.
+- In the Journal, repeated lines are one line with a count, such as ×12.
+- The window of a campaign or badge says why an account does not have it.
+- The Journal shows every recorded prediction, even without a bet.
+- One bar saves your changes on every page, and the lists of accounts or channels to tick have a search.
+
+### Fixes
+- While Twitch refuses the Drops inventory, a finished Drop waiting for its publisher account has a “Claim” button: press it once the account is linked. A claim whose answer was lost is sent again.
+
+If you wrote your own script for the local API: `SET_ACCOUNT_SETTINGS`, `SET_GLOBAL_SETTINGS`, `RESTART_VIRTUAL_STRATEGY` and what you read of the bets changed, as [its page](https://github.com/SunkwiBOT/twitch-miner/blob/main/docs/LOCAL-API.md#what-changed-for-scripts) explains. Nobody else has anything to do.
+
 ## v2.4.1
 
 ### Features

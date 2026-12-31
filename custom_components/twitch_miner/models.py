@@ -249,6 +249,16 @@ def drops_needing_link(data: MinerData, account: Account) -> list[dict[str, Any]
     ]
 
 
+def drops_to_ask_for(data: MinerData, account: Account, drop_id: str) -> list[dict[str, Any]]:
+    """The named Drop, when it can be claimed or the claim itself asks whether its account is linked."""
+    waiting = claimable_drops(data, account)
+
+    if account.get("claims_ask_link", False):
+        waiting += drops_needing_link(data, account)
+
+    return [drop for drop in waiting if drop["drop_id"] == drop_id]
+
+
 def _claimable(drop: dict[str, Any], name: str | None, campaign: str | None) -> dict[str, Any]:
     return {
         "drop_id": drop["id"],

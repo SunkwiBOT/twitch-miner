@@ -52,6 +52,25 @@ jobs:
         with:
           fetch-depth: 0
 
+      # ! The signing secret must be the pair of the updater key every build embeds, or no
+      # installed copy would accept the update.
+      - name: Check the signing key against the updater key
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          pubkey="$(jq -r .plugins.updater.pubkey src-tauri/tauri.conf.json)"
+          sudo apt-get update
+          sudo apt-get install -y minisign
+          cli_version="$(jq -r '.packages["node_modules/@tauri-apps/cli"].version' package-lock.json)"
+          mkdir key-check
+          printf 'Twitch Miner updater key check\n' > key-check/file
+          npx --yes "@tauri-apps/cli@$cli_version" signer sign key-check/file
+          base64 -d < key-check/file.sig > key-check/file.minisig
+          minisign -V -q -P "$(base64 -d <<< "$pubkey" | tail -n 1)" -m key-check/file -x key-check/file.minisig \
+            || { echo "::error::TAURI_SIGNING_PRIVATE_KEY is not the pair of the updater key this build embeds"; exit 1; }
+          rm -r key-check
+
       # ! A dry run builds the branch as it is: its files carry the version it declares.
       - name: Check the version
         id: check

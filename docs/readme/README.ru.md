@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Фармит Twitch Drops, значки и баллы канала на скольких угодно аккаунтах, без браузера и без открытой вкладки Twitch.</strong><br>
-  Десктопное приложение для Linux, Windows и macOS или та же веб-панель в Docker, на NAS, Raspberry Pi или в Home Assistant.
+  Десктопное приложение для Linux, Windows и macOS или та же веб-панель в Docker, на NAS, Raspberry Pi или в Home Assistant, <strong>от примерно 50 МБ ОЗУ</strong> на сервере.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@
 </tr>
 <tr>
 <td><strong>Прогнозы</strong><br>Делайте ставки по стратегии или по своей таблице ставок, в заданное время или как только выполнены ваши условия, либо на исход с выбранным вами названием. Влияние вашей ставки на коэффициент учитывается, а лимит потерь останавливает ставки на канале. Виртуальные стратегии пробуют другие настройки, не тратя ваши баллы канала, а подробная история хранит каждый прогноз. По умолчанию выключено.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Параметры ставок канала, его таблица ставок, затем его виртуальные стратегии"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="Стратегии ставок, новая из таблицы ставок, затем история ставок"></a></td>
 </tr>
 <tr>
 <td><strong>Спам баллами канала</strong><br>Обменивайте пользовательскую награду канала до 25 раз подряд, каждая серия в Журнале.</td>
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Удалённый доступ, открытый через Cloudflare Quick Tunnel, с адресом и QR-кодом"></a></td>
 </tr>
 <tr>
-<td><strong>На компьютере или на сервере</strong><br>Linux, Windows и macOS или Docker, NAS, Raspberry Pi или systemd: одна и та же панель, около 3 МБ памяти на аккаунт. Компьютер не засыпает, пока аккаунт фармит; на сервере пароль вы выбираете в браузере.</td>
+<td><strong>На компьютере или на сервере</strong><br>Linux, Windows и macOS или Docker, NAS, Raspberry Pi или systemd: одна и та же панель, около 80 МБ памяти с 5 аккаунтами. Компьютер не засыпает, пока аккаунт фармит; на сервере пароль вы выбираете в браузере.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Десктопное приложение и панель Docker, каждое предлагает своё обновление"></a></td>
 </tr>
 <tr>

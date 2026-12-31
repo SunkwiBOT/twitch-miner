@@ -1,7 +1,7 @@
 use super::*;
 use crate::i18n;
-use miner_kit::predictions::PredictionBet;
 use miner_kit::predictions::{BetTiming, PredictionSettings, Skip, Verdict, MIN_PREDICTION_POINTS};
+use miner_kit::predictions::{NoBet, PredictionBet};
 
 // ! Said once, at the close, whatever the timing.
 const HELD_SKIPS: [Skip; 6] = [
@@ -53,6 +53,16 @@ impl<T: TwitchApi> AccountMiner<T> {
         self.record_prediction(|store, account| {
             store.record_prediction_skip(account, &event.id, skip)
         });
+        self.keep_no_bet(
+            event,
+            login,
+            NoBet {
+                skip,
+                balance: context.balance,
+                count: context.count.map(i64::from),
+                required: context.required,
+            },
+        );
 
         let mut line = self
             .emit(EventKind::PredictionSkipped, String::new())
@@ -113,10 +123,13 @@ impl<T: TwitchApi> AccountMiner<T> {
             .insert(event.id.clone(), tokio::time::Instant::now());
 
         if let Some(login) = &login {
-            self.record_prediction(|store, account| {
-                store.record_prediction(account, login, &event, Timestamp::now())
-            });
-            self.keep_snapshot(login, &event);
+            if self.records(login) {
+                self.record_prediction(|store, account| {
+                    store.record_prediction(account, login, &event, Timestamp::now())
+                });
+                self.keep_snapshot(login, &event);
+            }
+
             self.virtual_seen(login, &event);
         }
 
@@ -160,13 +173,21 @@ impl<T: TwitchApi> AccountMiner<T> {
             && !self.predictions_placed.contains_key(&event.id)
             && !self.betting.has_bet(&event.id);
 
-        if !(betting || self.settings.channel_points.prediction_history)
+        if !(betting || self.settings.channel_points.records_predictions(settings))
             || self.bets_tried.contains(&event.id)
         {
             return;
         }
 
-        let due = predictions::bet_time(&event, &settings.predictions);
+        // ! Where nothing bets, at the time a bet goes by default.
+        let due = self
+            .settings
+            .channel_points
+            .real_strategy(settings)
+            .map_or_else(
+                || predictions::bet_time(&event, &PredictionSettings::default()),
+                |strategy| predictions::bet_time(&event, &strategy.predictions),
+            );
 
         if let Some(pending) = self.pending_bets.iter_mut().find(|(p, _)| p.id == event.id) {
             pending.0 = event;
@@ -216,19 +237,25 @@ impl<T: TwitchApi> AccountMiner<T> {
                 continue;
             }
 
-            let Some((settings, streamer_on)) = self
+            let Some((strategy_id, settings, streamer_on)) = self
                 .settings
                 .channel_points
                 .streamers
                 .iter()
                 .find(|s| s.login == login)
                 .map(|s| {
+                    let (id, settings) = self
+                        .settings
+                        .channel_points
+                        .real_strategy(s)
+                        .map(|strategy| (strategy.id.clone(), strategy.predictions.clone()))
+                        .unwrap_or_default();
                     let settings = PredictionSettings {
                         enabled: self.settings.bets_on(s),
-                        ..s.predictions.clone()
+                        ..settings
                     };
 
-                    (settings, s.enabled)
+                    (id, settings, s.enabled)
                 })
             else {
                 continue;
@@ -291,6 +318,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 self.record_prediction(|store, account| {
                     store.record_prediction_skip(account, &event.id, Skip::BetFailed)
                 });
+                self.keep_no_bet(&event, &login, NoBet::plain(Skip::BetFailed));
 
                 continue;
             }
@@ -380,6 +408,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             if !self.stake_written(
                 &event,
                 &login,
+                &strategy_id,
                 &settings,
                 &decision.outcome_id,
                 decision.points,
@@ -472,6 +501,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     self.record_prediction(|store, account| {
                         store.record_prediction_skip(account, &event.id, Skip::BetFailed)
                     });
+                    self.keep_no_bet(&event, &login, NoBet::plain(Skip::BetFailed));
                     self.bets_refused_here(&login, &code);
                 }
                 Err(Error::Gql { code, .. })
@@ -489,6 +519,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                     self.record_prediction(|store, account| {
                         store.record_prediction_skip(account, &event.id, Skip::BetFailed)
                     });
+                    self.keep_no_bet(&event, &login, NoBet::plain(Skip::BetFailed));
 
                     let miner_event = self
                         .emit(

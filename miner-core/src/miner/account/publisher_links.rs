@@ -44,34 +44,43 @@ pub(super) struct KeptLink {
 }
 
 #[derive(Default)]
-pub(super) struct PublisherLinks(HashMap<LinkKey, Link>);
+pub(super) struct PublisherLinks {
+    known: HashMap<LinkKey, Link>,
+    // ! The store held none since the last list that answered.
+    unstored: bool,
+}
 
 impl PublisherLinks {
     pub fn new(kept: Vec<KeptLink>) -> Self {
         let (now, clock) = (Instant::now(), Timestamp::now());
 
-        Self(
-            kept.into_iter()
+        Self {
+            known: kept
+                .into_iter()
                 .map(|link| {
-                    let left = link.held_until.duration_since(clock);
+                    let left = Duration::try_from(link.held_until.duration_since(clock))
+                        .unwrap_or_default()
+                        // ! A clock behind at the start would hold it for longer than it was.
+                        .min(spread_retry(ASKED_AGAIN));
 
                     (
                         (link.category, link.link_url),
                         Link {
                             linked: Some(link.linked),
-                            held_until: now + Duration::try_from(left).unwrap_or_default(),
+                            held_until: now + left,
                             refused_at: None,
                         },
                     )
                 })
                 .collect(),
-        )
+            unstored: false,
+        }
     }
 
     fn kept(&self) -> Vec<KeptLink> {
         let (now, clock) = (Instant::now(), Timestamp::now());
 
-        self.0
+        self.known
             .iter()
             .filter_map(|((category, link_url), link)| {
                 Some(KeptLink {
@@ -84,22 +93,21 @@ impl PublisherLinks {
             .collect()
     }
 
-    pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
-    }
-
-    pub fn clear(&mut self) {
-        self.0.clear();
-    }
-
     pub fn holds(&self, campaign: &Campaign, now: Instant) -> bool {
-        self.0
+        self.known
             .get(&link_key(campaign))
             .is_some_and(|link| now < link.held_until)
     }
 
+    // ! Said not linked, and not to be asked about yet.
+    fn waits(&self, key: &LinkKey) -> bool {
+        self.known
+            .get(key)
+            .is_some_and(|link| link.linked == Some(false) && Instant::now() < link.held_until)
+    }
+
     fn refused_within(&self, campaign: &Campaign, gap: Duration) -> bool {
-        self.0
+        self.known
             .get(&link_key(campaign))
             .and_then(|link| link.refused_at)
             .is_some_and(|at| at.elapsed() < gap)
@@ -108,7 +116,7 @@ impl PublisherLinks {
     fn hold(&mut self, campaign: &Campaign, wait: Duration) {
         let held_until = Instant::now() + wait;
 
-        self.0
+        self.known
             .entry(link_key(campaign))
             .and_modify(|link| link.held_until = held_until)
             .or_insert(Link {
@@ -118,20 +126,39 @@ impl PublisherLinks {
             });
     }
 
+    fn learn(&mut self, key: LinkKey, linked: bool, refused_at: Option<Instant>) {
+        let now = Instant::now();
+
+        self.known.insert(
+            key,
+            Link {
+                linked: Some(linked),
+                held_until: if linked {
+                    now
+                } else {
+                    now + spread_retry(ASKED_AGAIN)
+                },
+                refused_at,
+            },
+        );
+    }
+
     // ! Those the inventory last said not linked are not asked about at once.
     pub fn take_from_list<'a>(&mut self, campaigns: impl Iterator<Item = &'a Campaign>) {
         for campaign in campaigns.filter(|c| c.link_standing() == LinkStanding::NotLinked) {
-            self.0.entry(link_key(campaign)).or_insert_with(|| Link {
-                linked: Some(false),
-                held_until: Instant::now() + spread_retry(ASKED_AGAIN),
-                refused_at: None,
-            });
+            self.known
+                .entry(link_key(campaign))
+                .or_insert_with(|| Link {
+                    linked: Some(false),
+                    held_until: Instant::now() + spread_retry(ASKED_AGAIN),
+                    refused_at: None,
+                });
         }
     }
 
     pub fn tell<'a>(&self, campaigns: impl Iterator<Item = &'a mut Campaign>) {
         for campaign in campaigns.filter(|campaign| needs_account(campaign)) {
-            if let Some(linked) = self.0.get(&link_key(campaign)).and_then(|l| l.linked) {
+            if let Some(linked) = self.known.get(&link_key(campaign)).and_then(|l| l.linked) {
                 campaign.linked = Some(linked);
             }
         }
@@ -200,32 +227,50 @@ impl<T: TwitchApi> AccountMiner<T> {
 
         let key = link_key(&self.campaigns[campaign_id]);
         let links = &mut self.refused_inventory.links;
-        let known = links.0.get(&key).and_then(|link| link.linked);
+        let known = links.known.get(&key).and_then(|link| link.linked);
 
         // ! Each of its Drops says so.
         if linked && known == Some(true) {
             return;
         }
 
-        let now = Instant::now();
-
-        links.0.insert(
-            key,
-            Link {
-                linked: Some(linked),
-                held_until: if linked {
-                    now
-                } else {
-                    now + spread_retry(ASKED_AGAIN)
-                },
-                refused_at: (!linked).then_some(now),
-            },
-        );
+        links.learn(key, linked, (!linked).then(Instant::now));
         links.tell(self.campaigns.values_mut());
         self.store_links();
     }
 
-    fn store_links(&self) {
+    // ! A list cut short still says it of the campaigns it names, but never against a claim Twitch
+    // just refused: were they to disagree, each read would send that claim again. Only a whole list
+    // ends that wait (`forget_links`).
+    pub(super) fn take_told_links(&mut self, listed: &[Campaign]) {
+        let links = &mut self.refused_inventory.links;
+        let mut changed = false;
+
+        for campaign in listed.iter().filter(|campaign| needs_account(campaign)) {
+            let Some(linked) = campaign.linked else {
+                continue;
+            };
+            let key = link_key(campaign);
+
+            if linked && links.waits(&key) {
+                continue;
+            }
+
+            if links.known.get(&key).and_then(|link| link.linked) != Some(linked) {
+                links.learn(key, linked, None);
+                changed = true;
+            }
+        }
+
+        if changed {
+            links.tell(self.campaigns.values_mut());
+            self.store_links();
+        }
+    }
+
+    fn store_links(&mut self) {
+        self.refused_inventory.links.unstored = false;
+
         let stored = serde_json::to_string(&self.refused_inventory.links.kept())
             .map_err(|error| error.to_string())
             .and_then(|text| {
@@ -240,13 +285,15 @@ impl<T: TwitchApi> AccountMiner<T> {
         }
     }
 
-    // ! The inventory says it again.
+    // ! The inventory says it again. One stored that could not be read goes too.
     pub(super) fn forget_links(&mut self) {
-        if self.refused_inventory.links.is_empty() {
+        let links = &mut self.refused_inventory.links;
+
+        links.known.clear();
+
+        if std::mem::replace(&mut links.unstored, true) {
             return;
         }
-
-        self.refused_inventory.links.clear();
 
         if let Err(error) = self.context.store.delete_setting(&kept_links_key(&self.id)) {
             tracing::warn!(account = %self.login, %error, "the publisher accounts known as linked or not could not be forgotten");

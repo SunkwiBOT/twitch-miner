@@ -1,3 +1,4 @@
+import type { AccountSnapshotType } from "../lib/bindings/AccountSnapshotType";
 import type { CampaignProgressType } from "../lib/bindings/CampaignProgressType";
 import { CampaignKind } from "../lib/bindings/CampaignKind";
 import type { CampaignType } from "../lib/bindings/CampaignType";
@@ -6,6 +7,7 @@ import type { DropStateType } from "../lib/bindings/DropStateType";
 import type { TimedDropType } from "../lib/bindings/TimedDropType";
 import { offeredQuest, outsideGames } from "../lib/catalogue/campaign.utils";
 import { t } from "../lib/i18n/i18n.svelte";
+import { strong } from "../lib/text.utils";
 
 const IMAGE_PLACEHOLDER = "/CAMPAIGN/default.png";
 
@@ -41,6 +43,11 @@ export const campaignGame = (campaign: CampaignType): CategoryEntryType | null =
         name: campaign.category.name,
         box_art_url: campaign.category.box_art_url,
       };
+
+// ! While Twitch refuses the Drops inventory, a claim alone says whether a publisher account is linked:
+// what to tell of a Drop held as not linked, which can then be claimed by hand.
+export const claimAskingLink = (account: AccountSnapshotType): string | null =>
+  account.claims_ask_link ? t.inventory_claim_asks_link({ claim: strong(t.reward_claim()) }) : null;
 
 export const campaignNeedsLink = (campaign: CampaignType): boolean => campaign.needs_link;
 

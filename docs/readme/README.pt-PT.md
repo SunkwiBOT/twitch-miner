@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farme Drops, emblemas e pontos do canal da Twitch em quantas contas quiser, sem navegador nem separador da Twitch aberto.</strong><br>
-  Uma app para computador para Linux, Windows e macOS, ou o mesmo painel web em Docker, num NAS, num Raspberry Pi ou no Home Assistant.
+  Uma app para computador para Linux, Windows e macOS, ou o mesmo painel web em Docker, num NAS, num Raspberry Pi ou no Home Assistant, <strong>a partir de cerca de 50 MB de RAM</strong> num servidor.
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ Funcionam em conjunto: a app executa o Twitch Miner e a integração leva as con
 </tr>
 <tr>
 <td><strong>Previsões</strong><br>Aposte com uma estratégia ou com a sua própria tabela de apostas, a uma hora fixa ou assim que as suas condições se cumpram, ou no resultado cujo título escolher. O efeito da sua própria aposta na cota é tido em conta, e um limite de perdas para as apostas num canal. As estratégias virtuais experimentam outras definições sem gastar os seus pontos do canal, e um histórico detalhado guarda cada previsão. Desativado por predefinição.</td>
-<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="As opções de aposta de um canal, a sua tabela de apostas e, depois, as suas estratégias virtuais"></a></td>
+<td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/predictions.avif"><img src="../media/en/predictions.avif" width="320" alt="As estratégias de aposta, uma nova criada a partir de uma tabela de apostas e, depois, o histórico das apostas"></a></td>
 </tr>
 <tr>
 <td><strong>Spam de pontos do canal</strong><br>Resgate uma recompensa personalizada de um canal até 25 vezes seguidas, cada rajada no Diário.</td>
@@ -157,7 +157,7 @@ Funcionam em conjunto: a app executa o Twitch Miner e a integração leva as con
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="O acesso remoto aberto através de um Cloudflare Quick Tunnel, com o seu endereço e código QR"></a></td>
 </tr>
 <tr>
-<td><strong>Computador ou servidor</strong><br>Linux, Windows e macOS, ou Docker, um NAS, um Raspberry Pi ou systemd: o mesmo painel, cerca de 3 MB de memória por conta. O computador fica acordado enquanto uma conta farma; num servidor, escolhe a palavra-passe no navegador.</td>
+<td><strong>Computador ou servidor</strong><br>Linux, Windows e macOS, ou Docker, um NAS, um Raspberry Pi ou systemd: o mesmo painel, cerca de 80 MB de memória com 5 contas. O computador fica acordado enquanto uma conta farma; num servidor, escolhe a palavra-passe no navegador.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="A app para computador e o painel do Docker, cada um a propor a sua atualização"></a></td>
 </tr>
 <tr>
