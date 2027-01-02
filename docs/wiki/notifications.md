@@ -36,7 +36,7 @@ Discord, Telegram, ntfy, webhooks, desktop and browser notifications.
   “One summary per account” sends each account's own at the same hour, instead of one for all. “Virtual
   bets”, off by default, adds those of the strategies you tick, in a block of their own.
 
-- 29 languages, dark and light themes, desktop notifications, a tray icon, start with the
+- Dark and light themes, desktop notifications, a tray icon, start with the
   system. On a server, **Browser notifications** shows the chosen events in the browser
   while the dashboard is open, which browsers allow only over HTTPS (a reverse proxy) or on
   localhost.
