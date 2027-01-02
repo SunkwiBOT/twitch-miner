@@ -4,9 +4,10 @@ use miner_kit::predictions::{BetTiming, PredictionSettings, Skip, Verdict, MIN_P
 use miner_kit::predictions::{NoBet, PredictionBet};
 
 // ! Said once, at the close, whatever the timing.
-const HELD_SKIPS: [Skip; 6] = [
+const HELD_SKIPS: [Skip; 7] = [
     Skip::TitleFiltered,
     Skip::OutcomeNotFound,
+    Skip::OutcomeAmbiguous,
     Skip::NoRule,
     Skip::RuleNotDrawn,
     Skip::OddsTooLow,
@@ -490,6 +491,11 @@ impl<T: TwitchApi> AccountMiner<T> {
                         .context(EventContext {
                             points: Some(decision.points),
                             outcome: Some(outcome),
+                            odds: Some(predictions::odds_after(
+                                &event,
+                                decision.outcome_index,
+                                decision.points,
+                            )),
                             ..EventContext::channel(&login)
                         })
                         .site(site);

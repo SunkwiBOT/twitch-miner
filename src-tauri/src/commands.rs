@@ -1,4 +1,5 @@
 use super::*;
+use miner_kit::desktop::export_file;
 use miner_kit::keep_awake::KeepAwakeStatus;
 use tauri_plugin_dialog::DialogExt;
 
@@ -737,8 +738,16 @@ async fn save_export_with(
     content: String,
     write: WriteFile,
 ) -> Answer<Option<String>> {
+    let zone = app
+        .state::<AppState>()
+        .manager
+        .global_settings()
+        .await
+        .moments()
+        .zone;
+
     tokio::task::spawn_blocking(move || {
-        save_export_blocking(&app, name, extension, &content, write)
+        save_export_blocking(&app, name, extension, zone, &content, write)
     })
     .await
     .map_err(|error| {
@@ -751,20 +760,26 @@ fn save_export_blocking(
     app: &AppHandle,
     name: &str,
     extension: &str,
+    zone: jiff::tz::TimeZone,
     content: &str,
     write: WriteFile,
 ) -> Answer<Option<String>> {
-    let filename = format!(
-        "{name}-{}.{extension}",
-        jiff::Timestamp::now().strftime("%Y-%m-%d")
-    );
-    let Some(path) = app
+    let mut dialog = app
         .dialog()
         .file()
-        .set_file_name(&filename)
-        .add_filter(extension.to_uppercase(), &[extension])
-        .blocking_save_file()
-    else {
+        .set_file_name(export_file::name(
+            name,
+            extension,
+            jiff::Timestamp::now(),
+            zone,
+        ))
+        .add_filter(extension.to_uppercase(), &[extension]);
+
+    if let Some(folder) = export_file::folder(app) {
+        dialog = dialog.set_directory(folder);
+    }
+
+    let Some(path) = dialog.blocking_save_file() else {
         return Ok(None);
     };
 

@@ -13,7 +13,7 @@
   <!-- NOTE: The port in the entry ALWAYS refers to the container port, not the host port -->
   <WebUI>http://[IP]:[PORT:8080]</WebUI>
 
-  <Overview>Farm Twitch Drops, badges and channel points on as many accounts as you want, with no browser and no Twitch tab open. It uses about 80 MB of memory with 5 accounts, and almost no CPU. Open the dashboard as soon as it runs: the first person who opens it chooses its password. Point the data path at a folder you have already given to UID/GID 65532 (the image's own fixed non-root user). This repository's docs/nas/unraid.md gives the exact command.</Overview>
+  <Overview>Farm Twitch Drops, badges and channel points on as many accounts as you want, with no browser and no Twitch tab open. Light: under 100 MB of RAM, and almost no CPU. Open the dashboard as soon as it runs: the first person who opens it chooses its password. Point the data path at a folder you have already given to UID/GID 65532 (the image's own fixed non-root user). This repository's docs/nas/unraid.md gives the exact command.</Overview>
 
   <Support>https://github.com/SunkwiBOT/twitch-miner/issues/new</Support>
   <Project>https://github.com/SunkwiBOT/twitch-miner</Project>

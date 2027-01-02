@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Twitch-Dropokat, jelvényeket és csatornapontokat gyűjt annyi fiókon, amennyit csak akarsz, böngésző és nyitott Twitch-lap nélkül.</strong><br>
-  Asztali alkalmazás Linuxra, Windowsra és macOS-re, vagy ugyanaz a webes irányítópult Dockeren, NAS-on, Raspberry Pi-on vagy Home Assistantben, szerveren <strong>nagyjából 50 MB RAM-tól</strong>.
+  Asztali alkalmazás Linuxra, Windowsra és macOS-re, vagy ugyanaz a webes irányítópult Dockeren, NAS-on, Raspberry Pi-on vagy Home Assistantben. <strong>Kis erőforrásigény: 100 MB RAM alatt</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ Együtt működnek: az alkalmazás futtatja a Twitch Miner programot, az integr�
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnelen keresztül megnyitott távoli hozzáférés a címével és QR-kódjával"></a></td>
 </tr>
 <tr>
-<td><strong>Asztalon vagy szerveren</strong><br>Linux, Windows és macOS, vagy Docker, NAS, Raspberry Pi vagy systemd: ugyanaz az irányítópult, 5 fiókkal nagyjából 80 MB memória. A számítógép ébren marad, amíg egy fiók gyűjt; szerveren a jelszót a böngésződben választod ki.</td>
+<td><strong>Asztalon vagy szerveren</strong><br>Linux, Windows és macOS, vagy Docker, NAS, Raspberry Pi vagy systemd: ugyanaz az irányítópult. Kis erőforrásigény: 100 MB RAM alatt. A számítógép ébren marad, amíg egy fiók gyűjt; szerveren a jelszót a böngésződben választod ki.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Az asztali alkalmazás és a Docker-irányítópult, mindkettő felajánlja a frissítését"></a></td>
 </tr>
 <tr>

@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Samle Twitch Drops, merker og kanalpoeng på så mange kontoer du vil, uten nettleser og uten noen Twitch-fane åpen.</strong><br>
-  En skrivebordsapp for Linux, Windows og macOS, eller det samme webdashbordet på Docker, en NAS, en Raspberry Pi eller Home Assistant, <strong>fra rundt 50 MB RAM</strong> på en server.
+  En skrivebordsapp for Linux, Windows og macOS, eller det samme webdashbordet på Docker, en NAS, en Raspberry Pi eller Home Assistant. <strong>Lett: under 100 MB RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ De fungerer sammen: appen kjører Twitch Miner, og integrasjonen henter kontoene
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Fjerntilgang åpnet via en Cloudflare Quick Tunnel, med adressen og QR-koden"></a></td>
 </tr>
 <tr>
-<td><strong>Skrivebord eller server</strong><br>Linux, Windows og macOS, eller Docker, en NAS, en Raspberry Pi eller systemd: det samme dashbordet, rundt 80 MB minne med 5 kontoer. Datamaskinen holdes våken mens en konto farmer; på en server velger du passordet i nettleseren.</td>
+<td><strong>Skrivebord eller server</strong><br>Linux, Windows og macOS, eller Docker, en NAS, en Raspberry Pi eller systemd: det samme dashbordet. Lett: under 100 MB RAM. Datamaskinen holdes våken mens en konto farmer; på en server velger du passordet i nettleseren.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Skrivebordsappen og Docker-dashbordet, som begge tilbyr oppdateringen sin"></a></td>
 </tr>
 <tr>

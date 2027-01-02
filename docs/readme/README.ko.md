@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>브라우저도, 열어 둔 Twitch 탭도 없이 원하는 만큼 많은 계정으로 Twitch 드롭스, 배지, 채널 포인트를 파밍해요.</strong><br>
-  Linux, Windows, macOS용 데스크톱 앱이에요. 같은 웹 대시보드를 Docker, NAS, Raspberry Pi, Home Assistant에서 쓸 수도 있어요. 서버에서는 <strong>RAM 약 50 MB부터</strong> 써요.
+  Linux, Windows, macOS용 데스크톱 앱이에요. 같은 웹 대시보드를 Docker, NAS, Raspberry Pi, Home Assistant에서 쓸 수도 있어요. <strong>가벼워요: RAM 100 MB 미만</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel로 연 원격 접속과 그 주소, QR 코드"></a></td>
 </tr>
 <tr>
-<td><strong>데스크톱이든 서버든</strong><br>Linux, Windows, macOS, 또는 Docker, NAS, Raspberry Pi, systemd: 같은 대시보드에 계정 5개에 메모리 약 80 MB. 계정이 파밍하는 동안 컴퓨터가 잠들지 않아요. 서버에서는 브라우저에서 비밀번호를 정해요.</td>
+<td><strong>데스크톱이든 서버든</strong><br>Linux, Windows, macOS, 또는 Docker, NAS, Raspberry Pi, systemd: 같은 대시보드. 가벼워요: RAM 100 MB 미만. 계정이 파밍하는 동안 컴퓨터가 잠들지 않아요. 서버에서는 브라우저에서 비밀번호를 정해요.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="업데이트를 알려 주는 데스크톱 앱과 Docker 대시보드"></a></td>
 </tr>
 <tr>

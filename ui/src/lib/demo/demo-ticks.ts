@@ -75,6 +75,8 @@ const emitSpecialEvent = (): void => {
         channel: channel.login,
         channel_name: channel.display_name,
         avatar: channel.avatar_url,
+        outcome: "Yes",
+        odds: 1.8,
         bet_result: BetResult.WIN,
         points_won: Math.round(staked * 1.8),
         staked,

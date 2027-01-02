@@ -439,7 +439,12 @@ impl<T: TwitchApi> AccountMiner<T> {
         channel_id: Option<&str>,
     ) {
         let placed = self.predictions_placed.remove(event_id);
-        let staked = placed.as_ref().map_or(0, |bet| bet.stake);
+        let kept = self.bet_placed(event_id);
+        let staked = placed
+            .as_ref()
+            .map(|bet| bet.stake)
+            .or_else(|| Some(kept.as_ref()?.stake))
+            .unwrap_or_default();
         let result = BetResult::from_name(result);
         let (outcome, gain) = placed
             .as_ref()
@@ -488,6 +493,8 @@ impl<T: TwitchApi> AccountMiner<T> {
                 bet_result: Some(result),
                 points_won: Some(points_won),
                 staked: Some(staked),
+                odds: kept.as_ref().and_then(|bet| bet.odds),
+                outcome: kept.and_then(|bet| bet.outcome),
                 ..login.map(EventContext::channel).unwrap_or_default()
             });
 

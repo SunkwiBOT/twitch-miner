@@ -17,8 +17,11 @@ const PREFIXES: [&str; 7] = [
 // ! Read by the desktop shell through the core, whose build does not see its sources.
 const SHELL_PREFIX: &str = "tray_";
 
-// ! The dashboard's own words the day's summary takes.
-const SHARED: [&str; 7] = [
+// ! The dashboard's own words the day's summary and the notifications take.
+const SHARED: [&str; 10] = [
+    "bets_state_lost",
+    "bets_state_refunded",
+    "bets_state_won",
     "channel_points_reason_streak_at_risk",
     "common_accounts_count",
     "common_label",

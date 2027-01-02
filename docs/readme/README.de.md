@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Sammeln Sie Twitch-Drops, Abzeichen und Kanalpunkte mit so vielen Konten, wie Sie möchten, ohne Browser und ohne offenen Twitch-Tab.</strong><br>
-  Eine Desktop-App für Linux, Windows und macOS oder dasselbe Web-Dashboard auf Docker, einem NAS, einem Raspberry Pi oder Home Assistant, <strong>ab etwa 50 MB RAM</strong> auf einem Server.
+  Eine Desktop-App für Linux, Windows und macOS oder dasselbe Web-Dashboard auf Docker, einem NAS, einem Raspberry Pi oder Home Assistant. <strong>Schlank: unter 100 MB RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ Beide arbeiten zusammen: Die App führt Twitch Miner aus, und die Integration br
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Fernzugriff über einen Cloudflare Quick Tunnel geöffnet, mit Adresse und QR-Code"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop oder Server</strong><br>Linux, Windows und macOS oder Docker, ein NAS, ein Raspberry Pi oder systemd: dasselbe Dashboard, etwa 80 MB Arbeitsspeicher mit 5 Konten. Der Computer bleibt wach, während ein Konto sammelt; auf einem Server wählen Sie das Passwort im Browser.</td>
+<td><strong>Desktop oder Server</strong><br>Linux, Windows und macOS oder Docker, ein NAS, ein Raspberry Pi oder systemd: dasselbe Dashboard. Schlank: unter 100 MB RAM. Der Computer bleibt wach, während ein Konto sammelt; auf einem Server wählen Sie das Passwort im Browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Die Desktop-App und das Docker-Dashboard, die jeweils ihr Update anbieten"></a></td>
 </tr>
 <tr>

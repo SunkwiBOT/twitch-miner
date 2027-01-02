@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farmí Twitch Drops, odznaky a body kanálu na tolika účtech, kolik chcete, bez prohlížeče a bez otevřené karty Twitche.</strong><br>
-  Desktopová aplikace pro Linux, Windows a macOS nebo stejný webový ovládací panel v Dockeru, na NAS, na Raspberry Pi nebo v Home Assistant, <strong>od přibližně 50 MB RAM</strong> na serveru.
+  Desktopová aplikace pro Linux, Windows a macOS nebo stejný webový ovládací panel v Dockeru, na NAS, na Raspberry Pi nebo v Home Assistant. <strong>Nenáročná: pod 100 MB RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ Fungují společně: aplikace spouští Twitch Miner a integrace přidává jeho
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Vzdálený přístup otevřený přes Cloudflare Quick Tunnel, s adresou a QR kódem"></a></td>
 </tr>
 <tr>
-<td><strong>Počítač nebo server</strong><br>Linux, Windows a macOS, nebo Docker, NAS, Raspberry Pi či systemd: stejný ovládací panel, asi 80&nbsp;MB paměti s 5 účty. Počítač zůstane vzhůru, dokud nějaký účet farmí; na serveru si heslo zvolíte v prohlížeči.</td>
+<td><strong>Počítač nebo server</strong><br>Linux, Windows a macOS, nebo Docker, NAS, Raspberry Pi či systemd: stejný ovládací panel. Nenáročná: pod 100 MB RAM. Počítač zůstane vzhůru, dokud nějaký účet farmí; na serveru si heslo zvolíte v prohlížeči.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Desktopová aplikace a ovládací panel Dockeru, každý nabízí svou aktualizaci"></a></td>
 </tr>
 <tr>

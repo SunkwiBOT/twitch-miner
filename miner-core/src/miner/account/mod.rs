@@ -2015,6 +2015,9 @@ fn miner_of(purpose: &SlotPurpose, campaigns: &HashMap<String, Campaign>) -> Min
             campaign_id,
             drop_id,
         } => drops_miner(campaigns.get(campaign_id), Some(drop_id)),
+        SlotPurpose::Points {
+            reason: PointsReason::DailyWatch,
+        } => MinerKind::Badges,
         SlotPurpose::Points { .. } => MinerKind::Points,
     }
 }

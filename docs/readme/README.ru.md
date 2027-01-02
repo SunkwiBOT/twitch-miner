@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Фармит Twitch Drops, значки и баллы канала на скольких угодно аккаунтах, без браузера и без открытой вкладки Twitch.</strong><br>
-  Десктопное приложение для Linux, Windows и macOS или та же веб-панель в Docker, на NAS, Raspberry Pi или в Home Assistant, <strong>от примерно 50 МБ ОЗУ</strong> на сервере.
+  Десктопное приложение для Linux, Windows и macOS или та же веб-панель в Docker, на NAS, Raspberry Pi или в Home Assistant. <strong>Лёгкий: меньше 100 МБ ОЗУ</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Удалённый доступ, открытый через Cloudflare Quick Tunnel, с адресом и QR-кодом"></a></td>
 </tr>
 <tr>
-<td><strong>На компьютере или на сервере</strong><br>Linux, Windows и macOS или Docker, NAS, Raspberry Pi или systemd: одна и та же панель, около 80 МБ памяти с 5 аккаунтами. Компьютер не засыпает, пока аккаунт фармит; на сервере пароль вы выбираете в браузере.</td>
+<td><strong>На компьютере или на сервере</strong><br>Linux, Windows и macOS или Docker, NAS, Raspberry Pi или systemd: одна и та же панель. Лёгкий: меньше 100 МБ ОЗУ. Компьютер не засыпает, пока аккаунт фармит; на сервере пароль вы выбираете в браузере.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Десктопное приложение и панель Docker, каждое предлагает своё обновление"></a></td>
 </tr>
 <tr>

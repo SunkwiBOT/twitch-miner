@@ -431,6 +431,13 @@ impl<T: TwitchApi> AccountMiner<T> {
             scheduler::plan(&input, campaigns, &holds, &live, &states, watching, now);
 
         fallback.slots.truncate(1);
+
+        for slot in &mut fallback.slots {
+            slot.purpose = SlotPurpose::Points {
+                reason: PointsReason::DailyWatch,
+            };
+        }
+
         plan.points_paused.retain(|paused| {
             !fallback
                 .slots

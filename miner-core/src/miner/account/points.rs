@@ -236,10 +236,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             .iter()
             .find(|slot| {
                 slot.channel.id == channel_id
-                    && slot.purpose
-                        == (SlotPurpose::Points {
-                            reason: PointsReason::Followed,
-                        })
+                    && matches!(
+                        slot.purpose,
+                        SlotPurpose::Points {
+                            reason: PointsReason::Followed | PointsReason::DailyWatch,
+                        }
+                    )
             })
             .map(|slot| &slot.channel)
             .or_else(|| self.drop_channel(channel_id))
@@ -485,10 +487,12 @@ impl<T: TwitchApi> AccountMiner<T> {
             .iter()
             .find(|slot| {
                 slot.channel.id == channel_id
-                    && slot.purpose
-                        == (SlotPurpose::Points {
-                            reason: PointsReason::Followed,
-                        })
+                    && matches!(
+                        slot.purpose,
+                        SlotPurpose::Points {
+                            reason: PointsReason::Followed | PointsReason::DailyWatch,
+                        }
+                    )
             })
             .map(|slot| {
                 self.settings

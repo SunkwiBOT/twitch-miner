@@ -28,6 +28,7 @@ import { STREAK_SAVE_TEXTS } from "../points/streak-save.constants";
 import { reasonsLabel } from "../spam/spam.utils";
 import { t } from "../i18n/i18n.svelte";
 import { account } from "../state/app.svelte";
+import { coreLimits } from "../state/limits";
 import { openCampaignSheet } from "../state/sheets";
 import { openBadgeSheet } from "../../platform/sheets";
 import { campaignOwnImage } from "../../platform/campaigns";
@@ -98,6 +99,7 @@ const WATCH_POINTS_TEXTS: Record<PointsReason, ShortLongTextType> = {
   ],
   [PointsReason.FOLLOWED]: [t.ev_watch_points_followed_short, t.ev_watch_points_followed],
   [PointsReason.SUPPORT]: [t.ev_watch_points_support_short, t.ev_watch_points_support],
+  [PointsReason.DAILY_WATCH]: [t.ev_watch_points_daily_watch_short, t.ev_watch_points_daily_watch],
 };
 
 export const noBetReason = (
@@ -117,22 +119,22 @@ export const noBetReason = (
             balance: namedPoints(balance, login),
             minimum: amount(required),
           })
-        : undefined;
+        : t.ev_no_bet_not_enough_points_plain();
     case PredictionSkip.TOO_FEW_BETTORS:
       return required !== undefined && count !== undefined
         ? t.ev_no_bet_too_few_bettors({
             bettors: strong(number(count)),
             minimum: strong(number(required)),
           })
-        : undefined;
+        : t.ev_no_bet_too_few_bettors_plain();
     case PredictionSkip.NO_OUTCOME:
       return t.ev_no_bet_no_outcome();
     case PredictionSkip.FILTERED:
       return t.ev_no_bet_filtered();
     case PredictionSkip.STAKE_TOO_SMALL:
-      return required === undefined
-        ? undefined
-        : t.ev_no_bet_stake_too_small({ minimum: amount(required) });
+      return t.ev_no_bet_stake_too_small({
+        minimum: amount(required ?? coreLimits().bet_stake_min),
+      });
     case PredictionSkip.CLOSED_BEFORE_BET_TIME:
       return t.ev_no_bet_closed_before_bet_time();
     case PredictionSkip.BET_REFUSED:
@@ -143,6 +145,8 @@ export const noBetReason = (
       return t.ev_no_bet_title_filtered();
     case PredictionSkip.OUTCOME_NOT_FOUND:
       return t.ev_no_bet_outcome_not_found();
+    case PredictionSkip.OUTCOME_AMBIGUOUS:
+      return t.ev_no_bet_outcome_ambiguous();
     case PredictionSkip.NO_RULE:
       return t.ev_no_bet_no_rule();
     case PredictionSkip.RULE_NOT_DRAWN:
@@ -156,6 +160,7 @@ export const noBetReason = (
     case PredictionSkip.LOSS_LIMIT:
       return t.ev_no_bet_loss_limit();
     case PredictionSkip.BET_FAILED:
+      return t.ev_no_bet_bet_failed();
     case undefined:
       return undefined;
   }

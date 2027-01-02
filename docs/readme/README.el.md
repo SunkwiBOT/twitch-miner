@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Μαζεύει Drops του Twitch, σήματα και πόντους καναλιού σε όσους λογαριασμούς θέλετε, χωρίς πρόγραμμα περιήγησης και χωρίς ανοιχτή καρτέλα του Twitch.</strong><br>
-  Εφαρμογή επιφάνειας εργασίας για Linux, Windows και macOS ή ο ίδιος web πίνακας ελέγχου σε Docker, σε NAS, σε Raspberry Pi ή στο Home Assistant, <strong>από περίπου 50 MB RAM</strong> σε server.
+  Εφαρμογή επιφάνειας εργασίας για Linux, Windows και macOS ή ο ίδιος web πίνακας ελέγχου σε Docker, σε NAS, σε Raspberry Pi ή στο Home Assistant. <strong>Ελαφρύ: κάτω από 100 MB RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Απομακρυσμένη πρόσβαση ανοιγμένη μέσω Cloudflare Quick Tunnel, με τη διεύθυνση και τον κωδικό QR της"></a></td>
 </tr>
 <tr>
-<td><strong>Επιφάνεια εργασίας ή server</strong><br>Linux, Windows και macOS ή Docker, NAS, Raspberry Pi ή systemd: ο ίδιος πίνακας ελέγχου, περίπου 80 MB μνήμης με 5 λογαριασμούς. Ο υπολογιστής μένει ξύπνιος όσο ένας λογαριασμός κάνει farm· σε διακομιστή, επιλέγετε τον κωδικό στο πρόγραμμα περιήγησής σας.</td>
+<td><strong>Επιφάνεια εργασίας ή server</strong><br>Linux, Windows και macOS ή Docker, NAS, Raspberry Pi ή systemd: ο ίδιος πίνακας ελέγχου. Ελαφρύ: κάτω από 100 MB RAM. Ο υπολογιστής μένει ξύπνιος όσο ένας λογαριασμός κάνει farm· σε διακομιστή, επιλέγετε τον κωδικό στο πρόγραμμα περιήγησής σας.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Η εφαρμογή επιφάνειας εργασίας και ο πίνακας ελέγχου του Docker, καθένας προτείνει την ενημέρωσή του"></a></td>
 </tr>
 <tr>

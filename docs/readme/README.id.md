@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farm Twitch Drops, lencana, dan poin channel di sebanyak apa pun akun yang Anda inginkan, tanpa browser dan tanpa tab Twitch yang terbuka.</strong><br>
-  Aplikasi desktop untuk Linux, Windows, dan macOS, atau dasbor web yang sama di Docker, NAS, Raspberry Pi, atau Home Assistant, <strong>mulai sekitar 50 MB RAM</strong> di server.
+  Aplikasi desktop untuk Linux, Windows, dan macOS, atau dasbor web yang sama di Docker, NAS, Raspberry Pi, atau Home Assistant. <strong>Ringan: di bawah 100 MB RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ Keduanya bekerja bersama: aplikasi menjalankan Twitch Miner, dan integrasi memba
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Akses jarak jauh dibuka lewat Cloudflare Quick Tunnel, dengan alamat dan kode QR-nya"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop atau server</strong><br>Linux, Windows, dan macOS, atau Docker, NAS, Raspberry Pi, atau systemd: dasbor yang sama, sekitar 80 MB memori dengan 5 akun. Komputer tetap menyala selama akun melakukan farm; di server, kamu memilih kata sandi di browser.</td>
+<td><strong>Desktop atau server</strong><br>Linux, Windows, dan macOS, atau Docker, NAS, Raspberry Pi, atau systemd: dasbor yang sama. Ringan: di bawah 100 MB RAM. Komputer tetap menyala selama akun melakukan farm; di server, kamu memilih kata sandi di browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Aplikasi desktop dan dasbor Docker, masing-masing menawarkan pembaruannya"></a></td>
 </tr>
 <tr>

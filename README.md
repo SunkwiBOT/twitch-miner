@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farm Twitch Drops, badges and channel points on as many accounts as you want, with no browser and no Twitch tab open.</strong><br>
-  A desktop app for Linux, Windows and macOS, or the same web dashboard on Docker, a NAS, a Raspberry Pi or Home Assistant, <strong>from about 50 MB of RAM</strong> on a server.
+  A desktop app for Linux, Windows and macOS, or the same web dashboard on Docker, a NAS, a Raspberry Pi or Home Assistant. <strong>Light: under 100 MB of RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ They work together: the app runs Twitch Miner, and the integration brings its ac
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="docs/media/en/remote-access.avif" width="320" alt="Remote access opened through a Cloudflare Quick Tunnel, with its address and QR code"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop or server</strong><br>Linux, Windows and macOS, or Docker, a NAS, a Raspberry Pi or systemd: the same dashboard, about 80 MB of memory with 5 accounts. The computer stays awake while an account farms; on a server, you choose the password in your browser.</td>
+<td><strong>Desktop or server</strong><br>Linux, Windows and macOS, or Docker, a NAS, a Raspberry Pi or systemd: the same dashboard. Light: under 100 MB of RAM. The computer stays awake while an account farms; on a server, you choose the password in your browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="docs/media/en/updates.avif" width="320" alt="The desktop app and the Docker dashboard, each offering its update"></a></td>
 </tr>
 <tr>

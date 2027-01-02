@@ -278,6 +278,7 @@ impl<T: TwitchApi> AccountMiner<T> {
                 login,
                 outcome_id,
                 stake,
+                settings,
             },
             self.context.clock.corrected_now(),
         );
@@ -315,6 +316,7 @@ impl<T: TwitchApi> AccountMiner<T> {
             channel: login,
             event,
             why,
+            settings: &strategy.predictions,
         };
 
         if let Err(error) = self
@@ -390,6 +392,15 @@ impl<T: TwitchApi> AccountMiner<T> {
         if let Some(strategy) = strategy {
             self.read_results(Some(&[strategy]));
         }
+    }
+
+    // ! The bet as it was placed, even before a restart; none for one the app did not place.
+    pub(super) fn bet_placed(&self, event_id: &str) -> Option<bets::PlacedBet> {
+        bets::placed_bet(&self.context.store, &self.id, event_id).unwrap_or_else(|error| {
+            self.betting_error("a placed bet could not be read", None, error);
+
+            None
+        })
     }
 
     fn betting_strategy(&self, event_id: &str) -> Option<String> {

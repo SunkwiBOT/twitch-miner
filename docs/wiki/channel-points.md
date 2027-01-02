@@ -143,10 +143,19 @@ What you can set in a strategy, all off by default:
 - **“As soon as the conditions are met”**, in “When to bet”, bets after a minimum time, one minute by
   default, once every condition is met. When voting ends without that, the Journal says why no bet
   was placed.
-- **“The outcome with the chosen title”**, and “Only predictions whose title contains” your words.
+- **“The outcome with an accepted title”** bets on the outcome with one of your “Accepted titles”. Each
+  title “equals” the whole title, or is a word it “contains”: a click changes which. Case, accents,
+  emoji and end punctuation do not count, unless an outcome has your title exactly as you wrote it.
+  If several outcomes have an accepted title, no bet is placed. “Add a list” adds ready lists of yes
+  and no, and the titles of your other strategies.
+- **“Only predictions whose title contains”** one of your texts, as many as you like.
+- **“No bet when nobody has staked on another side”** is on by default: such a bet could win nothing.
+  Turned off, the bet is placed all the same.
 
-A bet under 10 channel points is never placed, nor one with nobody on another side: it could win
-nothing. Only “As soon as voting opens” still bets first, without a betting table.
+The stake is a share of your balance, from **0.1%** to 100%, by tenths, rounded down to a whole point.
+
+A bet under 10 channel points is never placed. “As soon as voting opens” bets first, before anybody has
+staked on another side, unless you use a betting table.
 
 ## Strategies
 

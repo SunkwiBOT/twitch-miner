@@ -44,9 +44,9 @@ pub use miner_kit::notifications::{
     DiscordSettings, NtfySettings, TelegramSettings, WebhookSettings,
 };
 pub use miner_kit::predictions::{
-    BetFilter, BetRule, BetStrategy, BetTiming, FilterBy, FilterOp, PredictionSettings, RuleShare,
-    Strategy, BET_DELAY_SECONDS, BET_GAP_PERCENT, BET_MIN_BETTORS, BET_PERCENTAGE, BET_POINTS_MIN,
-    BET_TIMING_PERCENT,
+    BetFilter, BetRule, BetStrategy, BetTiming, FilterBy, FilterOp, OutcomeTitle,
+    PredictionSettings, RuleShare, Strategy, TitleFilter, BET_DELAY_SECONDS, BET_GAP_PERCENT,
+    BET_MIN_BETTORS, BET_PERCENTAGE, BET_POINTS_MIN, BET_TIMING_PERCENT,
 };
 
 // ! Twitch credits at most two channels per account at a time.

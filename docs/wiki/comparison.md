@@ -36,7 +36,7 @@ Checked against their code and READMEs on 28 December 2026.
 | Your listed channels watched first for a campaign's Drops | ✅ | partly ¹⁵ | ❌ |
 | Filterable event journal, a list of every prediction and one of every request, in the interface | ✅ | ❌ ⁶ | ❌ |
 | The computer kept awake while an account farms (desktop) | ✅ | ❌ | ❌ |
-| About 80 MB of memory with 5 accounts (Docker server) | ✅ | — ¹⁶ | — ¹⁶ |
+| Light: under 100 MB of RAM (Docker server) | ✅ | — ¹⁶ | — ¹⁶ |
 
 ¹ It only watches the channels on its list: it makes progress on the Drops of their
 streams and claims them, without choosing a campaign.\

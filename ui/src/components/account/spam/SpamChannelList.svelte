@@ -191,7 +191,6 @@
                   <ChipRemoveButton
                     label={t.spam_remove_history()}
                     name={e.name}
-                    iconSize={14}
                     onclick={() => void remove(e.login, index)}
                   />
                 </span>

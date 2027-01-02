@@ -363,7 +363,7 @@ pub enum Notice {
     CreatorEventUnsettled,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default, TS)]
 #[serde(default)]
 #[ts(rename = "EventContextType", optional_fields)]
 pub struct EventContext {
@@ -466,6 +466,9 @@ pub struct EventContext {
     pub points_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub outcome: Option<String>,
+    // ! What the bet's side paid once its own stake was in the pool, as it was placed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub odds: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bet_result: Option<BetResult>,
     #[serde(skip_serializing_if = "Option::is_none")]

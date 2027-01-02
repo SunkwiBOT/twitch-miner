@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>ฟาร์ม Twitch Drops ยศ และแต้มช่องได้กี่บัญชีก็ได้ตามต้องการ โดยไม่ต้องใช้เบราว์เซอร์และไม่ต้องเปิดแท็บ Twitch</strong><br>
-  แอปเดสก์ท็อปสำหรับ Linux, Windows และ macOS หรือแดชบอร์ดเว็บแบบเดียวกันบน Docker, NAS, Raspberry Pi หรือ Home Assistant <strong>ใช้ RAM เริ่มต้นราว 50 MB</strong> บนเซิร์ฟเวอร์
+  แอปเดสก์ท็อปสำหรับ Linux, Windows และ macOS หรือแดชบอร์ดเว็บแบบเดียวกันบน Docker, NAS, Raspberry Pi หรือ Home Assistant <strong>เบาเครื่อง: ใช้ RAM ไม่ถึง 100 MB</strong>
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="การเข้าถึงระยะไกลที่เปิดผ่าน Cloudflare Quick Tunnel พร้อมที่อยู่และคิวอาร์โค้ด"></a></td>
 </tr>
 <tr>
-<td><strong>เดสก์ท็อปหรือเซิร์ฟเวอร์</strong><br>Linux, Windows และ macOS หรือ Docker, NAS, Raspberry Pi หรือ systemd: แดชบอร์ดเดียวกัน ใช้หน่วยความจำราว 80 MB เมื่อมี 5 บัญชี คอมพิวเตอร์ไม่เข้าสู่โหมดสลีปขณะที่บัญชีกำลังฟาร์ม บนเซิร์ฟเวอร์ คุณเลือกรหัสผ่านในเบราว์เซอร์</td>
+<td><strong>เดสก์ท็อปหรือเซิร์ฟเวอร์</strong><br>Linux, Windows และ macOS หรือ Docker, NAS, Raspberry Pi หรือ systemd: แดชบอร์ดเดียวกัน เบาเครื่อง: ใช้ RAM ไม่ถึง 100 MB คอมพิวเตอร์ไม่เข้าสู่โหมดสลีปขณะที่บัญชีกำลังฟาร์ม บนเซิร์ฟเวอร์ คุณเลือกรหัสผ่านในเบราว์เซอร์</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="แอปเดสก์ท็อปและแดชบอร์ด Docker ซึ่งต่างก็เสนออัปเดตของตัวเอง"></a></td>
 </tr>
 <tr>

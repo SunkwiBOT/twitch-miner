@@ -19,7 +19,7 @@ export type CoreLimitsType = {
   max_watched_channels: number;
   channel_break_minutes: number;
   report_lines_max: number;
-  bet_percentage_min: number;
+  bet_percentage_min_tenths: number;
   bet_percentage_max: number;
   bet_points_min: number;
   bet_points_max: number;
@@ -38,9 +38,8 @@ export type CoreLimitsType = {
   bet_min_odds_default_hundredths: number;
   bet_elapsed_seconds_max: number;
   bet_title_max_length: number;
+  bet_titles_max: number;
   bet_rules_max: number;
-  bet_rule_stake_min_tenths: number;
-  bet_rule_stake_max: number;
   bet_rule_chance_min: number;
   bet_rule_chance_max: number;
   bet_stake_min: number;

@@ -743,13 +743,15 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | j
   `before_prediction` (the `at`, `strategy_id` and `prediction_id` of the last bet of the page before,
   always all three), `limit` (1 to 500, 100 by default)
 - **Answers:** `200` `StrategyHistoryResponseType`: the bets, newest first, the `totals` of the whole
-  choice whatever `shown` says, the `channels` bet on, and whether there are `more`. A bet paid back
+  choice whatever `shown` says, its `skips` (how many predictions each strategy let go for each
+  reason, the most frequent first), the `channels` bet on, and whether there are `more`. A bet paid back
   is in `refunded` alone, never in `won`, `lost`, `staked` nor `net`. `state` is `OPEN`, `WON`, `LOST`,
-  `REFUNDED`, `UNKNOWN` (its result never came) or `UNBET`, with `no_bet` saying why
+  `REFUNDED`, `UNKNOWN` (its result never came) or `UNBET`, with `no_bet` saying why. `settings_version` says which
+  of its strategy's settings decided it: the JSON of `GET /api/bets/export` holds them
 - **Errors:** `400` `INVALID_REQUEST` when only some of the three `before_…` are given
 
 ```json
-{ "bets": [{ "strategy_id": "5f0c", "prediction_id": "4f1c", "channel": "someone", "at": "2026-12-12T10:00:00Z", "title": "Will they win?", "pick": "Yes", "odds": 1.62, "stake": 500, "state": "WON", "net": 310 }], "totals": { "bets": 1, "won": 1, "lost": 0, "refunded": 0, "unbet": 0, "staked": 500, "net": 310 }, "channels": ["someone"], "more": false }
+{ "bets": [{ "strategy_id": "5f0c", "prediction_id": "4f1c", "channel": "someone", "at": "2026-12-12T10:00:00Z", "title": "Will they win?", "pick": "Yes", "odds": 1.62, "stake": 500, "state": "WON", "net": 310, "settings_version": 1 }], "totals": { "bets": 1, "won": 1, "lost": 0, "refunded": 0, "unbet": 0, "staked": 500, "net": 310 }, "skips": [], "channels": ["someone"], "more": false }
 ```
 
 #### `GET /api/bets/export`
@@ -757,7 +759,11 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/snapshot | j
 - **Permission:** `points:read`
 - **Query:** `BetsExportQueryType`: `format` (`CSV` or `JSON`), then the choices of `GET /api/bets`
 - **Answers:** `200` `BetsExportResponseType`: the file's `content`, how many `bets` it holds, and
-  whether it stopped at its limit (`truncated`). The CSV starts with a byte order mark
+  whether it stopped at its limit (`truncated`). The CSV starts with a byte order mark. The JSON is
+  `{ "strategies": […], "bets": […] }`. Each strategy has its `strategy_id`, its name (`strategy`), its
+  `starting_balance` (virtual ones only), its `skips` by reason, whatever `shown` says, and its
+  `settings` by `version`: `since` is when that version first decided, to bet or not. A bet names its
+  version in `settings_version`. A bet of before 2.6.0 has no `settings_version`
 - **Errors:** `404 UNKNOWN_ACCOUNT`
 
 ```json
@@ -1859,18 +1865,19 @@ A Twitch category.
 |---|---|---|---|
 | `enabled` | `boolean` | `accounts:write` | Bet |
 | `strategy` | `Strategy` | `accounts:write` | How the side is picked |
-| `percentage` | `number` | `accounts:write` | The stake, in percent of the balance |
+| `percentage` | `number` | `accounts:write` | The stake, in percent of the balance, from 0.1 to 100 by tenths. The bet is rounded down to a whole point, and none is placed under 10 |
 | `max_points` | `number` | `accounts:write` | The most points staked at once |
 | `min_points` | `number` | `accounts:write` | The balance under which no bet is placed |
 | `timing` | `BetTiming` | `accounts:write` | When the bet is placed |
 | `delay_seconds` | `number` | `accounts:write` | With `BEFORE_CLOSE`: how many seconds before voting ends |
 | `timing_percent` | `number` | `accounts:write` | With `PERCENT`: how much of the voting time has passed, in percent |
 | `stealth` | `boolean` | `accounts:write` | Never bet more than the current top bettor |
+| `skip_unopposed` | `boolean` | `accounts:write` | Optional, `true` when left out: no bet while nobody has staked on another side, as it could win nothing. `false` bets all the same. `AT_OPEN` without `RULES` always bets |
 | `percentage_gap` | `number` | `accounts:write` | With `SMART`: the gap, in percent, under which it takes the best odds rather than the side with the most points |
 | `min_bettors` | `number` | `accounts:write` | With `SMART` and `RULES`: the fewest bettors before it bets |
 | `min_elapsed_seconds` | `number` | `accounts:write` | With `WHEN_READY`: no bet before this many seconds of voting, up to 3600 (60 by default) |
-| `outcome_title` | `string` | `accounts:write` | With `OUTCOME_TITLE`: the whole title of the outcome to bet on, upper or lower case alike |
-| `title_filter` | `string` | `accounts:write` | Bet only on predictions whose title contains it; empty for all |
+| `outcome_titles` | `Array<OutcomeTitleType>` | `accounts:write` | With `OUTCOME_TITLE`: bet on the outcome one of these titles accepts, 50 at most. If several outcomes are accepted, no bet is placed (`OUTCOME_AMBIGUOUS`). A string is read as one title, equal |
+| `title_filters` | `Array<TitleFilterType>` | `accounts:write` | Bet only on predictions whose title contains one of these texts, 50 at most; empty for all. A string is read as one text |
 | `rules` | `Array<BetRuleType>` | `accounts:write` | With `RULES`: the betting table, 20 lines at most, read from the first |
 | `min_odds` | `number` | `accounts:write` | Optional: the odds the bet must leave once placed; the stake is cut to keep them |
 | `min_odds_enabled` | `boolean` | `accounts:write` | Optional, `true` when left out: `false` keeps `min_odds` without using it |
@@ -1888,6 +1895,21 @@ A Twitch category.
 | `stake` | `number` | `accounts:write` | The stake, in percent of the balance, from 0.1 to 100 by tenths |
 | `max_points` | `number` | `accounts:write` | Optional: the most channel points this line stakes, from 10 |
 | `chance` | `number` | `accounts:write` | Optional: how often the line bets when it fits, from 1 to 99 percent, drawn once per prediction |
+
+#### `OutcomeTitleType`
+
+| Field | Type | Permission | Meaning |
+|---|---|---|---|
+| `title` | `string` | `accounts:write` | From 1 to 100 characters. An outcome with this very title comes first, case and extra spaces aside. Without one, accents, emoji and end punctuation do not count either |
+| `match` | `TitleMatch` | `accounts:write` | `EQUALS` (the default): the outcome's whole title. `CONTAINS`: whole words of it, so `No` accepts “No way”, never “Nobody”. Chinese, Japanese, Thai, Lao, Khmer and Burmese have no spaces between words: there, the text is looked for as it is |
+| `enabled` | `boolean` | `accounts:write` | `false` keeps the title without using it (`true` by default) |
+
+#### `TitleFilterType`
+
+| Field | Type | Permission | Meaning |
+|---|---|---|---|
+| `text` | `string` | `accounts:write` | From 1 to 100 characters, looked for anywhere in the prediction's title. Case, accents and extra spaces do not count |
+| `enabled` | `boolean` | `accounts:write` | `false` keeps the text without using it (`true` by default) |
 
 #### `BetStrategyType`
 
@@ -1985,6 +2007,7 @@ changed on one of these channels stays.
 | `Strategy` | `SMART`, `MOST_VOTED`, `HIGH_ODDS`, `PERCENTAGE`, `SMART_MONEY`, `NUMBER1`, `NUMBER2`, `NUMBER3`, `NUMBER4`, `OUTCOME_TITLE`, `RULES` |
 | `BetTiming` | `AT_OPEN`, `BEFORE_CLOSE`, `PERCENT`, `WHEN_READY` |
 | `RuleShare` | `AT_MOST`, `AT_LEAST` |
+| `TitleMatch` | `EQUALS`, `CONTAINS` |
 | `FilterBy` | `TOTAL_USERS`, `TOTAL_POINTS`, `ODDS`, `ODDS_PERCENTAGE`, `PERCENTAGE_USERS`, `DECISION_USERS`, `DECISION_POINTS` |
 | `FilterOp` | `GT`, `LT`, `GTE`, `LTE` |
 | `MilestoneKind` | `POINTS`, `STREAK` |
@@ -2012,6 +2035,18 @@ own window, never through this API, and stops when the app quits.
 ## What changed for scripts
 
 What a version removed, renamed or made required, as its release notes announce it.
+
+### 2.6.0
+
+- **A stake can have a decimal**: `percentage` takes `0.5` as well as `5`, so read it as a decimal
+  number. A whole one is still written without a point.
+- **A strategy accepts several titles**: `outcome_title` and `title_filter`, two strings, become the
+  lists `outcome_titles` and `title_filters`. A write with the old names and a string still works.
+- The JSON of `GET /api/bets/export` is no longer the list of the bets: it is an object, with the
+  same list in `bets`. The CSV has one more column, the last one, “Settings version”.
+- In the snapshot's `limits`, `bet_percentage_min` gives way to `bet_percentage_min_tenths`, which
+  holds for the lines of a betting table too: `bet_rule_stake_min_tenths` and `bet_rule_stake_max`
+  are gone.
 
 ### 2.5.0
 

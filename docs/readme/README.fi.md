@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Kerää Twitch-Dropseja, merkkejä ja kanavapisteitä niin monella tilillä kuin haluat, ilman selainta ja ilman avointa Twitch-välilehteä.</strong><br>
-  Työpöytäsovellus Linuxille, Windowsille ja macOS:lle tai sama verkkohallintapaneeli Dockerissa, NAS-laitteella, Raspberry Pi:llä tai Home Assistantissa, palvelimella <strong>alkaen noin 50 Mt RAM-muistia</strong>.
+  Työpöytäsovellus Linuxille, Windowsille ja macOS:lle tai sama verkkohallintapaneeli Dockerissa, NAS-laitteella, Raspberry Pi:llä tai Home Assistantissa. <strong>Kevyt: alle 100 Mt RAM-muistia</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ Ne toimivat yhdessä: sovellus ajaa ohjelmaa Twitch Miner, ja integraatio tuo se
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Etäkäyttö avattuna Cloudflare Quick Tunnelin kautta, osoitteineen ja QR-koodeineen"></a></td>
 </tr>
 <tr>
-<td><strong>Työpöydällä tai palvelimella</strong><br>Linux, Windows ja macOS tai Docker, NAS, Raspberry Pi tai systemd: sama hallintapaneeli, noin 80 Mt muistia 5 tilillä. Tietokone pysyy hereillä, kun tili kerää; palvelimella valitset salasanan selaimessasi.</td>
+<td><strong>Työpöydällä tai palvelimella</strong><br>Linux, Windows ja macOS tai Docker, NAS, Raspberry Pi tai systemd: sama hallintapaneeli. Kevyt: alle 100 Mt RAM-muistia. Tietokone pysyy hereillä, kun tili kerää; palvelimella valitset salasanan selaimessasi.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Työpöytäsovellus ja Docker-hallintapaneeli, kumpikin tarjoamassa päivitystään"></a></td>
 </tr>
 <tr>

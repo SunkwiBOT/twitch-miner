@@ -1,5 +1,5 @@
 import { PartnerId } from "../partner-ids.constants";
-import { PARTNERS, UPCOMING_PRODUCTS } from "../partners.constants";
+import { PREMIUM_BOTS } from "../partners.constants";
 
 // ! Each bot's vote page on top.gg.
 export const SUPPORT_VOTE_URLS: Record<PartnerId, string> = {
@@ -7,8 +7,8 @@ export const SUPPORT_VOTE_URLS: Record<PartnerId, string> = {
   [PartnerId.KICK_ALERTS]: "https://top.gg/bot/1074725940325793902/vote",
 };
 
-// ! The bots Premium covers at once: the live ones and those with no site yet.
-export const SUPPORT_BOTS = PARTNERS.length + UPCOMING_PRODUCTS.length;
+// ! The bots Premium covers at once.
+export const SUPPORT_BOTS = PREMIUM_BOTS.length;
 
 // ! Where a bot's premium days are placed on a server.
 export const DASHBOARD_PATH = "/dashboard";

@@ -82,8 +82,8 @@ pub const EVENTS: [(&str, Topic); 21] = [
     ("creator_badge_obtained", Topic::Drops),
     ("creator_badge_lost", Topic::Drops),
     ("bonus_claimed", Topic::Points),
-    ("prediction_placed", Topic::Points),
-    ("prediction_result", Topic::Points),
+    ("prediction_placed", Topic::BetPlaced),
+    ("prediction_result", Topic::BetResult),
     ("betting_stopped", Topic::Points),
     ("stream_online", Topic::Other),
     ("stream_offline", Topic::Other),
@@ -388,11 +388,9 @@ impl Notifier {
                     .get(*key)
                     .filter(|template| !template.trim().is_empty())
                     .and_then(|template| kit::format::check(template, topic.variables()).err());
-                let mut previews: Vec<_> = request
-                    .samples()
-                    .map(|sample| {
-                        let event = preview_event(key, language, sample, recent);
-
+                let mut previews: Vec<_> = preview_events(key, language, request, recent)
+                    .into_iter()
+                    .map(|event| {
                         self.sender
                             .preview(&formatted(event, &voice, &request.format), request.identity)
                     })
@@ -567,6 +565,20 @@ fn points_of(event: &MinerEvent) -> Option<i64> {
     }
 }
 
+fn bet_result(event: &MinerEvent) -> Option<BetResult> {
+    event.context.bet_result
+}
+
+// ! None for a bet this app knows nothing of: one placed by hand, whose result alone is told.
+fn stake_of(event: &MinerEvent) -> Option<i64> {
+    match event.kind {
+        EventKind::PredictionPlaced => event.context.points,
+        EventKind::PredictionResult => event.context.staked,
+        _ => None,
+    }
+    .filter(|stake| *stake > 0)
+}
+
 fn value(event: &MinerEvent, language: &str, name: &str) -> Option<String> {
     let context = &event.context;
     let count = |value: i64| i18n::number(language, value);
@@ -604,6 +616,33 @@ fn value(event: &MinerEvent, language: &str, name: &str) -> Option<String> {
             _ => Some(crate::VERSION.to_owned()),
         },
         var::NEW_VERSION => context.version.clone(),
+        var::RESULT => bet_result(event).map(|result| {
+            let key = match result {
+                BetResult::Win => "bets_state_won",
+                BetResult::Lose => "bets_state_lost",
+                BetResult::Refund => "bets_state_refunded",
+            };
+
+            i18n::text(language, key, &[])
+        }),
+        var::RESULT_ICON => bet_result(event).map(|result| {
+            match result {
+                BetResult::Win => "🟢",
+                BetResult::Lose => "🔴",
+                BetResult::Refund => "⚪",
+            }
+            .to_owned()
+        }),
+        var::PROFIT => bet_result(event)
+            .zip(stake_of(event))
+            .map(|(result, stake)| {
+                let net = result.net(stake, context.points_won.unwrap_or_default());
+
+                format!("{}{}", if net > 0 { "+" } else { "" }, count(net))
+            }),
+        var::STAKE => stake_of(event).map(count),
+        var::OUTCOME => context.outcome.clone(),
+        var::ODDS => context.odds.map(|odds| i18n::odds(language, odds)),
         _ => None,
     }
 }
@@ -846,6 +885,52 @@ fn preview_event(
         .unwrap_or(built)
 }
 
+const RESULTS: [BetResult; 3] = [BetResult::Win, BetResult::Lose, BetResult::Refund];
+
+// ! One per sample; a bet's result shows won, lost and refunded, whatever the last ones were.
+fn preview_events(
+    key: &str,
+    language: &'static str,
+    request: &NotificationPreviewRequest,
+    recent: &Recent,
+) -> Vec<MinerEvent> {
+    let samples: Vec<_> = request.samples().collect();
+
+    if key != "prediction_result" {
+        return samples
+            .into_iter()
+            .map(|sample| preview_event(key, language, sample, recent))
+            .collect();
+    }
+
+    (0..samples.len().max(RESULTS.len()))
+        .map(|index| {
+            let sample = samples[index % samples.len()];
+            let result = RESULTS[index % RESULTS.len()];
+            let latest = preview_event(key, language, sample, recent);
+
+            if latest.context.bet_result == Some(result) {
+                latest
+            } else {
+                ended(sample_for(key, language, sample), result)
+            }
+        })
+        .collect()
+}
+
+// ! The sample's bet, which won, with another result.
+fn ended(mut event: MinerEvent, result: BetResult) -> MinerEvent {
+    let context = &mut event.context;
+
+    context.bet_result = Some(result);
+
+    if result != BetResult::Win {
+        context.points_won = Some(0);
+    }
+
+    event
+}
+
 // ! The Journal keeps no name nor picture (`MinerEvent::stored`): the page's own for the account,
 // as a built sample takes them, and for the channel where it is the sample's.
 fn named(mut event: MinerEvent, sample: &NotificationSample) -> MinerEvent {
@@ -929,6 +1014,15 @@ fn sample_for(key: &str, language: &'static str, sample: &NotificationSample) ->
         art: None,
         ..drops
     };
+    let stake = points * SAMPLE_STAKE_FACTOR;
+    let bet = EventContext {
+        outcome: sample
+            .outcome
+            .clone()
+            .or_else(|| name("notify_test_outcome")),
+        odds: Some(SAMPLE_ODDS),
+        ..channel.clone()
+    };
     let (kind, context) = match key {
         "drop_claimed" => (EventKind::DropClaimed, drops),
         "drop_ready" => (
@@ -985,28 +1079,24 @@ fn sample_for(key: &str, language: &'static str, sample: &NotificationSample) ->
         "prediction_placed" => (
             EventKind::PredictionPlaced,
             EventContext {
-                points: Some(points * SAMPLE_STAKE_FACTOR),
-                outcome: sample
-                    .outcome
-                    .clone()
-                    .or_else(|| name("notify_test_outcome")),
-                ..channel
+                points: Some(stake),
+                ..bet
             },
         ),
         "prediction_result" => (
             EventKind::PredictionResult,
             EventContext {
                 bet_result: Some(BetResult::Win),
-                points_won: Some(points * SAMPLE_STAKE_FACTOR * 2),
-                staked: Some(points * SAMPLE_STAKE_FACTOR),
+                points_won: Some((stake as f64 * SAMPLE_ODDS) as i64),
+                staked: Some(stake),
                 balance: Some(balance),
-                ..channel
+                ..bet
             },
         ),
         "betting_stopped" => (
             EventKind::BettingStopped,
             EventContext {
-                points: Some(points * SAMPLE_STAKE_FACTOR * 10),
+                points: Some(stake * 10),
                 ..channel
             },
         ),
@@ -1060,6 +1150,7 @@ const SAMPLE_BONUS: i64 = 50;
 const SAMPLE_BALANCE: i64 = 12_340;
 // ! A bet is ten bonuses' worth.
 const SAMPLE_STAKE_FACTOR: i64 = 10;
+const SAMPLE_ODDS: f64 = 1.85;
 const SAMPLE_REFUSAL: &str = "403";
 
 // ! The preview's new version: the next minor one after the running one.

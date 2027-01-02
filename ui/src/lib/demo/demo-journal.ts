@@ -216,15 +216,17 @@ const seedPointsSeries = (accountId: string, channel: RealChannelType): SeededEv
       const roll = random();
       const result = roll < 0.55 ? BetResult.WIN : roll < 0.9 ? BetResult.LOSE : BetResult.REFUND;
       const won = Math.round(staked * (1.3 + random()));
+      const bet = { outcome: roll < 0.5 ? "Yes" : "No", odds: won / staked };
 
       mark(
         placed,
         EventKind.PREDICTION_PLACED,
         EventCategory.OTHER,
-        { points: staked, outcome: roll < 0.5 ? "Yes" : "No" },
+        { points: staked, ...bet },
         -staked,
       );
       mark(placed + 20 * MINUTE_MS, EventKind.PREDICTION_RESULT, EventCategory.OTHER, {
+        ...bet,
         bet_result: result,
         staked,
         points_won: result === BetResult.WIN ? won : undefined,

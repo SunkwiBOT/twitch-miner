@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Събира Twitch Drops, значки и точки на канала с колкото акаунта искате, без браузър и без отворен раздел с Twitch.</strong><br>
-  Настолно приложение за Linux, Windows и macOS или същото уеб табло в Docker, на NAS, на Raspberry Pi или в Home Assistant, <strong>от около 50 МБ RAM</strong> на сървър.
+  Настолно приложение за Linux, Windows и macOS или същото уеб табло в Docker, на NAS, на Raspberry Pi или в Home Assistant. <strong>Леко: под 100 МБ RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Отдалечен достъп, отворен чрез Cloudflare Quick Tunnel, с адреса и QR кода му"></a></td>
 </tr>
 <tr>
-<td><strong>На компютъра или на сървър</strong><br>Linux, Windows и macOS или Docker, NAS, Raspberry Pi или systemd: едно и също табло, около 80 МБ памет с 5 акаунта. Компютърът остава буден, докато акаунт фарми; на сървър избирате паролата в браузъра си.</td>
+<td><strong>На компютъра или на сървър</strong><br>Linux, Windows и macOS или Docker, NAS, Raspberry Pi или systemd: едно и също табло. Леко: под 100 МБ RAM. Компютърът остава буден, докато акаунт фарми; на сървър избирате паролата в браузъра си.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Настолното приложение и таблото на Docker, всяко предлагащо своето обновление"></a></td>
 </tr>
 <tr>

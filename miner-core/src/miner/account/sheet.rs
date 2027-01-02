@@ -238,6 +238,7 @@ fn points_reason(reason: PointsReason) -> SlotReason {
         PointsReason::MilestoneReached => SlotReason::MilestoneReached,
         PointsReason::Followed => SlotReason::Followed,
         PointsReason::Support => SlotReason::Support,
+        PointsReason::DailyWatch => SlotReason::Badges,
     }
 }
 

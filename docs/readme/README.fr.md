@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farme les Drops, badges et points de chaîne Twitch sur autant de comptes que vous voulez, sans navigateur ni onglet Twitch ouvert.</strong><br>
-  Une application de bureau pour Linux, Windows et macOS, ou le même tableau de bord web sur Docker, un NAS, un Raspberry Pi ou Home Assistant, <strong>à partir d’environ 50 Mo de RAM</strong> sur un serveur.
+  Une application de bureau pour Linux, Windows et macOS, ou le même tableau de bord web sur Docker, un NAS, un Raspberry Pi ou Home Assistant. <strong>Léger : moins de 100 Mo de RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ Elles fonctionnent ensemble : l’application fait tourner Twitch Miner, et l�
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="L’accès à distance ouvert via un Cloudflare Quick Tunnel, avec son adresse et son QR code"></a></td>
 </tr>
 <tr>
-<td><strong>Bureau ou serveur</strong><br>Linux, Windows et macOS, ou Docker, un NAS, un Raspberry Pi ou systemd : le même tableau de bord, environ 80 Mo de mémoire avec 5 comptes. L’ordinateur reste éveillé tant qu’un compte farme ; sur un serveur, vous choisissez le mot de passe dans votre navigateur.</td>
+<td><strong>Bureau ou serveur</strong><br>Linux, Windows et macOS, ou Docker, un NAS, un Raspberry Pi ou systemd : le même tableau de bord. Léger : moins de 100 Mo de RAM. L’ordinateur reste éveillé tant qu’un compte farme ; sur un serveur, vous choisissez le mot de passe dans votre navigateur.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="L’application de bureau et le tableau de bord Docker, chacun proposant sa mise à jour"></a></td>
 </tr>
 <tr>

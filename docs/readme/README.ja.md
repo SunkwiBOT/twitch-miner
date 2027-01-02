@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Twitch の Drops、バッジ、チャンネルポイントを、いくつものアカウントで、ブラウザも Twitch のタブも開かずに獲得します。</strong><br>
-  Linux、Windows、macOS 向けのデスクトップアプリ、または同じ Web ダッシュボードを Docker、NAS、Raspberry Pi、Home Assistant で使えます。サーバーでの<strong>メモリ使用量は約 50 MB から</strong>です。
+  Linux、Windows、macOS 向けのデスクトップアプリ、または同じ Web ダッシュボードを Docker、NAS、Raspberry Pi、Home Assistant で使えます。<strong>軽量：メモリ使用量は 100 MB 未満</strong>。
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Cloudflare Quick Tunnel 経由で開いたリモートアクセスと、そのアドレスと QR コード"></a></td>
 </tr>
 <tr>
-<td><strong>デスクトップでもサーバーでも</strong><br>Linux、Windows、macOS、または Docker、NAS、Raspberry Pi、systemd：同じダッシュボードで、メモリは 5 アカウントで約 80 MB。アカウントの獲得中はコンピューターがスリープしません。サーバーでは、パスワードをブラウザで決めます。</td>
+<td><strong>デスクトップでもサーバーでも</strong><br>Linux、Windows、macOS、または Docker、NAS、Raspberry Pi、systemd：同じダッシュボード。軽量：メモリ使用量は 100 MB 未満。アカウントの獲得中はコンピューターがスリープしません。サーバーでは、パスワードをブラウザで決めます。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="デスクトップアプリと Docker のダッシュボードが、それぞれアップデートを知らせる様子"></a></td>
 </tr>
 <tr>

@@ -31,6 +31,9 @@ pub enum PointsReason {
     Followed,
     // ! DropsAlerts at the end of the list: after everything else.
     Support,
+    // ! Nothing else to watch, while a badge Twitch gives for watching any stream asks today's
+    // minutes: never ranked, the account's own fallback.
+    DailyWatch,
 }
 
 impl PointsReason {
@@ -45,6 +48,7 @@ impl PointsReason {
             Self::MilestoneReached => "milestone reached",
             Self::Followed => "followed channel",
             Self::Support => "supporting DropsAlerts",
+            Self::DailyWatch => "daily badge",
         }
     }
 }

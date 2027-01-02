@@ -7,6 +7,7 @@ import type { AccountSnapshotType } from "../lib/bindings/AccountSnapshotType";
 import { BesideFallback } from "../lib/bindings/BesideFallback";
 import { CommandName } from "../lib/bindings/CommandName";
 import { peopleMarkers } from "../lib/format.utils";
+import { PointsReason } from "../lib/bindings/PointsReason";
 import type { SlotViewType } from "../lib/bindings/SlotViewType";
 import { WatchSignals } from "../lib/bindings/WatchSignals";
 import { liveCount, number } from "../lib/format.utils";
@@ -89,6 +90,24 @@ export const noAccountsText = (): string =>
   t.dashboard_no_accounts_text({ activateAddress: code(TWITCH_ACTIVATE_ADDRESS) });
 
 // ! When Twitch last counted a watched minute on this slot.
+// ! Why a channel is watched when it is not plain to see, in the Journal's own words.
+export const slotReason = ({ purpose }: SlotViewType): string | null => {
+  if (purpose.kind !== "POINTS") {
+    return null;
+  }
+
+  switch (purpose.reason) {
+    case PointsReason.FOLLOWED:
+      return t.ev_watch_points_followed_short();
+    case PointsReason.SUPPORT:
+      return t.ev_watch_points_support_short();
+    case PointsReason.DAILY_WATCH:
+      return t.ev_watch_points_daily_watch_short();
+    default:
+      return null;
+  }
+};
+
 export const slotLastMinute = (slot: SlotViewType): LiveTextType | null =>
   slot.last_beacon_at
     ? liveAgo(slot.last_beacon_at, ticker.now, (lastMinuteTime) =>

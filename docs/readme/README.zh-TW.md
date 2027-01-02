@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>領取 Twitch 掉寶、徽章和忠誠點數，想用多少帳號都可以，不需要瀏覽器，也不必開著 Twitch 分頁。</strong><br>
-  支援 Linux、Windows 和 macOS 的桌面應用程式，或在 Docker、NAS、Raspberry Pi 或 Home Assistant 上使用相同的網頁儀表板。在伺服器上<strong>記憶體用量約 50 MB 起</strong>。
+  支援 Linux、Windows 和 macOS 的桌面應用程式，或在 Docker、NAS、Raspberry Pi 或 Home Assistant 上使用相同的網頁儀表板。<strong>輕量：記憶體用量低於 100 MB</strong>。
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="透過 Cloudflare Quick Tunnel 開啟遠端存取，附位址和 QR 碼"></a></td>
 </tr>
 <tr>
-<td><strong>桌面或伺服器</strong><br>Linux、Windows 和 macOS，或 Docker、NAS、Raspberry Pi 或 systemd：同一個儀表板，5 個帳號約使用 80 MB 記憶體。帳號掛機時電腦保持喚醒；在伺服器上，你在瀏覽器中設定密碼。</td>
+<td><strong>桌面或伺服器</strong><br>Linux、Windows 和 macOS，或 Docker、NAS、Raspberry Pi 或 systemd：同一個儀表板。輕量：記憶體用量低於 100 MB。帳號掛機時電腦保持喚醒；在伺服器上，你在瀏覽器中設定密碼。</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="桌面應用程式和 Docker 儀表板，各自提供更新"></a></td>
 </tr>
 <tr>

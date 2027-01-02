@@ -8,6 +8,7 @@ pub use miner_kit::notifications::{
     DiscordSettings, NtfySettings, TelegramSettings, WebhookSettings,
 };
 use miner_kit::notifications::{MilestoneStep, NotificationMode};
+use miner_kit::predictions::titles::list_or_text;
 
 // ! The stored settings stay lenient (`serde(default)`): a build reads what
 // another one wrote. The API takes the exact shape, so a misspelt or missing key
@@ -141,13 +142,14 @@ fn spoken<'de, D: Deserializer<'de>>(
 struct PredictionSettingsInput {
     enabled: bool,
     strategy: Strategy,
-    percentage: u8,
+    percentage: f64,
     max_points: u32,
     min_points: u32,
     timing: BetTiming,
     delay_seconds: u32,
     timing_percent: u8,
     stealth: bool,
+    skip_unopposed: Option<bool>,
     percentage_gap: u8,
     min_bettors: u32,
     filter: Option<BetFilter>,
@@ -159,8 +161,11 @@ struct PredictionSettingsInput {
     loss_limit: Option<Option<u32>>,
     loss_limit_enabled: Option<bool>,
     min_elapsed_seconds: u32,
-    outcome_title: String,
-    title_filter: String,
+    // ! One text rather than a list: what scripts of before the lists send.
+    #[serde(alias = "outcome_title", deserialize_with = "list_or_text")]
+    outcome_titles: Vec<OutcomeTitle>,
+    #[serde(alias = "title_filter", deserialize_with = "list_or_text")]
+    title_filters: Vec<TitleFilter>,
     rules: Vec<BetRule>,
 }
 
@@ -176,6 +181,7 @@ impl From<PredictionSettingsInput> for PredictionSettings {
             delay_seconds: input.delay_seconds,
             timing_percent: input.timing_percent,
             stealth: input.stealth,
+            skip_unopposed: input.skip_unopposed.unwrap_or(true),
             percentage_gap: input.percentage_gap,
             min_bettors: input.min_bettors,
             filter: input.filter,
@@ -187,8 +193,8 @@ impl From<PredictionSettingsInput> for PredictionSettings {
             loss_limit_unsaid: input.loss_limit.is_none(),
             loss_limit_switch_unsaid: input.loss_limit_enabled.is_none(),
             min_elapsed_seconds: input.min_elapsed_seconds,
-            outcome_title: input.outcome_title,
-            title_filter: input.title_filter,
+            outcome_titles: input.outcome_titles,
+            title_filters: input.title_filters,
             rules: input.rules,
         }
     }

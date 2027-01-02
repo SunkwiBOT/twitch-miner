@@ -29,4 +29,10 @@ export const PLATFORM_POINTS_REASONS: Record<
     icon: IconName.TARGET,
     meaning: BadgeMeaning.REASON,
   },
+  [PointsReason.DAILY_WATCH]: {
+    label: () => t.channel_points_reason_daily_watch(),
+    hint: () => t.channel_points_reason_daily_watch_hint(),
+    icon: IconName.CALENDAR,
+    meaning: BadgeMeaning.REASON,
+  },
 };

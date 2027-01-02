@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farme Drops, emblemas e pontos do canal da Twitch em quantas contas quiser, sem navegador nem separador da Twitch aberto.</strong><br>
-  Uma app para computador para Linux, Windows e macOS, ou o mesmo painel web em Docker, num NAS, num Raspberry Pi ou no Home Assistant, <strong>a partir de cerca de 50 MB de RAM</strong> num servidor.
+  Uma app para computador para Linux, Windows e macOS, ou o mesmo painel web em Docker, num NAS, num Raspberry Pi ou no Home Assistant. <strong>Leve: menos de 100 MB de RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ Funcionam em conjunto: a app executa o Twitch Miner e a integração leva as con
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="O acesso remoto aberto através de um Cloudflare Quick Tunnel, com o seu endereço e código QR"></a></td>
 </tr>
 <tr>
-<td><strong>Computador ou servidor</strong><br>Linux, Windows e macOS, ou Docker, um NAS, um Raspberry Pi ou systemd: o mesmo painel, cerca de 80 MB de memória com 5 contas. O computador fica acordado enquanto uma conta farma; num servidor, escolhe a palavra-passe no navegador.</td>
+<td><strong>Computador ou servidor</strong><br>Linux, Windows e macOS, ou Docker, um NAS, um Raspberry Pi ou systemd: o mesmo painel. Leve: menos de 100 MB de RAM. O computador fica acordado enquanto uma conta farma; num servidor, escolhe a palavra-passe no navegador.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="A app para computador e o painel do Docker, cada um a propor a sua atualização"></a></td>
 </tr>
 <tr>

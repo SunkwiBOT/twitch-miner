@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "../../../lib/i18n/i18n.svelte";
   import { IconName } from "../../../lib/icons.constants";
-  import { PARTNERS } from "../../../lib/partners.constants";
+  import { PREMIUM_BOTS } from "../../../lib/partners.constants";
   import { points } from "../../../lib/format.utils";
   import {
     DASHBOARD_PATH,
@@ -10,6 +10,7 @@
   } from "../../../lib/points/support.constants";
   import { app } from "../../../lib/state/app.svelte";
   import { strong } from "../../../lib/text.utils";
+  import EmptyValue from "../../ui/EmptyValue.svelte";
   import ExternalButton from "../../ui/ExternalButton.svelte";
   import RichText from "../../ui/RichText.svelte";
   import { ButtonSize, ButtonVariant } from "../../ui/button.constants";
@@ -83,9 +84,9 @@
         })}
       />{/if}
   </p>
-  <!-- ! A table, one row per bot: its name, its dashboard and its top.gg vote, each in a column of
-       its own. A box too narrow for the three puts the name above its two buttons, which keep their
-       columns. -->
+  <!-- ! A table, one row per bot: its name, its dashboard and its top.gg vote (none for a bot top.gg
+       does not list), each in a column of its own. A box too narrow for the three puts the name
+       above its two buttons, which keep their columns. -->
   <div bind:clientWidth={room}>
     <div
       class={["grid items-center gap-x-3 gap-y-2", COLUMN_CLASSES[columns]]}
@@ -94,31 +95,35 @@
       data-support-bots
       bind:this={table}
     >
-      {#each PARTNERS as partner (partner.id)}
+      {#each PREMIUM_BOTS as bot (bot.product)}
         <div class="contents" role="row">
           <span
             class={["font-semibold text-foreground", columns === 2 && "col-span-2"]}
             role="rowheader"
           >
-            <span class="inline-flex" data-bot-name><RichText text={partner.product} /></span>
+            <span class="inline-flex" data-bot-name><RichText text={bot.product} /></span>
           </span>
           <span class="flex" role="cell" data-bot-dashboard>
             <ExternalButton
-              url={`${partner.url}${DASHBOARD_PATH}`}
+              url={`${bot.url}${DASHBOARD_PATH}`}
               label={t.support_link_dashboard()}
               variant={ButtonVariant.OUTLINE}
               size={ButtonSize.SM}
               icon={IconName.GLOBE}
             />
           </span>
-          <span class="flex" role="cell" data-bot-vote>
-            <ExternalButton
-              url={SUPPORT_VOTE_URLS[partner.id]}
-              label={t.support_link_vote()}
-              variant={ButtonVariant.OUTLINE}
-              size={ButtonSize.SM}
-            />
-          </span>
+          {#if bot.id}
+            <span class="flex" role="cell" data-bot-vote>
+              <ExternalButton
+                url={SUPPORT_VOTE_URLS[bot.id]}
+                label={t.support_link_vote()}
+                variant={ButtonVariant.OUTLINE}
+                size={ButtonSize.SM}
+              />
+            </span>
+          {:else if columns > 1}
+            <span class="flex justify-center" role="cell"><EmptyValue /></span>
+          {/if}
         </div>
       {/each}
     </div>

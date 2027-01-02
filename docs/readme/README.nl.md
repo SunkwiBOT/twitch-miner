@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farm Twitch Drops, badges en kanaalpunten met zoveel accounts als je wilt, zonder browser en zonder open Twitch-tabblad.</strong><br>
-  Een desktop-app voor Linux, Windows en macOS, of hetzelfde webdashboard op Docker, een NAS, een Raspberry Pi of Home Assistant, <strong>vanaf ongeveer 50 MB RAM</strong> op een server.
+  Een desktop-app voor Linux, Windows en macOS, of hetzelfde webdashboard op Docker, een NAS, een Raspberry Pi of Home Assistant. <strong>Licht: minder dan 100 MB RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ Ze werken samen: de app draait Twitch Miner en de integratie brengt de accounts 
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Externe toegang geopend via een Cloudflare Quick Tunnel, met het adres en de QR-code"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop of server</strong><br>Linux, Windows en macOS, of Docker, een NAS, een Raspberry Pi of systemd: hetzelfde dashboard, ongeveer 80 MB geheugen met 5 accounts. De computer blijft wakker zolang een account farmt; op een server kies je het wachtwoord in je browser.</td>
+<td><strong>Desktop of server</strong><br>Linux, Windows en macOS, of Docker, een NAS, een Raspberry Pi of systemd: hetzelfde dashboard. Licht: minder dan 100 MB RAM. De computer blijft wakker zolang een account farmt; op een server kies je het wachtwoord in je browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="De desktop-app en het Docker-dashboard, die elk hun update aanbieden"></a></td>
 </tr>
 <tr>

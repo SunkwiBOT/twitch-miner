@@ -2,6 +2,36 @@
 
 Every release of Twitch Miner, newest first, with the same notes as its GitHub release. After an update, the dashboard's “What's new” window lists the releases after the version the user had before.
 
+## v2.6.0
+
+### Features
+- **Accepted titles**: a strategy can bet on the outcome with any of several titles. Each one “equals” the whole title, or is a word it “contains”; a click changes it, or turns it off without losing it.
+- “Add a list” adds the titles of your other strategies, on any account, and two ready lists, yes and no in many languages.
+- A field says at once whether an outcome's title is accepted, and by which title.
+- “Only predictions whose title contains” takes several texts: any one is enough.
+- In your own notification messages, new variables for the bets: `%result%`, `%result_icon%` (🟢, 🔴 or ⚪), `%profit%`, `%stake%`, `%outcome%` and `%odds%`. The preview shows a bet won, lost and refunded.
+- “No bet when nobody has staked on another side” is now an option of every strategy, on by default. Turned off, the bet is placed all the same.
+- A stake can be a fraction of a percent, such as 0.5%, in every strategy, real or virtual.
+- In a strategy's history, “No bet” counts its predictions without a bet by reason.
+- The JSON export of the bets also holds these counts and the settings that decided each bet.
+
+### Changes
+- When no outcome has exactly your title, accents, emoji and end punctuation no longer count: `Yes` then also takes `YES!! ✅`. This holds for the strategies you already have. Accents no longer count either in the text a prediction's title must contain.
+- If several outcomes have an accepted title, no bet is placed, and the Journal says so.
+- In your own messages, a part whose variable is empty is left out with its words: `Stake: 500 · Odds:` reads `Stake: 500`.
+- **Tickets**, our Discord ticket bot, is linked to [its site](https://tickets.sunkwi.com) wherever the app names it, and has its dashboard in what DropsAlerts' points unlock.
+- On the Home page, the list of accounts also says when a channel is watched because the account follows it, to support DropsAlerts, or for a daily badge.
+- A channel watched only for the minutes of a daily badge is told as such, in the Journal too, and no longer as watched for its channel points.
+
+### Fixes
+- After a restart, the result of a bet placed before it says what it had staked.
+- On Windows, installing a new version over an older one no longer turns off the start with the computer.
+- On Windows, the save window opens in your Downloads folder, no longer in a Windows system folder.
+- The name of an exported file holds today's date in your time zone.
+- On Windows, a password field shows one eye, no longer two.
+
+If you wrote your own script for the local API: `percentage` can have a decimal, a strategy's titles are lists, and the JSON export of the bets changed, as [its page](https://github.com/SunkwiBOT/twitch-miner/blob/main/docs/LOCAL-API.md#what-changed-for-scripts) explains. Nobody else has anything to do.
+
 ## v2.5.0
 
 ### Features

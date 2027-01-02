@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Colectează Dropuri Twitch, embleme și puncte de canal pe câte conturi vrei, fără browser și fără vreo filă Twitch deschisă.</strong><br>
-  O aplicație desktop pentru Linux, Windows și macOS sau același panou web pe Docker, un NAS, un Raspberry Pi sau Home Assistant, <strong>de la circa 50 MB de RAM</strong> pe un server.
+  O aplicație desktop pentru Linux, Windows și macOS sau același panou web pe Docker, un NAS, un Raspberry Pi sau Home Assistant. <strong>Ușor: sub 100 MB de RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ Funcționează împreună: aplicația rulează Twitch Miner, iar integrarea aduc
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Acces de la distanță deschis printr-un Cloudflare Quick Tunnel, cu adresa și codul QR"></a></td>
 </tr>
 <tr>
-<td><strong>Desktop sau server</strong><br>Linux, Windows și macOS sau Docker, un NAS, un Raspberry Pi ori systemd: același panou, în jur de 80 MB de memorie cu 5 conturi. Computerul rămâne treaz cât timp un cont colectează; pe un server, alegi parola în browser.</td>
+<td><strong>Desktop sau server</strong><br>Linux, Windows și macOS sau Docker, un NAS, un Raspberry Pi ori systemd: același panou. Ușor: sub 100 MB de RAM. Computerul rămâne treaz cât timp un cont colectează; pe un server, alegi parola în browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Aplicația desktop și panoul Docker, fiecare oferind actualizarea sa"></a></td>
 </tr>
 <tr>

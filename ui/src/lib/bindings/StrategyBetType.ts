@@ -14,4 +14,5 @@ export type StrategyBetType = {
   state: BetState;
   net?: number;
   no_bet?: NoBetType;
+  settings_version?: number;
 };

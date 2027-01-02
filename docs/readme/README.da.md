@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Farm Twitch Drops, badges og kanalpoint på så mange konti, du vil, uden browser og uden en åben Twitch-fane.</strong><br>
-  En skrivebordsapp til Linux, Windows og macOS eller det samme webdashboard på Docker, en NAS, en Raspberry Pi eller Home Assistant, <strong>fra omkring 50 MB RAM</strong> på en server.
+  En skrivebordsapp til Linux, Windows og macOS eller det samme webdashboard på Docker, en NAS, en Raspberry Pi eller Home Assistant. <strong>Let: under 100 MB RAM</strong>.
 </p>
 
 <p align="center">
@@ -157,7 +157,7 @@ De fungerer sammen: appen kører Twitch Miner, og integrationen bringer dets kon
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/remote-access.avif"><img src="../media/en/remote-access.avif" width="320" alt="Fjernadgang åbnet via en Cloudflare Quick Tunnel med dens adresse og QR-kode"></a></td>
 </tr>
 <tr>
-<td><strong>Skrivebord eller server</strong><br>Linux, Windows og macOS eller Docker, en NAS, en Raspberry Pi eller systemd: det samme dashboard, omkring 80 MB hukommelse med 5 konti. Computeren holdes vågen, mens en konto farmer; på en server vælger du adgangskoden i din browser.</td>
+<td><strong>Skrivebord eller server</strong><br>Linux, Windows og macOS eller Docker, en NAS, en Raspberry Pi eller systemd: det samme dashboard. Let: under 100 MB RAM. Computeren holdes vågen, mens en konto farmer; på en server vælger du adgangskoden i din browser.</td>
 <td><a href="https://raw.githubusercontent.com/SunkwiBOT/twitch-miner/refs/heads/main/docs/media/en/updates.avif"><img src="../media/en/updates.avif" width="320" alt="Skrivebordsappen og Docker-dashboardet, der hver tilbyder sin opdatering"></a></td>
 </tr>
 <tr>
